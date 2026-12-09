@@ -1,0 +1,2 @@
+{ hrp: 'ckb', length: 46, bech32: true, bech32m: false, datalen: 36 }
+payload hex 01001b21207bf620c017ae6a8306cdbc67d4c32167de format byte 1 code_hash_index 0 args20 1b21207bf620c017ae6a8306cdbc67d4c32167de

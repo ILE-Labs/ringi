@@ -1,0 +1,8 @@
+== npm ringi
+404
+== npm ringi-check
+404
+== crates ringi
+{"crate":{"id":"ringi","name":"ringi","updated_at":"2026-10-08T07:32:17.881022Z","versions":[3434539,3420312,3416112,3403580,3399166,3390346,3389918,2894575],"keywords":["agent","arbitration","cli","deliberation","dossier"],"categories":["command-line-utilities"],"badges":[],"created_at":"2026-07-30T10:09:22.472965Z","downloads":103,"recent_downloads":89,"default_version":"0.5.0","num_versions":8,
+== crates ringi-check
+404

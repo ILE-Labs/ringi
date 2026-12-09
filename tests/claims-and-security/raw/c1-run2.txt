@@ -1,0 +1,48 @@
+✔ 0. baseline: the legitimate flow works (so the denials below mean something) (37.4149ms)
+✔ 1. binds to 127.0.0.1 only (6.8832ms)
+non-loopback interfaces tried: [{"name":"Wi-Fi","addr":"10.198.188.212","result":"TIMEOUT"}]
+::1 -> ECONNREFUSED
+✔ 2. unreachable on every non-loopback interface address of this machine (1525.1463ms)
+netstat lines for the port: ["  TCP    127.0.0.1:23594        0.0.0.0:0              LISTENING       2216"]
+✖ 3. OS view: the listening socket is 127.0.0.1:<port> and nothing else (49.2039ms)
+rebinding Host values refused: 14
+✔ 4. DNS rebinding: the page runs on attacker.example but the connection reaches 127.0.0.1 (23.0685ms)
+dup host first line: HTTP/1.1 421 Misdirected Request | no host first line: HTTP/1.1 421 Misdirected Request
+✔ 4b. duplicate Host headers and a missing Host (HTTP/1.0) are refused (821.6489ms)
+✔ 5. cross-origin request: a page on another origin calls the API (19.2553ms)
+✔ 6. CSRF form post (what a hidden <form> on another site can send) (13.4786ms)
+✔ 7. token: wrong, empty, from a previous launch, one-time launch code, cookie flags (14.3228ms)
+default requested 38472 got 38472
+✔ 8. headers on the page: CSP forbids external loads and framing (5.3861ms)
+default busy (not Ringi): got 38473
+default and 9 fallbacks busy: got 23677
+✔ 9. port: fixed default, fallback when busy, reuse when Ringi already runs (8897.6053ms)
+✔ 10. a squatter on the default port that answers like a web server is not mistaken for Ringi (5.2413ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100022.7197
+
+✖ failing tests:
+
+test at attack-tests.js:74:1
+✖ 3. OS view: the listening socket is 127.0.0.1:<port> and nothing else (49.2039ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!mine.some((l) => /0\.0\.0\.0:|\[::\]:|\*:/.test(l)))
+  
+      at TestContext.<anonymous> (<repo>\tests\claims-and-security\harness\attack-tests.js:86:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

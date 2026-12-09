@@ -1,0 +1,75 @@
+{
+  "rpc": "https://mainnet.ckb.dev/rpc",
+  "at_utc": "2026-12-08T08:45:12.374Z",
+  "tip": {
+    "number": 21208527,
+    "hash": "0x3c92e7ff86a307626065ca03021ccc3bb4760049b66b52524b8ee48afe8b1cb6"
+  },
+  "indexer_tip": 21208527,
+  "locks": {
+    "2024": {
+      "live_cells": 93,
+      "capacity_ckb": "4703329.54064486",
+      "capacity_shannons": "470332954064486",
+      "indexer_capacity_shannons": "470332954064486",
+      "distinct_args": 55,
+      "cells_by_args_len": {
+        "20": 93
+      },
+      "distinct_args_by_len": {
+        "20": 55
+      },
+      "cells_with_type_script": 60,
+      "cells_with_data": 60,
+      "indexer_tip_at_capacity": 21208528
+    },
+    "genesis": {
+      "live_cells": 1732,
+      "capacity_ckb": "1222530748.34986281",
+      "capacity_shannons": "122253074834986295",
+      "indexer_capacity_shannons": "122253074834986295",
+      "distinct_args": 101,
+      "cells_by_args_len": {
+        "0": 4,
+        "20": 1678,
+        "28": 50
+      },
+      "distinct_args_by_len": {
+        "0": 1,
+        "20": 53,
+        "28": 47
+      },
+      "cells_with_type_script": 235,
+      "cells_with_data": 242,
+      "indexer_tip_at_capacity": 21208532
+    },
+    "v2": {
+      "live_cells": 13,
+      "capacity_ckb": "1097370.99897144",
+      "capacity_shannons": "109737099897144",
+      "indexer_capacity_shannons": "109737099897144",
+      "distinct_args": 7,
+      "cells_by_args_len": {
+        "20": 13
+      },
+      "distinct_args_by_len": {
+        "20": 7
+      },
+      "cells_with_type_script": 7,
+      "cells_with_data": 10,
+      "indexer_tip_at_capacity": 21208532
+    }
+  },
+  "test_tx_pool_accept": {
+    "code": -32602,
+    "message": "Missing required parameter `tx`"
+  },
+  "send_transaction_probe_no_params": {
+    "code": -32602,
+    "message": "Missing required parameter `tx`"
+  },
+  "rbf": {},
+  "node": {
+    "version": "0.210.0 (2592ddf 2026-09-17)"
+  }
+}

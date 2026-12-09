@@ -1,0 +1,62 @@
+✔ 0. baseline: the legitimate flow works (so the denials below mean something) (46.9076ms)
+✔ 1. binds to 127.0.0.1 only (9.7592ms)
+non-loopback interfaces tried: [{"name":"Wi-Fi","addr":"10.198.188.212","result":"TIMEOUT"}]
+::1 -> ECONNREFUSED
+✔ 2. unreachable on every non-loopback interface address of this machine (1523.6335ms)
+netstat lines for the port: ["  TCP    127.0.0.1:23745        0.0.0.0:0              LISTENING       4992"]
+local addresses: [null]
+✖ 3. OS view: the listening socket is 127.0.0.1:<port> and nothing else (38.3391ms)
+rebinding Host values refused: 14
+✔ 4. DNS rebinding: the page runs on attacker.example but the connection reaches 127.0.0.1 (24.1834ms)
+dup host first line: HTTP/1.1 421 Misdirected Request | no host first line: HTTP/1.1 421 Misdirected Request
+✔ 4b. duplicate Host headers and a missing Host (HTTP/1.0) are refused (816.9022ms)
+✔ 5. cross-origin request: a page on another origin calls the API (20.7579ms)
+✔ 6. CSRF form post (what a hidden <form> on another site can send) (14.3674ms)
+✔ 7. token: wrong, empty, from a previous launch, one-time launch code, cookie flags (16.6914ms)
+default requested 38472 got 38472
+✔ 8. headers on the page: CSP forbids external loads and framing (5.8137ms)
+default busy (not Ringi): got 38473
+default and 9 fallbacks busy: got 23828
+✔ 9. port: fixed default, fallback when busy, reuse when Ringi already runs (8939.0683ms)
+✔ 10. a squatter on the default port that answers like a web server is not mistaken for Ringi (6.5352ms)
+open handles after the run: [
+  'Socket',              'Socket',
+  'Server',              'Socket:38472->23817',
+  'Socket:38472->23818', 'Socket:38473->23819',
+  'Socket:38474->23820', 'Socket:38475->23821',
+  'Socket:38476->23822', 'Socket:38477->23823',
+  'Socket:38478->23824', 'Socket:38479->23825',
+  'Socket:38480->23826', 'Socket:38481->23827',
+  'Server',              'Socket',
+  'Socket',              'Server'
+]
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59997.9772
+
+✖ failing tests:
+
+test at attack-tests.js:74:1
+✖ 3. OS view: the listening socket is 127.0.0.1:<port> and nothing else (38.3391ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '127.0.0.1:23745'
+  
+      at TestContext.<anonymous> (<repo>\tests\claims-and-security\harness\attack-tests.js:88:34)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '127.0.0.1:23745',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

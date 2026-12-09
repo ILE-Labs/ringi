@@ -1,0 +1,30 @@
+✔ 0. baseline: the legitimate flow works (so the denials below mean something) (36.8171ms)
+✔ 1. binds to 127.0.0.1 only (7.2457ms)
+non-loopback interfaces tried: [{"name":"Wi-Fi","addr":"10.198.188.212","result":"TIMEOUT"}]
+::1 -> ECONNREFUSED
+✔ 2. unreachable on every non-loopback interface address of this machine (1512.3581ms)
+netstat lines for the port: ["  TCP    127.0.0.1:23845        0.0.0.0:0              LISTENING       20008"]
+local addresses: ["127.0.0.1:23845"]
+✔ 3. OS view: the listening socket is 127.0.0.1:<port> and nothing else (26.2446ms)
+rebinding Host values refused: 14
+✔ 4. DNS rebinding: the page runs on attacker.example but the connection reaches 127.0.0.1 (19.7642ms)
+dup host first line: HTTP/1.1 421 Misdirected Request | no host first line: HTTP/1.1 421 Misdirected Request
+✔ 4b. duplicate Host headers and a missing Host (HTTP/1.0) are refused (816.1471ms)
+✔ 5. cross-origin request: a page on another origin calls the API (17.2228ms)
+✔ 6. CSRF form post (what a hidden <form> on another site can send) (12.8061ms)
+✔ 7. token: wrong, empty, from a previous launch, one-time launch code, cookie flags (13.3296ms)
+default requested 38472 got 38472
+✔ 8. headers on the page: CSP forbids external loads and framing (4.5435ms)
+default busy (not Ringi): got 38473
+default and 9 fallbacks busy: got 9177
+✔ 9. port: fixed default, fallback when busy, reuse when Ringi already runs (8919.2983ms)
+✔ 10. a squatter on the default port that answers like a web server is not mistaken for Ringi (5.6782ms)
+open handles after the run: [ 'Socket', 'Socket', 'Server', 'Socket', 'Socket', 'Server' ]
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11476.1809
