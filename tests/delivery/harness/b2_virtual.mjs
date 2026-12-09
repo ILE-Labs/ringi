@@ -27,7 +27,7 @@ async function scenario({ name, N, M, relayOpts = [], setup, lateOpen = [], late
   // each other member signs two minutes after they hold the offered sheet (people, not machines)
   const signed = new Set(); const watch = () => { if (pid) for (let i = 1; i < M; i++) if (!signed.has(i) && W[i].isOpen && W[i].isOffered(pid)) { signed.add(i); clock.after(2 * MIN, async () => { if (W[i].isOpen) await W[i].sign(pid); else signed.delete(i); }); } clock.after(20 * S, watch); };
   clock.after(20 * S, watch);
-  const check = () => { if (pid) { if (tOffered === null && W.every((w) => w.isOffered(pid))) tOffered = clock.now(); if (tDone === null && W.every((w) => w.isComplete(pid))) tDone = clock.now();   // every wallet, including the ones that open late } if (tDone === null) clock.after(10 * S, check); };
+  const check = () => { if (pid) { if (tOffered === null && W.every((w) => w.isOffered(pid))) tOffered = clock.now(); if (tDone === null && W.every((w) => w.isComplete(pid))) tDone = clock.now(); } if (tDone === null) clock.after(10 * S, check); }; // every wallet, including the ones that open late
   clock.after(10 * S, check);
   await clock.runUntil(clock.t0 + 12 * H, () => tDone !== null);
   const wraps = {}; let total = 0, resend = 0, dup = 0; for (const w of W) { for (const [k, v] of Object.entries(w.stats.wraps)) { wraps[k] = (wraps[k] || 0) + v; total += v; } resend += w.stats.resendItems; dup += w.stats.recvDupWraps; }
