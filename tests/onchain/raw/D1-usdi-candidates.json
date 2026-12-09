@@ -1,0 +1,70 @@
+{
+  "utc": "2026-12-08T08:45:37.571Z",
+  "rpc": "https://mainnet.ckb.dev/rpc",
+  "usdiType": {
+    "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+    "hash_type": "type",
+    "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f"
+  },
+  "usdiTxsScanned": 58,
+  "usdiTxsTotalFromIndexer": 3000,
+  "candidates": [
+    {
+      "txHash": "0x6c0c5c01549d5130720ee721c7189176f20350ed8e8aba0ce660f7fdf4671d35",
+      "block": 20148980,
+      "ms2024Inputs": 2,
+      "usdiOutputs": [
+        {
+          "index": 0,
+          "capacity": "0x35a4e9000",
+          "lockCodeHash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+          "lockArgs": "0x00012b9d03f8eb803b0d369e97a507e5c516ded15462",
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x0046c323000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "txHash": "0x2100c8d9a08605718b70545eec2f73a8c92fb1d355646cfd1a773a5bbdf48dd5",
+      "block": 20057898,
+      "ms2024Inputs": 2,
+      "usdiOutputs": [
+        {
+          "index": 0,
+          "capacity": "0x34e62ce00",
+          "lockCodeHash": "0xd1a9f877aed3f5e07cb9c52b61ab96d06f250ae6883cc7f0a2423db0976fc821",
+          "lockArgs": "0x1eb045feedea09b8fe327d3137391d14c277ceb7",
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x0046c323000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "txHash": "0x8bc626b3ebdace134739c52331810fc4c85a681f6e7e56ff1671c907123802f9",
+      "block": 19727747,
+      "ms2024Inputs": 2,
+      "usdiOutputs": [
+        {
+          "index": 0,
+          "capacity": "0x35a4e9000",
+          "lockCodeHash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+          "lockArgs": "0x00015a9ac67417834801a6eec3cf043c11e1b368276b",
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x005a6202000000000000000000000000"
+        }
+      ]
+    }
+  ]
+}

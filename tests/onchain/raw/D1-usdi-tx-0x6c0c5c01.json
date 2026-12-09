@@ -1,0 +1,128 @@
+{
+  "utc": "2026-12-08T08:46:10.094Z",
+  "txHash": "0x6c0c5c01549d5130720ee721c7189176f20350ed8e8aba0ce660f7fdf4671d35",
+  "block": 20148980,
+  "blockTimeUtc": "2026-08-13T16:21:48.994Z",
+  "cellDeps": [
+    {
+      "cellDep": {
+        "dep_type": "code",
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0xf6a5eef65101899db9709c8de1cc28f23c1bee90d857ebe176f6647ef109e20d"
+        }
+      },
+      "dataBytes": 33696,
+      "dataHash": "0x50bd8d6680b8b9cf98b73f3c08faf8b2a21914311954118ad6609be6e78a1b95",
+      "type": {
+        "args": "0x9105ea69838511ca609518d27855c53fed1b5ffaff4cfb334f58b40627d211c4",
+        "code_hash": "0x00000000000000000000000000000000000000000000000000545950455f4944",
+        "hash_type": "type"
+      },
+      "typeHash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+      "isUsdiCode": true
+    },
+    {
+      "cellDep": {
+        "dep_type": "code",
+        "out_point": {
+          "index": "0x3",
+          "tx_hash": "0xe2fb199810d49a4d8beec56718ba2593b665db9d52299a0f9e6e75416d73ff5c"
+        }
+      },
+      "dataBytes": 1048576,
+      "dataHash": "0x9799bee251b975b82c45a02154ce28cec89c5853ecc14d12b7b8cccfc19e0af4",
+      "type": null,
+      "typeHash": null,
+      "isUsdiCode": false
+    },
+    {
+      "cellDep": {
+        "dep_type": "code",
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0x0a13d8d9c83c3374196ee43d4f0116dac497b0fec3e71c04f7cb7780abc455d8"
+        }
+      },
+      "dataBytes": 52424,
+      "dataHash": "0x50c8623ef5112510ccdf2d8e480d02d0de7288eb9968f8b019817340c3991145",
+      "type": {
+        "args": "0x351ab02b4feb1c8ef39e99270ca4799d6d45d1fd8708061791f8fa298df13da4",
+        "code_hash": "0x00000000000000000000000000000000000000000000000000545950455f4944",
+        "hash_type": "type"
+      },
+      "typeHash": "0xd1a9f877aed3f5e07cb9c52b61ab96d06f250ae6883cc7f0a2423db0976fc821",
+      "isUsdiCode": false
+    },
+    {
+      "cellDep": {
+        "dep_type": "dep_group",
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0x71a7ba8fc96349fea0ed3a5c47992e3b4084b031a42264a018e0072e8172e46c"
+        }
+      },
+      "dataBytes": 76,
+      "dataHash": "0x0e0a4303365062080f90ea7e59685e14ccc61c594019e2be2ee4b3d764cf40eb",
+      "type": null,
+      "typeHash": null,
+      "members": [
+        {
+          "outPoint": {
+            "tx_hash": "0xe2fb199810d49a4d8beec56718ba2593b665db9d52299a0f9e6e75416d73ff5c",
+            "index": "0x3"
+          },
+          "dataBytes": 1048576,
+          "dataHash": "0x9799bee251b975b82c45a02154ce28cec89c5853ecc14d12b7b8cccfc19e0af4",
+          "typeHash": null,
+          "isUsdiCode": null
+        },
+        {
+          "outPoint": {
+            "tx_hash": "0xe2fb199810d49a4d8beec56718ba2593b665db9d52299a0f9e6e75416d73ff5c",
+            "index": "0x1"
+          },
+          "dataBytes": 52048,
+          "dataHash": "0x709f3fda12f561cfacf92273c57a98fede188a3f1a59b1f888d113f9cce08649",
+          "typeHash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "isUsdiCode": false
+        }
+      ],
+      "isUsdiCode": false
+    }
+  ],
+  "outputs": [
+    {
+      "index": 0,
+      "capacity": "0x35a4e9000",
+      "capacityCkb": 144,
+      "lock": {
+        "args": "0x00012b9d03f8eb803b0d369e97a507e5c516ded15462",
+        "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+        "hash_type": "type"
+      },
+      "type": {
+        "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+        "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+        "hash_type": "type"
+      },
+      "data": "0x0046c323000000000000000000000000",
+      "udtAmountU128LE": "600000000"
+    },
+    {
+      "index": 1,
+      "capacity": "0x137b10a20fecf",
+      "capacityCkb": 3427084.95384271,
+      "lock": {
+        "args": "0x1eb045feedea09b8fe327d3137391d14c277ceb7",
+        "code_hash": "0xd1a9f877aed3f5e07cb9c52b61ab96d06f250ae6883cc7f0a2423db0976fc821",
+        "hash_type": "type"
+      },
+      "type": null,
+      "data": "0x",
+      "udtAmountU128LE": null
+    }
+  ],
+  "usdiCodeBytes": 33696,
+  "usdiCodeStrings": []
+}

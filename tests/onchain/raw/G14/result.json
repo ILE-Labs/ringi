@@ -1,0 +1,95 @@
+{
+  "utc": "2026-12-08T20:18:00.307Z",
+  "ckbCli": "2.0.0 (80efc21 2025-12-03)",
+  "node": "https://testnet.ckb.dev/",
+  "steps": [
+    {
+      "label": "2024: tx init",
+      "utc": "2026-12-08T20:17:15.288Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx init --tx-file <scratch>/work/g14-2024.json",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "status: success"
+    },
+    {
+      "label": "2024: tx add-multisig-config (code hash 0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09)",
+      "utc": "2026-12-08T20:17:17.311Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx add-multisig-config --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvrd2g6ul7fj68wp3nqhxq0475x9zg845qe0x6jg --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqg97h8z0pmys8lpn8mww2qj4mve0aakvwgz2573m --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdu8nkf387we7h4tc7ulq268leltgcv7zctgnepm --threshold 2 --multisig-code-hash 0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09 --tx-file <scratch>/work/g14-2024.json",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "error: '0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09' isn't a valid value for '--multisig-code-hash <multisig-code-hash>'\n\t[possible values: 0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29, 0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8, legacy, v2]\n\nUSAGE:\n    ckb-cli.exe tx add-multisig-config --sighash-address <sighash-address>... --multisig-code-hash <multisig-code-hash> --tx-file <tx-file> --threshold <threshold> --require-first-n <require-first-n> --output-format <output-format>\n\nFor more information try --help"
+    },
+    {
+      "label": "2024-as-v2: tx init",
+      "utc": "2026-12-08T20:17:17.343Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx init --tx-file <scratch>/work/g14-2024-as-v2.json",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "status: success"
+    },
+    {
+      "label": "2024-as-v2: tx add-multisig-config (code hash v2)",
+      "utc": "2026-12-08T20:17:20.321Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx add-multisig-config --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvrd2g6ul7fj68wp3nqhxq0475x9zg845qe0x6jg --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqg97h8z0pmys8lpn8mww2qj4mve0aakvwgz2573m --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdu8nkf387we7h4tc7ulq268leltgcv7zctgnepm --threshold 2 --multisig-code-hash v2 --tx-file <scratch>/work/g14-2024-as-v2.json",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "status: success"
+    },
+    {
+      "label": "2024-as-v2: tx add-input 0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e:0",
+      "utc": "2026-12-08T20:17:22.204Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx add-input --tx-hash 0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e --index 0 --tx-file <scratch>/work/g14-2024-as-v2.json",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "invalid lock script code_hash: 0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09, hash_type: type, args.length: 20"
+    },
+    {
+      "label": "v2-control: tx init",
+      "utc": "2026-12-08T20:17:33.870Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx init --tx-file <scratch>/work/g14-v2-control.json",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "status: success"
+    },
+    {
+      "label": "v2-control: tx add-multisig-config (code hash v2)",
+      "utc": "2026-12-08T20:17:35.596Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx add-multisig-config --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvrd2g6ul7fj68wp3nqhxq0475x9zg845qe0x6jg --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqg97h8z0pmys8lpn8mww2qj4mve0aakvwgz2573m --sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdu8nkf387we7h4tc7ulq268leltgcv7zctgnepm --threshold 2 --multisig-code-hash v2 --tx-file <scratch>/work/g14-v2-control.json",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "status: success"
+    },
+    {
+      "label": "v2-control: tx add-input 0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163:1",
+      "utc": "2026-12-08T20:17:37.890Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx add-input --tx-hash 0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163 --index 1 --tx-file <scratch>/work/g14-v2-control.json",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "status: success"
+    },
+    {
+      "label": "v2-control: tx add-output",
+      "utc": "2026-12-08T20:17:52.043Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx add-output --to-sighash-address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvd5mtpxh5hvkv9gkfj9gmcrdg32fswrrc3cj4xs --capacity 100 --tx-file <scratch>/work/g14-v2-control.json",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "status: success"
+    },
+    {
+      "label": "v2-control: tx info",
+      "utc": "2026-12-08T20:17:54.081Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx info --tx-file <scratch>/work/g14-v2-control.json",
+      "exit": 0,
+      "stdout": "input_total: 299.99998814 (CKB)\noutput_total: 100.0 (CKB)\ntx_fee: 199.99998814 (CKB)",
+      "stderr": "[input] ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq47h06lqjjpza38644prfauluydsswe9ksgfkqfc => 299.99998814, (data-length: 0, type-script: none, lock-kind: multisig without since)\n[output] ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvd5mtpxh5hvkv9gkfj9gmcrdg32fswrrc3cj4xs => 100.0, (data-length: 0, type-script: none, lock-kind: sighash(secp))"
+    },
+    {
+      "label": "v2-control: tx sign-inputs (A, key file)",
+      "utc": "2026-12-08T20:17:57.447Z",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli --url https://testnet.ckb.dev/ tx sign-inputs --privkey-path <scratch>/keys/A.key --tx-file <scratch>/work/g14-v2-control.json --output-format json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"lock-arg\": \"0xbebbf5f04a4117627d56a11a7bcff08d841d92da\",\n    \"signature\": \"0x5bfcb194ec79079917cd6f846d4c1401baa56ed3f731d9c77aad0c58a726c5355eb1ad3583ee75f82d3499d14f1ea0999e21b768fa339c95ad8cf487200c386a00\"\n  }\n]",
+      "stderr": ""
+    }
+  ]
+}

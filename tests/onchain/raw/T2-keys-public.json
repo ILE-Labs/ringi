@@ -1,0 +1,126 @@
+{
+  "utc": "2026-12-08T20:13:40.602Z",
+  "note": "Public data only; the private keys stay in the scratch folder.",
+  "keys": {
+    "A": {
+      "pubkey": "0x03200bd361e1744a6cc77da7aab2c31a9ce485efe8b5fcaba8e629e8d26be927f3",
+      "blake160": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvrd2g6ul7fj68wp3nqhxq0475x9zg845qe0x6jg"
+    },
+    "B": {
+      "pubkey": "0x034d7d36a6180f7da47eda6803c8ed5c10dcf963597f11c4be22ccfe8e53cb0c5c",
+      "blake160": "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqg97h8z0pmys8lpn8mww2qj4mve0aakvwgz2573m"
+    },
+    "C": {
+      "pubkey": "0x03cc3b139a53a273be79db354944b05b495af27a3c72a4994313b14a7a9d21eb07",
+      "blake160": "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdu8nkf387we7h4tc7ulq268leltgcv7zctgnepm"
+    },
+    "D": {
+      "pubkey": "0x036c8ac3e1197a8db41d8eaf6762a9c67b32fc5c21aeed41da6523ac7bea8ff8a7",
+      "blake160": "0xe8c955184b3260b9b0c5e50e9333fa76365f79a4",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq0ge923sjejvzump309p6fn87nkxe0hnfqea2gsz"
+    },
+    "F": {
+      "pubkey": "0x02d230679c1e36c9e90433fb5c56485c51911b9ee2c79ad117874312a0e744ef88",
+      "blake160": "0x8da6d6135e9765985459322a3781b5115260e18f",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvd5mtpxh5hvkv9gkfj9gmcrdg32fswrrc3cj4xs"
+    },
+    "K13": {
+      "pubkey": "0x025445fc6e3484413f3d875ef67fa2b92ffbd15dfc6ec563458231b2c1608b8a59",
+      "blake160": "0xd84fcf3ab5c44ed86d354cef7b85ac7973e614b0",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqwcfl8n4dwyfmvx6d2vaaacttrew0npfvqqk63y9"
+    },
+    "Z1": {
+      "pubkey": "0x03a8e54b18de1cc48e04e03ff377d9b1a008d5a66986932010c42f692c564d0d10",
+      "blake160": "0x508925c80afcbc02f7f3d28d4b244a62fd6baa17",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2s3yjuszhuhsp00u7j349jgjnzl44659cpywmwn"
+    },
+    "Z2": {
+      "pubkey": "0x02e8f3bdaf995dd07af60fa6bdaec243604a0cd4a171cc4132e422e49d7460b614",
+      "blake160": "0x7922f6f884d8cfc3e9ed9fca5e42910b51fb0bb6",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqteytm03pxcelp7nmvlef0y9ygt28ashdse2e5zk"
+    },
+    "Z3": {
+      "pubkey": "0x03ab2dc18bdfd96ebe787df54482ae03b40f6e833c11f725f9a48192329f9135b3",
+      "blake160": "0x5c5f971c5fe15fff369ef2c2e31035885205a24f",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2ut7t3chlptllnd8hjct33qdvg2gz6ync88laar"
+    },
+    "G3K0": {
+      "pubkey": "0x03cdec1546f0a63db71c9dcd6cad47630da8665868b3a6b31a5a27deef2c17286f",
+      "blake160": "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdtrphwc46zhancneazr3uffxxgp0amldsskn0ps"
+    },
+    "G3K1": {
+      "pubkey": "0x025a48d21e3e3d244ea1393c0445a3bc076c31865219fdf518618124de38af5856",
+      "blake160": "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqf9ng9gmrmkrmexszyzvy7qscuj98qjktq3seeux"
+    },
+    "G3K2": {
+      "pubkey": "0x026f7f58bc0071b46883b2ce29555fd761d1642766866658e16dc9a90f5269fe09",
+      "blake160": "0x0bf7194d93e46159354e971883ac86551ecb150c",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqgt7uv5mylyv9vn2n5hrzp6epj4rm932rq3ekcmt"
+    },
+    "G3K3": {
+      "pubkey": "0x0398c906c2ff6b039d9e486cd685d0e922bf495569b7881fa3109ea7b0cfeb11be",
+      "blake160": "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqts7lsk0zg6lrhyjkd03u63zz0wz0cku6gzjfssq"
+    },
+    "G3K4": {
+      "pubkey": "0x03848bd8888f2f6410779a9defd8079a552cc23758b95d2544b504e8b91b8dba99",
+      "blake160": "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqwf4rrvyna4m9rfzmyaey090jnfwxf3q8gcdsvjy"
+    },
+    "G3K5": {
+      "pubkey": "0x03137e86e5563898d6f17e37162b32aaf0b2c6b0cd933380c4cc94eb5d3c020092",
+      "blake160": "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdpt4us4xmr3akj3epmeh3gexw7f8v098gf95tx8"
+    },
+    "G3K6": {
+      "pubkey": "0x02c28c9e5babc14375a900353a7fa2f88bf7e52e5ee1e5aef3684a961bc199f0b9",
+      "blake160": "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqfgeq75ju6vpn7yjspdjp37gvlrp09ld2cpn0afy"
+    },
+    "G3K7": {
+      "pubkey": "0x03acae9b6f70914d0badeba644184641468d4d63dbedfb0c3b4158288ba8cd3842",
+      "blake160": "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdn5xla9r66mmz6w7lytdje6jdhkfqwcmsxxgd28"
+    },
+    "G3K8": {
+      "pubkey": "0x0266ab9873512cfc4f05cf25f2063e9d6a89270a99ac3d832aef10def733353ecc",
+      "blake160": "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtrw05wnh5fp6fmqw65pmpwmr74r2hgevcc7k4t4"
+    },
+    "G3K9": {
+      "pubkey": "0x02f5c0b0313088300d729fbe58738e0815609cf9e198e74cf8928cc4fd035af880",
+      "blake160": "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdjq8dp0xggmutqhzmdmj9w5qnlpe3e4zcs4g2j0"
+    },
+    "G3K10": {
+      "pubkey": "0x02eda44148e6cbdba2d756f44df5daf705ca469a6c0fc18532198d4f35bfcb94c5",
+      "blake160": "0xb1d9882348fc8289bfebad66915ee74a61cd4e91",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqd3mxyzxj8us2yml6adv6g4ae62v8x5ayg69d8hw"
+    },
+    "G3K11": {
+      "pubkey": "0x0250e148b2b9e512553f1df11894191f9f763f4c02ceff9d0df85c9a98082d1526",
+      "blake160": "0xd5e3e710a63772340334ac10f55d99ca5a6bbd3d",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqw4u0n3pf3hwg6qxd9vzr64mxw2tf4m60gvykd9z"
+    },
+    "G3K12": {
+      "pubkey": "0x032df1b0a9a0c3bc8d7a9e1ff3725f31d88a587d9e91d98bad6775cb1db8a4cd20",
+      "blake160": "0xbf5e8fd3bdf5778c21a8baa39011d6bd60d5d2b4",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdlt68a8004w7xzr2965wgpr44avr2a9dqtkex78"
+    },
+    "G3K13": {
+      "pubkey": "0x0316188798c56275793704e70db4019d9229c3ad74a4335b46f6ed48ebb31b2673",
+      "blake160": "0x3e3ac43816d7d607f7d309cf1791d8770fca37bf",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqf78tzrs9kh6crl05cfeuterkrhpl9r00c9hnh3g"
+    },
+    "G3K14": {
+      "pubkey": "0x0349f07268d6261ad83fbbccf9cd08f3c736519484e15fa582e7379ca1f6e7f084",
+      "blake160": "0x58d0687dd7e9b2fe135308558e72cc1fb442a938",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2c6p58m4lfktlpx5cg2k889nqlk3p2jwqq8z4aj"
+    }
+  }
+}

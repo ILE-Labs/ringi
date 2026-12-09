@@ -1,0 +1,16 @@
+{
+  "savedUtc": "2026-12-08T23:48:04.573Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "kind": "connect",
+  "ok": true,
+  "connected": {
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqty3tutgugnwn734erg4kdcucf5nn6868s3lx34u",
+    "args": "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e",
+    "publicKey": "0x022297bb6e839f33958cc8025fb594d0134b6c197c3db27e774d792f7097c5a49b",
+    "blake160": "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e"
+  },
+  "expected": {
+    "blake160": "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e",
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqty3tutgugnwn734erg4kdcucf5nn6868s3lx34u"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "utcStart": "2026-12-08T20:16:22.392Z",
+  "group": {
+    "names": [
+      "Z1",
+      "Z2",
+      "Z3"
+    ],
+    "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqdv66ec2nnnj2v3x7lxmqfdx3sps0eks5qzhz2au"
+  },
+  "membersBefore": [
+    {
+      "member": "Z1",
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2s3yjuszhuhsp00u7j349jgjnzl44659cpywmwn",
+      "capacityShannons": "0",
+      "liveCells": 0
+    },
+    {
+      "member": "Z2",
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqteytm03pxcelp7nmvlef0y9ygt28ashdse2e5zk",
+      "capacityShannons": "0",
+      "liveCells": 0
+    },
+    {
+      "member": "Z3",
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2ut7t3chlptllnd8hjct33qdvg2gz6ync88laar",
+      "capacityShannons": "0",
+      "liveCells": 0
+    }
+  ],
+  "message": "0x32bab9cfc0f71ef32f8b23dd29d679489d5e882c63d47c46dfebe0f7aa0311f2",
+  "signatures": [
+    {
+      "member": "Z1",
+      "blake160": "0x508925c80afcbc02f7f3d28d4b244a62fd6baa17",
+      "signature": "0xc041886166fc59d8bb51c426f08759ffc738fdac1a70ba30e3e12b8f4e6accc10cadf02ced68b0d44ef1d6543a0d19625e1fc8c51d3c3ff14055e88ad1deda8400",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli util sign-message --privkey-path <scratch>/keys/Z1.key --message 0x32bab9cfc0f71ef32f8b23dd29d679489d5e882c63d47c46dfebe0f7aa0311f2 --recoverable --output-format json --local-only",
+      "stdout": {
+        "path": "",
+        "recoverable": true,
+        "signature": "0xc041886166fc59d8bb51c426f08759ffc738fdac1a70ba30e3e12b8f4e6accc10cadf02ced68b0d44ef1d6543a0d19625e1fc8c51d3c3ff14055e88ad1deda8400"
+      },
+      "utc": "2026-12-08T20:16:24.259Z",
+      "recoversTo": "0x508925c80afcbc02f7f3d28d4b244a62fd6baa17",
+      "recoversToMember": true,
+      "lowS": true,
+      "v": 0
+    },
+    {
+      "member": "Z2",
+      "blake160": "0x7922f6f884d8cfc3e9ed9fca5e42910b51fb0bb6",
+      "signature": "0xa0bdf3c250cf0272c3c701759f05ff3d9751c9bcfee3615506aaf19ed1eaa3de51a10f1880074fee7c1d8299e51438ce0a95ff58e1bf8201cb22c4a6cf48e53e00",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli util sign-message --privkey-path <scratch>/keys/Z2.key --message 0x32bab9cfc0f71ef32f8b23dd29d679489d5e882c63d47c46dfebe0f7aa0311f2 --recoverable --output-format json --local-only",
+      "stdout": {
+        "path": "",
+        "recoverable": true,
+        "signature": "0xa0bdf3c250cf0272c3c701759f05ff3d9751c9bcfee3615506aaf19ed1eaa3de51a10f1880074fee7c1d8299e51438ce0a95ff58e1bf8201cb22c4a6cf48e53e00"
+      },
+      "utc": "2026-12-08T20:16:24.324Z",
+      "recoversTo": "0x7922f6f884d8cfc3e9ed9fca5e42910b51fb0bb6",
+      "recoversToMember": true,
+      "lowS": true,
+      "v": 0
+    }
+  ],
+  "cccSignaturesCount": 2,
+  "send": {
+    "txHash": "0x8a30f0e013e920c6325d12e9c060a7376fae08b314134d22fd3843ddf1d238e4",
+    "sizeBytes": 589,
+    "sizeForFeeBytes": 593,
+    "feeShannons": "593",
+    "feeCkb": "0.00000593",
+    "feeRateShannonsPerKB": 1000,
+    "witnessBytes": 214,
+    "lockBytes": 194,
+    "testTxPoolAccept": {
+      "ok": true,
+      "result": {
+        "cycles": "0x2e2c0a",
+        "fee": "0x251"
+      }
+    },
+    "send": {
+      "ok": true,
+      "hash": "0x8a30f0e013e920c6325d12e9c060a7376fae08b314134d22fd3843ddf1d238e4",
+      "error": null,
+      "sentUtc": "2026-12-08T20:16:24.861Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x8a30f0e013e920c6325d12e9c060a7376fae08b314134d22fd3843ddf1d238e4",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23323191,
+      "blockHash": "0x0af391a05842dd0c14c84d26038721d4a14acdd9926f79fdfceb334ba25114ae",
+      "blockTimestampUtc": "2026-12-08T20:16:32.975Z",
+      "msSinceSendAtDetection": 14131,
+      "msSendToBlockTimestamp": 8114,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-08T20:16:25.681Z",
+          "msSinceSend": 820,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-08T20:16:38.584Z",
+          "msSinceSend": 13723,
+          "reason": null
+        }
+      ]
+    },
+    "commitUtc": "2026-12-08T20:16:32.975Z"
+  },
+  "membersAfter": [
+    {
+      "member": "Z1",
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2s3yjuszhuhsp00u7j349jgjnzl44659cpywmwn",
+      "capacityShannons": "0",
+      "liveCells": 0
+    },
+    {
+      "member": "Z2",
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqteytm03pxcelp7nmvlef0y9ygt28ashdse2e5zk",
+      "capacityShannons": "0",
+      "liveCells": 0
+    },
+    {
+      "member": "Z3",
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2ut7t3chlptllnd8hjct33qdvg2gz6ync88laar",
+      "capacityShannons": "0",
+      "liveCells": 0
+    }
+  ],
+  "finalTx": {
+    "version": "0x0",
+    "cell_deps": [
+      {
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0xf2013f123b2cb745e3fdf5c935a3925647496f88090503eef58332a9245b4172"
+        },
+        "dep_type": "dep_group"
+      }
+    ],
+    "header_deps": [],
+    "inputs": [
+      {
+        "previous_output": {
+          "index": "0x0",
+          "tx_hash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+        },
+        "since": "0x0"
+      }
+    ],
+    "outputs": [
+      {
+        "capacity": "0x2540be400",
+        "lock": {
+          "code_hash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "hash_type": "type",
+          "args": "0x8da6d6135e9765985459322a3781b5115260e18f"
+        }
+      },
+      {
+        "capacity": "0x4a817c5af",
+        "lock": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xacd6b3854e739299137be6d812d3460183f36850"
+        }
+      }
+    ],
+    "outputs_data": [
+      "0x",
+      "0x"
+    ],
+    "witnesses": [
+      "0xd600000010000000d6000000d6000000c200000000000203508925c80afcbc02f7f3d28d4b244a62fd6baa177922f6f884d8cfc3e9ed9fca5e42910b51fb0bb65c5f971c5fe15fff369ef2c2e31035885205a24fc041886166fc59d8bb51c426f08759ffc738fdac1a70ba30e3e12b8f4e6accc10cadf02ced68b0d44ef1d6543a0d19625e1fc8c51d3c3ff14055e88ad1deda8400a0bdf3c250cf0272c3c701759f05ff3d9751c9bcfee3615506aaf19ed1eaa3de51a10f1880074fee7c1d8299e51438ce0a95ff58e1bf8201cb22c4a6cf48e53e00"
+    ]
+  },
+  "pass": true
+}

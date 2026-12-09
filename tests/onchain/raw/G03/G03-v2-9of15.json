@@ -1,0 +1,63 @@
+{
+  "label": "G03-v2-9of15",
+  "deployment": "v2",
+  "n": 15,
+  "m": 9,
+  "txHash": "0x3511b07df24cd41c300d7dafab85a1dde1afbeeef55ef4dc0905195afb240d99",
+  "message": "0xe368f6c31377588e8c22c0431f14c598e0cf21098c1247d749833fd4c7fafc5f",
+  "attempts": [
+    {
+      "signers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        10
+      ],
+      "expect": "commit",
+      "allRecoverToMembers": true,
+      "cccSignaturesCount": 9,
+      "send": {
+        "ok": true,
+        "hash": "0x3511b07df24cd41c300d7dafab85a1dde1afbeeef55ef4dc0905195afb240d99",
+        "error": null,
+        "sentUtc": "2026-12-08T20:15:47.790Z"
+      },
+      "result": {
+        "explorer": "https://testnet.explorer.nervos.org/transaction/0x3511b07df24cd41c300d7dafab85a1dde1afbeeef55ef4dc0905195afb240d99",
+        "commit": {
+          "status": "committed",
+          "blockNumber": 23323187,
+          "blockHash": "0xfbb4dd36450c996872e1560e4472c95f00c82d9076a14d3bfc29fea8af3f88e7",
+          "blockTimestampUtc": "2026-12-08T20:15:59.237Z",
+          "msSinceSendAtDetection": 17716,
+          "msSendToBlockTimestamp": 11447,
+          "changes": [
+            {
+              "status": "pending",
+              "utc": "2026-12-08T20:15:49.224Z",
+              "msSinceSend": 1434,
+              "reason": null
+            },
+            {
+              "status": "committed",
+              "utc": "2026-12-08T20:16:05.096Z",
+              "msSinceSend": 17306,
+              "reason": null
+            }
+          ]
+        },
+        "sizeBytes": 1284,
+        "witnessBytes": 909,
+        "lockBytes": 889,
+        "feeShannons": "1288",
+        "cycles": "0xc6750b"
+      },
+      "pass": true
+    }
+  ]
+}

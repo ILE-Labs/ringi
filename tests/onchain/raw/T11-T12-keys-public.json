@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-08T09:10:36.778Z",
+  "note": "Public data only. N's mnemonic and U's key stay in the scratch keys folder for the person who runs T11 and T12.",
+  "keys": {
+    "N": {
+      "pubkey": "0x039c94d49aca8c895b2c03684370dbab6b6032f9a6c7e1fc9f583ecc871cca16d6",
+      "blake160": "0x44704270e7fee1d93cdfd95d9a04006682160444",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2ywpp8pel7u8vneh7etkdqgqrxsgtqg3q92t88h",
+      "derivationPath": "m/44'/309'/0'/0/0"
+    },
+    "U": {
+      "pubkey": "0x022297bb6e839f33958cc8025fb594d0134b6c197c3db27e774d792f7097c5a49b",
+      "blake160": "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e",
+      "testnetAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqty3tutgugnwn734erg4kdcucf5nn6868s3lx34u"
+    }
+  }
+}

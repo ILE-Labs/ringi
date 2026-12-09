@@ -1,0 +1,26 @@
+{
+  "multisig_configs": {
+    "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f_36c971b8": {
+      "sighash_addresses": [
+        "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2ywpp8pel7u8vneh7etkdqgqrxsgtqg3q92t88h",
+        "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvrd2g6ul7fj68wp3nqhxq0475x9zg845qe0x6jg",
+        "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqg97h8z0pmys8lpn8mww2qj4mve0aakvwgz2573m"
+      ],
+      "require_first_n": 0,
+      "threshold": 2,
+      "alias": "Ringi T11 v2",
+      "lockCodeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29"
+    },
+    "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f_5c5069eb": {
+      "sighash_addresses": [
+        "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2ywpp8pel7u8vneh7etkdqgqrxsgtqg3q92t88h",
+        "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvrd2g6ul7fj68wp3nqhxq0475x9zg845qe0x6jg",
+        "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqg97h8z0pmys8lpn8mww2qj4mve0aakvwgz2573m"
+      ],
+      "require_first_n": 0,
+      "threshold": 2,
+      "alias": "Ringi T11 genesis",
+      "lockCodeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8"
+    }
+  }
+}

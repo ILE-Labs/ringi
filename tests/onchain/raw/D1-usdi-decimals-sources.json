@@ -1,0 +1,59 @@
+{
+  "utc": "2026-12-08T08:48:27.904Z",
+  "sources": {
+    "explorer": {
+      "command": "curl -sS -A research-check/1.0 -H \"Accept: application/vnd.api+json\" -H \"Content-Type: application/vnd.api+json\" https://mainnet-api.explorer.nervos.org/api/v1/udts/0x7f3fba3fb8d6e000176f7e1ae22e8cd02841dec6a8341dc69aeef46387a20664",
+      "response_without_icon": {
+        "data": {
+          "id": "398550",
+          "type": "udt",
+          "attributes": {
+            "symbol": "USDI",
+            "full_name": "USDI",
+            "published": true,
+            "description": "",
+            "type_hash": "0x7f3fba3fb8d6e000176f7e1ae22e8cd02841dec6a8341dc69aeef46387a20664",
+            "type_script": {
+              "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+              "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+              "hash_type": "type"
+            },
+            "issuer_address": "ckb1qrgqep8saj8agswr30pls73hra28ry8jlnlc3ejzh3dl2ju7xxpjxqgqq8we8qft3s9u47pfv5c2uq4xexurymlgfc6hvrcf",
+            "udt_type": "xudt_compatible",
+            "operator_website": "https://www.interpaystellar.com/",
+            "email": "ch****@************om",
+            "total_amount": "207911000610",
+            "addresses_count": "7291",
+            "decimal": "6",
+            "h24_ckb_transactions_count": "0",
+            "created_at": "1734678212908",
+            "holders_count": "665",
+            "xudt_tags": [
+              "rgb++",
+              "layer-2-asset",
+              "supply-unlimited"
+            ]
+          }
+        }
+      }
+    },
+    "xudtlogos": {
+      "url": "https://github.com/CKBFansDAO/xudtlogos/blob/f2557839ecde0409ba674516a62ae6752bc0daa9/public/tokens/token_list.json#L544-L560",
+      "citedBy": "https://github.com/nervosnetwork/fiber/blob/2a9b02b319a9e88deacd4ea077beafb30c30d93a/config/mainnet/config.yml#L131-L137",
+      "excerpt": "        {\n            \"logo\": \"https://xudtlogos.cc/logos/usdi-logo.png\",\n            \"decimals\": 6,\n            \"name\": \"USDI Token\",\n            \"symbol\": \"USDI\",\n            \"typeHash\": \"0x7f3fba3fb8d6e000176f7e1ae22e8cd02841dec6a8341dc69aeef46387a20664\",\n            \"typeScript\": {\n                \"args\": \"0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f\",\n                \"codeHash\": \"0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc\",\n                \"hashType\": \"type\"\n            },\n            \"typeCellDep\": {\n                \"outPoint\": {\n                    \"txHash\": \"0xf6a5eef65101899db9709c8de1cc28f23c1bee90d857ebe176f6647ef109e20d\",\n                    \"index\": 0\n                },\n                \"depType\": \"code\""
+    },
+    "fiberDocConflict": {
+      "url": "https://github.com/nervosnetwork/fiber/blob/2a9b02b319a9e88deacd4ea077beafb30c30d93a/docs/network-nodes.md#L17",
+      "text": "`10000000` (≥ 0.1 USDI auto-accepted)",
+      "note": "0.1 USDI for 10,000,000 base units implies 8 decimals; the two registries say 6, which makes it 10 USDI"
+    },
+    "issuerSite": {
+      "url": "https://www.interpaystellar.com/",
+      "result": "HTTP 522 at 2026-12-08T08:47:36Z (origin unreachable)"
+    },
+    "utxoGlobalSite": {
+      "url": "https://github.com/UTXO-Global/utxo-global-multi-sig-website/blob/7f248e6d668c8bd17ba66e9bb6f6f72092088f5b/hooks/useToken.ts#L19-L36",
+      "note": "reads decimal from an explorer-style /v1/xudts/<type hash> API"
+    }
+  }
+}

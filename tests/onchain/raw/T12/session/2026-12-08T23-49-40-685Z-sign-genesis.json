@@ -1,0 +1,12 @@
+{
+  "savedUtc": "2026-12-08T23:49:40.685Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "kind": "sign",
+  "deployment": "genesis",
+  "utcStart": "2026-12-08T23:49:23.985Z",
+  "proposalTxHash": "0xe1d236b302ce4188ec5702ea8f2939938eb6248cbdfb9e4deaf3d341fa3278d1",
+  "expectedMessage": "0x44e87aec8663cbce9ffe38991f4f797b4f74439aaa14ebedc79d1c3776f1229e",
+  "messageHere": "0x44e87aec8663cbce9ffe38991f4f797b4f74439aaa14ebedc79d1c3776f1229e",
+  "messageMatchesFile": true,
+  "error": "Cannot read properties of undefined (reading 'message')"
+}

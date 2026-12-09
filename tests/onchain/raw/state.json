@@ -1,0 +1,1981 @@
+{
+  "groups": {
+    "G3": {
+      "names": [
+        "A",
+        "B",
+        "C"
+      ],
+      "members": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G10old": {
+      "names": [
+        "A",
+        "B",
+        "L"
+      ],
+      "members": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xb9d3490959e0d2f5b4b8e0b21dcbd95ccb461057"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G10new": {
+      "names": [
+        "A",
+        "B",
+        "D"
+      ],
+      "members": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xe8c955184b3260b9b0c5e50e9333fa76365f79a4"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G11": {
+      "names": [
+        "G3K0",
+        "G3K1",
+        "G3K2",
+        "G3K3",
+        "G3K4",
+        "G3K5",
+        "G3K6",
+        "G3K7",
+        "G3K8",
+        "G3K9",
+        "G3K10"
+      ],
+      "members": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G12": {
+      "names": [
+        "U",
+        "A",
+        "B"
+      ],
+      "members": [
+        "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "GZ": {
+      "names": [
+        "Z1",
+        "Z2",
+        "Z3"
+      ],
+      "members": [
+        "0x508925c80afcbc02f7f3d28d4b244a62fd6baa17",
+        "0x7922f6f884d8cfc3e9ed9fca5e42910b51fb0bb6",
+        "0x5c5f971c5fe15fff369ef2c2e31035885205a24f"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G15": {
+      "names": [
+        "G3K0",
+        "G3K1",
+        "G3K2",
+        "G3K3",
+        "G3K4",
+        "G3K5",
+        "G3K6",
+        "G3K7",
+        "G3K8",
+        "G3K9",
+        "G3K10",
+        "G3K11",
+        "G3K12",
+        "G3K13",
+        "G3K14"
+      ],
+      "members": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91",
+        "0xd5e3e710a63772340334ac10f55d99ca5a6bbd3d",
+        "0xbf5e8fd3bdf5778c21a8baa39011d6bd60d5d2b4",
+        "0x3e3ac43816d7d607f7d309cf1791d8770fca37bf",
+        "0x58d0687dd7e9b2fe135308558e72cc1fb442a938"
+      ],
+      "threshold": 9,
+      "requireFirstN": 0
+    },
+    "G13": {
+      "names": [
+        "K13",
+        "A",
+        "B"
+      ],
+      "members": [
+        "0xd84fcf3ab5c44ed86d354cef7b85ac7973e614b0",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    }
+  },
+  "cells": {
+    "T3-genesis-20": {
+      "label": "T3-genesis-20",
+      "deployment": "genesis",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sqd7h06lqjjpza38644prfauluydsswe9ksy9p8gm",
+      "outPoint": {
+        "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+        "index": 0
+      },
+      "capacity": "50000000000",
+      "fundedBy": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+    },
+    "T3-genesis-28": {
+      "label": "T3-genesis-28",
+      "deployment": "genesis",
+      "group": "G3",
+      "since": "0x20000100000037fc",
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020"
+      },
+      "argsBytes": 28,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sqd7h06lqjjpza38644prfauluydsswe9khuxuqqqqqpqqsqf4f0xp",
+      "outPoint": {
+        "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+        "index": 1
+      },
+      "capacity": "50000000000",
+      "fundedBy": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+    },
+    "T3-d2024-20": {
+      "label": "T3-d2024-20",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+        "index": 2
+      },
+      "capacity": "50000000000",
+      "fundedBy": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+    },
+    "T3-d2024-28": {
+      "label": "T3-d2024-28",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": "0x20000100000037fc",
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020"
+      },
+      "argsBytes": 28,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9khuxuqqqqqpqqsqs0p6sq",
+      "outPoint": {
+        "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+        "index": 3
+      },
+      "capacity": "50000000000",
+      "fundedBy": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+    },
+    "T3-v2-20": {
+      "label": "T3-v2-20",
+      "deployment": "v2",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq47h06lqjjpza38644prfauluydsswe9ksgfkqfc",
+      "outPoint": {
+        "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+        "index": 4
+      },
+      "capacity": "50000000000",
+      "fundedBy": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+    },
+    "T3-v2-28": {
+      "label": "T3-v2-28",
+      "deployment": "v2",
+      "group": "G3",
+      "since": "0x20000100000037fc",
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020"
+      },
+      "argsBytes": 28,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq47h06lqjjpza38644prfauluydsswe9khuxuqqqqqpqqsqm9mhgu",
+      "outPoint": {
+        "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+        "index": 5
+      },
+      "capacity": "50000000000",
+      "fundedBy": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+    },
+    "T9-d2024-20": {
+      "label": "T9-d2024-20",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+        "index": 6
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+    },
+    "T3-d2024-20-change": {
+      "label": "T3-d2024-20-change",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf",
+        "index": 1
+      },
+      "capacity": "39999999407",
+      "fundedBy": "0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf"
+    },
+    "T3-d2024-28-change": {
+      "label": "T3-d2024-28-change",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": "0x20000100000037fc",
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020"
+      },
+      "argsBytes": 28,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9khuxuqqqqqpqqsqs0p6sq",
+      "outPoint": {
+        "txHash": "0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536",
+        "index": 1
+      },
+      "capacity": "39999999399",
+      "fundedBy": "0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536"
+    },
+    "T3-genesis-20-change": {
+      "label": "T3-genesis-20-change",
+      "deployment": "genesis",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sqd7h06lqjjpza38644prfauluydsswe9ksy9p8gm",
+      "outPoint": {
+        "txHash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7",
+        "index": 1
+      },
+      "capacity": "39999999407",
+      "fundedBy": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7"
+    },
+    "T3-genesis-28-change": {
+      "label": "T3-genesis-28-change",
+      "deployment": "genesis",
+      "group": "G3",
+      "since": "0x20000100000037fc",
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020"
+      },
+      "argsBytes": 28,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sqd7h06lqjjpza38644prfauluydsswe9khuxuqqqqqpqqsqf4f0xp",
+      "outPoint": {
+        "txHash": "0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76",
+        "index": 1
+      },
+      "capacity": "39999999399",
+      "fundedBy": "0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76"
+    },
+    "T3-v2-20-change": {
+      "label": "T3-v2-20-change",
+      "deployment": "v2",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq47h06lqjjpza38644prfauluydsswe9ksgfkqfc",
+      "outPoint": {
+        "txHash": "0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1",
+        "index": 1
+      },
+      "capacity": "39999999407",
+      "fundedBy": "0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1"
+    },
+    "T3-v2-28-change": {
+      "label": "T3-v2-28-change",
+      "deployment": "v2",
+      "group": "G3",
+      "since": "0x20000100000037fc",
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020"
+      },
+      "argsBytes": 28,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq47h06lqjjpza38644prfauluydsswe9khuxuqqqqqpqqsqm9mhgu",
+      "outPoint": {
+        "txHash": "0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b",
+        "index": 1
+      },
+      "capacity": "39999999399",
+      "fundedBy": "0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b"
+    },
+    "T6-d2024-20-a": {
+      "label": "T6-d2024-20-a",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 0
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T6-d2024-20-b": {
+      "label": "T6-d2024-20-b",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 1
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T7-d2024-20-r1": {
+      "label": "T7-d2024-20-r1",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 2
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T7-d2024-20-r2": {
+      "label": "T7-d2024-20-r2",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 3
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T7-d2024-20-r3": {
+      "label": "T7-d2024-20-r3",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 4
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T8-v2-20": {
+      "label": "T8-v2-20",
+      "deployment": "v2",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq47h06lqjjpza38644prfauluydsswe9ksgfkqfc",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 5
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T10-d2024-20-1": {
+      "label": "T10-d2024-20-1",
+      "deployment": "d2024",
+      "group": "G10old",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0x193ab2c9892dd768031d3257b4dc8cc2d9b03955"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqge82evnzfd6a5qx8fj276derxzmxcrj4gpaeldf",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 6
+      },
+      "capacity": "15000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T10-d2024-20-2": {
+      "label": "T10-d2024-20-2",
+      "deployment": "d2024",
+      "group": "G10old",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0x193ab2c9892dd768031d3257b4dc8cc2d9b03955"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqge82evnzfd6a5qx8fj276derxzmxcrj4gpaeldf",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 7
+      },
+      "capacity": "15000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T10-d2024-20-3": {
+      "label": "T10-d2024-20-3",
+      "deployment": "d2024",
+      "group": "G10old",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0x193ab2c9892dd768031d3257b4dc8cc2d9b03955"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqge82evnzfd6a5qx8fj276derxzmxcrj4gpaeldf",
+      "outPoint": {
+        "txHash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+        "index": 8
+      },
+      "capacity": "15000000000",
+      "fundedBy": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+    },
+    "T4-d2024-20-change": {
+      "label": "T4-d2024-20-change",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x5401c4a035f4f867e97db6612ef43a85e31a28f8195bf65dbfa0b162743086f9",
+        "index": 1
+      },
+      "capacity": "39999999407",
+      "fundedBy": "0x5401c4a035f4f867e97db6612ef43a85e31a28f8195bf65dbfa0b162743086f9"
+    },
+    "T4-genesis-20-change": {
+      "label": "T4-genesis-20-change",
+      "deployment": "genesis",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sqd7h06lqjjpza38644prfauluydsswe9ksy9p8gm",
+      "outPoint": {
+        "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+        "index": 1
+      },
+      "capacity": "39999999407",
+      "fundedBy": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11"
+    },
+    "T4-v2-20-change": {
+      "label": "T4-v2-20-change",
+      "deployment": "v2",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq47h06lqjjpza38644prfauluydsswe9ksgfkqfc",
+      "outPoint": {
+        "txHash": "0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163",
+        "index": 1
+      },
+      "capacity": "39999999407",
+      "fundedBy": "0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163"
+    },
+    "T6-cancel-change": {
+      "label": "T6-cancel-change",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e",
+        "index": 0
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e"
+    },
+    "T7-r1-after": {
+      "label": "T7-r1-after",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0",
+        "index": 0
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0"
+    },
+    "T7-r2-after": {
+      "label": "T7-r2-after",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0",
+        "index": 1
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0"
+    },
+    "T7-r3-after": {
+      "label": "T7-r3-after",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+        "index": 0
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e"
+    },
+    "T11-v2-presigned": {
+      "label": "T11-v2-presigned",
+      "deployment": "v2",
+      "group": "G11",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjqsjsucxrzyjc7cngl5ya8pljr0yl84j5lc000wg8",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 0
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T11-v2-unsigned": {
+      "label": "T11-v2-unsigned",
+      "deployment": "v2",
+      "group": "G11",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjqsjsucxrzyjc7cngl5ya8pljr0yl84j5lc000wg8",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 1
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T11-genesis-presigned": {
+      "label": "T11-genesis-presigned",
+      "deployment": "genesis",
+      "group": "G11",
+      "since": null,
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sqgjsucxrzyjc7cngl5ya8pljr0yl84j5lcrrcffy",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 2
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T12-d2024": {
+      "label": "T12-d2024",
+      "deployment": "d2024",
+      "group": "G12",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0x7ec090d9843fac7efc312e4c6377a269ef901e08"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqt7czgdnppl43l0cvfwf33h0gnfa7gpuzqs5l7l2",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 3
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T12-genesis": {
+      "label": "T12-genesis",
+      "deployment": "genesis",
+      "group": "G12",
+      "since": null,
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0x7ec090d9843fac7efc312e4c6377a269ef901e08"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sqt7czgdnppl43l0cvfwf33h0gnfa7gpuzq9wak5m",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 4
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T12-v2": {
+      "label": "T12-v2",
+      "deployment": "v2",
+      "group": "G12",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0x7ec090d9843fac7efc312e4c6377a269ef901e08"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjqn7czgdnppl43l0cvfwf33h0gnfa7gpuzqfz234c",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 5
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T7-d2024-20-r4": {
+      "label": "T7-d2024-20-r4",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 6
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T7-d2024-20-r5": {
+      "label": "T7-d2024-20-r5",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+        "index": 7
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    },
+    "T7-r4-after": {
+      "label": "T7-r4-after",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0xf72d6af4aa0ac8f0452e08bc7feacf15459d3e90a5b4d2561c4cc29a03413e40",
+        "index": 0
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0xf72d6af4aa0ac8f0452e08bc7feacf15459d3e90a5b4d2561c4cc29a03413e40"
+    },
+    "T7-r5-after": {
+      "label": "T7-r5-after",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0xda7de9697b9ea788c6a82f9eed0a28c583858d4d4c91f1c69dcb538bef765ade",
+        "index": 1
+      },
+      "capacity": "20000000000",
+      "fundedBy": "0xda7de9697b9ea788c6a82f9eed0a28c583858d4d4c91f1c69dcb538bef765ade"
+    },
+    "G04-d2024": {
+      "label": "G04-d2024",
+      "deployment": "d2024",
+      "group": "GZ",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xacd6b3854e739299137be6d812d3460183f36850"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqdv66ec2nnnj2v3x7lxmqfdx3sps0eks5qzhz2au",
+      "outPoint": {
+        "txHash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+        "index": 0
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+    },
+    "G03-genesis-2of11": {
+      "label": "G03-genesis-2of11",
+      "deployment": "genesis",
+      "group": "G11",
+      "since": null,
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0x47dcff61521d3842e39b5bdc9c29609545d0ec52"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sq28mnlkz5sa8ppw8x6mmjwzjcy4ghgwc5sfp4tke",
+      "outPoint": {
+        "txHash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+        "index": 1
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+    },
+    "G03-genesis-9of15": {
+      "label": "G03-genesis-9of15",
+      "deployment": "genesis",
+      "group": "G15",
+      "since": null,
+      "lock": {
+        "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hashType": "type",
+        "args": "0xfd5c1c023b7fbd9cfbe42ad68610c6a61da02eb1"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpw9q60tppt7l3j7r09qcp7lxnp3vcanvgha8pmvsa3jplykxn32sq0atswqywmlhkw0hep266rpp34xrkszavgulqetk",
+      "outPoint": {
+        "txHash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+        "index": 2
+      },
+      "capacity": "40000000000",
+      "fundedBy": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+    },
+    "G03-d2024-2of11": {
+      "label": "G03-d2024-2of11",
+      "deployment": "d2024",
+      "group": "G11",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0x47dcff61521d3842e39b5bdc9c29609545d0ec52"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjq28mnlkz5sa8ppw8x6mmjwzjcy4ghgwc5sumhrag",
+      "outPoint": {
+        "txHash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+        "index": 3
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+    },
+    "G03-v2-9of15": {
+      "label": "G03-v2-9of15",
+      "deployment": "v2",
+      "group": "G15",
+      "since": null,
+      "lock": {
+        "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+        "hashType": "data1",
+        "args": "0xfd5c1c023b7fbd9cfbe42ad68610c6a61da02eb1"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjqhatswqywmlhkw0hep266rpp34xrkszavgsnh724",
+      "outPoint": {
+        "txHash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+        "index": 4
+      },
+      "capacity": "40000000000",
+      "fundedBy": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+    },
+    "G13-d2024": {
+      "label": "G13-d2024",
+      "deployment": "d2024",
+      "group": "G13",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xc38209b81c739bc29ed652b3cbb862703b82e02b"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqwrsgyms8rnn0pfa4jjk09mscns8wpwq2celmmar",
+      "outPoint": {
+        "txHash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+        "index": 5
+      },
+      "capacity": "30000000000",
+      "fundedBy": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+    },
+    "G06-d2024-ckb": {
+      "label": "G06-d2024-ckb",
+      "deployment": "d2024",
+      "group": "G3",
+      "since": null,
+      "lock": {
+        "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+        "hashType": "type",
+        "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+      },
+      "argsBytes": 20,
+      "address": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2",
+      "outPoint": {
+        "txHash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+        "index": 6
+      },
+      "capacity": "100000000000",
+      "fundedBy": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527"
+    },
+    "G06-token": {
+      "label": "G06-token",
+      "deployment": "d2024",
+      "group": "G3",
+      "outPoint": {
+        "txHash": "0xb0f71a050b6256972c16434783f6ac23e6a85f2634a6fc684917482337476a8d",
+        "index": 0
+      },
+      "capacity": "20000000000"
+    }
+  },
+  "txs": {
+    "fund-t3t9": {
+      "hash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23317947,
+        "blockHash": "0x9005320727557cd643f2faac89432cb590146f5c9c370a39e41eb532c45d9bb6",
+        "blockTimestampUtc": "2026-12-08T08:38:14.365Z",
+        "msSinceSendAtDetection": 24024,
+        "msSendToBlockTimestamp": 15272,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:37:59.766Z",
+            "msSinceSend": 674,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:38:22.643Z",
+            "msSinceSend": 23550,
+            "reason": null
+          }
+        ]
+      }
+    },
+    "fund-more": {
+      "hash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23318037,
+        "blockHash": "0xe2a61c8c2a6305ed2721f2fb02a381570f42d70e172e247135878bafb9a5d664",
+        "blockTimestampUtc": "2026-12-08T08:50:01.763Z",
+        "msSinceSendAtDetection": 46321,
+        "msSendToBlockTimestamp": 39260,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:49:23.175Z",
+            "msSinceSend": 672,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:50:08.428Z",
+            "msSinceSend": 45925,
+            "reason": null
+          }
+        ]
+      }
+    },
+    "fund-humans": {
+      "hash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23318189,
+        "blockHash": "0x2a227b785aa1806f69c5945945534281af2065953b8d9da6c1ff772575081094",
+        "blockTimestampUtc": "2026-12-08T09:11:25.144Z",
+        "msSinceSendAtDetection": 36334,
+        "msSendToBlockTimestamp": 34133,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T09:10:51.995Z",
+            "msSinceSend": 984,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T09:11:27.008Z",
+            "msSinceSend": 35997,
+            "reason": null
+          }
+        ]
+      }
+    },
+    "fund-gaps": {
+      "hash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23323169,
+        "blockHash": "0x2c22b8e150d733e6c150a58be6c6558ac47d85da4887808f898a05b658ee993a",
+        "blockTimestampUtc": "2026-12-08T20:13:59.374Z",
+        "msSinceSendAtDetection": 25229,
+        "msSendToBlockTimestamp": 15936,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T20:13:44.264Z",
+            "msSinceSend": 826,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T20:14:05.497Z",
+            "msSinceSend": 22059,
+            "reason": null
+          }
+        ]
+      }
+    }
+  },
+  "sinceEpochT3": "0x20000100000037fc",
+  "results": {
+    "T3-d2024-20": {
+      "pass": true,
+      "send": {
+        "ok": true,
+        "hash": "0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf",
+        "error": null,
+        "sentUtc": "2026-12-08T08:39:09.141Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23317957,
+        "blockHash": "0x9ba931e3bab7a748ae49c9bf0c9e3bbf3b662c702f31fdfa51a7b065c8fa4945",
+        "blockTimestampUtc": "2026-12-08T08:39:54.705Z",
+        "msSinceSendAtDetection": 48437,
+        "msSendToBlockTimestamp": 45564,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:39:09.831Z",
+            "msSinceSend": 690,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:39:57.256Z",
+            "msSinceSend": 48115,
+            "reason": null
+          }
+        ]
+      },
+      "sizeBytes": 589,
+      "witnessBytes": 214,
+      "lockBytes": 194,
+      "feeShannons": "593",
+      "message": "0xdf8f132c73514e0594d77520a1bbc71a94d0f17c2fbe1c172b76f30457c329c3"
+    },
+    "T3-d2024-28": {
+      "pass": true,
+      "send": {
+        "ok": true,
+        "hash": "0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536",
+        "error": null,
+        "sentUtc": "2026-12-08T08:40:03.649Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23317960,
+        "blockHash": "0x835b7f9e7e5823bad023c55972086cb4c4649a6a0cc86028ad3a4fc8ca99f71c",
+        "blockTimestampUtc": "2026-12-08T08:40:12.765Z",
+        "msSinceSendAtDetection": 14805,
+        "msSendToBlockTimestamp": 9116,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:40:04.336Z",
+            "msSinceSend": 687,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:40:18.062Z",
+            "msSinceSend": 14413,
+            "reason": null
+          }
+        ]
+      },
+      "sizeBytes": 597,
+      "witnessBytes": 214,
+      "lockBytes": 194,
+      "feeShannons": "601",
+      "message": "0xebbfbce9aab779c9aac6c21266c27654722076596e96b26edb6013ac154464bd"
+    },
+    "T3-genesis-20": {
+      "pass": true,
+      "send": {
+        "ok": true,
+        "hash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7",
+        "error": null,
+        "sentUtc": "2026-12-08T08:40:19.619Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23317963,
+        "blockHash": "0x19c1a9525ab6215c406876372d31383306e9ff439df303d49c061f88e5bc7043",
+        "blockTimestampUtc": "2026-12-08T08:40:40.765Z",
+        "msSinceSendAtDetection": 25255,
+        "msSendToBlockTimestamp": 21146,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:40:20.267Z",
+            "msSinceSend": 648,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:40:44.509Z",
+            "msSinceSend": 24890,
+            "reason": null
+          }
+        ]
+      },
+      "sizeBytes": 589,
+      "witnessBytes": 214,
+      "lockBytes": 194,
+      "feeShannons": "593",
+      "message": "0x0975c2504b8cbb74f58516446c35cb6dabbd6f9dd5023d70fb7c2c858f67d394"
+    },
+    "T3-genesis-28": {
+      "pass": true,
+      "send": {
+        "ok": true,
+        "hash": "0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76",
+        "error": null,
+        "sentUtc": "2026-12-08T08:40:46.054Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23317966,
+        "blockHash": "0xaf5b7ef50ea24ee71556d360f5d670def38e2939d81342fe7208b1a2760cf1ad",
+        "blockTimestampUtc": "2026-12-08T08:41:04.964Z",
+        "msSinceSendAtDetection": 25848,
+        "msSendToBlockTimestamp": 18910,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:40:47.703Z",
+            "msSinceSend": 1649,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:41:11.584Z",
+            "msSinceSend": 25530,
+            "reason": null
+          }
+        ]
+      },
+      "sizeBytes": 597,
+      "witnessBytes": 214,
+      "lockBytes": 194,
+      "feeShannons": "601",
+      "message": "0x0bdd519538e735c6fced1c1f5dfe0137a307c082b48539ce2e8a707207dbd5e1"
+    },
+    "T3-v2-20": {
+      "pass": true,
+      "send": {
+        "ok": true,
+        "hash": "0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1",
+        "error": null,
+        "sentUtc": "2026-12-08T08:41:13.192Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23317969,
+        "blockHash": "0xe54ad686cd2f069a01bb54e22b05bdd691accf5b229e4294287d2f420b924d48",
+        "blockTimestampUtc": "2026-12-08T08:41:32.164Z",
+        "msSinceSendAtDetection": 30195,
+        "msSendToBlockTimestamp": 18972,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:41:13.830Z",
+            "msSinceSend": 638,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:41:42.656Z",
+            "msSinceSend": 29464,
+            "reason": null
+          }
+        ]
+      },
+      "sizeBytes": 589,
+      "witnessBytes": 214,
+      "lockBytes": 194,
+      "feeShannons": "593",
+      "message": "0xf182367774c17255fe9a67b099321685eadc2dddf37c7e0327fe572266f52322"
+    },
+    "T3-v2-28": {
+      "pass": true,
+      "send": {
+        "ok": true,
+        "hash": "0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b",
+        "error": null,
+        "sentUtc": "2026-12-08T08:41:47.647Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23317976,
+        "blockHash": "0x41cf2281c8a3aa4b584416b95e972bae09a79c88caf43b89f84eb7dc00eb7ca5",
+        "blockTimestampUtc": "2026-12-08T08:42:04.766Z",
+        "msSinceSendAtDetection": 62066,
+        "msSendToBlockTimestamp": 17119,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:41:49.151Z",
+            "msSinceSend": 1504,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:42:49.308Z",
+            "msSinceSend": 61661,
+            "reason": null
+          }
+        ]
+      },
+      "sizeBytes": 597,
+      "witnessBytes": 214,
+      "lockBytes": 194,
+      "feeShannons": "601",
+      "message": "0x70f62fe74fc454f2ce6164bef1becf5d39a1c6c4ec52644c974a24571df6e56d"
+    }
+  },
+  "t9": {
+    "signedUtc": "2026-12-08T08:43:08.436Z",
+    "holdEndsUtc": "2026-12-11T08:43:08.436Z",
+    "txHash": "0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11",
+    "sha256": "910d6bd351c60fdddfc575f1db4d8abd6e4c0b5d91f0343320ebdf97cbf751cd"
+  },
+  "t4": {
+    "d2024": {
+      "pass": {
+        "a": true,
+        "a2": true,
+        "b": true,
+        "c": true,
+        "d": true
+      },
+      "canonical": {
+        "ok": true,
+        "hash": "0x5401c4a035f4f867e97db6612ef43a85e31a28f8195bf65dbfa0b162743086f9",
+        "error": null,
+        "sentUtc": "2026-12-08T08:52:29.544Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0x5401c4a035f4f867e97db6612ef43a85e31a28f8195bf65dbfa0b162743086f9",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23318060,
+        "blockHash": "0x002d6cd38e5a8d38bb15cf29cc4fbbc5fe1ef246f8722bffa4c978fe6aa47d5e",
+        "blockTimestampUtc": "2026-12-08T08:52:38.885Z",
+        "msSinceSendAtDetection": 11870,
+        "msSendToBlockTimestamp": 9341,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:52:30.418Z",
+            "msSinceSend": 874,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:52:41.036Z",
+            "msSinceSend": 11492,
+            "reason": null
+          }
+        ]
+      }
+    },
+    "genesis": {
+      "pass": {
+        "a": true,
+        "a2": true,
+        "b": true,
+        "c": true,
+        "d": true
+      },
+      "canonical": {
+        "ok": true,
+        "hash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+        "error": null,
+        "sentUtc": "2026-12-08T08:52:49.185Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23318066,
+        "blockHash": "0xfb0fe6f16e23f167a5c9747752f256cb08e53bcc3c522742ad6c33df0909525e",
+        "blockTimestampUtc": "2026-12-08T08:52:54.366Z",
+        "msSinceSendAtDetection": 7286,
+        "msSendToBlockTimestamp": 5181,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:52:50.225Z",
+            "msSinceSend": 1040,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:52:56.073Z",
+            "msSinceSend": 6888,
+            "reason": null
+          }
+        ]
+      }
+    },
+    "v2": {
+      "pass": {
+        "a": true,
+        "a2": true,
+        "b": true,
+        "c": true,
+        "d": true
+      },
+      "canonical": {
+        "ok": true,
+        "hash": "0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163",
+        "error": null,
+        "sentUtc": "2026-12-08T08:53:04.553Z"
+      },
+      "explorer": "https://testnet.explorer.nervos.org/transaction/0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163",
+      "commit": {
+        "status": "committed",
+        "blockNumber": 23318069,
+        "blockHash": "0xc0bb6316253c78cd5b06794f9e5199f59dfff11d1e841f4f876e7b1d0174b473",
+        "blockTimestampUtc": "2026-12-08T08:53:16.765Z",
+        "msSinceSendAtDetection": 19040,
+        "msSendToBlockTimestamp": 12212,
+        "changes": [
+          {
+            "status": "pending",
+            "utc": "2026-12-08T08:53:05.581Z",
+            "msSinceSend": 1028,
+            "reason": null
+          },
+          {
+            "status": "committed",
+            "utc": "2026-12-08T08:53:22.980Z",
+            "msSinceSend": 18427,
+            "reason": null
+          }
+        ]
+      }
+    }
+  },
+  "t6": {
+    "pass": true,
+    "cancel": {
+      "ok": true,
+      "hash": "0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e",
+      "error": null,
+      "sentUtc": "2026-12-08T08:54:52.480Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23318087,
+      "blockHash": "0xa8130efb1357c2444db23fd80583f316b632a45e9adfd969b7f021c06f0d9e9f",
+      "blockTimestampUtc": "2026-12-08T08:55:19.649Z",
+      "msSinceSendAtDetection": 35123,
+      "msSendToBlockTimestamp": 27169,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-08T08:54:53.913Z",
+          "msSinceSend": 1433,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-08T08:55:27.177Z",
+          "msSinceSend": 34697,
+          "reason": null
+        }
+      ]
+    },
+    "lateError": {
+      "code": -301,
+      "message": "TransactionFailedToResolve: Resolve failed Unknown(OutPoint(0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b000000000))",
+      "data": "Resolve(Unknown(OutPoint(0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b000000000)))"
+    },
+    "proposalHash": "0x2cc98ef8e98fde834ff606458098732ccbe7484c2df7f9d3338616f59a4ac9ce"
+  },
+  "t7": {
+    "r1": {
+      "winner": "B",
+      "commit": {
+        "tx": "B",
+        "hash": "0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0",
+        "explorer": "https://testnet.explorer.nervos.org/transaction/0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0",
+        "block": 23318095,
+        "blockTimestampUtc": "2026-12-08T08:56:33.637Z",
+        "msFromSendAToBlockTimestamp": 15680
+      },
+      "sendA": {
+        "ok": true,
+        "hash": "0x31d94a6ffa9e41af57828e4e44321aa962ee8ab3573b266924787346eba17ced",
+        "utc": "2026-12-08T08:56:17.957Z",
+        "ms": 1796720177957,
+        "rttMs": 405
+      },
+      "sendB": {
+        "ok": true,
+        "hash": "0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0",
+        "utc": "2026-12-08T08:56:18.362Z",
+        "ms": 1796720178362,
+        "rttMs": 444
+      }
+    },
+    "r2": {
+      "winner": "A",
+      "commit": {
+        "tx": "A",
+        "hash": "0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0",
+        "explorer": "https://testnet.explorer.nervos.org/transaction/0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0",
+        "block": 23318102,
+        "blockTimestampUtc": "2026-12-08T08:57:06.800Z",
+        "msFromSendAToBlockTimestamp": 18960
+      },
+      "sendA": {
+        "ok": true,
+        "hash": "0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0",
+        "utc": "2026-12-08T08:56:47.840Z",
+        "ms": 1796720207840,
+        "rttMs": 390
+      },
+      "sendB": {
+        "ok": false,
+        "error": {
+          "code": -301,
+          "message": "TransactionFailedToResolve: Resolve failed Unknown(OutPoint(0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b003000000))",
+          "data": "Resolve(Unknown(OutPoint(0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b003000000)))"
+        },
+        "utc": "2026-12-08T08:57:10.417Z",
+        "ms": 1796720230417,
+        "rttMs": 524
+      }
+    },
+    "r3": {
+      "winner": "B",
+      "commit": {
+        "tx": "B",
+        "hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+        "explorer": "https://testnet.explorer.nervos.org/transaction/0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+        "block": 23318107,
+        "blockTimestampUtc": "2026-12-08T08:58:20.164Z",
+        "msFromSendAToBlockTimestamp": 44796
+      },
+      "sendA": {
+        "ok": true,
+        "hash": "0xd287e06e7728d550ee2f61fdf67cb87cfd2c7d15a577cca877ded379665bef61",
+        "utc": "2026-12-08T08:57:35.368Z",
+        "ms": 1796720255368,
+        "rttMs": 561
+      },
+      "sendB": {
+        "ok": true,
+        "hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+        "utc": "2026-12-08T08:57:35.929Z",
+        "ms": 1796720255929,
+        "rttMs": 1093
+      }
+    },
+    "r4": {
+      "winner": "B",
+      "commit": {
+        "tx": "B",
+        "hash": "0xf72d6af4aa0ac8f0452e08bc7feacf15459d3e90a5b4d2561c4cc29a03413e40",
+        "explorer": "https://testnet.explorer.nervos.org/transaction/0xf72d6af4aa0ac8f0452e08bc7feacf15459d3e90a5b4d2561c4cc29a03413e40",
+        "block": 23318203,
+        "blockTimestampUtc": "2026-12-08T09:13:46.764Z",
+        "msFromSendAToBlockTimestamp": 52796
+      },
+      "sendA": {
+        "ok": true,
+        "hash": "0xac5b78c8eb1a1debe17d3fe838c1884ca4c6451b1ee69a717a89105a670811c4",
+        "utc": "2026-12-08T09:12:53.968Z",
+        "ms": 1796721173968,
+        "rttMs": 375
+      },
+      "sendB": {
+        "ok": true,
+        "hash": "0xf72d6af4aa0ac8f0452e08bc7feacf15459d3e90a5b4d2561c4cc29a03413e40",
+        "utc": "2026-12-08T09:13:22.153Z",
+        "ms": 1796721202153,
+        "rttMs": 331
+      }
+    },
+    "r5": {
+      "winner": "A",
+      "commit": {
+        "tx": "A",
+        "hash": "0xda7de9697b9ea788c6a82f9eed0a28c583858d4d4c91f1c69dcb538bef765ade",
+        "explorer": "https://testnet.explorer.nervos.org/transaction/0xda7de9697b9ea788c6a82f9eed0a28c583858d4d4c91f1c69dcb538bef765ade",
+        "block": 23318209,
+        "blockTimestampUtc": "2026-12-08T09:14:28.305Z",
+        "msFromSendAToBlockTimestamp": 25508
+      },
+      "sendA": {
+        "ok": true,
+        "hash": "0xda7de9697b9ea788c6a82f9eed0a28c583858d4d4c91f1c69dcb538bef765ade",
+        "utc": "2026-12-08T09:14:02.797Z",
+        "ms": 1796721242797,
+        "rttMs": 353
+      },
+      "sendB": {
+        "ok": true,
+        "hash": "0x16489612215e12ddbeb82de9c74f081223156c19a4d5036578bddeaf3110bea3",
+        "utc": "2026-12-08T09:14:27.641Z",
+        "ms": 1796721267641,
+        "rttMs": 335
+      }
+    }
+  },
+  "t8": {
+    "pass": true,
+    "P2": {
+      "ok": true,
+      "hash": "0x2e64c34462ba21cd6e2a8e7d51b82d3d4a4201f0f3072e12de30e4d9abb5e96b",
+      "error": null,
+      "sentUtc": "2026-12-08T08:58:58.365Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x2e64c34462ba21cd6e2a8e7d51b82d3d4a4201f0f3072e12de30e4d9abb5e96b",
+    "methods": [
+      {
+        "method": "m1. get_live_cell(input)",
+        "rpcCalls": 1,
+        "ms": 622
+      },
+      {
+        "method": "m2. test_tx_pool_accept(P1)",
+        "rpcCalls": 1,
+        "ms": 410
+      },
+      {
+        "method": "m3. indexer: get_transactions(lock) then inputs of each candidate",
+        "rpcCalls": 3,
+        "ms": 1331
+      },
+      {
+        "method": "m4. get_transaction(prev tx) + get_live_cell",
+        "rpcCalls": 2,
+        "ms": 909
+      }
+    ]
+  },
+  "t10": {
+    "pass": true,
+    "sweep": {
+      "ok": true,
+      "hash": "0x25f0efb8b8a259cac518f06c73346be83f099022f480a361205bcd568840113b",
+      "error": null,
+      "sentUtc": "2026-12-08T08:59:48.729Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x25f0efb8b8a259cac518f06c73346be83f099022f480a361205bcd568840113b",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23318118,
+      "blockHash": "0xf03ef5a3fe00ea892b1c187bf7b226de9c59604ae66dcfad69fa3b560eadc2e3",
+      "blockTimestampUtc": "2026-12-08T09:00:21.566Z",
+      "msSinceSendAtDetection": 39934,
+      "msSendToBlockTimestamp": 32837,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-08T08:59:49.756Z",
+          "msSinceSend": 1027,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-08T09:00:28.260Z",
+          "msSinceSend": 39531,
+          "reason": null
+        }
+      ]
+    },
+    "oldBalanceAfter": "0",
+    "newBalanceAfter": "44999999428"
+  },
+  "t11": {
+    "prepared": "2026-12-08T09:16:21.852Z",
+    "proposals": {
+      "T11-v2-presigned": {
+        "txHash": "0x3cb4293014a01bfd1250b85aed93b2f0f94a3bef836e3944d0b6a7b6de9d8f22",
+        "message": "0x7fa2e343522d4fa37403c71ce1f57ac7e760eedd88c8d58fd88f9f3878e54a59"
+      },
+      "T11-v2-unsigned": {
+        "txHash": "0xcb3d360a9ba43ab5a1f6e48b7ed2f95fdb3e3e62a202578b01872301e98691ee",
+        "message": "0x5baaafb8a4cbfe91a48391a71af09a16c67677fe4f09f70f189bdfdab8a32cce"
+      },
+      "T11-genesis-presigned": {
+        "txHash": "0xd19f56bc9a60f3aea58e81f0d8bcc57d1325e131268bb2550c9b36cd5afe299b",
+        "message": "0x4492673e850719a0e0c38c1121e72308ba5f75668fa643159f95fe3d2d2070a8"
+      }
+    },
+    "results": {
+      "T11-v2-unsigned": {
+        "pass": true,
+        "utc": "2026-12-09T00:20:48.644Z"
+      },
+      "T11-v2-presigned": {
+        "pass": true,
+        "utc": "2026-12-09T00:25:48.786Z"
+      },
+      "T11-genesis-presigned": {
+        "pass": true,
+        "utc": "2026-12-09T00:27:44.836Z"
+      }
+    }
+  },
+  "t12": {
+    "prepared": "2026-12-08T09:19:56.968Z",
+    "proposals": {
+      "d2024": {
+        "txHash": "0x515280a9af52403db7d5f496c3ce45074f1295b5ae048eb05287f19a1b960a4c",
+        "message": "0x55e35475738a84d3a017723d4bf0c41ff9d474640004816ff19312242ef3a10f"
+      },
+      "genesis": {
+        "txHash": "0xe1d236b302ce4188ec5702ea8f2939938eb6248cbdfb9e4deaf3d341fa3278d1",
+        "message": "0x44e87aec8663cbce9ffe38991f4f797b4f74439aaa14ebedc79d1c3776f1229e"
+      },
+      "v2": {
+        "txHash": "0xf59c92494812fb14fef312a47770f90d1a036169f78ea1b70feee32677d854ad",
+        "message": "0x8bbffa1ff067d469a3b424ae8d77d9f4b1316e19d8af23d7f76a837e2d1fb9cc"
+      }
+    }
+  },
+  "g03": {
+    "pass": true,
+    "runs": [
+      {
+        "label": "G03-genesis-2of11",
+        "attempts": [
+          {
+            "signers": [
+              0,
+              10
+            ],
+            "expect": "reject",
+            "pass": true,
+            "hash": null,
+            "error": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })"
+          },
+          {
+            "signers": [
+              0,
+              1
+            ],
+            "expect": "commit",
+            "pass": true,
+            "hash": "0x0c723be1854396f1c4a5d2bea914a75b3364a78e6b6e9bd427b6d9e5337633c9",
+            "error": null
+          }
+        ]
+      },
+      {
+        "label": "G03-d2024-2of11",
+        "attempts": [
+          {
+            "signers": [
+              0,
+              10
+            ],
+            "expect": "commit",
+            "pass": true,
+            "hash": "0x293d5d06e5a86529ca14d95aefc20fe31f91e8ac8227e82d064ad3c905ebadcb",
+            "error": null
+          }
+        ]
+      },
+      {
+        "label": "G03-genesis-9of15",
+        "attempts": [
+          {
+            "signers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              10
+            ],
+            "expect": "reject",
+            "pass": true,
+            "hash": null,
+            "error": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })"
+          },
+          {
+            "signers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "expect": "commit",
+            "pass": true,
+            "hash": "0xf5a7a6acaee041b7a71f7dc2f83532830f6945b3c8c11a4c12796f166a59e2f0",
+            "error": null
+          }
+        ]
+      },
+      {
+        "label": "G03-v2-9of15",
+        "attempts": [
+          {
+            "signers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              10
+            ],
+            "expect": "commit",
+            "pass": true,
+            "hash": "0x3511b07df24cd41c300d7dafab85a1dde1afbeeef55ef4dc0905195afb240d99",
+            "error": null
+          }
+        ]
+      }
+    ]
+  },
+  "g04": {
+    "pass": true,
+    "send": {
+      "ok": true,
+      "hash": "0x8a30f0e013e920c6325d12e9c060a7376fae08b314134d22fd3843ddf1d238e4",
+      "error": null,
+      "sentUtc": "2026-12-08T20:16:24.861Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x8a30f0e013e920c6325d12e9c060a7376fae08b314134d22fd3843ddf1d238e4",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23323191,
+      "blockHash": "0x0af391a05842dd0c14c84d26038721d4a14acdd9926f79fdfceb334ba25114ae",
+      "blockTimestampUtc": "2026-12-08T20:16:32.975Z",
+      "msSinceSendAtDetection": 14131,
+      "msSendToBlockTimestamp": 8114,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-08T20:16:25.681Z",
+          "msSinceSend": 820,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-08T20:16:38.584Z",
+          "msSinceSend": 13723,
+          "reason": null
+        }
+      ]
+    }
+  },
+  "g13": {
+    "pass": true,
+    "send": {
+      "ok": true,
+      "hash": "0x5c4aa315d9211bded43a08d78585e9f49e0800733e4d426804c161698fc25f63",
+      "error": null,
+      "sentUtc": "2026-12-08T20:19:31.134Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x5c4aa315d9211bded43a08d78585e9f49e0800733e4d426804c161698fc25f63",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23323212,
+      "blockHash": "0x7d6b32830b5165f156f3a41f5cea9096e242ff0c1ae90ff3feb3c3c5a1b4a0da",
+      "blockTimestampUtc": "2026-12-08T20:19:36.783Z",
+      "msSinceSendAtDetection": 15556,
+      "msSendToBlockTimestamp": 5649,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-08T20:19:32.270Z",
+          "msSinceSend": 1136,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-08T20:19:46.288Z",
+          "msSinceSend": 15154,
+          "reason": null
+        }
+      ]
+    }
+  },
+  "g06": {
+    "pass": true,
+    "mint": "0xb0f71a050b6256972c16434783f6ac23e6a85f2634a6fc684917482337476a8d",
+    "send": {
+      "ok": true,
+      "hash": "0x9346a167b02273e5d1c849c22efd75d5a1481f8ac55304136cf372c42674146a",
+      "error": null,
+      "sentUtc": "2026-12-08T20:22:19.132Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x9346a167b02273e5d1c849c22efd75d5a1481f8ac55304136cf372c42674146a",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23323235,
+      "blockHash": "0x449d245441a915f51b389e9bb4dbd3a881591de190bbb73a920f1816c5586725",
+      "blockTimestampUtc": "2026-12-08T20:22:35.237Z",
+      "msSinceSendAtDetection": 28072,
+      "msSendToBlockTimestamp": 16105,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-08T20:22:19.851Z",
+          "msSinceSend": 719,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-08T20:22:46.862Z",
+          "msSinceSend": 27730,
+          "reason": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "kind": "ringi-harness-signed-tx",
+  "note": "T9 long hold: fully signed, not sent until 72 h after signedUtc",
+  "signedUtc": "2026-12-08T08:43:08.436Z",
+  "label": "T9-d2024-20",
+  "deployment": "d2024",
+  "input": {
+    "txHash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+    "index": 6
+  },
+  "message": "0x74d358a097033c8ee5e11c8d033f5f712722cb5359ee77e3e03fbeab115160c7",
+  "txHash": "0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11",
+  "tx": {
+    "version": "0x0",
+    "cell_deps": [
+      {
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0xf2013f123b2cb745e3fdf5c935a3925647496f88090503eef58332a9245b4172"
+        },
+        "dep_type": "dep_group"
+      }
+    ],
+    "header_deps": [],
+    "inputs": [
+      {
+        "previous_output": {
+          "index": "0x6",
+          "tx_hash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+        },
+        "since": "0x0"
+      }
+    ],
+    "outputs": [
+      {
+        "capacity": "0x2540be400",
+        "lock": {
+          "code_hash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "hash_type": "type",
+          "args": "0x8da6d6135e9765985459322a3781b5115260e18f"
+        }
+      },
+      {
+        "capacity": "0x4a817c5af",
+        "lock": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        }
+      }
+    ],
+    "outputs_data": [
+      "0x",
+      "0x"
+    ],
+    "witnesses": [
+      "0xd600000010000000d6000000d6000000c200000000000203836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b6639bc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0bab67cfd7fdc719ee5c35f789c8268558a21e0bfefda41bd67b8e519d6d7d06882f97f0302b14767b6419a83dc61c53e283078d0605d3bce8f88dcccadd51ef7500d7f2e0c6a60d975d45d1d9dc31e59ad9fae3a8fbef7046fa1b823e70aacad3c960961e7052498b823cfaedac898ad39cb38bb7b796d7a4ca1c2d9ef4b5e2a38300"
+    ]
+  }
+}

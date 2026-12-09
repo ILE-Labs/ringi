@@ -1,0 +1,26 @@
+[
+  {
+    "label": "T9-signed-file",
+    "tx_hash": "0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11",
+    "sigsheet_tx_hash": "0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11",
+    "groups": [
+      {
+        "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x74d358a097033c8ee5e11c8d033f5f712722cb5359ee77e3e03fbeab115160c7",
+        "signed_message_from_harness": "0x74d358a097033c8ee5e11c8d033f5f712722cb5359ee77e3e03fbeab115160c7",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  }
+]

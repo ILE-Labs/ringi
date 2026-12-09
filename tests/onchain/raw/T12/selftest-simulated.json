@@ -1,0 +1,72 @@
+{
+  "utc": "2026-12-08T09:20:50.420Z",
+  "note": "simulation of the extension, not the extension",
+  "cases": {
+    "d2024": {
+      "a": {
+        "valid": true,
+        "cccCount": 2,
+        "accept": {
+          "ok": true,
+          "result": {
+            "cycles": "0x2d7945",
+            "fee": "0x251"
+          }
+        }
+      },
+      "b": {
+        "valid": false,
+        "diagnostics": {
+          "singleKeyStyleMessage": "0x56cd9a49583f1923774ce50d1caa005b3851fac5498ab8adcadc4206e930a3e1",
+          "candidatesOverIt": [
+            "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e"
+          ]
+        }
+      }
+    },
+    "genesis": {
+      "a": {
+        "valid": true,
+        "cccCount": 2,
+        "accept": {
+          "ok": true,
+          "result": {
+            "cycles": "0x2d752e",
+            "fee": "0x251"
+          }
+        }
+      },
+      "b": {
+        "valid": false,
+        "diagnostics": {
+          "singleKeyStyleMessage": "0xac64e098a15bd0816c948c70e3e6ae31cac827644d011b16317f84d86acf340d",
+          "candidatesOverIt": [
+            "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e"
+          ]
+        }
+      }
+    },
+    "v2": {
+      "a": {
+        "valid": true,
+        "cccCount": 2,
+        "accept": {
+          "ok": true,
+          "result": {
+            "cycles": "0x2f49ea",
+            "fee": "0x251"
+          }
+        }
+      },
+      "b": {
+        "valid": false,
+        "diagnostics": {
+          "singleKeyStyleMessage": "0x469a81a1195aa126f6f266af6ae2861df2ff4f9d7df3c023ca7b7631caa71176",
+          "candidatesOverIt": [
+            "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e"
+          ]
+        }
+      }
+    }
+  }
+}

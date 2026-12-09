@@ -1,0 +1,265 @@
+{
+  "round": "r3",
+  "utc": "2026-12-08T08:57:35.366Z",
+  "node1": "https://testnet.ckb.dev/rpc",
+  "node2": "https://testnet.ckbapp.dev/rpc",
+  "minFeeRate": "1000",
+  "minRbfRate": "1500",
+  "A": {
+    "hash": "0xd287e06e7728d550ee2f61fdf67cb87cfd2c7d15a577cca877ded379665bef61",
+    "feeShannons": "593",
+    "sizeBytes": "593",
+    "feeRate": "1000"
+  },
+  "B": {
+    "hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+    "feeShannons": "1452",
+    "sizeBytes": "484",
+    "feeRate": "3000",
+    "minReplaceFee": "1319",
+    "meetsRbf": true
+  },
+  "sends": {
+    "A": {
+      "ok": true,
+      "hash": "0xd287e06e7728d550ee2f61fdf67cb87cfd2c7d15a577cca877ded379665bef61",
+      "utc": "2026-12-08T08:57:35.368Z",
+      "ms": 1796720255368,
+      "rttMs": 561
+    },
+    "B": {
+      "ok": true,
+      "hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+      "utc": "2026-12-08T08:57:35.929Z",
+      "ms": 1796720255929,
+      "rttMs": 1093
+    }
+  },
+  "timeline": [
+    {
+      "msSinceA": 2011,
+      "utc": "2026-12-08T08:57:37.378Z",
+      "node": "node1",
+      "tx": "A",
+      "status": "pending",
+      "reason": null,
+      "block": null
+    },
+    {
+      "msSinceA": 2371,
+      "utc": "2026-12-08T08:57:37.738Z",
+      "node": "node1",
+      "tx": "B",
+      "status": "pending",
+      "reason": null,
+      "block": null
+    },
+    {
+      "msSinceA": 2835,
+      "utc": "2026-12-08T08:57:38.202Z",
+      "node": "node2",
+      "tx": "A",
+      "status": "rejected",
+      "reason": "{\"type\":\"RBFRejected\",\"description\":\"RBF rejected: replaced by tx Byte32(0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e)\"}",
+      "block": null
+    },
+    {
+      "msSinceA": 3519,
+      "utc": "2026-12-08T08:57:38.886Z",
+      "node": "node2",
+      "tx": "B",
+      "status": "pending",
+      "reason": null,
+      "block": null
+    },
+    {
+      "msSinceA": 4439,
+      "utc": "2026-12-08T08:57:39.806Z",
+      "node": "node1",
+      "tx": "A",
+      "status": "rejected",
+      "reason": "{\"type\":\"RBFRejected\",\"description\":\"RBF rejected: replaced by tx Byte32(0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e)\"}",
+      "block": null
+    },
+    {
+      "msSinceA": 52363,
+      "utc": "2026-12-08T08:58:27.730Z",
+      "node": "node1",
+      "tx": "B",
+      "status": "committed",
+      "reason": null,
+      "block": 23318107
+    },
+    {
+      "msSinceA": 53402,
+      "utc": "2026-12-08T08:58:28.769Z",
+      "node": "node2",
+      "tx": "B",
+      "status": "committed",
+      "reason": null,
+      "block": 23318107
+    }
+  ],
+  "winner": "B",
+  "commit": {
+    "tx": "B",
+    "hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+    "block": 23318107,
+    "blockTimestampUtc": "2026-12-08T08:58:20.164Z",
+    "msFromSendAToBlockTimestamp": 44796
+  },
+  "txA": {
+    "version": "0x0",
+    "cell_deps": [
+      {
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0xf2013f123b2cb745e3fdf5c935a3925647496f88090503eef58332a9245b4172"
+        },
+        "dep_type": "dep_group"
+      }
+    ],
+    "header_deps": [],
+    "inputs": [
+      {
+        "previous_output": {
+          "index": "0x4",
+          "tx_hash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+        },
+        "since": "0x0"
+      }
+    ],
+    "outputs": [
+      {
+        "capacity": "0x2540be400",
+        "lock": {
+          "code_hash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "hash_type": "type",
+          "args": "0x8da6d6135e9765985459322a3781b5115260e18f"
+        }
+      },
+      {
+        "capacity": "0x2540be1af",
+        "lock": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        }
+      }
+    ],
+    "outputs_data": [
+      "0x",
+      "0x"
+    ],
+    "witnesses": [
+      "0xd600000010000000d6000000d6000000c200000000000203836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b6639bc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0bad014f6704dbb0a7bdd9e7d9dabd13dc7b84aaf50318a8ad157ca70e0a27e6840ef3429fafac6595114d311f16b430e66e9fad0de8059c13759d90663dff910f004257ed6aaeb40f2c7854a582dd3afee32d45447a76441a73e7fee2773a50fa2a5d909079b13b4c66db8fe4bdb5cb8ad0ac3384bbd7af5e720d81683e39c0617500"
+    ]
+  },
+  "txB": {
+    "version": "0x0",
+    "cell_deps": [
+      {
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0xf2013f123b2cb745e3fdf5c935a3925647496f88090503eef58332a9245b4172"
+        },
+        "dep_type": "dep_group"
+      }
+    ],
+    "header_deps": [],
+    "inputs": [
+      {
+        "previous_output": {
+          "index": "0x4",
+          "tx_hash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+        },
+        "since": "0x0"
+      }
+    ],
+    "outputs": [
+      {
+        "capacity": "0x4a817c254",
+        "lock": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        }
+      }
+    ],
+    "outputs_data": [
+      "0x"
+    ],
+    "witnesses": [
+      "0xd600000010000000d6000000d6000000c200000000000203836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b6639bc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0be79995ce0991c76f78173ab2e6cef68120d34e98840d9ce1acdcf54189ba6fd76cb1f6484acb999db6bfa8fa00b2beb5da43272cacd6c60349660244700e3fb8008d359a22321ab664632f3c23ec8914cc67d666a2c7598de3fb657c62b733c26a011055f36dfb497858dd94593551a322a8192e14f19f6597c8f4f14dfd227d9900"
+    ]
+  },
+  "sigsA": [
+    {
+      "member": "A",
+      "blake160": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+      "signature": "0xad014f6704dbb0a7bdd9e7d9dabd13dc7b84aaf50318a8ad157ca70e0a27e6840ef3429fafac6595114d311f16b430e66e9fad0de8059c13759d90663dff910f00",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli util sign-message --privkey-path <scratch>/keys/A.key --message 0xd260e97cb7aa4c6a8d093daa1e1111b1d57e32793a5057cf011cde95a077054b --recoverable --output-format json --local-only",
+      "stdout": {
+        "path": "",
+        "recoverable": true,
+        "signature": "0xad014f6704dbb0a7bdd9e7d9dabd13dc7b84aaf50318a8ad157ca70e0a27e6840ef3429fafac6595114d311f16b430e66e9fad0de8059c13759d90663dff910f00"
+      },
+      "utc": "2026-12-08T08:57:35.216Z",
+      "recoversTo": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+      "recoversToMember": true,
+      "lowS": true,
+      "v": 0
+    },
+    {
+      "member": "B",
+      "blake160": "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+      "signature": "0x4257ed6aaeb40f2c7854a582dd3afee32d45447a76441a73e7fee2773a50fa2a5d909079b13b4c66db8fe4bdb5cb8ad0ac3384bbd7af5e720d81683e39c0617500",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli util sign-message --privkey-path <scratch>/keys/B.key --message 0xd260e97cb7aa4c6a8d093daa1e1111b1d57e32793a5057cf011cde95a077054b --recoverable --output-format json --local-only",
+      "stdout": {
+        "path": "",
+        "recoverable": true,
+        "signature": "0x4257ed6aaeb40f2c7854a582dd3afee32d45447a76441a73e7fee2773a50fa2a5d909079b13b4c66db8fe4bdb5cb8ad0ac3384bbd7af5e720d81683e39c0617500"
+      },
+      "utc": "2026-12-08T08:57:35.261Z",
+      "recoversTo": "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+      "recoversToMember": true,
+      "lowS": true,
+      "v": 0
+    }
+  ],
+  "sigsB": [
+    {
+      "member": "A",
+      "blake160": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+      "signature": "0xe79995ce0991c76f78173ab2e6cef68120d34e98840d9ce1acdcf54189ba6fd76cb1f6484acb999db6bfa8fa00b2beb5da43272cacd6c60349660244700e3fb800",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli util sign-message --privkey-path <scratch>/keys/A.key --message 0xa9552b25b337d844a904f37da9613906a0ce4232114d3787ed6c75839a6b1e35 --recoverable --output-format json --local-only",
+      "stdout": {
+        "path": "",
+        "recoverable": true,
+        "signature": "0xe79995ce0991c76f78173ab2e6cef68120d34e98840d9ce1acdcf54189ba6fd76cb1f6484acb999db6bfa8fa00b2beb5da43272cacd6c60349660244700e3fb800"
+      },
+      "utc": "2026-12-08T08:57:35.302Z",
+      "recoversTo": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+      "recoversToMember": true,
+      "lowS": true,
+      "v": 0
+    },
+    {
+      "member": "B",
+      "blake160": "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+      "signature": "0x8d359a22321ab664632f3c23ec8914cc67d666a2c7598de3fb657c62b733c26a011055f36dfb497858dd94593551a322a8192e14f19f6597c8f4f14dfd227d9900",
+      "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli util sign-message --privkey-path <scratch>/keys/B.key --message 0xa9552b25b337d844a904f37da9613906a0ce4232114d3787ed6c75839a6b1e35 --recoverable --output-format json --local-only",
+      "stdout": {
+        "path": "",
+        "recoverable": true,
+        "signature": "0x8d359a22321ab664632f3c23ec8914cc67d666a2c7598de3fb657c62b733c26a011055f36dfb497858dd94593551a322a8192e14f19f6597c8f4f14dfd227d9900"
+      },
+      "utc": "2026-12-08T08:57:35.331Z",
+      "recoversTo": "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+      "recoversToMember": true,
+      "lowS": true,
+      "v": 0
+    }
+  ]
+}

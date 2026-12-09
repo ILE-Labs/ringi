@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-08T09:22:56.195Z",
+  "inputs": 3,
+  "witnesses": 1,
+  "cccMessageAsSent": "0x23b7a3a885212c3d7f9e93df7fa1fdff5034d89fb8913f6eb147d782d59c18e4",
+  "cccMessageWithPaddedWitnesses": "0x81f64f8f816dae24a5797b60d1bd1b88e255b3889ebd9e4c9775bb412653fa4f",
+  "ckbCliBuildSignature": "0x81f64f8f816dae24a5797b60d1bd1b88e255b3889ebd9e4c9775bb412653fa4f",
+  "ckbSdk": "0x23b7a3a885212c3d7f9e93df7fa1fdff5034d89fb8913f6eb147d782d59c18e4",
+  "explained": true
+}

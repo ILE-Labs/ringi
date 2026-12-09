@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-09T00:27:44.836Z",
+  "mode": "check",
+  "label": "T11-genesis-presigned",
+  "expectedTxHash": "0xd19f56bc9a60f3aea58e81f0d8bcc57d1325e131268bb2550c9b36cd5afe299b",
+  "message": "0x4492673e850719a0e0c38c1121e72308ba5f75668fa643159f95fe3d2d2070a8",
+  "status": "committed",
+  "signers": [
+    "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+    "0x44704270e7fee1d93cdfd95d9a04006682160444"
+  ],
+  "block": 23325025,
+  "explorer": "https://testnet.explorer.nervos.org/transaction/0xd19f56bc9a60f3aea58e81f0d8bcc57d1325e131268bb2550c9b36cd5afe299b",
+  "pass": true
+}

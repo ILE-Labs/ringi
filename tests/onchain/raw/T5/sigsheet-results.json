@@ -1,0 +1,364 @@
+[
+  {
+    "label": "T3-genesis-20",
+    "tx_hash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7",
+    "sigsheet_tx_hash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7",
+    "groups": [
+      {
+        "lock_hash": "0x641f1606900ef2d9b8b22321fa254259d852499006ff65ae458d0572e87e90f0",
+        "kind": "multisig-genesis",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x0975c2504b8cbb74f58516446c35cb6dabbd6f9dd5023d70fb7c2c858f67d394",
+        "signed_message_from_harness": "0x0975c2504b8cbb74f58516446c35cb6dabbd6f9dd5023d70fb7c2c858f67d394",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T3-genesis-28",
+    "tx_hash": "0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76",
+    "sigsheet_tx_hash": "0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76",
+    "groups": [
+      {
+        "lock_hash": "0x4bfbdf9ee3c8f397a7010f740d4c36615084907dbf4a64ef0800c8ae6046a925",
+        "kind": "multisig-genesis",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x0bdd519538e735c6fced1c1f5dfe0137a307c082b48539ce2e8a707207dbd5e1",
+        "signed_message_from_harness": "0x0bdd519538e735c6fced1c1f5dfe0137a307c082b48539ce2e8a707207dbd5e1",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T3-d2024-20",
+    "tx_hash": "0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf",
+    "sigsheet_tx_hash": "0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf",
+    "groups": [
+      {
+        "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0xdf8f132c73514e0594d77520a1bbc71a94d0f17c2fbe1c172b76f30457c329c3",
+        "signed_message_from_harness": "0xdf8f132c73514e0594d77520a1bbc71a94d0f17c2fbe1c172b76f30457c329c3",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T3-d2024-28",
+    "tx_hash": "0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536",
+    "sigsheet_tx_hash": "0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536",
+    "groups": [
+      {
+        "lock_hash": "0x18443af0b8fa491807bd461bd88c5fd9b0879cec5e28d41c5071b548106e0aba",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0xebbfbce9aab779c9aac6c21266c27654722076596e96b26edb6013ac154464bd",
+        "signed_message_from_harness": "0xebbfbce9aab779c9aac6c21266c27654722076596e96b26edb6013ac154464bd",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T3-v2-20",
+    "tx_hash": "0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1",
+    "sigsheet_tx_hash": "0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1",
+    "groups": [
+      {
+        "lock_hash": "0xb5594b55d2b202d106545f86451453ceadff2a8c6b5ac8e300cdc2ee1812d0c0",
+        "kind": "multisig-v2",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0xf182367774c17255fe9a67b099321685eadc2dddf37c7e0327fe572266f52322",
+        "signed_message_from_harness": "0xf182367774c17255fe9a67b099321685eadc2dddf37c7e0327fe572266f52322",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T3-v2-28",
+    "tx_hash": "0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b",
+    "sigsheet_tx_hash": "0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b",
+    "groups": [
+      {
+        "lock_hash": "0xecc5ce82dbc722702b556ab1abb7b153e6a943efc436cd1563cfbfd34978a8e8",
+        "kind": "multisig-v2",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x70f62fe74fc454f2ce6164bef1becf5d39a1c6c4ec52644c974a24571df6e56d",
+        "signed_message_from_harness": "0x70f62fe74fc454f2ce6164bef1becf5d39a1c6c4ec52644c974a24571df6e56d",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T4-d2024-canonical",
+    "tx_hash": "0x5401c4a035f4f867e97db6612ef43a85e31a28f8195bf65dbfa0b162743086f9",
+    "sigsheet_tx_hash": "0x5401c4a035f4f867e97db6612ef43a85e31a28f8195bf65dbfa0b162743086f9",
+    "groups": [
+      {
+        "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x406de75798bca90e531171b4670130385987f4908e25e76e8ff34de05ae0ffea",
+        "signed_message_from_harness": "0x406de75798bca90e531171b4670130385987f4908e25e76e8ff34de05ae0ffea",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T4-genesis-canonical",
+    "tx_hash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+    "sigsheet_tx_hash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+    "groups": [
+      {
+        "lock_hash": "0x641f1606900ef2d9b8b22321fa254259d852499006ff65ae458d0572e87e90f0",
+        "kind": "multisig-genesis",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x8a3126f27a4e1fc258257433b36ffaeae99f983f37311e65cc529c94b4eba4db",
+        "signed_message_from_harness": "0x8a3126f27a4e1fc258257433b36ffaeae99f983f37311e65cc529c94b4eba4db",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T4-v2-canonical",
+    "tx_hash": "0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163",
+    "sigsheet_tx_hash": "0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163",
+    "groups": [
+      {
+        "lock_hash": "0xb5594b55d2b202d106545f86451453ceadff2a8c6b5ac8e300cdc2ee1812d0c0",
+        "kind": "multisig-v2",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x7134321d59dc347026ac626b9707788fe8ac204d0339ce8f56d4d0de0d0af6f2",
+        "signed_message_from_harness": "0x7134321d59dc347026ac626b9707788fe8ac204d0339ce8f56d4d0de0d0af6f2",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T6-cancel",
+    "tx_hash": "0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e",
+    "sigsheet_tx_hash": "0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e",
+    "groups": [
+      {
+        "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0xa91f29f9b8c0de8f8d20d79b2da5b71fa6df31f70cf56105025a9a9475faf786",
+        "signed_message_from_harness": "0xa91f29f9b8c0de8f8d20d79b2da5b71fa6df31f70cf56105025a9a9475faf786",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T7-r1-winner-B",
+    "tx_hash": "0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0",
+    "sigsheet_tx_hash": "0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0",
+    "groups": [
+      {
+        "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x46d139d9509d16ee5f4299ffbc173bee6993299ff017396324eef236f0aee7d6",
+        "signed_message_from_harness": null,
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T7-r2-winner-A",
+    "tx_hash": "0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0",
+    "sigsheet_tx_hash": "0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0",
+    "groups": [
+      {
+        "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0xea0f4af9cae58338e5f8a017589da5ce110dab39cff2c406cdabb11c65d5b00a",
+        "signed_message_from_harness": null,
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T7-r3-winner-B",
+    "tx_hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+    "sigsheet_tx_hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+    "groups": [
+      {
+        "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+        "kind": "multisig-2024",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0xa9552b25b337d844a904f37da9613906a0ce4232114d3787ed6c75839a6b1e35",
+        "signed_message_from_harness": null,
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T8-P2",
+    "tx_hash": "0x2e64c34462ba21cd6e2a8e7d51b82d3d4a4201f0f3072e12de30e4d9abb5e96b",
+    "sigsheet_tx_hash": "0x2e64c34462ba21cd6e2a8e7d51b82d3d4a4201f0f3072e12de30e4d9abb5e96b",
+    "groups": [
+      {
+        "lock_hash": "0xb5594b55d2b202d106545f86451453ceadff2a8c6b5ac8e300cdc2ee1812d0c0",
+        "kind": "multisig-v2",
+        "inputs": [
+          0
+        ],
+        "sigsheet_message": "0x79d7b30080825b23257ca747abe3889e6b511e65e5e48827f38fb8d270a1cd1d",
+        "signed_message_from_harness": null,
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  },
+  {
+    "label": "T10-sweep",
+    "tx_hash": "0x25f0efb8b8a259cac518f06c73346be83f099022f480a361205bcd568840113b",
+    "sigsheet_tx_hash": "0x25f0efb8b8a259cac518f06c73346be83f099022f480a361205bcd568840113b",
+    "groups": [
+      {
+        "lock_hash": "0x74c6fe176bbf8c3f890f75807fbc5ac0c4fb1c6e3cfdfb0f5f359f10361be381",
+        "kind": "multisig-2024",
+        "inputs": [
+          0,
+          1,
+          2
+        ],
+        "sigsheet_message": "0x23b7a3a885212c3d7f9e93df7fa1fdff5034d89fb8913f6eb147d782d59c18e4",
+        "signed_message_from_harness": "0x23b7a3a885212c3d7f9e93df7fa1fdff5034d89fb8913f6eb147d782d59c18e4",
+        "signers_verified": [
+          "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+          "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+        ],
+        "dropped": [],
+        "normalized_to_low_s": 0
+      }
+    ],
+    "finalized_equals_committed_bytes": true,
+    "partial": false
+  }
+]

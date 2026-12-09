@@ -1,0 +1,31 @@
+{
+  "savedUtc": "2026-12-08T23:49:05.337Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "kind": "commit",
+  "deployment": "d2024",
+  "utcStart": "2026-12-08T23:48:24.325Z",
+  "proposalTxHash": "0x515280a9af52403db7d5f496c3ce45074f1295b5ae048eb05287f19a1b960a4c",
+  "expectedMessage": "0x55e35475738a84d3a017723d4bf0c41ff9d474640004816ff19312242ef3a10f",
+  "messageHere": "0x55e35475738a84d3a017723d4bf0c41ff9d474640004816ff19312242ef3a10f",
+  "messageMatchesFile": true,
+  "extensionMs": 17242,
+  "returnedTxHash": "0x515280a9af52403db7d5f496c3ce45074f1295b5ae048eb05287f19a1b960a4c",
+  "returnedTxHashMatches": true,
+  "returnedWitnesses": [
+    "0x5500000010000000550000005500000041000000df6d8e683b566faa44e3e3822f961828adf5dc1dac1437f355ae3d5b73307934467b707516ac416ce540b5f2269a57c5ba0d8ab329e887dbce082c6518c8853900"
+  ],
+  "returnedLockBytes": 65,
+  "candidates": [
+    {
+      "signature": "0xdf6d8e683b566faa44e3e3822f961828adf5dc1dac1437f355ae3d5b73307934467b707516ac416ce540b5f2269a57c5ba0d8ab329e887dbce082c6518c8853900",
+      "recoversTo": "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e"
+    }
+  ],
+  "signatureForUValid": true,
+  "cccSignaturesCount": 2,
+  "finalTxHash": "0x515280a9af52403db7d5f496c3ce45074f1295b5ae048eb05287f19a1b960a4c",
+  "sentUtc": "2026-12-08T23:48:44.204Z",
+  "sentHash": "0x515280a9af52403db7d5f496c3ce45074f1295b5ae048eb05287f19a1b960a4c",
+  "committedUtc": "2026-12-08T23:49:05.336Z",
+  "blockNumber": "23324749"
+}

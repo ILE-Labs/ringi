@@ -1,0 +1,321 @@
+{
+  "utc": "2026-12-08T08:46:43.256Z",
+  "rpc": "https://mainnet.ckb.dev/rpc",
+  "earliest": [
+    {
+      "txHash": "0x8954d5b572cefdb6f71952ae4f67e97aa447e25681b1c0bf90bb6627cebfe5ce",
+      "block": 14890113,
+      "timeUtc": "2024-12-20T07:01:05.579Z",
+      "cellDeps": [
+        {
+          "dep_type": "dep_group",
+          "out_point": {
+            "index": "0x1",
+            "tx_hash": "0x71a7ba8fc96349fea0ed3a5c47992e3b4084b031a42264a018e0072e8172e46c"
+          }
+        },
+        {
+          "dep_type": "code",
+          "out_point": {
+            "index": "0x2",
+            "tx_hash": "0x10d63a996157d32c01078058000052674ca58d15f921bec7f1dcdac2160eb66b"
+          }
+        },
+        {
+          "dep_type": "code",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf6a5eef65101899db9709c8de1cc28f23c1bee90d857ebe176f6647ef109e20d"
+          }
+        }
+      ],
+      "inputs": 3,
+      "outputs": [
+        {
+          "index": 0,
+          "capacityCkb": 200,
+          "lock": {
+            "args": "0xe333ae79a46b69931fb98d06a6ccc802364bc728",
+            "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xeda3f8814610a35340f424405c469efb426b3987bd26b9da27f77272f394fec6",
+            "code_hash": "0x00000000000000000000000000000000000000000000000000545950455f4944",
+            "hash_type": "type"
+          },
+          "data": "0x",
+          "dataAscii": ""
+        },
+        {
+          "index": 1,
+          "capacityCkb": 200,
+          "lock": {
+            "args": "0x256d995c234c11788f16c8ac57ed08aae432a1aa629fbf3011811e52f6ae814f",
+            "code_hash": "0x2df53b592db3ae3685b7787adcfef0332a611edb83ca3feca435809964c3aff2",
+            "hash_type": "data1"
+          },
+          "type": null,
+          "data": "0x",
+          "dataAscii": ""
+        },
+        {
+          "index": 2,
+          "capacityCkb": 145,
+          "lock": {
+            "args": "0x0001dd93812b8c0bcaf8296530ae02a6c9b8326fe84e",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x7c10bf77000000000000000000000000",
+          "dataAscii": "|..w............"
+        }
+      ]
+    },
+    {
+      "txHash": "0xfa3e7236c172d3a024c1d51795f224692b11052d860401cc4883905e60808e1c",
+      "block": 14890132,
+      "timeUtc": "2024-12-20T07:03:32.908Z",
+      "cellDeps": [
+        {
+          "dep_type": "code",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf6a5eef65101899db9709c8de1cc28f23c1bee90d857ebe176f6647ef109e20d"
+          }
+        },
+        {
+          "dep_type": "dep_group",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf05188e5f3a6767fc4687faf45ba5f1a6e25d3ada6129dae8722cb282f262493"
+          }
+        }
+      ],
+      "inputs": 2,
+      "outputs": [
+        {
+          "index": 0,
+          "capacityCkb": 144,
+          "lock": {
+            "args": "0x00019c24e2c902807903a5b15bbbb89c0efe415066f8",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x500fbf77000000000000000000000000",
+          "dataAscii": "P..w............"
+        },
+        {
+          "index": 1,
+          "capacityCkb": 144,
+          "lock": {
+            "args": "0x0001dd93812b8c0bcaf8296530ae02a6c9b8326fe84e",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x2c010000000000000000000000000000",
+          "dataAscii": ",..............."
+        },
+        {
+          "index": 2,
+          "capacityCkb": 861.99995884,
+          "lock": {
+            "args": "0x0001dd93812b8c0bcaf8296530ae02a6c9b8326fe84e",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": null,
+          "data": "0x",
+          "dataAscii": ""
+        }
+      ]
+    },
+    {
+      "txHash": "0x1879325eb98864a094d9c75894316086b16c648677b8a76926819a6746053fe2",
+      "block": 14890289,
+      "timeUtc": "2024-12-20T07:28:10.481Z",
+      "cellDeps": [
+        {
+          "dep_type": "code",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf6a5eef65101899db9709c8de1cc28f23c1bee90d857ebe176f6647ef109e20d"
+          }
+        },
+        {
+          "dep_type": "dep_group",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf05188e5f3a6767fc4687faf45ba5f1a6e25d3ada6129dae8722cb282f262493"
+          }
+        }
+      ],
+      "inputs": 2,
+      "outputs": [
+        {
+          "index": 0,
+          "capacityCkb": 144,
+          "lock": {
+            "args": "0x00017bbc9d0b41fd0ec3b4645ea5f17d60fd27ecf8e5",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x500fbf77000000000000000000000000",
+          "dataAscii": "P..w............"
+        },
+        {
+          "index": 1,
+          "capacityCkb": 849.99995936,
+          "lock": {
+            "args": "0x00019c24e2c902807903a5b15bbbb89c0efe415066f8",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": null,
+          "data": "0x",
+          "dataAscii": ""
+        }
+      ]
+    },
+    {
+      "txHash": "0xa11d0d5a619ef9a472277dd125674e55c5eeb13dba40f8699817d145ee76ba48",
+      "block": 14890717,
+      "timeUtc": "2024-12-20T08:27:24.304Z",
+      "cellDeps": [
+        {
+          "dep_type": "code",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf6a5eef65101899db9709c8de1cc28f23c1bee90d857ebe176f6647ef109e20d"
+          }
+        },
+        {
+          "dep_type": "dep_group",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf05188e5f3a6767fc4687faf45ba5f1a6e25d3ada6129dae8722cb282f262493"
+          }
+        }
+      ],
+      "inputs": 3,
+      "outputs": [
+        {
+          "index": 0,
+          "capacityCkb": 144,
+          "lock": {
+            "args": "0x000180e8e7baaae1b21c46e04bff2ce9d01b94c06ad1",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x500fbf77000000000000000000000000",
+          "dataAscii": "P..w............"
+        },
+        {
+          "index": 1,
+          "capacityCkb": 357.99997714,
+          "lock": {
+            "args": "0x00017bbc9d0b41fd0ec3b4645ea5f17d60fd27ecf8e5",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": null,
+          "data": "0x",
+          "dataAscii": ""
+        }
+      ]
+    },
+    {
+      "txHash": "0x1946f7f2a76e9e73649898ab90e3f2fbfd955097c98a8bb3b06af4518c5487af",
+      "block": 15033595,
+      "timeUtc": "2025-01-04T11:48:32.502Z",
+      "cellDeps": [
+        {
+          "dep_type": "code",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf6a5eef65101899db9709c8de1cc28f23c1bee90d857ebe176f6647ef109e20d"
+          }
+        },
+        {
+          "dep_type": "dep_group",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf05188e5f3a6767fc4687faf45ba5f1a6e25d3ada6129dae8722cb282f262493"
+          }
+        }
+      ],
+      "inputs": 3,
+      "outputs": [
+        {
+          "index": 0,
+          "capacityCkb": 144,
+          "lock": {
+            "args": "0x00018b1db3cf3c744bbf0138548cd89d1aa86a5e2432",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x404b4c00000000000000000000000000",
+          "dataAscii": "@KL............."
+        },
+        {
+          "index": 1,
+          "capacityCkb": 144,
+          "lock": {
+            "args": "0x000180e8e7baaae1b21c46e04bff2ce9d01b94c06ad1",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": {
+            "args": "0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f",
+            "code_hash": "0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc",
+            "hash_type": "type"
+          },
+          "data": "0x10c47277000000000000000000000000",
+          "dataAscii": "..rw............"
+        },
+        {
+          "index": 2,
+          "capacityCkb": 505.99897714,
+          "lock": {
+            "args": "0x000180e8e7baaae1b21c46e04bff2ce9d01b94c06ad1",
+            "code_hash": "0xd00c84f0ec8fd441c38bc3f87a371f547190f2fcff88e642bc5bf54b9e318323",
+            "hash_type": "type"
+          },
+          "type": null,
+          "data": "0x",
+          "dataAscii": ""
+        }
+      ]
+    }
+  ]
+}

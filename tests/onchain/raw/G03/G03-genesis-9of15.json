@@ -1,0 +1,98 @@
+{
+  "label": "G03-genesis-9of15",
+  "deployment": "genesis",
+  "n": 15,
+  "m": 9,
+  "txHash": "0xf5a7a6acaee041b7a71f7dc2f83532830f6945b3c8c11a4c12796f166a59e2f0",
+  "message": "0xf1e2f81ce6cb700e9797f26d6c6b2f80bb8fb16bbeb54ab762d0d266c0bd1b33",
+  "attempts": [
+    {
+      "signers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        10
+      ],
+      "expect": "reject",
+      "allRecoverToMembers": true,
+      "cccSignaturesCount": 9,
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+        }
+      },
+      "send": {
+        "ok": false,
+        "hash": null,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+        },
+        "sentUtc": "2026-12-08T20:15:15.778Z"
+      },
+      "pass": true
+    },
+    {
+      "signers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "expect": "commit",
+      "allRecoverToMembers": true,
+      "cccSignaturesCount": 9,
+      "send": {
+        "ok": true,
+        "hash": "0xf5a7a6acaee041b7a71f7dc2f83532830f6945b3c8c11a4c12796f166a59e2f0",
+        "error": null,
+        "sentUtc": "2026-12-08T20:15:17.361Z"
+      },
+      "result": {
+        "explorer": "https://testnet.explorer.nervos.org/transaction/0xf5a7a6acaee041b7a71f7dc2f83532830f6945b3c8c11a4c12796f166a59e2f0",
+        "commit": {
+          "status": "committed",
+          "blockNumber": 23323183,
+          "blockHash": "0x5bebbe1c3e1232f86a048bbf9d44af00a2a2ca5d0397650b168f868501843afc",
+          "blockTimestampUtc": "2026-12-08T20:15:42.397Z",
+          "msSinceSendAtDetection": 29201,
+          "msSendToBlockTimestamp": 25036,
+          "changes": [
+            {
+              "status": "pending",
+              "utc": "2026-12-08T20:15:18.313Z",
+              "msSinceSend": 952,
+              "reason": null
+            },
+            {
+              "status": "committed",
+              "utc": "2026-12-08T20:15:45.967Z",
+              "msSinceSend": 28606,
+              "reason": null
+            }
+          ]
+        },
+        "sizeBytes": 1284,
+        "witnessBytes": 909,
+        "lockBytes": 889,
+        "feeShannons": "1288",
+        "cycles": "0xbe4815"
+      },
+      "pass": true
+    }
+  ]
+}

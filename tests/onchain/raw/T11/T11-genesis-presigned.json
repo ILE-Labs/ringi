@@ -1,0 +1,234 @@
+{
+  "transaction": {
+    "version": "0x0",
+    "cellDeps": [
+      {
+        "outPoint": {
+          "txHash": "0xf8de3bb47d055cdf460d93a2a6e1b05f7432f9777c8c474abf4eec1d4aee5d37",
+          "index": "0x1"
+        },
+        "depType": "depGroup"
+      }
+    ],
+    "headerDeps": [],
+    "inputs": [
+      {
+        "previousOutput": {
+          "txHash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+          "index": "0x2"
+        },
+        "since": "0x0",
+        "capacity": "30000000000",
+        "lock": {
+          "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+          "hashType": "type",
+          "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f"
+        },
+        "lockHash": "0xdec86740fdb29d99d2e9772129ca741244ae06518fc72c05cbc2dea8e7c35b6b"
+      }
+    ],
+    "outputs": [
+      {
+        "capacity": "0x2540be400",
+        "lock": {
+          "codeHash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "hashType": "type",
+          "args": "0x8da6d6135e9765985459322a3781b5115260e18f"
+        },
+        "type": null
+      },
+      {
+        "capacity": "0x4a817c5af",
+        "lock": {
+          "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+          "hashType": "type",
+          "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f"
+        },
+        "type": null
+      }
+    ],
+    "outputsData": [
+      "0x",
+      "0x"
+    ],
+    "witnesses": [
+      {
+        "lock": "0x0000020344704270e7fee1d93cdfd95d9a04006682160444836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b663991a3463642ab10141e883da0751c52a252a5a450e1af0c65fd3f7aa16f2cae891d8e68ac1810dd567c9ea733dd642cf52f4a65ad2497fe95f37b445bfca03eff01"
+      }
+    ],
+    "signatures": {
+      "0xdec86740fdb29d99d2e9772129ca741244ae06518fc72c05cbc2dea8e7c35b6b": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0"
+      ]
+    },
+    "hash": "0xd19f56bc9a60f3aea58e81f0d8bcc57d1325e131268bb2550c9b36cd5afe299b",
+    "description": "Ringi stage 4 harness, T11"
+  },
+  "status": "PartiallySigned",
+  "type": "Regular",
+  "context": [
+    {
+      "version": "0x0",
+      "cell_deps": [
+        {
+          "dep_type": "dep_group",
+          "out_point": {
+            "index": "0x0",
+            "tx_hash": "0xf8de3bb47d055cdf460d93a2a6e1b05f7432f9777c8c474abf4eec1d4aee5d37"
+          }
+        }
+      ],
+      "header_deps": [],
+      "inputs": [
+        {
+          "previous_output": {
+            "index": "0x0",
+            "tx_hash": "0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf"
+          },
+          "since": "0x0"
+        },
+        {
+          "previous_output": {
+            "index": "0x0",
+            "tx_hash": "0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536"
+          },
+          "since": "0x0"
+        },
+        {
+          "previous_output": {
+            "index": "0x0",
+            "tx_hash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7"
+          },
+          "since": "0x0"
+        },
+        {
+          "previous_output": {
+            "index": "0x0",
+            "tx_hash": "0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76"
+          },
+          "since": "0x0"
+        },
+        {
+          "previous_output": {
+            "index": "0x0",
+            "tx_hash": "0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1"
+          },
+          "since": "0x0"
+        },
+        {
+          "previous_output": {
+            "index": "0x0",
+            "tx_hash": "0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b"
+          },
+          "since": "0x0"
+        },
+        {
+          "previous_output": {
+            "index": "0x9",
+            "tx_hash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0"
+          },
+          "since": "0x0"
+        }
+      ],
+      "outputs": [
+        {
+          "capacity": "0x6fc23ac00",
+          "lock": {
+            "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f",
+            "code_hash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+            "hash_type": "data1"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x6fc23ac00",
+          "lock": {
+            "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f",
+            "code_hash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+            "hash_type": "data1"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x6fc23ac00",
+          "lock": {
+            "args": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f",
+            "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+            "hash_type": "type"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x6fc23ac00",
+          "lock": {
+            "args": "0x7ec090d9843fac7efc312e4c6377a269ef901e08",
+            "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+            "hash_type": "type"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x6fc23ac00",
+          "lock": {
+            "args": "0x7ec090d9843fac7efc312e4c6377a269ef901e08",
+            "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+            "hash_type": "type"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x6fc23ac00",
+          "lock": {
+            "args": "0x7ec090d9843fac7efc312e4c6377a269ef901e08",
+            "code_hash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+            "hash_type": "data1"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x4a817c800",
+          "lock": {
+            "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+            "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+            "hash_type": "type"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x4a817c800",
+          "lock": {
+            "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+            "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+            "hash_type": "type"
+          },
+          "type": null
+        },
+        {
+          "capacity": "0x50539a2a7f",
+          "lock": {
+            "args": "0x8da6d6135e9765985459322a3781b5115260e18f",
+            "code_hash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+            "hash_type": "type"
+          },
+          "type": null
+        }
+      ],
+      "outputs_data": [
+        "0x",
+        "0x",
+        "0x",
+        "0x",
+        "0x",
+        "0x",
+        "0x",
+        "0x",
+        "0x"
+      ],
+      "witnesses": [
+        "0x5500000010000000550000005500000041000000b5ff7861955df4a8772fb779d91864244efa436a7c596fd89e65f92c7609969560f07fe4c6bb2697f7f6c97cb89d99f32122b16f79c57967e98eb2dbf19cc68401"
+      ],
+      "hash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524"
+    }
+  ],
+  "description": "Ringi stage 4 harness T11-genesis-presigned"
+}

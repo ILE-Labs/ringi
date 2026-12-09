@@ -1,0 +1,70 @@
+{
+  "utc": "2026-12-08T08:39:07.219Z",
+  "label": "T3-d2024-20",
+  "deployment": "d2024",
+  "argsBytes": 20,
+  "since": null,
+  "config": {
+    "names": [
+      "A",
+      "B",
+      "C"
+    ],
+    "members": [
+      "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+      "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+      "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+    ],
+    "threshold": 2,
+    "requireFirstN": 0
+  },
+  "message": "0xdf8f132c73514e0594d77520a1bbc71a94d0f17c2fbe1c172b76f30457c329c3",
+  "position": 0,
+  "tx": {
+    "version": "0x0",
+    "cell_deps": [
+      {
+        "out_point": {
+          "index": "0x0",
+          "tx_hash": "0xf2013f123b2cb745e3fdf5c935a3925647496f88090503eef58332a9245b4172"
+        },
+        "dep_type": "dep_group"
+      }
+    ],
+    "header_deps": [],
+    "inputs": [
+      {
+        "previous_output": {
+          "index": "0x2",
+          "tx_hash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f"
+        },
+        "since": "0x0"
+      }
+    ],
+    "outputs": [
+      {
+        "capacity": "0x2540be400",
+        "lock": {
+          "code_hash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "hash_type": "type",
+          "args": "0x8da6d6135e9765985459322a3781b5115260e18f"
+        }
+      },
+      {
+        "capacity": "0x9502f8daf",
+        "lock": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        }
+      }
+    ],
+    "outputs_data": [
+      "0x",
+      "0x"
+    ],
+    "witnesses": [
+      "0xd600000010000000d6000000d6000000c200000000000203836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b6639bc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    ]
+  }
+}

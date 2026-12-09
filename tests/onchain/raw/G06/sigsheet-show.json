@@ -1,0 +1,157 @@
+{
+  "network": "testnet",
+  "inputs": [
+    {
+      "index": 0,
+      "capacity": "20000000000",
+      "lock": {
+        "script": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        },
+        "addresses": {
+          "testnet": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2"
+        }
+      },
+      "type": {
+        "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+        "hash_type": "type",
+        "args": "0xf385db385ea3f332f6ac9318ca4b0b7ded454fa05306f4832215fe6f7bf5a5c8"
+      },
+      "data_hash": "0x111193f52f4f41f2186a5664b8ee34db5232fa8d3deaf06f111b3ce9e6d13ad5",
+      "data_bytes": 16,
+      "token": {
+        "kind": "xUDT",
+        "type_hash": "0x19d5b83c90ce4ef8e7cdc10c9582ff54a334a954b0925eafa39823b8b74f1570",
+        "amount": "1000000000000"
+      }
+    },
+    {
+      "index": 1,
+      "capacity": "100000000000",
+      "lock": {
+        "script": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        },
+        "addresses": {
+          "testnet": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2"
+        }
+      },
+      "type": null,
+      "data_hash": "0x44f4c69744d5f8c55d642062949dcae49bc4e7ef43d388c5a12f42b5633d163e",
+      "data_bytes": 0,
+      "token": null
+    }
+  ],
+  "outputs": [
+    {
+      "index": 0,
+      "capacity": "15000000000",
+      "lock": {
+        "script": {
+          "code_hash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "hash_type": "type",
+          "args": "0xe8c955184b3260b9b0c5e50e9333fa76365f79a4"
+        },
+        "addresses": {
+          "testnet": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq0ge923sjejvzump309p6fn87nkxe0hnfqea2gsz"
+        }
+      },
+      "type": {
+        "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+        "hash_type": "type",
+        "args": "0xf385db385ea3f332f6ac9318ca4b0b7ded454fa05306f4832215fe6f7bf5a5c8"
+      },
+      "data_hash": "0xf6f1daa6dadb83023f195a832ad67aae19f62de6280f271bd46cbe635a189035",
+      "data_bytes": 16,
+      "token": {
+        "kind": "xUDT",
+        "type_hash": "0x19d5b83c90ce4ef8e7cdc10c9582ff54a334a954b0925eafa39823b8b74f1570",
+        "amount": "250000000000"
+      },
+      "label": "payment"
+    },
+    {
+      "index": 1,
+      "capacity": "15000000000",
+      "lock": {
+        "script": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        },
+        "addresses": {
+          "testnet": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2"
+        }
+      },
+      "type": {
+        "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+        "hash_type": "type",
+        "args": "0xf385db385ea3f332f6ac9318ca4b0b7ded454fa05306f4832215fe6f7bf5a5c8"
+      },
+      "data_hash": "0x63663689e4feadf60969f487490e24d0cd2d7643f12a3a58fbbeb8a918ef15f6",
+      "data_bytes": 16,
+      "token": {
+        "kind": "xUDT",
+        "type_hash": "0x19d5b83c90ce4ef8e7cdc10c9582ff54a334a954b0925eafa39823b8b74f1570",
+        "amount": "750000000000"
+      },
+      "label": "payment"
+    },
+    {
+      "index": 2,
+      "capacity": "89999999015",
+      "lock": {
+        "script": {
+          "code_hash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        },
+        "addresses": {
+          "testnet": "ckt1qpm9k0kk4cnykv6aqlnn4sejhukq7w8c6v6qa4fpedz8knzzm40sjqd7h06lqjjpza38644prfauluydsswe9ks3lr0r2"
+        }
+      },
+      "type": null,
+      "data_hash": "0x44f4c69744d5f8c55d642062949dcae49bc4e7ef43d388c5a12f42b5633d163e",
+      "data_bytes": 0,
+      "token": null,
+      "label": "back to the lock of input 0"
+    }
+  ],
+  "tokens": [
+    {
+      "kind": "xUDT",
+      "type_hash": "0x19d5b83c90ce4ef8e7cdc10c9582ff54a334a954b0925eafa39823b8b74f1570",
+      "in": "1000000000000",
+      "out": "1000000000000"
+    }
+  ],
+  "fee": {
+    "kind": "exact",
+    "shannons": "985",
+    "dao_inputs": []
+  },
+  "groups": [
+    {
+      "lock_hash": "0x81c30a366cb8d6c957215dd01a6e81ca1c4603bb7cad5872f4988cc51df9b7f3",
+      "kind": "multisig-2024",
+      "inputs": [
+        0,
+        1
+      ],
+      "members": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "require_first_n": 0,
+      "threshold": 2,
+      "signed": [],
+      "ready": false
+    }
+  ],
+  "warnings": []
+}

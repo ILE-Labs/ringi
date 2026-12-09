@@ -1,0 +1,287 @@
+{
+  "utc": "2026-12-08T08:52:57.495Z",
+  "dep": "genesis",
+  "input": {
+    "txHash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7",
+    "index": 1
+  },
+  "facts": {
+    "message": "0x8a3126f27a4e1fc258257433b36ffaeae99f983f37311e65cc529c94b4eba4db",
+    "wrongMessage": "0x0c59bf6830028088355212f20e782038146192a567c1f1e2da46ea3223e28a22",
+    "sigBwrongRecoversOverRightMessageTo": "0x12bd595cfee9207e16d82dfe7bb60a24d138a578",
+    "sigBdataRecoversOverRightMessageTo": "0xb506cda7c09fa0d28bdec8d5b30b3268f1242b80",
+    "memberB": "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+    "highSTwinRecoversTo": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+    "cccCountWithDuplicate": 1,
+    "cccCountWithTwin": 1,
+    "harnessMergeOfDuplicates": 1,
+    "merge": {
+      "cccAggregate_AB_vs_BA_sameBytes": false,
+      "cccAggregate_AB_witness0": "0xd600000010000000d6000000d6000000c200000000000203836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b6639bc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b883f511a7b1deb66129cc28104512bdd50e588f816c8e6ba6f95375839ecc36b2a96b13bfff69acf5b46c4a70d3c80912accf09cc7503d48a0e2468ba6e6956b01704c7a3edc439c64f55ec8f81bc454874159d6de068ea9e0d081d31506bcd5bc02953ae867db189a1c8c37e31b3fae60684688cf5ef105268e8e1f1de74fb2ea00",
+      "cccAggregate_BA_witness0": "0xd600000010000000d6000000d6000000c200000000000203836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b6639bc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b704c7a3edc439c64f55ec8f81bc454874159d6de068ea9e0d081d31506bcd5bc02953ae867db189a1c8c37e31b3fae60684688cf5ef105268e8e1f1de74fb2ea00883f511a7b1deb66129cc28104512bdd50e588f816c8e6ba6f95375839ecc36b2a96b13bfff69acf5b46c4a70d3c80912accf09cc7503d48a0e2468ba6e6956b01",
+      "cccAggregate_txHash_AB": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "cccAggregate_txHash_BA": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "cccAggregate_witnessHash_AB": "0xda0749333f9afd1112f63ac256b2281cc9b9089f4f01bf394771c246a827b107",
+      "cccAggregate_witnessHash_BA": "0xed6b8bc98ad6270b06a6b28bdc17ad0fd7fe6dcdc0b9105be87aaed77efbe9a9",
+      "cccAggregate_testAccept_AB": {
+        "ok": true,
+        "result": {
+          "cycles": "0x2e9905",
+          "fee": "0x251"
+        }
+      },
+      "cccAggregate_testAccept_BA": {
+        "ok": true,
+        "result": {
+          "cycles": "0x2e9935",
+          "fee": "0x251"
+        }
+      },
+      "harness_AB_vs_BA_sameBytes": true,
+      "harness_witnessHash": "0xda0749333f9afd1112f63ac256b2281cc9b9089f4f01bf394771c246a827b107"
+    }
+  },
+  "cases": [
+    {
+      "case": "a. B signed a different proposal's message (output 101 CKB instead of 100)",
+      "utc": "2026-12-08T08:52:43.010Z",
+      "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+        }
+      },
+      "sendOk": false,
+      "sendHash": null,
+      "sendError": {
+        "code": -302,
+        "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+        "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+      }
+    },
+    {
+      "case": "a2. B used `ckb-cli util sign-data --binary-hex <message>` (prefixed and hashed)",
+      "utc": "2026-12-08T08:52:43.756Z",
+      "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+        }
+      },
+      "sendOk": false,
+      "sendHash": null,
+      "sendError": {
+        "code": -302,
+        "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+        "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+      }
+    },
+    {
+      "case": "b(i). one signature only (lock = script + 65 bytes)",
+      "utc": "2026-12-08T08:52:44.576Z",
+      "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -22 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-22 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -22 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-22 } })"
+        }
+      },
+      "sendOk": false,
+      "sendHash": null,
+      "sendError": {
+        "code": -302,
+        "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -22 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-22 })",
+        "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -22 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-22 } })"
+      }
+    },
+    {
+      "case": "b(ii). one signature plus 65 zero bytes (an unfinished proposal)",
+      "utc": "2026-12-08T08:52:45.499Z",
+      "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -11 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-11 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -11 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-11 } })"
+        }
+      },
+      "sendOk": false,
+      "sendHash": null,
+      "sendError": {
+        "code": -302,
+        "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -11 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-11 })",
+        "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -11 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-11 } })"
+      }
+    },
+    {
+      "case": "c(i). A's signature twice",
+      "utc": "2026-12-08T08:52:46.428Z",
+      "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+        }
+      },
+      "sendOk": false,
+      "sendHash": null,
+      "sendError": {
+        "code": -302,
+        "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+        "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+      }
+    },
+    {
+      "case": "c(ii). A's signature and its high-s twin",
+      "utc": "2026-12-08T08:52:47.308Z",
+      "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -302,
+          "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+          "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+        }
+      },
+      "sendOk": false,
+      "sendHash": null,
+      "sendError": {
+        "code": -302,
+        "message": "TransactionFailedToVerify: Verification failed Script(TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 })",
+        "data": "Verification(Error { kind: Script, inner: TransactionScriptError { source: Inputs[0].Lock, cause: ValidationFailure: see error code -52 on page https://nervosnetwork.github.io/ckb-script-error-codes/by-type-hash/5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8.html#-52 } })"
+      }
+    },
+    {
+      "case": "d. the other merge order (same tx hash, other witness bytes), sent after the canonical one committed",
+      "utc": "2026-12-08T08:52:56.881Z",
+      "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "testTxPoolAccept": {
+        "ok": false,
+        "error": {
+          "code": -301,
+          "message": "TransactionFailedToResolve: Resolve failed Unknown(OutPoint(0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf701000000))",
+          "data": "Resolve(Unknown(OutPoint(0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf701000000)))"
+        }
+      },
+      "sendOk": false,
+      "sendHash": null,
+      "sendError": {
+        "code": -301,
+        "message": "TransactionFailedToResolve: Resolve failed Unknown(OutPoint(0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf701000000))",
+        "data": "Resolve(Unknown(OutPoint(0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf701000000)))"
+      }
+    }
+  ],
+  "canonicalSend": {
+    "txHash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+    "sizeBytes": 589,
+    "sizeForFeeBytes": 593,
+    "feeShannons": "593",
+    "feeCkb": "0.00000593",
+    "feeRateShannonsPerKB": 1000,
+    "witnessBytes": 214,
+    "lockBytes": 194,
+    "testTxPoolAccept": {
+      "ok": true,
+      "result": {
+        "cycles": "0x2e9905",
+        "fee": "0x251"
+      }
+    },
+    "send": {
+      "ok": true,
+      "hash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "error": null,
+      "sentUtc": "2026-12-08T08:52:49.185Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23318066,
+      "blockHash": "0xfb0fe6f16e23f167a5c9747752f256cb08e53bcc3c522742ad6c33df0909525e",
+      "blockTimestampUtc": "2026-12-08T08:52:54.366Z",
+      "msSinceSendAtDetection": 7286,
+      "msSendToBlockTimestamp": 5181,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-08T08:52:50.225Z",
+          "msSinceSend": 1040,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-08T08:52:56.073Z",
+          "msSinceSend": 6888,
+          "reason": null
+        }
+      ]
+    },
+    "commitUtc": "2026-12-08T08:52:54.366Z"
+  },
+  "pass": {
+    "a": true,
+    "a2": true,
+    "b": true,
+    "c": true,
+    "d": true
+  },
+  "proposal": {
+    "version": "0x0",
+    "cell_deps": [
+      {
+        "out_point": {
+          "index": "0x1",
+          "tx_hash": "0xf8de3bb47d055cdf460d93a2a6e1b05f7432f9777c8c474abf4eec1d4aee5d37"
+        },
+        "dep_type": "dep_group"
+      }
+    ],
+    "header_deps": [],
+    "inputs": [
+      {
+        "previous_output": {
+          "index": "0x1",
+          "tx_hash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7"
+        },
+        "since": "0x0"
+      }
+    ],
+    "outputs": [
+      {
+        "capacity": "0x2540be400",
+        "lock": {
+          "code_hash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+          "hash_type": "type",
+          "args": "0x8da6d6135e9765985459322a3781b5115260e18f"
+        }
+      },
+      {
+        "capacity": "0x6fc23a75e",
+        "lock": {
+          "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+          "hash_type": "type",
+          "args": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da"
+        }
+      }
+    ],
+    "outputs_data": [
+      "0x",
+      "0x"
+    ],
+    "witnesses": [
+      "0xd600000010000000d6000000d6000000c200000000000203836a91ae7fc9968ee0c660b980fafa8628907ad005f5ce27876481fe199f6e72812aed997f7b6639bc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    ]
+  }
+}

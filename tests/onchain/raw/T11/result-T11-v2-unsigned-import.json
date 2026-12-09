@@ -1,0 +1,89 @@
+{
+  "utc": "2026-12-09T00:20:48.644Z",
+  "mode": "import",
+  "label": "T11-v2-unsigned",
+  "expectedTxHash": "0xcb3d360a9ba43ab5a1f6e48b7ed2f95fdb3e3e62a202578b01872301e98691ee",
+  "message": "0x5baaafb8a4cbfe91a48391a71af09a16c67677fe4f09f70f189bdfdab8a32cce",
+  "neuronFile": {
+    "status": "PartiallySigned",
+    "type": "SendFromMultisigOnlySig",
+    "neuronHash": "0xcb3d360a9ba43ab5a1f6e48b7ed2f95fdb3e3e62a202578b01872301e98691ee",
+    "witness0Kind": "object",
+    "signatures": {
+      "0x95baa939be9c53ec61e13ce170350529be79376affc536c4254a225677ab8ba4": [
+        "0x44704270e7fee1d93cdfd95d9a04006682160444"
+      ]
+    }
+  },
+  "neuronSignatures": [
+    {
+      "signature": "0xd06d030ce9cbe1e2794443177407ab1c1dc2ad3aee086988fc8707ee18ed25a86e692bbc306f048c82479a517dcd24a6da6eb6e4c36fd4d6c84ae31b4777e09400",
+      "recoversTo": "0x44704270e7fee1d93cdfd95d9a04006682160444"
+    }
+  ],
+  "neuronSignatureValid": true,
+  "sigA": {
+    "member": "A",
+    "blake160": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+    "signature": "0xb77bab6feb21dfaa00b95123dd9fc72382fbfc4d937fcf21b9ede340368f2b694cd78840483794b1b338e8789ad99efc68254df3f292d8781daa9e3d0ccec2a301",
+    "command": "CKB_CLI_HOME=<scratch>/ckb-cli-home ckb-cli util sign-message --privkey-path <scratch>/keys/A.key --message 0x5baaafb8a4cbfe91a48391a71af09a16c67677fe4f09f70f189bdfdab8a32cce --recoverable --output-format json --local-only",
+    "stdout": {
+      "path": "",
+      "recoverable": true,
+      "signature": "0xb77bab6feb21dfaa00b95123dd9fc72382fbfc4d937fcf21b9ede340368f2b694cd78840483794b1b338e8789ad99efc68254df3f292d8781daa9e3d0ccec2a301"
+    },
+    "utc": "2026-12-09T00:20:48.656Z",
+    "recoversTo": "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+    "recoversToMember": true,
+    "lowS": true,
+    "v": 1
+  },
+  "send": {
+    "txHash": "0xcb3d360a9ba43ab5a1f6e48b7ed2f95fdb3e3e62a202578b01872301e98691ee",
+    "sizeBytes": 589,
+    "sizeForFeeBytes": 593,
+    "feeShannons": "593",
+    "feeCkb": "0.00000593",
+    "feeRateShannonsPerKB": 1000,
+    "witnessBytes": 214,
+    "lockBytes": 194,
+    "testTxPoolAccept": {
+      "ok": true,
+      "result": {
+        "cycles": "0x2f7f86",
+        "fee": "0x251"
+      }
+    },
+    "send": {
+      "ok": true,
+      "hash": "0xcb3d360a9ba43ab5a1f6e48b7ed2f95fdb3e3e62a202578b01872301e98691ee",
+      "error": null,
+      "sentUtc": "2026-12-09T00:20:50.847Z"
+    },
+    "explorer": "https://testnet.explorer.nervos.org/transaction/0xcb3d360a9ba43ab5a1f6e48b7ed2f95fdb3e3e62a202578b01872301e98691ee",
+    "commit": {
+      "status": "committed",
+      "blockNumber": 23324984,
+      "blockHash": "0xc19d6ad21e21a51869a137ca75685f12d8db6d529df7e63add29275baac68c75",
+      "blockTimestampUtc": "2026-12-09T00:21:18.366Z",
+      "msSinceSendAtDetection": 31430,
+      "msSendToBlockTimestamp": 27519,
+      "changes": [
+        {
+          "status": "pending",
+          "utc": "2026-12-09T00:20:51.528Z",
+          "msSinceSend": 681,
+          "reason": null
+        },
+        {
+          "status": "committed",
+          "utc": "2026-12-09T00:21:21.967Z",
+          "msSinceSend": 31120,
+          "reason": null
+        }
+      ]
+    },
+    "commitUtc": "2026-12-09T00:21:18.366Z"
+  },
+  "pass": true
+}
