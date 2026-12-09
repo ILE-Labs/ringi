@@ -1,0 +1,4 @@
+# B (2026-12-06): Squads v4 program config and upgrade authority, Solana mainnet public RPC
+rpc solana-rpc https://api.mainnet-beta.solana.com getAccountInfo ["BSTq9w3kZwNwpBXJEvTZz2G9ZTNyKBvoSeXMvwb4cNZr",{"encoding":"base64"}] squads-program-config.json
+rpc solana-rpc https://api.mainnet-beta.solana.com getAccountInfo ["SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",{"encoding":"jsonParsed"}] squads-program.json
+rpc solana-rpc https://api.mainnet-beta.solana.com getAccountInfo ["Fy3YMJCvwbAXUgUM5b91ucUVA3jYzwWLHL3MwBqKsh8n",{"encoding":"base64","dataSlice":{"offset":0,"length":45}}] squads-programdata-head.json

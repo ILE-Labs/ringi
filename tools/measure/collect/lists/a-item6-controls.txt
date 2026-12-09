@@ -1,0 +1,3 @@
+# A item 6 (2026-12-06): positive controls for the GitHub code search method
+gh-api gh-search search/code?q=0x66712ae36e89b0e796155d004bebe2540ee7dfc9 control-code-fiber-args.json
+gh-api gh-search search/code?q=66712ae36e89b0e796155d004bebe2540ee7dfc9 control-code-fiber-args-no0x.json

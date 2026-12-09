@@ -1,0 +1,4 @@
+# B (2026-12-06): Algorand round time, from block headers 1000 and 100000 rounds apart
+web algorand https://mainnet-api.algonode.cloud/v2/blocks/67631999?header-only=true algod-block-67631999.json
+web algorand https://mainnet-api.algonode.cloud/v2/blocks/67630999?header-only=true algod-block-67630999.json
+web algorand https://mainnet-api.algonode.cloud/v2/blocks/67531999?header-only=true algod-block-67531999.json

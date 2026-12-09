@@ -1,0 +1,4 @@
+# A item 6 (2026-12-06): the three large 2024-lock multisig transactions, from a public CKB mainnet RPC node
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0x9c00c8563505cd24360b30a772b130373a06623991742f0b5ea08560874129e7"] tx-0x9c00c8563505cd24360b30a772b130373a06623991742f0b5ea08560874129e7.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0x6e886a04a367d153225baa0f0b928d7b82ffe708e5fe2e8fe335cb28495f77ec"] tx-0x6e886a04a367d153225baa0f0b928d7b82ffe708e5fe2e8fe335cb28495f77ec.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0x8bb28c1b6c8353ffb7fea43c77caa99e5549d94b7d89a94b2d2129a4a33ed892"] tx-0x8bb28c1b6c8353ffb7fea43c77caa99e5549d94b7d89a94b2d2129a4a33ed892.json

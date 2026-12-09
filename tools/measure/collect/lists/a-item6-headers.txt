@@ -1,0 +1,6 @@
+# A item 6 (2026-12-06): headers of the blocks holding the funding transactions (for their timestamps)
+rpc ckb-rpc https://mainnet.ckb.dev/ get_header_by_number ["0xebb352"] header-15446866.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_header_by_number ["0xecad6c"] header-15510892.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_header_by_number ["0xecb1ac"] header-15511980.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_header_by_number ["0xed81ad"] header-15565229.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_header_by_number ["0x100d31e"] header-16831262.json

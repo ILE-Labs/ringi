@@ -1,0 +1,6 @@
+# A item 6 (2026-12-06): the transactions that created the inputs of the three large multisig transactions
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0x2d8c3f396b2c01098278308e27b6975a00cc609ed5cafacd02894576d6a462f7"] tx-0x2d8c3f396b2c01098278308e27b6975a00cc609ed5cafacd02894576d6a462f7.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0xf6ffc6891f05875405b9c23924d6ea630f2faa677fe2e8df6a37782c604cc468"] tx-0xf6ffc6891f05875405b9c23924d6ea630f2faa677fe2e8df6a37782c604cc468.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0x4993641f983a27d4dd94818f12015885f384066320855af60ca93d531977033e"] tx-0x4993641f983a27d4dd94818f12015885f384066320855af60ca93d531977033e.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0x9cbc3399c48ca2084377bf4c0616d0a9387533eb31a7c5a1071023fea99b1927"] tx-0x9cbc3399c48ca2084377bf4c0616d0a9387533eb31a7c5a1071023fea99b1927.json
+rpc ckb-rpc https://mainnet.ckb.dev/ get_transaction ["0x3a14130ac295e858f4a9085831199555414a2d32e8494e05d69eaef67c65fb9e"] tx-0x3a14130ac295e858f4a9085831199555414a2d32e8494e05d69eaef67c65fb9e.json
