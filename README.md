@@ -46,7 +46,7 @@ Each folder holds the results, the raw outputs and the harness that produced the
 | Folder | What it shows |
 |---|---|
 | [tests/onchain/](tests/onchain/V1-onchain.md) | On CKB testnet, with every transaction hash: a member signature made with ckb-cli's message signing is accepted on all three multisig deployments, with 20- and 28-byte args, so each deployment has two tested signing paths. Wrong, missing and duplicate signatures are rejected, and the signing message matches two implementations that share no code with CCC. It also covers cancelling and the cancel race, spotting a stale proposal, a lost key and a sweep, and Neuron and UTXO Global's extension each signing as one member. USDI's type script and decimals are read from mainnet. |
-| `tests/delivery/` | Coming in a later pull request: proposals and signatures carried over the channels the designs use. |
+| [tests/delivery/](tests/delivery/V2-delivery.md) | Proposals and signatures carried as encrypted Nostr messages, with the protocol and its measured sizes. Delivery over local relays when relays are down, drop events or limit rates, and by files when every relay fails. What public relays advertise against what they accept. A wiped device recovering its pending items, and a lost member key. A Discord webhook tested for real (rate limits, rotation and deletion), and reminders that aren't posted twice. |
 | `tests/claims-and-security/` | Coming in a later pull request: the design's claims checked one by one, and its security questions. |
 
 ## Earlier work this builds on
