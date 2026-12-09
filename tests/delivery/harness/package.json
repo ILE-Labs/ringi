@@ -1,0 +1,18 @@
+{
+  "name": "ringi-v2-harness",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stage 4 V2 delivery test harness: Nostr relays, files and a webhook",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@ckb-ccc/core": "^1.24.0",
+    "nostr-tools": "^2.26.1",
+    "ws": "^8.23.1"
+  }
+}
