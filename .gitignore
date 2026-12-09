@@ -21,3 +21,6 @@ Thumbs.db
 
 # The scrub check's private term list stays on the maintainers' machines
 tools/.scrub-terms.local
+
+# Output of tools/run-all.sh
+one-run-results.json

@@ -62,14 +62,22 @@ rec("binding JSON size (review says about 300-400 bytes)", JSON.stringify(bindin
 // 5. binding checks, incl. the same text signed by ckb-cli util sign-data (the member's own wallet path)
 const m0 = members[0], gA = P.makeGroup(members.slice(0, 5), 3), nk = getPublicKey(generateSecretKey()), date = "2026-12-08T10:00:00Z";
 rec("binding signed by CCC signMessage verifies and names member 0", P.checkBinding(await P.makeBinding(m0, gA, nk, date), gA) === 0, {});
-const cli = process.env.CKB_CLI; const home = process.env.CKB_CLI_HOME; const keyf = path.join(home, "b1-member0.key");
-fs.writeFileSync(keyf, m0.ckbSk.replace(/^0x/, "") + "\n");
+const cli = process.env.CKB_CLI; const home = process.env.CKB_CLI_HOME;
 const text = P.bindingText({ group: gA.args, nostr: nk, date });
-const cliOut = JSON.parse(execFileSync(cli, ["util", "sign-data", "--local-only", "--recoverable", "--privkey-path", keyf, "--utf8-string", text, "--output-format", "json"], { env: { ...process.env, CKB_CLI_HOME: home } }).toString());
-fs.unlinkSync(keyf);
-const bCli = { v: 1, group: gA.args, nostr: nk, date, sig: cliOut.signature.replace(/^0x/, "") };
 const bCcc = await P.makeBinding(m0, gA, nk, date);
-rec("ckb-cli v2.0.0 util sign-data --recoverable over the binding text: signature accepted and byte-identical to CCC's", P.checkBinding(bCli, gA) === 0 && bCli.sig === bCcc.sig, { cliVersion: execFileSync(cli, ["--version"]).toString().trim(), sig: cliOut.signature });
+const cliName = "ckb-cli v2.0.0 util sign-data --recoverable over the binding text: signature accepted and byte-identical to CCC's";
+if (cli && fs.existsSync(cli)) {
+  const keyf = path.join(home, "b1-member0.key");
+  fs.writeFileSync(keyf, m0.ckbSk.replace(/^0x/, "") + "\n");
+  const cliOut = JSON.parse(execFileSync(cli, ["util", "sign-data", "--local-only", "--recoverable", "--privkey-path", keyf, "--utf8-string", text, "--output-format", "json"], { env: { ...process.env, CKB_CLI_HOME: home } }).toString());
+  fs.unlinkSync(keyf);
+  const bCli = { v: 1, group: gA.args, nostr: nk, date, sig: cliOut.signature.replace(/^0x/, "") };
+  rec(cliName, P.checkBinding(bCli, gA) === 0 && bCli.sig === bCcc.sig, { cliVersion: execFileSync(cli, ["--version"]).toString().trim(), sig: cliOut.signature });
+} else {
+  // Without ckb-cli (CKB_CLI unset or missing), this one comparison is skipped and says so; the other checks still run.
+  out.checks.push({ name: cliName, pass: null, skipped: "ckb-cli not installed; set CKB_CLI to its path to run this check" });
+  console.log("SKIP", cliName, "(ckb-cli not installed)");
+}
 let e1 = ""; try { P.checkBinding(await P.makeBinding(members[9], gA, nk, date), gA); } catch (e) { e1 = e.message; }
 rec("binding signed by a non-member key is refused", /not a member/.test(e1), { error: e1 });
 let e2 = ""; try { P.checkBinding({ ...bCcc, nostr: getPublicKey(generateSecretKey()) }, gA); } catch (e) { e2 = e.message; }
