@@ -298,4 +298,4 @@ Incident pages were fetched with curl on 2026-12-05 and read through a tag-strip
 
 ## Changes from the internal version
 
-Some material was left out of this public copy. As a result, §2.4 and §6.2 cover fewer groups, the unknowns in §8 are renumbered, and some evidence in §7 is shorter than in the internal version. No constraint's label changed.
+Some material was left out of this public copy. As a result, §2.4 and §6.2 cover fewer groups, the unknowns in §8 are renumbered, and some rows in §7 have shorter wording or evidence than in the internal version. No constraint's label changed.
