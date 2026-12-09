@@ -1,0 +1,99 @@
+{
+  "ts": "2026-12-08T20:34:25.481Z",
+  "node": "v24.11.1",
+  "label": "before",
+  "rows": [
+    {
+      "label": "before",
+      "group": "3-of-5",
+      "rep": 0,
+      "itemsLacked": 3,
+      "resentToNewDevice": 10,
+      "ratio": 3.33,
+      "byType": {
+        "p": 3,
+        "s": 7
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 116,
+      "recovered": true
+    },
+    {
+      "label": "before",
+      "group": "3-of-5",
+      "rep": 1,
+      "itemsLacked": 3,
+      "resentToNewDevice": 10,
+      "ratio": 3.33,
+      "byType": {
+        "s": 7,
+        "p": 3
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 121,
+      "recovered": true
+    },
+    {
+      "label": "before",
+      "group": "3-of-5",
+      "rep": 2,
+      "itemsLacked": 3,
+      "resentToNewDevice": 11,
+      "ratio": 3.67,
+      "byType": {
+        "s": 8,
+        "p": 3
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 121,
+      "recovered": true
+    },
+    {
+      "label": "before",
+      "group": "9-of-15",
+      "rep": 0,
+      "itemsLacked": 3,
+      "resentToNewDevice": 16,
+      "ratio": 5.33,
+      "byType": {
+        "s": 11,
+        "p": 5
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 104,
+      "recovered": true
+    },
+    {
+      "label": "before",
+      "group": "9-of-15",
+      "rep": 1,
+      "itemsLacked": 3,
+      "resentToNewDevice": 17,
+      "ratio": 5.67,
+      "byType": {
+        "s": 12,
+        "p": 5
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 96,
+      "recovered": true
+    },
+    {
+      "label": "before",
+      "group": "9-of-15",
+      "rep": 2,
+      "itemsLacked": 3,
+      "resentToNewDevice": 17,
+      "ratio": 5.67,
+      "byType": {
+        "s": 11,
+        "p": 6
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 94,
+      "recovered": true
+    }
+  ],
+  "meanRatio3of5": 3.44,
+  "meanRatio9of15": 5.56
+}

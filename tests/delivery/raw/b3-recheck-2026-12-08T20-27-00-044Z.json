@@ -1,0 +1,124 @@
+{
+  "atUtc": "2026-12-08T20:26:28.327Z",
+  "relays": {
+    "nos.lol": {
+      "accepted": 73,
+      "returned": 73,
+      "byLabel": {
+        "payout-sheet 1.7KB (about 8.7KB wrap)": {
+          "n": 2,
+          "returned": 2
+        },
+        "burst-sig": {
+          "n": 30,
+          "returned": 30
+        },
+        "ladder": {
+          "n": 4,
+          "returned": 4
+        },
+        "latency-probe": {
+          "n": 2,
+          "returned": 2
+        },
+        "chunk 733078B sheet": {
+          "n": 35,
+          "returned": 35
+        }
+      },
+      "err": null
+    },
+    "relay.damus.io": {
+      "accepted": 5,
+      "returned": 0,
+      "byLabel": {
+        "payout-sheet 1.7KB (about 8.7KB wrap)": {
+          "n": 1,
+          "returned": 0
+        },
+        "burst-sig": {
+          "n": 4,
+          "returned": 0
+        }
+      },
+      "err": "connect failed: Unexpected server response: 503"
+    },
+    "nostr.mom": {
+      "accepted": 54,
+      "returned": 54,
+      "byLabel": {
+        "payout-sheet 1.7KB (about 8.7KB wrap)": {
+          "n": 1,
+          "returned": 1
+        },
+        "burst-sig": {
+          "n": 15,
+          "returned": 15
+        },
+        "ladder": {
+          "n": 2,
+          "returned": 2
+        },
+        "chunk 733078B sheet": {
+          "n": 35,
+          "returned": 35
+        },
+        "latency-probe": {
+          "n": 1,
+          "returned": 1
+        }
+      },
+      "err": null
+    },
+    "relay.nostr.net": {
+      "accepted": 39,
+      "returned": 0,
+      "byLabel": {
+        "payout-sheet 1.7KB (about 8.7KB wrap)": {
+          "n": 1,
+          "returned": 0
+        },
+        "burst-sig": {
+          "n": 15,
+          "returned": 0
+        },
+        "ladder": {
+          "n": 4,
+          "returned": 0
+        },
+        "chunk 733078B sheet": {
+          "n": 18,
+          "returned": 0
+        },
+        "latency-probe": {
+          "n": 1,
+          "returned": 0
+        }
+      },
+      "err": null
+    },
+    "relay.snort.social": {
+      "accepted": 28,
+      "returned": 15,
+      "byLabel": {
+        "payout-sheet 1.7KB (about 8.7KB wrap)": {
+          "n": 1,
+          "returned": 0
+        },
+        "burst-sig": {
+          "n": 15,
+          "returned": 13
+        },
+        "ladder": {
+          "n": 5,
+          "returned": 2
+        },
+        "chunk 733078B sheet": {
+          "n": 7,
+          "returned": 0
+        }
+      },
+      "err": null
+    }
+  }
+}

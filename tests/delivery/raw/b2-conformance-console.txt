@@ -1,0 +1,5 @@
+PASS nostr-tools Relay client publishes a gift wrap (OK true) and receives it on a #p subscription {"received":1}
+PASS publishing the same wrap again is acknowledged as a duplicate, stored once {"reply":"duplicate: already have this event","stored":1}
+PASS the receiving side unwraps what the independent client received {}
+PASS a wrap larger than max_message_length is refused (the connection is closed by the 131,072-byte payload cap, as strfry-based public relays do) {"error":"relay connection closed"}
+PASS NIP-11 document served with limitation.max_message_length {"nip11":{"name":"conf","description":"Ringi V2 harness relay","supported_nips":[1,11,20],"software":"ringi-v2-harness","version":"0","limitation":{"max_message_length":131072}}}

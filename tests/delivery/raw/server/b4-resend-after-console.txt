@@ -1,0 +1,9 @@
+(node:1315534) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"label":"after","group":"3-of-5","rep":0,"itemsLacked":3,"resentToNewDevice":3,"ratio":1,"byType":{"p":1,"s":2},"resentToOthers":0,"msToRecovered":129,"recovered":true}
+{"label":"after","group":"3-of-5","rep":1,"itemsLacked":3,"resentToNewDevice":3,"ratio":1,"byType":{"s":2,"p":1},"resentToOthers":0,"msToRecovered":81,"recovered":true}
+{"label":"after","group":"3-of-5","rep":2,"itemsLacked":3,"resentToNewDevice":3,"ratio":1,"byType":{"p":1,"s":2},"resentToOthers":0,"msToRecovered":142,"recovered":true}
+{"label":"after","group":"9-of-15","rep":0,"itemsLacked":3,"resentToNewDevice":3,"ratio":1,"byType":{"s":2,"p":1},"resentToOthers":0,"msToRecovered":90,"recovered":true}
+{"label":"after","group":"9-of-15","rep":1,"itemsLacked":3,"resentToNewDevice":3,"ratio":1,"byType":{"p":1,"s":2},"resentToOthers":0,"msToRecovered":102,"recovered":true}
+{"label":"after","group":"9-of-15","rep":2,"itemsLacked":3,"resentToNewDevice":3,"ratio":1,"byType":{"s":2,"p":1},"resentToOthers":0,"msToRecovered":159,"recovered":true}
+mean ratio 3-of-5 1 9-of-15 1

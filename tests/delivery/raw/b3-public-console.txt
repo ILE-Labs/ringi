@@ -1,0 +1,40 @@
+relay.damus.io       payout true  366ms
+relay.damus.io       burst 4/15 in 1935ms STOP rate-limited: you are noting too much
+relay.damus.io       read-back 0/5
+nos.lol              payout true  257ms
+nos.lol              burst 15/15 in 5227ms 
+nos.lol              ladder 32768 (27823B) true 
+nos.lol              ladder 65536 (55131B) true 
+nos.lol              ladder 100000 (76975B) false invalid: event too large: 76965
+nos.lol              chunks 35/35 in 13443ms
+nos.lol              read-back 53/53
+nostr.mom            payout true  234ms
+nostr.mom            burst 15/15 in 3785ms 
+nostr.mom            ladder 32768 (27823B) true 
+nostr.mom            ladder 65536 (55131B) true 
+nostr.mom            ladder 100000 (76975B) false invalid: event too large: 76965
+nostr.mom            chunks 35/35 in 13723ms
+nostr.mom            read-back 53/53
+relay.nostr.net      payout true  366ms
+relay.nostr.net      burst 15/15 in 4205ms 
+relay.nostr.net      ladder 32768 (27823B) true 
+relay.nostr.net      ladder 65536 (55131B) true 
+relay.nostr.net      ladder 100000 (76975B) true 
+relay.nostr.net      ladder 125000 (109751B) true 
+relay.nostr.net      ladder 400000 (306359B) false invalid: event too large: 306349
+relay.nostr.net      chunks 18/18 in 27404ms
+relay.nostr.net      read-back 0/38
+relay.snort.social   payout true  222ms
+relay.snort.social   burst 15/15 in 3117ms 
+relay.snort.social   ladder 32768 (27823B) true 
+relay.snort.social   ladder 65536 (55131B) true 
+relay.snort.social   ladder 100000 (76975B) true 
+relay.snort.social   ladder 125000 (109751B) true 
+relay.snort.social   ladder 400000 (306359B) true 
+relay.snort.social   ladder 900000 (874335B) false ERR connection closed 1006
+relay.snort.social   chunks 7/7 in 4323ms
+relay.snort.social   read-back 24/28
+nos.lol              latency {"okRttMs":224,"subscriberSawItAfterMs":323}
+nostr.mom            latency {"okRttMs":228,"subscriberSawItAfterMs":309}
+relay.nostr.net      latency {"okRttMs":333,"subscriberSawItAfterMs":null}
+FIN events published/attempted 185 accepted 180

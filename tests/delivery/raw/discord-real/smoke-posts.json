@@ -1,0 +1,58 @@
+[
+  {
+    "utc": "2026-12-09T00:45:53.424175Z",
+    "status": 200,
+    "ms": 1498,
+    "message_id": "1580022637164367976",
+    "timestamp": "2026-12-09T00:45:52.101000+00:00",
+    "mention_everyone": false,
+    "ratelimit": {
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset-After": "1",
+      "X-RateLimit-Bucket": "3d2712a9e4fe17cc9d3fed4a8e672e5f"
+    }
+  },
+  {
+    "utc": "2026-12-09T00:45:55.756031Z",
+    "status": 200,
+    "ms": 1130,
+    "message_id": "1580022648321089539",
+    "timestamp": "2026-12-09T00:45:54.761000+00:00",
+    "mention_everyone": true,
+    "ratelimit": {
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset-After": "1",
+      "X-RateLimit-Bucket": "3d2712a9e4fe17cc9d3fed4a8e672e5f"
+    }
+  },
+  {
+    "utc": "2026-12-09T00:45:58.030088Z",
+    "status": 200,
+    "ms": 1066,
+    "message_id": "1580022657556947025",
+    "timestamp": "2026-12-09T00:45:56.963000+00:00",
+    "mention_everyone": false,
+    "ratelimit": {
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset-After": "1",
+      "X-RateLimit-Bucket": "3d2712a9e4fe17cc9d3fed4a8e672e5f"
+    }
+  },
+  {
+    "utc": "2026-12-09T00:46:00.182449Z",
+    "status": 200,
+    "ms": 951,
+    "message_id": "1580022667078279240",
+    "timestamp": "2026-12-09T00:45:59.233000+00:00",
+    "mention_everyone": false,
+    "ratelimit": {
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset-After": "1",
+      "X-RateLimit-Bucket": "3d2712a9e4fe17cc9d3fed4a8e672e5f"
+    }
+  }
+]

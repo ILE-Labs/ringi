@@ -1,0 +1,28 @@
+{
+  "atUtc": "2026-12-08T20:17:09.412Z",
+  "relays": {
+    "nos.lol": {
+      "accepted": 38,
+      "returned": 19,
+      "byLabel": {
+        "payout-sheet 1.7KB (about 8.7KB wrap)": {
+          "n": 2,
+          "returned": 2
+        },
+        "burst-sig": {
+          "n": 30,
+          "returned": 30
+        },
+        "ladder": {
+          "n": 4,
+          "returned": 4
+        },
+        "latency-probe": {
+          "n": 2,
+          "returned": 2
+        }
+      },
+      "err": null
+    }
+  }
+}

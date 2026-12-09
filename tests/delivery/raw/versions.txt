@@ -1,0 +1,3 @@
+node v24.11.1; nostr-tools 2.26.1; ws 8.23.1; @ckb-ccc/core 1.24.0; ckb-cli 2.0.0 (80efc21 2025-12-03)
+2026-12-08T09:10:41Z
+ALLDONE

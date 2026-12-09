@@ -1,0 +1,42 @@
+PASS NIP-44 v2 get_conversation_key vectors {"n":35,"fail":0}
+PASS NIP-44 v2 encrypt/decrypt vectors (byte-exact) {"n":10,"fail":0}
+PASS NIP-44 v2 invalid-decrypt vectors rejected {"n":12,"rejected":12}
+PASS rumor kind 4437 absent from NIPs README kind table (216 kinds) and registry-of-kinds schema.yaml (285 kinds) {"inReadme":false,"inRegistry":false,"neighbours_in_use":[4550,4454,4455,4312]}
+PASS outer wrap 1059 and seal 13 are in the published list {}
+PASS outer event is kind 1059, tagged [p, recipient], signed by a random one-time key (not the sender) {"kind":1059,"tags":1}
+PASS unwrap returns the item and the sealing key {}
+PASS a seal whose key differs from the rumor's author is refused (NIP-17 MUST) {"error":"rumor pubkey differs from seal pubkey (NIP-17 MUST)"}
+┌─────────┬───────────┬──────────────────────────────────┬──────────────┬────────────────┐
+│ (index) │ group     │ item                             │ contentBytes │ wrapEventBytes │
+├─────────┼───────────┼──────────────────────────────────┼──────────────┼────────────────┤
+│ 0       │ '3-of-5'  │ 'signature'                      │ 238          │ 2223           │
+│ 1       │ '3-of-5'  │ 'binding'                        │ 331          │ 2567           │
+│ 2       │ '3-of-5'  │ 'sheet (2,371 B payout)'         │ 3269         │ 8711           │
+│ 3       │ '3-of-5'  │ 'receipt (1 proposal, all sigs)' │ 214          │ 2223           │
+│ 4       │ '3-of-5'  │ 'reminder'                       │ 129          │ 2223           │
+│ 5       │ '3-of-5'  │ 'cancel'                         │ 115          │ 1883           │
+│ 6       │ '9-of-15' │ 'signature'                      │ 238          │ 2223           │
+│ 7       │ '9-of-15' │ 'binding'                        │ 331          │ 2567           │
+│ 8       │ '9-of-15' │ 'sheet (2,371 B payout)'         │ 3269         │ 8711           │
+│ 9       │ '9-of-15' │ 'receipt (1 proposal, all sigs)' │ 501          │ 2907           │
+│ 10      │ '9-of-15' │ 'reminder'                       │ 129          │ 2223           │
+│ 11      │ '9-of-15' │ 'cancel'                         │ 115          │ 1883           │
+└─────────┴───────────┴──────────────────────────────────┴──────────────┴────────────────┘
+PASS binding JSON size (review says about 300-400 bytes) {"bytes":302,"json":{"v":1,"group":"0f9f1ba5245597a21ee3bf5637d4b0ec5ed97f6a","nostr":"71b051bedae0d18523e096847a1972a4333955d9923a126e2527c7b28fbe9132","date":"2026-12-08T10:00:00Z","sig":"d9a8de813c02b3cd35cf6fcccaf4d89b4cb4dde8d39408543d91cfb0a22f92920dbe3e1b8032f1da9e4d2a2bf4a41924cdafac462a2a59
+PASS binding signed by CCC signMessage verifies and names member 0 {}
+PASS ckb-cli v2.0.0 util sign-data --recoverable over the binding text: signature accepted and byte-identical to CCC's {"cliVersion":"ckb-cli 2.0.0 (80efc21 2025-12-03)","sig":"0xdfe63e0e5573a4235da6e5354e00a0ff6c4b41769f3edc9b007ee29c280bea6e39eaf794c87c09e6e92433f73c1ed157adbf582174687b87d0269ee3fbfe411b01"}
+PASS binding signed by a non-member key is refused {"error":"binding: signer is not a member of the group"}
+PASS binding with the nostr key swapped after signing is refused {"error":"binding: signer is not a member of the group"}
+PASS binding replayed into another group (different M) is refused {"error":"binding: wrong group"}
+PASS a binding signature offered over any other 32-byte message (a payment's lock message) recovers a different key, so the lock rejects it {"recoveredOverOtherMessage":"030786e882b48c89b213d1ac494b0755e8c5491d3f34175a835188b0e338eff7ed","memberKey":"0x039b2f85a56b2653ed81c11dc7391a897c5b80fe1b34c9c405de1c3f38bfe8f815"}
+┌─────────┬───────────────────┬───────────────┬────────┬───────────────────┬───────────┬────────────────┬──────┬─────────────┬──────┐
+│ (index) │ relayMsgLimit     │ rawChunkBytes │ chunks │ wrapsFor15Members │ bodyBytes │ largestWrapMsg │ fits │ roundtripOk │ ms   │
+├─────────┼───────────────────┼───────────────┼────────┼───────────────────┼───────────┼────────────────┼──────┼─────────────┼──────┤
+│ 0       │ '131072'          │ 41859         │ 18     │ 270               │ 733016    │ 109751         │ true │ true        │ 1275 │
+│ 1       │ '131072 +deflate' │ 41859         │ 10     │ 150               │ 397198    │ 109751         │ true │ true        │ 712  │
+│ 2       │ '524288'          │ 168303        │ 5      │ 75                │ 733016    │ 437431         │ true │ true        │ 1011 │
+│ 3       │ '1000000'         │ 336894        │ 3      │ 45                │ 733016    │ 874335         │ true │ true        │ 1037 │
+│ 4       │ '65536-safe'      │ 20785         │ 36     │ 540               │ 733016    │ 55131          │ true │ true        │ 2015 │
+└─────────┴───────────────────┴───────────────┴────────┴───────────────────┴───────────┴────────────────┴──────┴─────────────┴──────┘
+PASS 733 KB synthetic sheet splits, every wrap within the relay's limit, and reassembles byte-identically {"sheetBytes":733016}
+PASS nostr-tools 2.26.1 encrypts/decrypts a 70,000-byte NIP-44 plaintext (extended length prefix); older libraries cap at 65,535 {"result":"ok"}

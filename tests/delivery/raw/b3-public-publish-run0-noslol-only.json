@@ -1,0 +1,262 @@
+{
+  "startedUtc": "2026-12-08T20:07:59.686Z",
+  "tool": "b3_public.mjs",
+  "node": "v24.11.1",
+  "relays": {
+    "nos.lol": {
+      "events": [
+        {
+          "label": "payout-sheet 1.7KB (about 8.7KB wrap)",
+          "id": "56221da16d6b24ec145e96291e27493b4812a3f4ab16543d8e9e5af7cdbde8ee",
+          "created_at": 1796595073,
+          "wireBytes": 7343,
+          "ok": true,
+          "reply": "",
+          "rttMs": 601,
+          "publishedUtc": "2026-12-08T20:08:04.387Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "57db82c6fef0769f157b45ccfc3444d4ff92d9be4385f5171d9912777bc10d44",
+          "created_at": 1796604089,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 945,
+          "publishedUtc": "2026-12-08T20:08:05.352Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "532f7560f12d1966e0197334a20c9257591d7ea267f3380212f18b6078163be1",
+          "created_at": 1796713384,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 1279,
+          "publishedUtc": "2026-12-08T20:08:06.651Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "1f1c98c32746954183902a7bfd8f08a146bed5a9df04df98d2d82d47af2634a9",
+          "created_at": 1796678310,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 798,
+          "publishedUtc": "2026-12-08T20:08:07.467Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "40a3c1ff31e8d6a547a3c8359c6809dc67aec6ac00c17b0a4895131bccce6d80",
+          "created_at": 1796624489,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 1046,
+          "publishedUtc": "2026-12-08T20:08:08.543Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "9ae033d45eea19e13fd0ff257a30d71720ef33a9f08178ae2e6fbff1a3a4b076",
+          "created_at": 1796697249,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 479,
+          "publishedUtc": "2026-12-08T20:08:09.057Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "be7fc63168592583f79f34b0eb06d589d5612ca227517d9076e24a00bc9a3f24",
+          "created_at": 1796625682,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 1128,
+          "publishedUtc": "2026-12-08T20:08:10.212Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "655ddb2e1d47e831c4ff839ab88c258a9f182ae1dc79d3d65177eefa39d438ad",
+          "created_at": 1796692285,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 3099,
+          "publishedUtc": "2026-12-08T20:08:13.334Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "eadf50c1872ce604c05c6fc1d9c978a986e9fdc0264066a009e058347d0464bb",
+          "created_at": 1796594114,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 1027,
+          "publishedUtc": "2026-12-08T20:08:14.385Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "9d08bd780fc074c1770b38242555e17d451db91b359dbdfa6de3d1ebc0c5071d",
+          "created_at": 1796644077,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 1219,
+          "publishedUtc": "2026-12-08T20:08:15.621Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "373fa45e8f9ce37677a67b712df9c352012d17a29a823b23316329f834a54275",
+          "created_at": 1796673707,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 698,
+          "publishedUtc": "2026-12-08T20:08:16.338Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "9b0a4acae84a2c3db420271ad1180047494b13a1824c0021082ffb81f2c1023f",
+          "created_at": 1796650113,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 457,
+          "publishedUtc": "2026-12-08T20:08:16.816Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "776709a7fb38f5a938070280ed6d8940d57a12e2e0658e829cf03187407071cc",
+          "created_at": 1796664012,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 377,
+          "publishedUtc": "2026-12-08T20:08:17.214Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "3ad23b78ac13c9137b97cf4c0cebb8554d480941896c782285cdf664ece6eaa4",
+          "created_at": 1796612456,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 493,
+          "publishedUtc": "2026-12-08T20:08:17.729Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "63e5dfcf60d8ad20149e75d3ba9173e07c49204cd0ac5f70d81ad3ccef6b8c3a",
+          "created_at": 1796679729,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 483,
+          "publishedUtc": "2026-12-08T20:08:18.230Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "burst-sig",
+          "id": "7d34ef3a16976499397c1be18f5dad1862a0ceac8675bf997bcc1325b16fd0fd",
+          "created_at": 1796718336,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 242,
+          "publishedUtc": "2026-12-08T20:08:18.488Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "ladder ~32768",
+          "id": "674e379eeace246c3f23af373c42caa5e568e61170d2bc248245b50c346173bf",
+          "created_at": 1796637902,
+          "wireBytes": 27823,
+          "ok": true,
+          "reply": "",
+          "rttMs": 328,
+          "publishedUtc": "2026-12-08T20:08:19.218Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "ladder ~65536",
+          "id": "ddd1d7d71d245b165dcc7a272f3fc3cc7cc67ab102e0ed4c77b2db13e366179e",
+          "created_at": 1796735992,
+          "wireBytes": 55131,
+          "ok": true,
+          "reply": "",
+          "rttMs": 586,
+          "publishedUtc": "2026-12-08T20:08:20.309Z",
+          "returnedAt2s": true
+        },
+        {
+          "label": "ladder ~100000",
+          "id": "24f3d56ce2b33c975fb219472d4788a567bf4f5be87ef5807f4e199e234c92b3",
+          "created_at": 1796719642,
+          "wireBytes": 76975,
+          "ok": false,
+          "reply": "invalid: event too large: 76965",
+          "rttMs": 1013,
+          "publishedUtc": "2026-12-08T20:08:21.983Z"
+        },
+        {
+          "label": "ladder ~125000",
+          "id": "b8d84795accd6915aa3252ccf68de160311864b1341114461410c8fc87717cbb",
+          "created_at": 1796633240,
+          "wireBytes": 109751,
+          "ok": false,
+          "reply": "invalid: event too large: 109741",
+          "rttMs": 675,
+          "publishedUtc": "2026-12-08T20:08:23.495Z"
+        },
+        {
+          "label": "latency-probe",
+          "id": "0abeacfd7999181fde4cb3c93362a1b860349615b35765712e9b3e61b37b206f",
+          "created_at": 1796650210,
+          "wireBytes": 2223,
+          "ok": true,
+          "reply": "",
+          "rttMs": 291,
+          "publishedUtc": "2026-12-08T20:08:38.947Z",
+          "arrivalMsFromPublish": 322
+        }
+      ],
+      "notes": [
+        "first refused size 76975: invalid: event too large: 76965",
+        "first refused size 109751: invalid: event too large: 109741"
+      ],
+      "burst": {
+        "sent": 15,
+        "accepted": 15,
+        "totalMs": 14101
+      },
+      "readBack1": {
+        "atUtc": "2026-12-08T20:08:33.188Z",
+        "requested": 18,
+        "returned": 18,
+        "ms": 5533
+      },
+      "latency": {
+        "okRttMs": 291,
+        "subscriberSawItAfterMs": 322
+      }
+    }
+  },
+  "finishedUtc": "2026-12-08T20:08:39.059Z",
+  "totalEvents": 21,
+  "totalAccepted": 19
+}

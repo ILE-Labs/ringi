@@ -1,0 +1,17 @@
+PASS post accepted (204 No Content, no wait=true) with allowed_mentions.parse = [] so @everyone/@here in text cannot ping {"post":{"t":1796721773481,"id":"1001","content":"Ringi: proposal 3fa9c1 needs 1 more signature (waiting for <@12345>)","allowed_mentions":{"parse":[],"users":["12345"]}}}
+PASS a 4,500-character notice is split into 3 posts of at most 2,000 characters {"sizes":[2000,2000,500]}
+PASS an unsplit 2,001-character post is refused by the mock with 400 / 50035 (Discord docs: content up to 2000 characters) {"status":400,"code":50035}
+PASS an empty message is refused (400 / 50006) {"status":400,"code":50006}
+PASS a burst of 12 notices against a 5-per-second limit all arrive, the poster waiting retry_after on each 429 {"ms":2023,"requests":14,"retried429":2}
+PASS DELETE with the token alone (no authentication) returns 204; a later post gets 404 / 10015, is reported dead and is NOT retried (docs: do not retry a 404) {"delete":204,"state":"dead","status":404,"code":10015,"requestsMade":1}
+PASS a wrong token returns 401 / 50027 and is reported dead without retry {"status":401,"code":50027}
+PASS transient 503s are retried (up to 3 times, exponential backoff); outcomes recorded {"outcomes":["ok","ok","rejected","ok","ok","ok"]}
+PASS webhook URL allowlist: discord.com and qyapi.weixin.qq.com accepted; http, other hosts and other Discord paths refused {"ok":null,"http":"must be https","evil":"host not on the allowlist (a webhook URL carries a secret token; it is sent only to known chat hosts)","wecom":null,"path":"not a Discord webhook path"}
+PASS with the old URL leaked, any holder can post a spoofed notice (documented limit: spam, not a forged signature) {"accepted":true}
+PASS rotation: wallet 2 validates the new URL, test-posts, publishes card rev 1 to the others, deletes the old webhook with its token {"rotation":{"ok":true,"rev":1,"oldDeleted":204},"ms":807,"cardWrapsPublished":4,"expectedCardWraps":4,"note":"4 other members = 4 wraps, x3 relays on the wire"}
+PASS after rotation the leaked old URL no longer accepts posts (404) {"state":"dead","status":404}
+PASS an updated wallet's notice reaches the new webhook {"id":"1003"}
+PASS the offline wallet still holds the old URL: its next post gets 404 and it raises the 'ask for the updated card' notice {"state":"dead"}
+PASS when the offline wallet opens, the card update waiting on the relays arrives by itself (one confirmation) {"msToArrive":0}
+PASS the exported card file carries rev and webhook, so a member with no relay access can import it {"rev":1,"cardBytes":1985}
+ALL PASS

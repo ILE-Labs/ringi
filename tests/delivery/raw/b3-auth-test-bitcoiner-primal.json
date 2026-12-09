@@ -1,0 +1,80 @@
+{
+  "startedUtc": "2026-12-08T20:39:13.584Z",
+  "hosts": {
+    "nostr.bitcoiner.social": {
+      "notes": [
+        "relay sent no AUTH challenge, so NIP-42 cannot be tried"
+      ],
+      "publish": {
+        "id": "1a46e95d077bb5e6301b69276a61142c3914ebc4ac9f710d8ad46e50de45ed9e",
+        "created_at": 1796744646,
+        "wireBytes": 2223,
+        "reply": "[true,\"\"]",
+        "publishedUtc": "2026-12-08T20:39:18.140Z"
+      },
+      "authChallengeOnConnect": false,
+      "readBeforeAuth": {
+        "end": "EOSE",
+        "eventsReturned": 1,
+        "sawOurEvent": true
+      },
+      "readByIdBeforeAuth": {
+        "end": "EOSE",
+        "returned": 1
+      },
+      "challengeSeen": false,
+      "rawLog": [
+        {
+          "t": 9279,
+          "m": "[\"EVENT\",\"rwjf7u\",{\"content\":\"AgHfiMumrv+vfqAWIiUzjeTOzxyei8ryoMGuV/+sk25gsiIKHrFNSH1jkjKQ9hOQ6pX6v5vrmLbkjobtniSpWeZb8KYGHoiLZKjc/Iuh1nWma0hQbeD4I3BVbOmqLBXKCRasCcMjw80zSV9UwOqbHq5ePTfZvpWbfkz2oJWlHnfPzBnlkC0KdgGyPgeYfQ"
+        },
+        {
+          "t": 10343,
+          "m": "[\"EOSE\",\"rwjf7u\"]"
+        },
+        {
+          "t": 10959,
+          "m": "[\"EVENT\",\"i1\",{\"content\":\"AgHfiMumrv+vfqAWIiUzjeTOzxyei8ryoMGuV/+sk25gsiIKHrFNSH1jkjKQ9hOQ6pX6v5vrmLbkjobtniSpWeZb8KYGHoiLZKjc/Iuh1nWma0hQbeD4I3BVbOmqLBXKCRasCcMjw80zSV9UwOqbHq5ePTfZvpWbfkz2oJWlHnfPzBnlkC0KdgGyPgeYfQJMfk"
+        },
+        {
+          "t": 12006,
+          "m": "[\"EOSE\",\"i1\"]"
+        }
+      ]
+    },
+    "relay.primal.net": {
+      "notes": [
+        "relay sent no AUTH challenge, so NIP-42 cannot be tried"
+      ],
+      "publish": {
+        "id": "44df076a529f3c477475c7fc3fa13b839366e6a54cd9dfccc62644b630301c33",
+        "created_at": 1796663760,
+        "wireBytes": 2223,
+        "reply": "no OK within 15 s",
+        "publishedUtc": "2026-12-08T20:39:42.031Z"
+      },
+      "authChallengeOnConnect": false,
+      "readBeforeAuth": {
+        "end": "EOSE",
+        "eventsReturned": 0,
+        "sawOurEvent": false
+      },
+      "readByIdBeforeAuth": {
+        "end": "EOSE",
+        "returned": 0
+      },
+      "challengeSeen": false,
+      "rawLog": [
+        {
+          "t": 35695,
+          "m": "[\"EOSE\",\"rvqvyc\"]"
+        },
+        {
+          "t": 36383,
+          "m": "[\"EOSE\",\"i1\"]"
+        }
+      ]
+    }
+  },
+  "finishedUtc": "2026-12-08T20:39:49.759Z"
+}

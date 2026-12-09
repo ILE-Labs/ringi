@@ -1,0 +1,153 @@
+{
+  "ts": "2026-12-08T20:44:54.019Z",
+  "checks": [
+    {
+      "name": "R1 wiped device, peers open: new wallet holds the pending proposal and both signatures after import card + sign binding",
+      "pass": true,
+      "actions": [
+        "peer exports group card (1 action by a peer)",
+        "member imports the card file (1 action)",
+        "member signs the binding text with their CKB wallet (here: ckb-cli util sign-data, 1 command + password)"
+      ],
+      "userActionsTotal": 3,
+      "msFromBindingPublish": 430,
+      "ckbCliSignMs": 35,
+      "resendsByPeer": [
+        {
+          "member": 0,
+          "resent": 1
+        },
+        {
+          "member": 1,
+          "resent": 1
+        },
+        {
+          "member": 2,
+          "resent": 0
+        },
+        {
+          "member": 3,
+          "resent": 1
+        }
+      ],
+      "totalResendItems": 3,
+      "itemsRecovered": "sheet + 2 sigs (+ own binding)",
+      "dupWrapDeliveries": 14,
+      "wrapsPublishedDuringRecovery": 23
+    },
+    {
+      "name": "R1 every peer's wallet shows 'member 4 has a new transport key'",
+      "pass": true
+    },
+    {
+      "name": "R1 ranked responders: items sent to the new device stay within 1.5x the 3 items it lacked (ideal 1x; before the fix 3.4x)",
+      "pass": true,
+      "totalResendItems": 3,
+      "lackedItems": 3
+    },
+    {
+      "name": "R2 binding JSON pasted into a chat (compact, and as a fenced pretty-printed block) is accepted by all 4 peers' wallets",
+      "pass": true,
+      "pasteBytes": 302,
+      "fencedBytes": 330,
+      "refused": [],
+      "discordLimit": 2000
+    },
+    {
+      "name": "R2 a truncated paste is refused (not applied)",
+      "pass": true,
+      "error": "Unterminated string in JSON at position 200 (line 1 column 2"
+    },
+    {
+      "name": "R2 a binding made for another group is refused",
+      "pass": true,
+      "error": "binding: wrong group"
+    },
+    {
+      "name": "R2 the new device holds the card, the proposal and both signatures from one file import, no relay",
+      "pass": true,
+      "fileBytes": 4807,
+      "actions": [
+        "peer exports bundle file (1)",
+        "member imports it (1)",
+        "member signs binding (S)",
+        "member pastes binding into chat (1)",
+        "each of 4 peers pastes it (1 each)"
+      ]
+    },
+    {
+      "name": "R3 messaging key lost, state kept: after one new binding the member receives the next signature on the new key",
+      "pass": true,
+      "msToNextSigOnNewKey": 0,
+      "signaturesNowHeld": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "R3 replaying an older binding (older date) does not displace the newest key",
+      "pass": true,
+      "replayAccepted": false
+    },
+    {
+      "name": "R3 a forged newer binding (key swapped, signature not the member's) is refused",
+      "pass": true,
+      "error": "binding: signer is not a member of the group"
+    },
+    {
+      "name": "R3 items from a key that is not (or no longer) bound are not merged: held aside, store unchanged",
+      "pass": true,
+      "quarantined": 1
+    },
+    {
+      "name": "R3 a flood of 700 wraps from unbound keys is bounded (quarantine cap 500, the rest dropped after decryption)",
+      "pass": true,
+      "quarantine": 500,
+      "dropped": 201
+    },
+    {
+      "name": "R4 stale card (member 2 rebound after it was made): the wiped wallet still ends with the sheet, both signatures and member 2's newer key, via peers' receipts",
+      "pass": true,
+      "ms": 610,
+      "pk2Updated": true
+    },
+    {
+      "name": "R5 with every other wallet closed the new device gets nothing (waits); as soon as ONE other member opens their wallet it receives the proposal and signatures",
+      "pass": true,
+      "heldWhileAlone": false,
+      "msAfterPeerOpens": 1843
+    },
+    {
+      "name": "B5 a wallet lists members it has not heard from (here: all, none seen since open)",
+      "pass": true,
+      "silent": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run": "R1",
+      "wraps": {
+        "proposal": 6,
+        "receipt": 36,
+        "sig": 14,
+        "binding": 4,
+        "total": 60
+      },
+      "msToConverge": 430
+    },
+    {
+      "run": "R2",
+      "pasteBytes": 302
+    }
+  ],
+  "r1ResendTally": {
+    "s->new device": 2,
+    "p->new device": 1
+  }
+}

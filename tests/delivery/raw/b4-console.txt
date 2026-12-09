@@ -1,0 +1,17 @@
+PASS R1 wiped device, peers open: new wallet holds the pending proposal and both signatures after import card + sign binding {"actions":["peer exports group card (1 action by a peer)","member imports the card file (1 action)","member signs the binding text with their CKB wallet (here: ckb-cli util sign-data, 1 command + password)"],"userActionsTotal":3,"msFromBindingPublish":430,"ckbCliSignMs":35,"resendsByPeer":[{"member":0,"resent":1},{"me
+R1 resend tally {"s->new device":2,"p->new device":1}
+PASS R1 every peer's wallet shows 'member 4 has a new transport key' {}
+PASS R1 ranked responders: items sent to the new device stay within 1.5x the 3 items it lacked (ideal 1x; before the fix 3.4x) {"totalResendItems":3,"lackedItems":3}
+PASS R2 binding JSON pasted into a chat (compact, and as a fenced pretty-printed block) is accepted by all 4 peers' wallets {"pasteBytes":302,"fencedBytes":330,"refused":[],"discordLimit":2000}
+PASS R2 a truncated paste is refused (not applied) {"error":"Unterminated string in JSON at position 200 (line 1 column 2"}
+PASS R2 a binding made for another group is refused {"error":"binding: wrong group"}
+PASS R2 the new device holds the card, the proposal and both signatures from one file import, no relay {"fileBytes":4807,"actions":["peer exports bundle file (1)","member imports it (1)","member signs binding (S)","member pastes binding into chat (1)","each of 4 peers pastes it (1 each)"]}
+PASS R3 messaging key lost, state kept: after one new binding the member receives the next signature on the new key {"msToNextSigOnNewKey":0,"signaturesNowHeld":[0,1,2]}
+PASS R3 replaying an older binding (older date) does not displace the newest key {"replayAccepted":false}
+PASS R3 a forged newer binding (key swapped, signature not the member's) is refused {"error":"binding: signer is not a member of the group"}
+PASS R3 items from a key that is not (or no longer) bound are not merged: held aside, store unchanged {"quarantined":1}
+PASS R3 a flood of 700 wraps from unbound keys is bounded (quarantine cap 500, the rest dropped after decryption) {"quarantine":500,"dropped":201}
+PASS R4 stale card (member 2 rebound after it was made): the wiped wallet still ends with the sheet, both signatures and member 2's newer key, via peers' receipts {"ms":610,"pk2Updated":true}
+PASS R5 with every other wallet closed the new device gets nothing (waits); as soon as ONE other member opens their wallet it receives the proposal and signatures {"heldWhileAlone":false,"msAfterPeerOpens":1843}
+PASS B5 a wallet lists members it has not heard from (here: all, none seen since open) {"silent":[1,2,3,4]}
+ALL PASS

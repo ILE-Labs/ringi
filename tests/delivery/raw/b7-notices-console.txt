@@ -1,0 +1,78 @@
+5 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | none |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s |dup 37.55% mean posts 1.47 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 3 s | connected | marker + jitter 1-5 s |dup 99.03% mean posts 4.13 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 3 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 3 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | ready (all open wallets detect within 2 s) | relay delay 3 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | none |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s |dup 4.14% mean posts 1.04 max 3 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | connected | marker + jitter 1-5 s |dup 22.48% mean posts 1.25 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | none |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | marker + jitter 1-5 s |dup 0.04% mean posts 1.00 max 2 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 0.5 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 3 s | connected | marker + jitter 1-5 s |dup 0.44% mean posts 1.00 max 2 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 3 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 3 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 3 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 3 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+5 | dead, wallets opening over 1 h | relay delay 3 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 5.00 max 5 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | none |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s |dup 57.56% mean posts 1.95 max 9 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 0.5 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 3 s | connected | marker + jitter 1-5 s |dup 100.00% mean posts 10.29 max 15 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 3 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 3 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | ready (all open wallets detect within 2 s) | relay delay 3 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | none |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s |dup 10.32% mean posts 1.11 max 4 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 0.5 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | connected | marker + jitter 1-5 s |dup 51.89% mean posts 1.72 max 7 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets open and polling (spread 60 s) | relay delay 3 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | none |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | marker + jitter 1-5 s |dup 0.21% mean posts 1.00 max 2 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 0.5 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 0.5 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 0.5 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 3 s | connected | marker + jitter 1-5 s |dup 1.20% mean posts 1.01 max 3 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 3 s | connected | marker + jitter 1-5 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 3 s | connected | marker + jitter 10-60 s + 6 s settle |dup 0.00% mean posts 1.00 max 1 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 3 s | offline from each other | marker + jitter 1-5 s |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 3 s | offline from each other | marker + jitter 1-5 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%
+15 | dead, wallets opening over 1 h | relay delay 3 s | offline from each other | marker + jitter 10-60 s + 6 s settle |dup 100.00% mean posts 15.00 max 15 none 0.00%

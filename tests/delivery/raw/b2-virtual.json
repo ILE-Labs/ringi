@@ -1,0 +1,343 @@
+{
+  "ts": "2026-12-08T09:24:54.280Z",
+  "node": "v24.11.1",
+  "policy": {
+    "receipts": "throttled",
+    "receiptActiveOnly": true,
+    "receiptCooldownMs": 300000,
+    "receiptQuietMs": 300000,
+    "graceMs": 30000,
+    "resendStepMs": 30000,
+    "resendRepeatMs": 600000,
+    "activeMs": 7200000,
+    "tickMs": 0,
+    "receiptHeartbeatMs": 0,
+    "receiptTtlMs": 0
+  },
+  "runMs": 111132,
+  "rows": [
+    {
+      "scenario": "baseline: 3 relays up",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 20,
+        "proposal": 5,
+        "sig": 15
+      },
+      "wrapsTotal": 40,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 80,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "one relay down",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 20,
+        "proposal": 5,
+        "sig": 15
+      },
+      "wrapsTotal": 40,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 40,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "two relays down",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 20,
+        "proposal": 5,
+        "sig": 15
+      },
+      "wrapsTotal": 40,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 0,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "one relay drops silently (acks OK)",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 20,
+        "proposal": 5,
+        "sig": 15
+      },
+      "wrapsTotal": 40,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 40,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "two relays drop silently",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 20,
+        "proposal": 5,
+        "sig": 15
+      },
+      "wrapsTotal": 40,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 0,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "all 3 relays drop 50% silently (heartbeat 10 min)",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 7.3,
+      "wraps": {
+        "receipt": 40,
+        "proposal": 5,
+        "sig": 18
+      },
+      "wrapsTotal": 63,
+      "idealWraps": 20,
+      "resendItems": 3,
+      "duplicateWrapsReceived": 40,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "two wallets open 10 min after the proposal",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 12,
+        "proposal": 5,
+        "sig": 15
+      },
+      "wrapsTotal": 32,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 36,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "relays lose every event before a late wallet opens",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 16,
+        "proposal": 5,
+        "sig": 15
+      },
+      "wrapsTotal": 36,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 56,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "all 3 relays silently drop everything (no wrap ever arrives)",
+      "group": "3-of-5",
+      "converged": false,
+      "proposalAllMin": null,
+      "signaturesAllMin": null,
+      "wraps": {
+        "receipt": 20,
+        "proposal": 5,
+        "sig": 5
+      },
+      "wrapsTotal": 30,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 0,
+      "unconfirmedByProposer": 4
+    },
+    {
+      "scenario": "baseline: 3 relays up",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 135
+      },
+      "wrapsTotal": 360,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 720,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "one relay down",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 135
+      },
+      "wrapsTotal": 360,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 360,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "two relays down",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 135
+      },
+      "wrapsTotal": 360,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 0,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "one relay drops silently (acks OK)",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 135
+      },
+      "wrapsTotal": 360,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 360,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "two relays drop silently",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 135
+      },
+      "wrapsTotal": 360,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 0,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "all 3 relays drop 50% silently (heartbeat 10 min)",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 9.3,
+      "signaturesAllMin": 9.8,
+      "wraps": {
+        "receipt": 415,
+        "proposal": 21,
+        "sig": 259
+      },
+      "wrapsTotal": 695,
+      "idealWraps": 150,
+      "resendItems": 130,
+      "duplicateWrapsReceived": 444,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "two wallets open 10 min after the proposal",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 182,
+        "proposal": 15,
+        "sig": 135
+      },
+      "wrapsTotal": 332,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 572,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "relays lose every event before a late wallet opens",
+      "group": "9-of-15",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 196,
+        "proposal": 15,
+        "sig": 135
+      },
+      "wrapsTotal": 346,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 644,
+      "unconfirmedByProposer": 0
+    },
+    {
+      "scenario": "all 3 relays silently drop everything (no wrap ever arrives)",
+      "group": "9-of-15",
+      "converged": false,
+      "proposalAllMin": null,
+      "signaturesAllMin": null,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 15
+      },
+      "wrapsTotal": 240,
+      "idealWraps": 150,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 0,
+      "unconfirmedByProposer": 14
+    },
+    {
+      "scenario": "733 KB sheet in chunks (relays cap 131,072 bytes)",
+      "group": "3-of-5",
+      "converged": true,
+      "proposalAllMin": 0,
+      "signaturesAllMin": 2.2,
+      "wraps": {
+        "receipt": 20,
+        "chunk": 90,
+        "sig": 15
+      },
+      "wrapsTotal": 125,
+      "idealWraps": 20,
+      "resendItems": 0,
+      "duplicateWrapsReceived": 250,
+      "unconfirmedByProposer": 0
+    }
+  ]
+}

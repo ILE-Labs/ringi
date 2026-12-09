@@ -1,0 +1,61 @@
+# Excerpts used by V2-delivery.md (B4.2 and B6). Collected 2026-12-08. The full downloads aren't copied here.
+
+## ckb-cli 2.0.0 (80efc21 2025-12-03): account subcommands and import help
+ckb-cli 2.0.0 (80efc21 2025-12-03)
+    list                  
+    new                   
+    import                
+    import-from-plugin    
+    import-keystore       
+    update                
+    upgrade               
+    export                
+    bitcoin-xpub          
+    extended-address      
+    remove                
+    help                  
+--- account import --help
+Import an unencrypted private key from <privkey-path> and create a new account.
+Import an unencrypted private key from <privkey-path> and create a new account.
+
+--
+        --privkey-path <privkey-path>
+            The privkey is assumed to contain an unencrypted private key in hexadecimal format. (only read first line)
+--
+        --extended-privkey-path <extended-privkey-path>
+            Extended private key path (include master private key and chain code)
+--- account export --help
+Export master private key and chain code as hex plain text (USE WITH YOUR OWN RISK)
+    ckb-cli.exe account export [FLAGS] [OPTIONS] --lock-arg <lock-arg> --extended-privkey-path <extended-privkey-path>
+        --extended-privkey-path <extended-privkey-path>    Output extended private key path (PrivKey + ChainCode)
+--- account import-keystore --help
+Import key from encrypted keystore json file and create a new account.
+--- account import-from-mnemonic
+error: The subcommand 'import-from-mnemonic' wasn't recognized
+
+## Neuron v0.204.1 packages/neuron-ui/src/locales/en.json
+wizard.import-mnemonic = Import Wallet Seed
+wizard.import-keystore = Import from Keystore
+wizard.import-wallet = Import a Wallet
+wizard.input-seed-first-empty-space = You can paste the entire wallet seed to the first empty space
+import-keystore.import-failure-msg = Neuron does not support importing ckb-cli's keystore file due to different keystore file derivation rules.
+password-request.backup.title = Backup the wallet
+multisig-address.import.label = Import
+multisig-address.export.label = Export
+
+## utxo-global/utxo-wallet-extension commit 02f1584c005f84e833465519c19a40e19c8e5f68, src/shared/locales/languages/en.json
+components.layout.restore_from_mnemonic = Restore From Mnemonic
+components.layout.restore_from_private_key = Restore From Private Key
+new_wallet.restore_from_private_key_label = Restore from private key
+new_wallet.restore_mnemonic.show_root_acc = Use legacy derivation
+about_account.export_private_key = Export Private Key
+about_wallet.view_recovery_phrase = View the Recovery Phrase Make sure no one is looking your screen
+export_private_key.wif_private_key = WIF Private Key:
+export_private_key.hex_private_key = HEX Private Key:
+
+## ckb-system-scripts wiki How-to-sign-transaction (line 120)
+Where S/R/M/N are four single byte unsigned integers, ranging from 0 to 255, and blake160(Pubkey1) it the first 160bit blake2b hash of SECP256K1 compressed public keys. S is format version, currently fixed to 0. M/N means the user must provide M of N signatures to unlock the cell. And R means the provided signatures at least match the first R items of the Pubkey list.
+
+## discord-api-docs bb6484953b729f0ce67e80caa5509e9ec25796ae
+The Discord excerpts weren't captured when this file was written. V2-delivery.md B6.1 cites `developers/resources/webhook.mdx` and `developers/topics/rate-limits.mdx` at this commit:
+https://github.com/discord/discord-api-docs/tree/bb6484953b729f0ce67e80caa5509e9ec25796ae

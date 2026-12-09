@@ -1,0 +1,3502 @@
+{
+  "ts": "2026-12-08T09:23:34.081Z",
+  "node": "v24.11.1",
+  "trialsPerRow": 20000,
+  "claimTimeoutS": 120,
+  "syncDelayS": [
+    0.5,
+    2
+  ],
+  "webhookLatencyS": 0.3,
+  "rows": [
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.04415,
+      "meanExtraPosts": 0.04505,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19117,
+        "2": 865,
+        "3": 18
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.0394,
+      "meanExtraPosts": 0.03995,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19212,
+        "2": 777,
+        "3": 11
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.02435,
+      "meanExtraPosts": 0.0247,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19513,
+        "2": 480,
+        "3": 7
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.22775,
+      "meanExtraPosts": 0.2526,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 15445,
+        "2": 4082,
+        "3": 449,
+        "4": 24
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.2269,
+      "meanExtraPosts": 0.2504,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "1": 15462,
+        "2": 4089,
+        "3": 429,
+        "4": 19,
+        "5": 1
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.14765,
+      "meanExtraPosts": 0.16055,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "1": 17047,
+        "2": 2706,
+        "3": 237,
+        "4": 9,
+        "5": 1
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.3757,
+      "meanExtraPosts": 0.38475,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 12486,
+        "2": 7336,
+        "3": 175,
+        "4": 3
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.3683,
+      "meanExtraPosts": 0.37635,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 12634,
+        "2": 7205,
+        "3": 161
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.3606,
+      "meanExtraPosts": 0.36725,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 12788,
+        "2": 7079,
+        "3": 133
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.3394,
+      "meanExtraPosts": 0.34505,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13212,
+        "2": 6675,
+        "3": 113
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.49115,
+      "meanExtraPosts": 0.5298,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 10177,
+        "2": 9078,
+        "3": 717,
+        "4": 28
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.49045,
+      "meanExtraPosts": 0.53135,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "1": 10191,
+        "2": 9029,
+        "3": 743,
+        "4": 36,
+        "5": 1
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.43245,
+      "meanExtraPosts": 0.45895,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "1": 11351,
+        "2": 8137,
+        "3": 495,
+        "4": 16,
+        "5": 1
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.342,
+      "meanExtraPosts": 0.347,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13160,
+        "2": 6740,
+        "3": 100
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.0039,
+      "meanExtraPosts": 0.0039,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19922,
+        "2": 78
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.0043,
+      "meanExtraPosts": 0.0043,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19914,
+        "2": 86
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.00405,
+      "meanExtraPosts": 0.00405,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19919,
+        "2": 81
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.0255,
+      "meanExtraPosts": 0.026,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19490,
+        "2": 500,
+        "3": 10
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.02455,
+      "meanExtraPosts": 0.0247,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19509,
+        "2": 488,
+        "3": 3
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.02365,
+      "meanExtraPosts": 0.02395,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19527,
+        "2": 467,
+        "3": 6
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.34825,
+      "meanExtraPosts": 0.35465,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13035,
+        "2": 6837,
+        "3": 128
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.34445,
+      "meanExtraPosts": 0.3504,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13111,
+        "2": 6770,
+        "3": 119
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.3453,
+      "meanExtraPosts": 0.3505,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13094,
+        "2": 6802,
+        "3": 104
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.3421,
+      "meanExtraPosts": 0.34735,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13158,
+        "2": 6737,
+        "3": 105
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.36205,
+      "meanExtraPosts": 0.3701,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 12759,
+        "2": 7081,
+        "3": 159,
+        "4": 1
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.3585,
+      "meanExtraPosts": 0.3657,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 12830,
+        "2": 7026,
+        "3": 144
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.35445,
+      "meanExtraPosts": 0.36175,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 12911,
+        "2": 6943,
+        "3": 146
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.3421,
+      "meanExtraPosts": 0.3475,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13158,
+        "2": 6734,
+        "3": 108
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.0011,
+      "meanExtraPosts": 0.0011,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19978,
+        "2": 22
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.0008,
+      "meanExtraPosts": 0.0008,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19984,
+        "2": 16
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.0005,
+      "meanExtraPosts": 0.0005,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19990,
+        "2": 10
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.0043,
+      "meanExtraPosts": 0.0043,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19914,
+        "2": 86
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.00365,
+      "meanExtraPosts": 0.00375,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19927,
+        "2": 71,
+        "3": 2
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.00415,
+      "meanExtraPosts": 0.00415,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19917,
+        "2": 83
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.34645,
+      "meanExtraPosts": 0.3525,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13071,
+        "2": 6808,
+        "3": 121
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.3455,
+      "meanExtraPosts": 0.351,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13090,
+        "2": 6800,
+        "3": 110
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.34335,
+      "meanExtraPosts": 0.3489,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13133,
+        "2": 6756,
+        "3": 111
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.3412,
+      "meanExtraPosts": 0.3465,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13176,
+        "2": 6718,
+        "3": 106
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.34965,
+      "meanExtraPosts": 0.35615,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13007,
+        "2": 6863,
+        "3": 130
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.3469,
+      "meanExtraPosts": 0.35235,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13062,
+        "2": 6829,
+        "3": 109
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.34645,
+      "meanExtraPosts": 0.3521,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13071,
+        "2": 6816,
+        "3": 113
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.3455,
+      "meanExtraPosts": 0.351,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13090,
+        "2": 6800,
+        "3": 110
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.00005,
+      "meanExtraPosts": 0.00005,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19999,
+        "2": 1
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.00005,
+      "meanExtraPosts": 0.00005,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19999,
+        "2": 1
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.00015,
+      "meanExtraPosts": 0.00015,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19997,
+        "2": 3
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.34625,
+      "meanExtraPosts": 0.35225,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13075,
+        "2": 6805,
+        "3": 120
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.34295,
+      "meanExtraPosts": 0.3484,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13141,
+        "2": 6750,
+        "3": 109
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.34295,
+      "meanExtraPosts": 0.34835,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13141,
+        "2": 6751,
+        "3": 108
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.34355,
+      "meanExtraPosts": 0.349,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13129,
+        "2": 6762,
+        "3": 109
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.34655,
+      "meanExtraPosts": 0.35255,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13069,
+        "2": 6811,
+        "3": 120
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.34295,
+      "meanExtraPosts": 0.3484,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13141,
+        "2": 6750,
+        "3": 109
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.3429,
+      "meanExtraPosts": 0.34835,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13142,
+        "2": 6749,
+        "3": 109
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.34445,
+      "meanExtraPosts": 0.3499,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 13111,
+        "2": 6780,
+        "3": 109
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 4,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "5": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.11285,
+      "meanExtraPosts": 0.11865,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 17743,
+        "2": 2146,
+        "3": 106,
+        "4": 5
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.1017,
+      "meanExtraPosts": 0.1069,
+      "pMissed": 0,
+      "maxPosts": 5,
+      "hist": {
+        "1": 17966,
+        "2": 1934,
+        "3": 97,
+        "4": 2,
+        "5": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.04305,
+      "meanExtraPosts": 0.0441,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19139,
+        "2": 840,
+        "3": 21
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.5349,
+      "meanExtraPosts": 0.7444,
+      "pMissed": 0,
+      "maxPosts": 8,
+      "hist": {
+        "1": 9302,
+        "2": 7347,
+        "3": 2626,
+        "4": 626,
+        "5": 87,
+        "6": 10,
+        "7": 1,
+        "8": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.5136,
+      "meanExtraPosts": 0.7091,
+      "pMissed": 0,
+      "maxPosts": 7,
+      "hist": {
+        "1": 9728,
+        "2": 7119,
+        "3": 2505,
+        "4": 544,
+        "5": 100,
+        "6": 3,
+        "7": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.2427,
+      "meanExtraPosts": 0.2869,
+      "pMissed": 0,
+      "maxPosts": 6,
+      "hist": {
+        "1": 15146,
+        "2": 4071,
+        "3": 692,
+        "4": 83,
+        "5": 6,
+        "6": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.79065,
+      "meanExtraPosts": 0.86725,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4187,
+        "2": 14299,
+        "3": 1496,
+        "4": 18
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.79475,
+      "meanExtraPosts": 0.87125,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4105,
+        "2": 14377,
+        "3": 1506,
+        "4": 12
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.7791,
+      "meanExtraPosts": 0.85275,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4418,
+        "2": 14118,
+        "3": 1455,
+        "4": 9
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.7682,
+      "meanExtraPosts": 0.8278,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4636,
+        "2": 14176,
+        "3": 1184,
+        "4": 4
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.89195,
+      "meanExtraPosts": 1.2147,
+      "pMissed": 0,
+      "maxPosts": 7,
+      "hist": {
+        "1": 2161,
+        "2": 12415,
+        "3": 4548,
+        "4": 742,
+        "5": 116,
+        "6": 15,
+        "7": 3
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.88715,
+      "meanExtraPosts": 1.19245,
+      "pMissed": 0,
+      "maxPosts": 7,
+      "hist": {
+        "1": 2257,
+        "2": 12527,
+        "3": 4467,
+        "4": 627,
+        "5": 104,
+        "6": 17,
+        "7": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.82695,
+      "meanExtraPosts": 0.9803,
+      "pMissed": 0,
+      "maxPosts": 8,
+      "hist": {
+        "1": 3461,
+        "2": 13650,
+        "3": 2725,
+        "4": 154,
+        "5": 8,
+        "6": 1,
+        "8": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.77565,
+      "meanExtraPosts": 0.83915,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4487,
+        "2": 14251,
+        "3": 1254,
+        "4": 8
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 60,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.01355,
+      "meanExtraPosts": 0.0137,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19729,
+        "2": 268,
+        "3": 3
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.01175,
+      "meanExtraPosts": 0.0118,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19765,
+        "2": 234,
+        "3": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.01105,
+      "meanExtraPosts": 0.0112,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19779,
+        "2": 218,
+        "3": 3
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.0747,
+      "meanExtraPosts": 0.07735,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 18506,
+        "2": 1441,
+        "3": 53
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.0708,
+      "meanExtraPosts": 0.0734,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 18584,
+        "2": 1366,
+        "3": 48,
+        "4": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.06015,
+      "meanExtraPosts": 0.0627,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 18797,
+        "2": 1157,
+        "3": 41,
+        "4": 5
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.77375,
+      "meanExtraPosts": 0.83705,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4525,
+        "2": 14216,
+        "3": 1252,
+        "4": 7
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.77395,
+      "meanExtraPosts": 0.83575,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4521,
+        "2": 14251,
+        "3": 1220,
+        "4": 8
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.77185,
+      "meanExtraPosts": 0.8339,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4563,
+        "2": 14207,
+        "3": 1219,
+        "4": 11
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.7726,
+      "meanExtraPosts": 0.83175,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4548,
+        "2": 14271,
+        "3": 1179,
+        "4": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.7856,
+      "meanExtraPosts": 0.8555,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4288,
+        "2": 14325,
+        "3": 1376,
+        "4": 11
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.7826,
+      "meanExtraPosts": 0.85755,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4348,
+        "2": 14161,
+        "3": 1483,
+        "4": 8
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.78405,
+      "meanExtraPosts": 0.8558,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4319,
+        "2": 14256,
+        "3": 1415,
+        "4": 10
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.76865,
+      "meanExtraPosts": 0.83105,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4627,
+        "2": 14129,
+        "3": 1240,
+        "4": 4
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.00215,
+      "meanExtraPosts": 0.00215,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19957,
+        "2": 43
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.00225,
+      "meanExtraPosts": 0.00225,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19955,
+        "2": 45
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.0017,
+      "meanExtraPosts": 0.0017,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19966,
+        "2": 34
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.013,
+      "meanExtraPosts": 0.0131,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19740,
+        "2": 258,
+        "3": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.0134,
+      "meanExtraPosts": 0.01355,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19732,
+        "2": 265,
+        "3": 3
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.0123,
+      "meanExtraPosts": 0.0125,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19754,
+        "2": 242,
+        "3": 4
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.7703,
+      "meanExtraPosts": 0.83145,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4594,
+        "2": 14190,
+        "3": 1209,
+        "4": 7
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.77255,
+      "meanExtraPosts": 0.8339,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4549,
+        "2": 14235,
+        "3": 1205,
+        "4": 11
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.77185,
+      "meanExtraPosts": 0.83355,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4563,
+        "2": 14217,
+        "3": 1206,
+        "4": 14
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.7683,
+      "meanExtraPosts": 0.82905,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4634,
+        "2": 14161,
+        "3": 1195,
+        "4": 10
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.77335,
+      "meanExtraPosts": 0.8354,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4533,
+        "2": 14229,
+        "3": 1235,
+        "4": 3
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.77625,
+      "meanExtraPosts": 0.84,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4475,
+        "2": 14265,
+        "3": 1245,
+        "4": 15
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.772,
+      "meanExtraPosts": 0.834,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4560,
+        "2": 14213,
+        "3": 1214,
+        "4": 13
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.77035,
+      "meanExtraPosts": 0.82855,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4593,
+        "2": 14250,
+        "3": 1150,
+        "4": 7
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 3600,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "none (FR-30 as written)",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.0001,
+      "meanExtraPosts": 0.0001,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19998,
+        "2": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.0001,
+      "meanExtraPosts": 0.0001,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19998,
+        "2": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.0001,
+      "meanExtraPosts": 0.0001,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19998,
+        "2": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.00065,
+      "meanExtraPosts": 0.00065,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19987,
+        "2": 13
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.00075,
+      "meanExtraPosts": 0.00075,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19985,
+        "2": 15
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.0005,
+      "meanExtraPosts": 0.0005,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19990,
+        "2": 10
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "connected",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.76975,
+      "meanExtraPosts": 0.8311,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4605,
+        "2": 14176,
+        "3": 1211,
+        "4": 8
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.7703,
+      "meanExtraPosts": 0.8314,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4594,
+        "2": 14196,
+        "3": 1198,
+        "4": 12
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.77035,
+      "meanExtraPosts": 0.8315,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4593,
+        "2": 14196,
+        "3": 1199,
+        "4": 12
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.7708,
+      "meanExtraPosts": 0.8318,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4584,
+        "2": 14208,
+        "3": 1196,
+        "4": 12
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 0.77015,
+      "meanExtraPosts": 0.8311,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4597,
+        "2": 14192,
+        "3": 1203,
+        "4": 8
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 0.77095,
+      "meanExtraPosts": 0.83255,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4581,
+        "2": 14198,
+        "3": 1210,
+        "4": 11
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 0.7706,
+      "meanExtraPosts": 0.8315,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4588,
+        "2": 14206,
+        "3": 1194,
+        "4": 12
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "lossy 90%",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 0.77105,
+      "meanExtraPosts": 0.83155,
+      "pMissed": 0,
+      "maxPosts": 4,
+      "hist": {
+        "1": 4579,
+        "2": 14223,
+        "3": 1186,
+        "4": 12
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 0.5,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker, no jitter",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 1-5 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 86400,
+      "links": "offline from each other",
+      "relayLatencyS": 3,
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "trials": 20000,
+      "pDuplicate": 1,
+      "meanExtraPosts": 14,
+      "pMissed": 0,
+      "maxPosts": 15,
+      "hist": {
+        "15": 20000
+      }
+    }
+  ],
+  "failureRows": [
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "no failures",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.0038,
+      "meanExtraPosts": 0.0038,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19924,
+        "2": 76
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "no failures",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "5% webhook post failures",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.0048,
+      "meanExtraPosts": 0.0048,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19904,
+        "2": 96
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "5% webhook post failures",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "2% claimant closes after claiming",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.0038,
+      "meanExtraPosts": 0.0038,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19924,
+        "2": 76
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "2% claimant closes after claiming",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "both",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.0044,
+      "meanExtraPosts": 0.0044,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19912,
+        "2": 88
+      }
+    },
+    {
+      "N": 5,
+      "openWindowS": 600,
+      "case": "both",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "no failures",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.01105,
+      "meanExtraPosts": 0.01105,
+      "pMissed": 0,
+      "maxPosts": 2,
+      "hist": {
+        "1": 19779,
+        "2": 221
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "no failures",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "5% webhook post failures",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.0094,
+      "meanExtraPosts": 0.00945,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19812,
+        "2": 187,
+        "3": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "5% webhook post failures",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "2% claimant closes after claiming",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.0109,
+      "meanExtraPosts": 0.01095,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19782,
+        "2": 217,
+        "3": 1
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "2% claimant closes after claiming",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "both",
+      "policy": "marker + jitter 10-60 s",
+      "pDuplicate": 0.01125,
+      "meanExtraPosts": 0.01135,
+      "pMissed": 0,
+      "maxPosts": 3,
+      "hist": {
+        "1": 19775,
+        "2": 223,
+        "3": 2
+      }
+    },
+    {
+      "N": 15,
+      "openWindowS": 600,
+      "case": "both",
+      "policy": "marker + jitter 10-60 s + 6 s settle",
+      "pDuplicate": 0,
+      "meanExtraPosts": 0,
+      "pMissed": 0,
+      "maxPosts": 1,
+      "hist": {
+        "1": 20000
+      }
+    }
+  ]
+}

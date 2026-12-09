@@ -1,0 +1,989 @@
+{
+  "tool": {
+    "node": "v22.22.1"
+  },
+  "policy3of5": {
+    "receiptCooldownMs": 300,
+    "receiptQuietMs": 300,
+    "resendStepMs": 900,
+    "resendRepeatMs": 4000,
+    "graceMs": 1500,
+    "tickMs": 1000,
+    "receiptHeartbeatMs": 0,
+    "receipts": "throttled",
+    "receiptActiveOnly": true
+  },
+  "policy9of15": {
+    "receiptCooldownMs": 1500,
+    "receiptQuietMs": 1500,
+    "resendStepMs": 4000,
+    "resendRepeatMs": 15000,
+    "graceMs": 6000,
+    "tickMs": 2000,
+    "receiptHeartbeatMs": 0,
+    "receipts": "throttled",
+    "receiptActiveOnly": true
+  },
+  "results": [
+    {
+      "scenario": "baseline: 3 relays up",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T20:58:24.440Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1015,
+      "signaturesConvergedMs": 393,
+      "totalMs": 2217,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 24,
+        "proposal": 5,
+        "sig": 17,
+        "total": 46
+      },
+      "resendItems": 2,
+      "publishOk": 138,
+      "publishFail": 0,
+      "dupWrapsReceived": 89,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 46,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 46,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 46,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "one relay down before the proposal",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T20:58:26.711Z",
+      "relaysUpAtOpen": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 775,
+      "signaturesConvergedMs": 339,
+      "totalMs": 1416,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 24,
+        "proposal": 5,
+        "sig": 17,
+        "total": 46
+      },
+      "resendItems": 2,
+      "publishOk": 92,
+      "publishFail": 0,
+      "dupWrapsReceived": 44,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 46,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 46,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "two relays down before the proposal",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T20:58:28.204Z",
+      "relaysUpAtOpen": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 712,
+      "signaturesConvergedMs": 227,
+      "totalMs": 1377,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 20,
+        "proposal": 5,
+        "sig": 17,
+        "total": 42
+      },
+      "resendItems": 2,
+      "publishOk": 42,
+      "publishFail": 0,
+      "dupWrapsReceived": 0,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 42,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "one relay silently drops everything (acks OK)",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T20:58:29.623Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 818,
+      "signaturesConvergedMs": 1190,
+      "totalMs": 2289,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 44,
+        "proposal": 5,
+        "sig": 17,
+        "total": 66
+      },
+      "resendItems": 2,
+      "publishOk": 150,
+      "publishFail": 0,
+      "dupWrapsReceived": 50,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 54,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 54,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 54,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "two relays silently drop everything",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T20:58:32.081Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1101,
+      "signaturesConvergedMs": 1231,
+      "totalMs": 2837,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 48,
+        "proposal": 5,
+        "sig": 17,
+        "total": 70
+      },
+      "resendItems": 2,
+      "publishOk": 162,
+      "publishFail": 0,
+      "dupWrapsReceived": 0,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 58,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 58,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 58,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "all 3 relays drop 50% of events silently",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T20:58:35.072Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1031,
+      "signaturesConvergedMs": 3905,
+      "totalMs": 5435,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 60,
+        "proposal": 5,
+        "sig": 19,
+        "total": 84
+      },
+      "resendItems": 4,
+      "publishOk": 252,
+      "publishFail": 0,
+      "dupWrapsReceived": 52,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 42,
+          "rejSize": 0,
+          "silentDrops": 42,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 42,
+          "rejSize": 0,
+          "silentDrops": 42,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 43,
+          "rejSize": 0,
+          "silentDrops": 41,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "last 2 wallets open only after the proposal is out (relays kept events)",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T20:58:40.596Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1899,
+      "signaturesConvergedMs": 745,
+      "totalMs": 2648,
+      "allConverged": true,
+      "wraps": {
+        "proposal": 5,
+        "receipt": 28,
+        "sig": 17,
+        "total": 50
+      },
+      "resendItems": 2,
+      "publishOk": 150,
+      "publishFail": 0,
+      "dupWrapsReceived": 97,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 50,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 50,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 50,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "baseline: 3 relays up",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T20:58:43.916Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1646,
+      "signaturesConvergedMs": 3205,
+      "totalMs": 10546,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 138,
+        "total": 363
+      },
+      "resendItems": 3,
+      "publishOk": 1089,
+      "publishFail": 0,
+      "dupWrapsReceived": 713,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 363,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 363,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 363,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "one relay down before the proposal",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T20:58:54.826Z",
+      "relaysUpAtOpen": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1531,
+      "signaturesConvergedMs": 5299,
+      "totalMs": 10894,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 140,
+        "total": 365
+      },
+      "resendItems": 5,
+      "publishOk": 730,
+      "publishFail": 0,
+      "dupWrapsReceived": 352,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 365,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 365,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "two relays down before the proposal",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T20:59:06.250Z",
+      "relaysUpAtOpen": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1702,
+      "signaturesConvergedMs": 2720,
+      "totalMs": 10218,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 136,
+        "total": 361
+      },
+      "resendItems": 1,
+      "publishOk": 361,
+      "publishFail": 0,
+      "dupWrapsReceived": 0,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 361,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "one relay silently drops everything (acks OK)",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T20:59:16.826Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1642,
+      "signaturesConvergedMs": 3599,
+      "totalMs": 9790,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 142,
+        "total": 367
+      },
+      "resendItems": 7,
+      "publishOk": 1101,
+      "publishFail": 0,
+      "dupWrapsReceived": 353,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 367,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 367,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 367,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "two relays silently drop everything",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T20:59:27.283Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 2870,
+      "signaturesConvergedMs": 5842,
+      "totalMs": 13727,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 137,
+        "total": 362
+      },
+      "resendItems": 2,
+      "publishOk": 1086,
+      "publishFail": 0,
+      "dupWrapsReceived": 0,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 362,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 0,
+          "rejSize": 0,
+          "silentDrops": 362,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 362,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "all 3 relays drop 50% of events silently",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T20:59:41.631Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 30942,
+      "signaturesConvergedMs": 68391,
+      "totalMs": 106087,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 2891,
+        "proposal": 16,
+        "sig": 195,
+        "total": 3102
+      },
+      "resendItems": 61,
+      "publishOk": 9306,
+      "publishFail": 0,
+      "dupWrapsReceived": 1907,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 1570,
+          "rejSize": 0,
+          "silentDrops": 1532,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 1508,
+          "rejSize": 0,
+          "silentDrops": 1594,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 1584,
+          "rejSize": 0,
+          "silentDrops": 1518,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "last 2 wallets open only after the proposal is out (relays kept events)",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T21:01:28.050Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 2263,
+      "signaturesConvergedMs": 3589,
+      "totalMs": 9440,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 142,
+        "total": 367
+      },
+      "resendItems": 7,
+      "publishOk": 1101,
+      "publishFail": 0,
+      "dupWrapsReceived": 721,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 367,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 367,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 367,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "relays lose all events (restart empty) before late wallets open",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T21:01:37.528Z",
+      "note": "relays wiped after proposal publish",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 7889,
+      "signaturesConvergedMs": 550,
+      "totalMs": 8444,
+      "allConverged": true,
+      "wraps": {
+        "proposal": 6,
+        "receipt": 32,
+        "sig": 17,
+        "total": 55
+      },
+      "resendItems": 3,
+      "publishOk": 165,
+      "publishFail": 0,
+      "dupWrapsReceived": 96,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 34,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 34,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 34,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "relays lose all events (restart empty) before late wallets open",
+      "group": "9-of-15",
+      "startedUtc": "2026-12-08T21:01:46.602Z",
+      "note": "relays wiped after proposal publish",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 1,
+      "pid": "d1b1d1dd448d",
+      "proposalConvergedMs": 1931,
+      "signaturesConvergedMs": 3399,
+      "totalMs": 9879,
+      "allConverged": true,
+      "wraps": {
+        "receipt": 210,
+        "proposal": 15,
+        "sig": 138,
+        "total": 363
+      },
+      "resendItems": 3,
+      "publishOk": 1089,
+      "publishFail": 0,
+      "dupWrapsReceived": 691,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 349,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 349,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 349,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "733 KB sheet (synthetic), relays cap messages at 131,072 B",
+      "group": "3-of-5",
+      "startedUtc": "2026-12-08T21:01:56.537Z",
+      "relaysUpAtOpen": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "proposalItems": 18,
+      "pid": "c028b5a340bc",
+      "proposalConvergedMs": 20216,
+      "signaturesConvergedMs": 284,
+      "totalMs": 20507,
+      "allConverged": true,
+      "wraps": {
+        "chunk": 234,
+        "receipt": 136,
+        "sig": 24,
+        "total": 394
+      },
+      "resendItems": 153,
+      "publishOk": 1182,
+      "publishFail": 0,
+      "dupWrapsReceived": 785,
+      "relays": [
+        {
+          "n": "relay0",
+          "stored": 394,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay1",
+          "stored": 394,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        },
+        {
+          "n": "relay2",
+          "stored": 394,
+          "rejSize": 0,
+          "silentDrops": 0,
+          "rejRate": 0
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,890 @@
+{
+  "startedUtc": "2026-12-09T08:08:53.835Z",
+  "labels": "webhook-1 = discord-webhook.txt, webhook-2 = discord-webhook-2.txt (URLs not recorded)",
+  "urlValidation": {
+    "w1": null,
+    "w2": null
+  },
+  "burstA": {
+    "desc": "12 sequential posts as fast as the replies return (no waiting between)",
+    "rows": [
+      {
+        "n": 1,
+        "status": 200,
+        "ms": 986,
+        "tMs": 988,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133806571266100"
+      },
+      {
+        "n": 2,
+        "status": 200,
+        "ms": 592,
+        "tMs": 1580,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133808559362119"
+      },
+      {
+        "n": 3,
+        "status": 200,
+        "ms": 437,
+        "tMs": 2017,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133811210166294"
+      },
+      {
+        "n": 4,
+        "status": 200,
+        "ms": 398,
+        "tMs": 2415,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133812883689544"
+      },
+      {
+        "n": 5,
+        "status": 200,
+        "ms": 404,
+        "tMs": 2819,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133814620127263"
+      },
+      {
+        "n": 6,
+        "status": 200,
+        "ms": 465,
+        "tMs": 3285,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133816394326108"
+      },
+      {
+        "n": 7,
+        "status": 200,
+        "ms": 460,
+        "tMs": 3745,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133818432622664"
+      },
+      {
+        "n": 8,
+        "status": 200,
+        "ms": 476,
+        "tMs": 4222,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133820185710684"
+      },
+      {
+        "n": 9,
+        "status": 200,
+        "ms": 391,
+        "tMs": 4613,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133822228332565"
+      },
+      {
+        "n": 10,
+        "status": 200,
+        "ms": 444,
+        "tMs": 5057,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133823956525057"
+      },
+      {
+        "n": 11,
+        "status": 200,
+        "ms": 474,
+        "tMs": 5531,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133825852219425"
+      },
+      {
+        "n": 12,
+        "status": 200,
+        "ms": 407,
+        "tMs": 5939,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133827395846177"
+      }
+    ],
+    "ok": 12,
+    "r429": 0
+  },
+  "burstB": {
+    "desc": "up to 45 posts inside one minute, waiting retry_after after any 429",
+    "rows": [
+      {
+        "n": 1,
+        "status": 200,
+        "ms": 896,
+        "tMs": 897,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133864536285269"
+      },
+      {
+        "n": 2,
+        "status": 200,
+        "ms": 518,
+        "tMs": 1415,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133866646147136"
+      },
+      {
+        "n": 3,
+        "status": 200,
+        "ms": 580,
+        "tMs": 1995,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133868806217793"
+      },
+      {
+        "n": 4,
+        "status": 200,
+        "ms": 379,
+        "tMs": 2375,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133871289245757"
+      },
+      {
+        "n": 5,
+        "status": 200,
+        "ms": 366,
+        "tMs": 2741,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133872845332542"
+      },
+      {
+        "n": 6,
+        "status": 200,
+        "ms": 640,
+        "tMs": 3381,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133874690957405"
+      },
+      {
+        "n": 7,
+        "status": 200,
+        "ms": 409,
+        "tMs": 3790,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133877182242957"
+      },
+      {
+        "n": 8,
+        "status": 200,
+        "ms": 424,
+        "tMs": 4214,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133878549581828"
+      },
+      {
+        "n": 9,
+        "status": 200,
+        "ms": 528,
+        "tMs": 4742,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133881007571138"
+      },
+      {
+        "n": 10,
+        "status": 200,
+        "ms": 430,
+        "tMs": 5172,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133883058323548"
+      },
+      {
+        "n": 11,
+        "status": 200,
+        "ms": 542,
+        "tMs": 5715,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133884866068481"
+      },
+      {
+        "n": 12,
+        "status": 200,
+        "ms": 440,
+        "tMs": 6156,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133886925738087"
+      },
+      {
+        "n": 13,
+        "status": 200,
+        "ms": 486,
+        "tMs": 6642,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133888913711135"
+      },
+      {
+        "n": 14,
+        "status": 200,
+        "ms": 371,
+        "tMs": 7013,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133890792886363"
+      },
+      {
+        "n": 15,
+        "status": 200,
+        "ms": 446,
+        "tMs": 7459,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133892281606246"
+      },
+      {
+        "n": 16,
+        "status": 200,
+        "ms": 480,
+        "tMs": 7939,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133894416498739"
+      },
+      {
+        "n": 17,
+        "status": 200,
+        "ms": 480,
+        "tMs": 8420,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133896475910145"
+      },
+      {
+        "n": 18,
+        "status": 200,
+        "ms": 430,
+        "tMs": 8850,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133898321526815"
+      },
+      {
+        "n": 19,
+        "status": 200,
+        "ms": 372,
+        "tMs": 9222,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133900020351089"
+      },
+      {
+        "n": 20,
+        "status": 200,
+        "ms": 398,
+        "tMs": 9620,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133901656137739"
+      },
+      {
+        "n": 21,
+        "status": 200,
+        "ms": 847,
+        "tMs": 10468,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133903589445764"
+      },
+      {
+        "n": 22,
+        "status": 200,
+        "ms": 1417,
+        "tMs": 11885,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133910799458365"
+      },
+      {
+        "n": 23,
+        "status": 200,
+        "ms": 1858,
+        "tMs": 13744,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133918928142357"
+      },
+      {
+        "n": 24,
+        "status": 200,
+        "ms": 581,
+        "tMs": 14325,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133920953995295"
+      },
+      {
+        "n": 25,
+        "status": 200,
+        "ms": 615,
+        "tMs": 14940,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133923399409726"
+      },
+      {
+        "n": 26,
+        "status": 200,
+        "ms": 409,
+        "tMs": 15349,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133925651480657"
+      },
+      {
+        "n": 27,
+        "status": 200,
+        "ms": 504,
+        "tMs": 15854,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133927555833887"
+      },
+      {
+        "n": 28,
+        "status": 200,
+        "ms": 469,
+        "tMs": 16323,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133929611165777"
+      },
+      {
+        "n": 29,
+        "status": 200,
+        "ms": 545,
+        "tMs": 16868,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133931414462555"
+      },
+      {
+        "n": 30,
+        "status": 200,
+        "ms": 584,
+        "tMs": 17452,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133934426226729"
+      },
+      {
+        "n": 31,
+        "status": 200,
+        "ms": 560,
+        "tMs": 18012,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133936414068747"
+      },
+      {
+        "n": 32,
+        "status": 200,
+        "ms": 512,
+        "tMs": 18524,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133938758819912"
+      },
+      {
+        "n": 33,
+        "status": 200,
+        "ms": 512,
+        "tMs": 19035,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133940277284926"
+      },
+      {
+        "n": 34,
+        "status": 200,
+        "ms": 820,
+        "tMs": 19855,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133943858958358"
+      },
+      {
+        "n": 35,
+        "status": 429,
+        "ms": 511,
+        "tMs": 20367,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present",
+          "scope": "shared",
+          "retryAfter": "400"
+        },
+        "retry_after": 0.609,
+        "global": false
+      },
+      {
+        "n": 36,
+        "status": 200,
+        "ms": 506,
+        "tMs": 21591,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133951433867368"
+      },
+      {
+        "n": 37,
+        "status": 429,
+        "ms": 573,
+        "tMs": 22164,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present",
+          "scope": "shared",
+          "retryAfter": "400"
+        },
+        "retry_after": 0.748,
+        "global": false
+      },
+      {
+        "n": 38,
+        "status": 200,
+        "ms": 412,
+        "tMs": 23439,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133959613026486"
+      },
+      {
+        "n": 39,
+        "status": 429,
+        "ms": 359,
+        "tMs": 23798,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present",
+          "scope": "shared",
+          "retryAfter": "400"
+        },
+        "retry_after": 1.122,
+        "global": false
+      },
+      {
+        "n": 40,
+        "status": 200,
+        "ms": 376,
+        "tMs": 25397,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133967913554041"
+      },
+      {
+        "n": 41,
+        "status": 429,
+        "ms": 342,
+        "tMs": 25739,
+        "rl": {
+          "limit": "5",
+          "remaining": "3",
+          "resetAfter": "1",
+          "bucket": "present",
+          "scope": "shared",
+          "retryAfter": "426"
+        },
+        "retry_after": 1.149,
+        "global": false
+      },
+      {
+        "n": 42,
+        "status": 200,
+        "ms": 537,
+        "tMs": 27535,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133976381591685"
+      },
+      {
+        "n": 43,
+        "status": 429,
+        "ms": 513,
+        "tMs": 28048,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present",
+          "scope": "shared",
+          "retryAfter": "400"
+        },
+        "retry_after": 0.942,
+        "global": false
+      },
+      {
+        "n": 44,
+        "status": 200,
+        "ms": 590,
+        "tMs": 29695,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present"
+        },
+        "id": "1580133985554661517"
+      },
+      {
+        "n": 45,
+        "status": 429,
+        "ms": 400,
+        "tMs": 30095,
+        "rl": {
+          "limit": "5",
+          "remaining": "4",
+          "resetAfter": "1",
+          "bucket": "present",
+          "scope": "shared",
+          "retryAfter": "400"
+        },
+        "retry_after": 0.844,
+        "global": false
+      }
+    ],
+    "ok": 39,
+    "r429": 6,
+    "elapsedMs": 31047,
+    "firstOkAt429Count": 34
+  },
+  "dedup": {
+    "rows": [
+      {
+        "event": "reminder",
+        "policy": "dedup on",
+        "wallets": 3,
+        "outcomes": [
+          "posted",
+          "skipped: claim seen",
+          "skipped: claim seen"
+        ],
+        "messagesInChannel": 1
+      },
+      {
+        "event": "ready",
+        "policy": "dedup on",
+        "wallets": 3,
+        "outcomes": [
+          "posted",
+          "skipped: claim seen",
+          "skipped: claim seen"
+        ],
+        "messagesInChannel": 1
+      },
+      {
+        "event": "dead",
+        "policy": "dedup on",
+        "wallets": 3,
+        "outcomes": [
+          "posted",
+          "skipped: claim seen",
+          "skipped: lost the claim"
+        ],
+        "messagesInChannel": 1
+      },
+      {
+        "event": "ready",
+        "policy": "dedup off (control)",
+        "wallets": 3,
+        "outcomes": [
+          "posted",
+          "posted",
+          "posted"
+        ],
+        "messagesInChannel": 3
+      }
+    ],
+    "postedIds": 6,
+    "readBack": [
+      {
+        "id": "1580134132074287156",
+        "status": 200,
+        "content": "Ringi test reminder (dedup on)"
+      },
+      {
+        "id": "1580134145114382357",
+        "status": 200,
+        "content": "Ringi test ready (dedup on)"
+      },
+      {
+        "id": "1580134158968160347",
+        "status": 200,
+        "content": "Ringi test dead (dedup on)"
+      },
+      {
+        "id": "1580134167989981185",
+        "status": 200,
+        "content": "Ringi test ready (dedup off (control))"
+      },
+      {
+        "id": "1580134169844129836",
+        "status": 200,
+        "content": "Ringi test ready (dedup off (control))"
+      },
+      {
+        "id": "1580134169160192173",
+        "status": 200,
+        "content": "Ringi test ready (dedup off (control))"
+      }
+    ]
+  },
+  "rotation": {
+    "rotate": {
+      "ok": true,
+      "rev": 1,
+      "oldDeleteStatus": 204
+    },
+    "walletsOnWebhook2": 3,
+    "cardRevs": [
+      1,
+      1,
+      1
+    ],
+    "postToWebhook1": {
+      "state": "dead",
+      "status": 404,
+      "code": 10015,
+      "requests": 1,
+      "retried": false
+    },
+    "postToWebhook2": {
+      "state": "ok",
+      "ids": 1
+    },
+    "walletNotifyAfterUpdate": "ok"
+  },
+  "finishedUtc": "2026-12-09T08:09:12.573Z"
+}

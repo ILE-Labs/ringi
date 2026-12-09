@@ -1,0 +1,54 @@
+{
+  "ts": "2026-12-08T20:41:31.241Z",
+  "node": "v24.11.1",
+  "label": "after2",
+  "rows": [
+    {
+      "label": "after2",
+      "group": "3-of-5",
+      "rep": 0,
+      "itemsLacked": 3,
+      "resentToNewDevice": 6,
+      "ratio": 2,
+      "byType": {
+        "p": 2,
+        "s": 4
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 84,
+      "recovered": true
+    },
+    {
+      "label": "after2",
+      "group": "3-of-5",
+      "rep": 1,
+      "itemsLacked": 3,
+      "resentToNewDevice": 6,
+      "ratio": 2,
+      "byType": {
+        "s": 4,
+        "p": 2
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 91,
+      "recovered": true
+    },
+    {
+      "label": "after2",
+      "group": "3-of-5",
+      "rep": 2,
+      "itemsLacked": 3,
+      "resentToNewDevice": 6,
+      "ratio": 2,
+      "byType": {
+        "s": 4,
+        "p": 2
+      },
+      "resentToOthers": 0,
+      "msToRecovered": 85,
+      "recovered": true
+    }
+  ],
+  "meanRatio3of5": 2,
+  "meanRatio9of15": null
+}

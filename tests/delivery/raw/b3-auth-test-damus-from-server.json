@@ -1,0 +1,39 @@
+{
+  "startedUtc": "2026-12-08T20:38:26.515Z",
+  "hosts": {
+    "relay.damus.io": {
+      "notes": [
+        "relay sent no AUTH challenge, so NIP-42 cannot be tried"
+      ],
+      "publish": {
+        "id": "4105813e76e965c7dc6a2f86c508bb5249866735260c413b2b3e3f99e3541d36",
+        "created_at": 1796729835,
+        "wireBytes": 2223,
+        "reply": "[true,\"\"]",
+        "publishedUtc": "2026-12-08T20:38:27.597Z"
+      },
+      "authChallengeOnConnect": false,
+      "readBeforeAuth": {
+        "end": "EOSE",
+        "eventsReturned": 0,
+        "sawOurEvent": false
+      },
+      "readByIdBeforeAuth": {
+        "end": "EOSE",
+        "returned": 0
+      },
+      "challengeSeen": false,
+      "rawLog": [
+        {
+          "t": 5955,
+          "m": "[\"EOSE\",\"r348wi\"]"
+        },
+        {
+          "t": 6415,
+          "m": "[\"EOSE\",\"i1\"]"
+        }
+      ]
+    }
+  },
+  "finishedUtc": "2026-12-08T20:38:32.021Z"
+}

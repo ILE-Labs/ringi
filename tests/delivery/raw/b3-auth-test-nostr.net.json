@@ -1,0 +1,59 @@
+{
+  "startedUtc": "2026-12-08T20:37:33.844Z",
+  "hosts": {
+    "relay.nostr.net": {
+      "notes": [],
+      "publish": {
+        "id": "2d167bbb974bd902ba2afe37a037d04b5de0418fbbcdc5c1452116979d9cf10f",
+        "created_at": 1796693752,
+        "wireBytes": 2223,
+        "reply": "[true,\"\"]",
+        "publishedUtc": "2026-12-08T20:37:35.828Z"
+      },
+      "authChallengeOnConnect": false,
+      "readBeforeAuth": {
+        "end": "CLOSED ERROR: auth-required: requested filter requires authentication",
+        "eventsReturned": 0,
+        "sawOurEvent": false
+      },
+      "readByIdBeforeAuth": {
+        "end": "EOSE",
+        "returned": 0
+      },
+      "challengeSeen": true,
+      "authReply": "[false,\"error: relay needs serviceUrl to be configured before AUTH can work\"]",
+      "readAfterAuth": {
+        "end": "CLOSED ERROR: auth-required: requested filter requires authentication",
+        "eventsReturned": 0,
+        "sawOurEvent": false
+      },
+      "rawLog": [
+        {
+          "t": 6401,
+          "m": "[\"AUTH\",\"06KyOqQj7VVkYJiSU0jC1A\"]"
+        },
+        {
+          "t": 6401,
+          "m": "[\"CLOSED\",\"rc1a3u\",\"ERROR: auth-required: requested filter requires authentication\"]"
+        },
+        {
+          "t": 6919,
+          "m": "[\"EOSE\",\"i1\"]"
+        },
+        {
+          "t": 7430,
+          "m": "[\"OK\",\"9301f109ea3316f8a990f092a46d5bace204276ef17731023872a3bfc8f597f9\",false,\"error: relay needs serviceUrl to be configured before AUTH can work\"]"
+        },
+        {
+          "t": 7634,
+          "m": "[\"AUTH\",\"06KyOqQj7VVkYJiSU0jC1A\"]"
+        },
+        {
+          "t": 7634,
+          "m": "[\"CLOSED\",\"rc9kkj\",\"ERROR: auth-required: requested filter requires authentication\"]"
+        }
+      ]
+    }
+  },
+  "finishedUtc": "2026-12-08T20:37:41.268Z"
+}

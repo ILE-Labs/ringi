@@ -1,0 +1,52 @@
+{
+  "startedUtc": "2026-12-08T20:37:55.714Z",
+  "hosts": {
+    "relay.damus.io": {
+      "notes": [
+        "connect failed: Unexpected server response: 503"
+      ]
+    },
+    "nos.lol": {
+      "notes": [
+        "relay sent no AUTH challenge, so NIP-42 cannot be tried"
+      ],
+      "publish": {
+        "id": "714e316744b66b602d58f6aaf88edd4be914f8afcd8f777af638d1f6993a0bac",
+        "created_at": 1796632258,
+        "wireBytes": 2223,
+        "reply": "[true,\"\"]",
+        "publishedUtc": "2026-12-08T20:37:57.759Z"
+      },
+      "authChallengeOnConnect": false,
+      "readBeforeAuth": {
+        "end": "EOSE",
+        "eventsReturned": 1,
+        "sawOurEvent": true
+      },
+      "readByIdBeforeAuth": {
+        "end": "EOSE",
+        "returned": 1
+      },
+      "challengeSeen": false,
+      "rawLog": [
+        {
+          "t": 6371,
+          "m": "[\"EVENT\",\"r6tjsg\",{\"content\":\"Aojky4B1GIpQgS7JkpL8zTM5ikks9m60KhQk8nEaM3HYSr4N5x/lvmcXe03ehU/4QV1h+g5SXaRrIcxqWo5uS9UNO0CQQH4pSOw7mTdJUVbuzKtFiQkpJcSrn+yjhCZB5TdtbuBmwAgxL3FlLetnI0uLowBQDe1bq74sB9QRTpR4XyIabd0q1ueNvqV8b+"
+        },
+        {
+          "t": 6371,
+          "m": "[\"EOSE\",\"r6tjsg\"]"
+        },
+        {
+          "t": 6908,
+          "m": "[\"EVENT\",\"i1\",{\"content\":\"Aojky4B1GIpQgS7JkpL8zTM5ikks9m60KhQk8nEaM3HYSr4N5x/lvmcXe03ehU/4QV1h+g5SXaRrIcxqWo5uS9UNO0CQQH4pSOw7mTdJUVbuzKtFiQkpJcSrn+yjhCZB5TdtbuBmwAgxL3FlLetnI0uLowBQDe1bq74sB9QRTpR4XyIabd0q1ueNvqV8b+6Bhz"
+        },
+        {
+          "t": 6908,
+          "m": "[\"EOSE\",\"i1\"]"
+        }
+      ]
+    }
+  },
+  "finishedUtc": "2026-12-08T20:38:02.416Z"
+}

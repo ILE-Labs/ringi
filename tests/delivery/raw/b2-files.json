@@ -1,0 +1,105 @@
+{
+  "ts": "2026-12-08T09:14:37.952Z",
+  "checks": [
+    {
+      "name": "F1 3-of-5: every relay down: wallets report 0 relays up and queue the proposal",
+      "pass": true,
+      "up": "0,0,0,0,0",
+      "queuedWraps": 10
+    },
+    {
+      "name": "F1 3-of-5: with every relay down the same group finishes with files and pasted text",
+      "pass": true,
+      "ok": true,
+      "ms": 313,
+      "actions": {
+        "share": 1,
+        "openFile": 4,
+        "copySig": 2,
+        "pasteSig": 8
+      },
+      "totalActions": 15,
+      "fileBytes": 4562,
+      "sigPasteBytes": 232
+    },
+    {
+      "name": "F1 3-of-5: when the relays return, the queue is published at the next open",
+      "pass": true,
+      "queuedBefore": 10,
+      "wrapsPublishedLater": 5
+    },
+    {
+      "name": "F2 3-of-5: every relay acknowledges and stores nothing: no member receives it, and the proposer's wallet lists the unconfirmed members",
+      "pass": true,
+      "reached": 0,
+      "unconfirmed": 4,
+      "publishAck": 42,
+      "note": "the relays said OK; only the missing receipts reveal it"
+    },
+    {
+      "name": "F2 3-of-5: after the warning the group finishes with files",
+      "pass": true,
+      "ok": true,
+      "ms": 311,
+      "actions": {
+        "share": 1,
+        "openFile": 4,
+        "copySig": 2,
+        "pasteSig": 8
+      },
+      "totalActions": 15,
+      "fileBytes": 4562,
+      "sigPasteBytes": 232
+    },
+    {
+      "name": "F1 9-of-15: every relay down: wallets report 0 relays up and queue the proposal",
+      "pass": true,
+      "up": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+      "queuedWraps": 30
+    },
+    {
+      "name": "F1 9-of-15: with every relay down the same group finishes with files and pasted text",
+      "pass": true,
+      "ok": true,
+      "ms": 3105,
+      "actions": {
+        "share": 1,
+        "openFile": 14,
+        "copySig": 8,
+        "pasteSig": 112
+      },
+      "totalActions": 135,
+      "fileBytes": 8023,
+      "sigPasteBytes": 232
+    },
+    {
+      "name": "F1 9-of-15: when the relays return, the queue is published at the next open",
+      "pass": true,
+      "queuedBefore": 30,
+      "wrapsPublishedLater": 15
+    },
+    {
+      "name": "F2 9-of-15: every relay acknowledges and stores nothing: no member receives it, and the proposer's wallet lists the unconfirmed members",
+      "pass": true,
+      "reached": 0,
+      "unconfirmed": 14,
+      "publishAck": 132,
+      "note": "the relays said OK; only the missing receipts reveal it"
+    },
+    {
+      "name": "F2 9-of-15: after the warning the group finishes with files",
+      "pass": true,
+      "ok": true,
+      "ms": 4044,
+      "actions": {
+        "share": 1,
+        "openFile": 14,
+        "copySig": 8,
+        "pasteSig": 112
+      },
+      "totalActions": 135,
+      "fileBytes": 8023,
+      "sigPasteBytes": 232
+    }
+  ]
+}
