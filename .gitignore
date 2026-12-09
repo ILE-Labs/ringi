@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+target/
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Secrets never belong in this repository, even for testnet
+*.key
+*.mnemonic
+**/keys/
+ckb-cli-home/
+discord-webhook*.txt
+
+# Operating system files
+.DS_Store
+Thumbs.db
