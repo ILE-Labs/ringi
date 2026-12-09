@@ -41,13 +41,13 @@ The question behind all of it: how does a proposed transaction, and each signatu
 
 ### Tests: on chain, delivery, and claims and security
 
-These come in later pull requests, each with its results, raw outputs and harness:
+Each folder holds the results, the raw outputs and the harness that produced them.
 
-| Folder | What it will hold |
+| Folder | What it shows |
 |---|---|
-| `tests/onchain/` | Testnet transactions signed and sent the way the designs say, with their hashes. |
-| `tests/delivery/` | Proposals and signatures carried over the channels the designs use. |
-| `tests/claims-and-security/` | The design's claims checked one by one, and its security questions. |
+| [tests/onchain/](tests/onchain/V1-onchain.md) | On CKB testnet, with every transaction hash: a member signature made with ckb-cli's message signing is accepted on all three multisig deployments, with 20- and 28-byte args, so each deployment has two tested signing paths. Wrong, missing and duplicate signatures are rejected, and the signing message matches two implementations that share no code with CCC. It also covers cancelling and the cancel race, spotting a stale proposal, a lost key and a sweep, and Neuron and UTXO Global's extension each signing as one member. USDI's type script and decimals are read from mainnet. |
+| `tests/delivery/` | Coming in a later pull request: proposals and signatures carried over the channels the designs use. |
+| `tests/claims-and-security/` | Coming in a later pull request: the design's claims checked one by one, and its security questions. |
 
 ## Earlier work this builds on
 
