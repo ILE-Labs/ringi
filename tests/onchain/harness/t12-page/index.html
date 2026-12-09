@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Ringi stage 4, T12: UTXO Global extension as a multisig member (testnet)</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 24px; max-width: 1100px; }
+  .row { border: 1px solid #ccc; padding: 10px; margin: 10px 0; word-break: break-all; }
+  button { margin-top: 6px; padding: 6px 12px; }
+  #log { font: 12px/1.4 ui-monospace, monospace; background: #f6f6f6; padding: 8px; white-space: pre-wrap; word-break: break-all; }
+  .good { color: #0a6b2a; } .bad { color: #a40000; }
+</style>
+</head>
+<body>
+<h1>T12: UTXO Global's extension signs as one member of a testnet multisig</h1>
+<p>Testnet only. A test harness, not Ringi. Each transaction pays 100 testnet CKB to a throwaway address and returns the
+rest to the same multisig. Member A has already signed with ckb-cli; the extension signs as member U.</p>
+<p>Expected extension account (member U): <code id="expected"></code></p>
+<p><button id="connect">1. Connect UTXO Global (testnet)</button> &nbsp; Connected: <code id="who">not yet</code></p>
+<div id="proposals"></div>
+<h3>Log (also saved by the local server)</h3>
+<div id="log"></div>
+<script>window.RINGI_TOKEN = "__TOKEN__";</script>
+<script src="/bundle.js"></script>
+</body>
+</html>
