@@ -1,0 +1,1286 @@
+{
+  "about": "Every testnet transaction the evidence and the proposal (t/11369/4) cite, with what it proves and what a re-check must find. Expectations come from the recorded test data in tests/onchain/raw/ (state.json and the result files), not from the chain. Read by tools/one-run/run.mjs.",
+  "network": "testnet",
+  "defaultRpc": "https://testnet.ckb.dev/",
+  "deployments": {
+    "d2024": {
+      "codeHash": "0x765b3ed6ae264b335d07e73ac332bf2c0f38f8d3340ed521cb447b4c42dd5f09",
+      "hashType": "type"
+    },
+    "genesis": {
+      "codeHash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+      "hashType": "type"
+    },
+    "v2": {
+      "codeHash": "0x36c971b8d41fbd94aabca77dc75e826729ac98447b46f91e00796155dddb0d29",
+      "hashType": "data1"
+    }
+  },
+  "groups": {
+    "G3": {
+      "names": [
+        "A",
+        "B",
+        "C"
+      ],
+      "members": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G10old": {
+      "names": [
+        "A",
+        "B",
+        "L"
+      ],
+      "members": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xb9d3490959e0d2f5b4b8e0b21dcbd95ccb461057"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G10new": {
+      "names": [
+        "A",
+        "B",
+        "D"
+      ],
+      "members": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xe8c955184b3260b9b0c5e50e9333fa76365f79a4"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G11": {
+      "names": [
+        "G3K0",
+        "G3K1",
+        "G3K2",
+        "G3K3",
+        "G3K4",
+        "G3K5",
+        "G3K6",
+        "G3K7",
+        "G3K8",
+        "G3K9",
+        "G3K10"
+      ],
+      "members": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G12": {
+      "names": [
+        "U",
+        "A",
+        "B"
+      ],
+      "members": [
+        "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "GZ": {
+      "names": [
+        "Z1",
+        "Z2",
+        "Z3"
+      ],
+      "members": [
+        "0x508925c80afcbc02f7f3d28d4b244a62fd6baa17",
+        "0x7922f6f884d8cfc3e9ed9fca5e42910b51fb0bb6",
+        "0x5c5f971c5fe15fff369ef2c2e31035885205a24f"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "G15": {
+      "names": [
+        "G3K0",
+        "G3K1",
+        "G3K2",
+        "G3K3",
+        "G3K4",
+        "G3K5",
+        "G3K6",
+        "G3K7",
+        "G3K8",
+        "G3K9",
+        "G3K10",
+        "G3K11",
+        "G3K12",
+        "G3K13",
+        "G3K14"
+      ],
+      "members": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91",
+        "0xd5e3e710a63772340334ac10f55d99ca5a6bbd3d",
+        "0xbf5e8fd3bdf5778c21a8baa39011d6bd60d5d2b4",
+        "0x3e3ac43816d7d607f7d309cf1791d8770fca37bf",
+        "0x58d0687dd7e9b2fe135308558e72cc1fb442a938"
+      ],
+      "threshold": 9,
+      "requireFirstN": 0
+    },
+    "G13": {
+      "names": [
+        "K13",
+        "A",
+        "B"
+      ],
+      "members": [
+        "0xd84fcf3ab5c44ed86d354cef7b85ac7973e614b0",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    },
+    "T11": {
+      "names": [
+        "N",
+        "A",
+        "B"
+      ],
+      "members": [
+        "0x44704270e7fee1d93cdfd95d9a04006682160444",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0
+    }
+  },
+  "transactions": [
+    {
+      "id": "T3-d2024-20",
+      "hash": "0x4f94a9a86ce087d8635c9a5fc394a854f4969641914b137dbdd8b6a5b69158cf",
+      "kind": "multisig",
+      "proves": "A 2-of-3 spend whose two signatures were made with ckb-cli util sign-message (the blind path P2) commits on d2024 with 20-byte args (T3).",
+      "source": "tests/onchain/raw/T3/T3-d2024-20/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T3-d2024-28",
+      "hash": "0x3d883858e89e629859685c1d79e6bdeae31026f3839626d1dd0e6d5535e53536",
+      "kind": "multisig",
+      "proves": "A 2-of-3 spend whose two signatures were made with ckb-cli util sign-message (the blind path P2) commits on d2024 with 28-byte args (T3).",
+      "source": "tests/onchain/raw/T3/T3-d2024-28/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 28,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T3-genesis-20",
+      "hash": "0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7",
+      "kind": "multisig",
+      "proves": "A 2-of-3 spend whose two signatures were made with ckb-cli util sign-message (the blind path P2) commits on genesis with 20-byte args (T3).",
+      "source": "tests/onchain/raw/T3/T3-genesis-20/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "genesis",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T3-genesis-28",
+      "hash": "0x7d9d817a8c09a65a4ed37a3a1545db8a6fb79425de9f8d0045a2f05b8d8bcc76",
+      "kind": "multisig",
+      "proves": "A 2-of-3 spend whose two signatures were made with ckb-cli util sign-message (the blind path P2) commits on genesis with 28-byte args (T3).",
+      "source": "tests/onchain/raw/T3/T3-genesis-28/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "genesis",
+      "argsBytes": 28,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T3-v2-20",
+      "hash": "0x729e07cfa244362581cad87cd208d98158004bde738ab893405f9896d9aa39a1",
+      "kind": "multisig",
+      "proves": "A 2-of-3 spend whose two signatures were made with ckb-cli util sign-message (the blind path P2) commits on v2 with 20-byte args (T3).",
+      "source": "tests/onchain/raw/T3/T3-v2-20/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "v2",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T3-v2-28",
+      "hash": "0xfe274f18407f902334751aa8c67e1623486e421661a126b01e3311aab866644b",
+      "kind": "multisig",
+      "proves": "A 2-of-3 spend whose two signatures were made with ckb-cli util sign-message (the blind path P2) commits on v2 with 28-byte args (T3).",
+      "source": "tests/onchain/raw/T3/T3-v2-28/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "v2",
+      "argsBytes": 28,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92dafc37000000010020",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T4-d2024-merged",
+      "hash": "0x5401c4a035f4f867e97db6612ef43a85e31a28f8195bf65dbfa0b162743086f9",
+      "kind": "multisig",
+      "proves": "Signatures merged in either order give the same final transaction, which commits on d2024 (T4).",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json",
+      "inputsMatchedBy": "the input's lock args, matched to a recorded group config",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": false
+    },
+    {
+      "id": "T4-genesis-merged",
+      "hash": "0xb0e6936ec1039d57400d3452e4c157acde1bebe5da11cbd7f3affd43eb154f11",
+      "kind": "multisig",
+      "proves": "Signatures merged in either order give the same final transaction, which commits on genesis (T4).",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "genesis",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": false
+    },
+    {
+      "id": "T4-v2-merged",
+      "hash": "0xeed5341e64ecbd3972fcc81f491586d7e84a37cb4e4e4699088a0f74607f8163",
+      "kind": "multisig",
+      "proves": "Signatures merged in either order give the same final transaction, which commits on v2 (T4).",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "v2",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": false
+    },
+    {
+      "id": "T6-cancel",
+      "hash": "0x46ca9b91b7367da1cb093797cca75ef7952016e30e3eff57ae1dac0e96838a5e",
+      "kind": "multisig",
+      "proves": "A cancel spends one of the proposal's inputs and commits (T6).",
+      "source": "tests/onchain/raw/T6/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T7-r1-B",
+      "hash": "0x62df0127558306247428721dddb4d0e373b34adf5b3d1a28ca8003623f5895a0",
+      "kind": "multisig",
+      "proves": "The cancel race, round 1: transaction B (the cancel) commits first (T7).",
+      "source": "tests/onchain/raw/T7/r1/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "T7-r2-A",
+      "hash": "0x2e2f428df61ebefcfa9f05ad34989b546b575cd3a9287125c50d1a730f4534b0",
+      "kind": "multisig",
+      "proves": "The cancel race, round 2: transaction A (the proposal) commits first (T7).",
+      "source": "tests/onchain/raw/T7/r2/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "T7-r3-B",
+      "hash": "0x1a056908381229b01edb2ac9d53add595bb5427c4103406f09e8b4d79d75735e",
+      "kind": "multisig",
+      "proves": "The cancel race, round 3: transaction B (the cancel) commits first (T7).",
+      "source": "tests/onchain/raw/T7/r3/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "T7-r4-B",
+      "hash": "0xf72d6af4aa0ac8f0452e08bc7feacf15459d3e90a5b4d2561c4cc29a03413e40",
+      "kind": "multisig",
+      "proves": "The cancel race, round 4: transaction B (the cancel) commits first (T7).",
+      "source": "tests/onchain/raw/T7/r4/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "T7-r5-A",
+      "hash": "0xda7de9697b9ea788c6a82f9eed0a28c583858d4d4c91f1c69dcb538bef765ade",
+      "kind": "multisig",
+      "proves": "The cancel race, round 5: transaction A (the proposal) commits first (T7).",
+      "source": "tests/onchain/raw/T7/r5/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "T8-P2",
+      "hash": "0x2e64c34462ba21cd6e2a8e7d51b82d3d4a4201f0f3072e12de30e4d9abb5e96b",
+      "kind": "multisig",
+      "proves": "P2 spends the input that proposal P1 also spends, which makes P1 dead; every method then reports P1 dead (T8).",
+      "source": "tests/onchain/raw/T8/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "v2",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": true
+    },
+    {
+      "id": "T9",
+      "hash": "0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11",
+      "kind": "multisig",
+      "proves": "The same signed bytes commit after a 26.51-hour hold; the stated criterion was 72 hours, so it is not met as stated (T9).",
+      "source": "tests/onchain/raw/T9/broadcast-record.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T10-sweep",
+      "hash": "0x25f0efb8b8a259cac518f06c73346be83f099022f480a361205bcd568840113b",
+      "kind": "multisig",
+      "proves": "With one key of three deleted, the other two sweep everything to a new config (T10).",
+      "source": "tests/onchain/raw/T10/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G10old",
+      "lockArgs": "0x193ab2c9892dd768031d3257b4dc8cc2d9b03955",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xb9d3490959e0d2f5b4b8e0b21dcbd95ccb461057"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 3,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": true
+    },
+    {
+      "id": "T11-v2-presigned",
+      "hash": "0x3cb4293014a01bfd1250b85aed93b2f0f94a3bef836e3944d0b6a7b6de9d8f22",
+      "kind": "multisig",
+      "proves": "Neuron v0.204.1's signature, with a ckb-cli one, makes the spend commit (v2-presigned; T11).",
+      "source": "tests/onchain/raw/T11/",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "v2",
+      "argsBytes": 20,
+      "group": "T11",
+      "lockArgs": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f",
+      "expectedMembers": [
+        "0x44704270e7fee1d93cdfd95d9a04006682160444",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": true
+    },
+    {
+      "id": "T11-v2-unsigned",
+      "hash": "0xcb3d360a9ba43ab5a1f6e48b7ed2f95fdb3e3e62a202578b01872301e98691ee",
+      "kind": "multisig",
+      "proves": "Neuron v0.204.1's signature, with a ckb-cli one, makes the spend commit (v2-unsigned; T11).",
+      "source": "tests/onchain/raw/T11/",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "v2",
+      "argsBytes": 20,
+      "group": "T11",
+      "lockArgs": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f",
+      "expectedMembers": [
+        "0x44704270e7fee1d93cdfd95d9a04006682160444",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": true
+    },
+    {
+      "id": "T11-genesis-presigned",
+      "hash": "0xd19f56bc9a60f3aea58e81f0d8bcc57d1325e131268bb2550c9b36cd5afe299b",
+      "kind": "multisig",
+      "proves": "Neuron v0.204.1's signature, with a ckb-cli one, makes the spend commit (genesis-presigned; T11).",
+      "source": "tests/onchain/raw/T11/",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "genesis",
+      "argsBytes": 20,
+      "group": "T11",
+      "lockArgs": "0x128730618892c7b1347e84e9c3f90de4f9eb2a7f",
+      "expectedMembers": [
+        "0x44704270e7fee1d93cdfd95d9a04006682160444",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": true
+    },
+    {
+      "id": "T12-d2024",
+      "hash": "0x515280a9af52403db7d5f496c3ce45074f1295b5ae048eb05287f19a1b960a4c",
+      "kind": "multisig",
+      "proves": "UTXO Global's extension signs as one member through CCC, with the proposer's ckb-cli signature, and the spend commits on 2024 (T12).",
+      "source": "tests/onchain/raw/T12/session/",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G12",
+      "lockArgs": "0x7ec090d9843fac7efc312e4c6377a269ef901e08",
+      "expectedMembers": [
+        "0x648af8b4711374fd1ae468ad9b8e61349cf47d1e",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "citedInProposal": true
+    },
+    {
+      "id": "G03-genesis-2of11-0-1",
+      "hash": "0x0c723be1854396f1c4a5d2bea914a75b3364a78e6b6e9bd427b6d9e5337633c9",
+      "kind": "multisig",
+      "proves": "genesis-2of11 with members 0,1 signing commits (G-03, a control for the genesis rule).",
+      "source": "tests/onchain/raw/G03/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "genesis",
+      "argsBytes": 20,
+      "group": "G11",
+      "lockArgs": "0x47dcff61521d3842e39b5bdc9c29609545d0ec52",
+      "expectedMembers": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "G03-d2024-2of11-0-10",
+      "hash": "0x293d5d06e5a86529ca14d95aefc20fe31f91e8ac8227e82d064ad3c905ebadcb",
+      "kind": "multisig",
+      "proves": "d2024-2of11 with members 0,10 signing commits (G-03: member 10 is accepted here).",
+      "source": "tests/onchain/raw/G03/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G11",
+      "lockArgs": "0x47dcff61521d3842e39b5bdc9c29609545d0ec52",
+      "expectedMembers": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "G03-genesis-9of15-0-1-2-3-4-5-6-7-8",
+      "hash": "0xf5a7a6acaee041b7a71f7dc2f83532830f6945b3c8c11a4c12796f166a59e2f0",
+      "kind": "multisig",
+      "proves": "genesis-9of15 with members 0,1,2,3,4,5,6,7,8 signing commits (G-03, a control for the genesis rule).",
+      "source": "tests/onchain/raw/G03/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "genesis",
+      "argsBytes": 20,
+      "group": "G15",
+      "lockArgs": "0xfd5c1c023b7fbd9cfbe42ad68610c6a61da02eb1",
+      "expectedMembers": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91",
+        "0xd5e3e710a63772340334ac10f55d99ca5a6bbd3d",
+        "0xbf5e8fd3bdf5778c21a8baa39011d6bd60d5d2b4",
+        "0x3e3ac43816d7d607f7d309cf1791d8770fca37bf",
+        "0x58d0687dd7e9b2fe135308558e72cc1fb442a938"
+      ],
+      "threshold": 9,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "G03-v2-9of15-0-1-2-3-4-5-6-7-10",
+      "hash": "0x3511b07df24cd41c300d7dafab85a1dde1afbeeef55ef4dc0905195afb240d99",
+      "kind": "multisig",
+      "proves": "v2-9of15 with members 0,1,2,3,4,5,6,7,10 signing commits (G-03: member 10 is accepted here).",
+      "source": "tests/onchain/raw/G03/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "v2",
+      "argsBytes": 20,
+      "group": "G15",
+      "lockArgs": "0xfd5c1c023b7fbd9cfbe42ad68610c6a61da02eb1",
+      "expectedMembers": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0x6373e8e9de890e93b03b540ec2ed8fd51aae8cb3",
+        "0xb201da179908df160b8b6ddc8aea027f0e639a8b",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91",
+        "0xd5e3e710a63772340334ac10f55d99ca5a6bbd3d",
+        "0xbf5e8fd3bdf5778c21a8baa39011d6bd60d5d2b4",
+        "0x3e3ac43816d7d607f7d309cf1791d8770fca37bf",
+        "0x58d0687dd7e9b2fe135308558e72cc1fb442a938"
+      ],
+      "threshold": 9,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0xab186eec5742bf6789e7a21c789498c80bfbbfb6",
+        "0x259a0a8d8f761ef2680882613c08639229c12b2c",
+        "0x0bf7194d93e46159354e971883ac86551ecb150c",
+        "0x70f7e167891af8ee4959af8f351109ee13f16e69",
+        "0xc9a8c6c24fb5d946916c9dc91e57ca697193101d",
+        "0xa15d790a9b638f6d28e43bcde28c99de49d8f29d",
+        "0x28c83d49734c0cfc49402d9063e433e30bcbf6ab",
+        "0xb3a1bfd28f5adec5a77be45b659d49b7b240ec6e",
+        "0xb1d9882348fc8289bfebad66915ee74a61cd4e91"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "G04",
+      "hash": "0x8a30f0e013e920c6325d12e9c060a7376fae08b314134d22fd3843ddf1d238e4",
+      "kind": "multisig",
+      "proves": "Members whose own addresses hold 0 CKB approve, and the spend commits (G-04).",
+      "source": "tests/onchain/raw/G04/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "GZ",
+      "lockArgs": "0xacd6b3854e739299137be6d812d3460183f36850",
+      "expectedMembers": [
+        "0x508925c80afcbc02f7f3d28d4b244a62fd6baa17",
+        "0x7922f6f884d8cfc3e9ed9fca5e42910b51fb0bb6",
+        "0x5c5f971c5fe15fff369ef2c2e31035885205a24f"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x508925c80afcbc02f7f3d28d4b244a62fd6baa17",
+        "0x7922f6f884d8cfc3e9ed9fca5e42910b51fb0bb6"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "G06-send",
+      "hash": "0x9346a167b02273e5d1c849c22efd75d5a1481f8ac55304136cf372c42674146a",
+      "kind": "multisig",
+      "proves": "A token payment from a 2024 multisig, decoded before signing, commits (G-06).",
+      "source": "tests/onchain/raw/G06/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G3",
+      "lockArgs": "0xbebbf5f04a4117627d56a11a7bcff08d841d92da",
+      "expectedMembers": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639",
+        "0xbc3cec989fcecfaf55e3dcf815a3ff3f5a30cf0b"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 2,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "G06-mint",
+      "hash": "0xb0f71a050b6256972c16434783f6ac23e6a85f2634a6fc684917482337476a8d",
+      "kind": "funding",
+      "proves": "Issues the test token that G-06 pays.",
+      "source": "tests/onchain/raw/G06/result.json",
+      "expect": "committed",
+      "citedInProposal": false
+    },
+    {
+      "id": "G13",
+      "hash": "0x5c4aa315d9211bded43a08d78585e9f49e0800733e4d426804c161698fc25f63",
+      "kind": "multisig",
+      "proves": "A member signs from a ckb-cli keystore account (--from-account), and the spend commits (G-13).",
+      "source": "tests/onchain/raw/G13/result.json",
+      "inputsMatchedBy": "recorded cells (state.json)",
+      "deployment": "d2024",
+      "argsBytes": 20,
+      "group": "G13",
+      "lockArgs": "0xc38209b81c739bc29ed652b3cbb862703b82e02b",
+      "expectedMembers": [
+        "0xd84fcf3ab5c44ed86d354cef7b85ac7973e614b0",
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0x05f5ce27876481fe199f6e72812aed997f7b6639"
+      ],
+      "threshold": 2,
+      "requireFirstN": 0,
+      "recordedInputs": 1,
+      "expect": "committed",
+      "expectedSigners": [
+        "0x836a91ae7fc9968ee0c660b980fafa8628907ad0",
+        "0xd84fcf3ab5c44ed86d354cef7b85ac7973e614b0"
+      ],
+      "citedInProposal": false
+    },
+    {
+      "id": "fund-t3t9",
+      "hash": "0x49e4255ba99ca7b2eef2270dc25881d993d87b53eb670b4939e456bbe08af44f",
+      "kind": "funding",
+      "proves": "Funds the test cells.",
+      "source": "tests/onchain/raw/fund-t3t9.json",
+      "expect": "committed",
+      "citedInProposal": false
+    },
+    {
+      "id": "fund-more",
+      "hash": "0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8e6e78aa5074161b0",
+      "kind": "funding",
+      "proves": "Funds the test cells.",
+      "source": "tests/onchain/raw/fund-more.json",
+      "expect": "committed",
+      "citedInProposal": false
+    },
+    {
+      "id": "fund-humans",
+      "hash": "0xf5771d0eb9340ba40a7c9234161f803355d87eaf0f31587c0b7f628e40ea7524",
+      "kind": "funding",
+      "proves": "Funds the test cells.",
+      "source": "tests/onchain/raw/fund-humans.json",
+      "expect": "committed",
+      "citedInProposal": false
+    },
+    {
+      "id": "fund-gaps",
+      "hash": "0x5f240a587d77c93d8d24ec228a5bf8e3f8abeae7bae46ea4e0f8d196835c5527",
+      "kind": "funding",
+      "proves": "Funds the test cells.",
+      "source": "tests/onchain/raw/fund-gaps.json",
+      "expect": "committed",
+      "citedInProposal": false
+    }
+  ],
+  "recordedOnly": [
+    {
+      "id": "T4-d2024",
+      "what": "a. B signed a different proposal's message (output 101 CKB instead of 100)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json"
+    },
+    {
+      "id": "T4-d2024",
+      "what": "a2. B used `ckb-cli util sign-data --binary-hex <message>` (prefixed and hashed)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json"
+    },
+    {
+      "id": "T4-d2024",
+      "what": "b(i). one signature only (lock = script + 65 bytes)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json"
+    },
+    {
+      "id": "T4-d2024",
+      "what": "b(ii). one signature plus 65 zero bytes (an unfinished proposal)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json"
+    },
+    {
+      "id": "T4-d2024",
+      "what": "c(i). A's signature twice",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json"
+    },
+    {
+      "id": "T4-d2024",
+      "what": "c(ii). A's signature and its high-s twin",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json"
+    },
+    {
+      "id": "T4-d2024",
+      "what": "d. the other merge order (same tx hash, other witness bytes), sent after the canonical one committed",
+      "result": "rejected by the node (-301)",
+      "source": "tests/onchain/raw/T4/d2024/result-run2.json"
+    },
+    {
+      "id": "T4-genesis",
+      "what": "a. B signed a different proposal's message (output 101 CKB instead of 100)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json"
+    },
+    {
+      "id": "T4-genesis",
+      "what": "a2. B used `ckb-cli util sign-data --binary-hex <message>` (prefixed and hashed)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json"
+    },
+    {
+      "id": "T4-genesis",
+      "what": "b(i). one signature only (lock = script + 65 bytes)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json"
+    },
+    {
+      "id": "T4-genesis",
+      "what": "b(ii). one signature plus 65 zero bytes (an unfinished proposal)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json"
+    },
+    {
+      "id": "T4-genesis",
+      "what": "c(i). A's signature twice",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json"
+    },
+    {
+      "id": "T4-genesis",
+      "what": "c(ii). A's signature and its high-s twin",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json"
+    },
+    {
+      "id": "T4-genesis",
+      "what": "d. the other merge order (same tx hash, other witness bytes), sent after the canonical one committed",
+      "result": "rejected by the node (-301)",
+      "source": "tests/onchain/raw/T4/genesis/result-run2.json"
+    },
+    {
+      "id": "T4-v2",
+      "what": "a. B signed a different proposal's message (output 101 CKB instead of 100)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json"
+    },
+    {
+      "id": "T4-v2",
+      "what": "a2. B used `ckb-cli util sign-data --binary-hex <message>` (prefixed and hashed)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json"
+    },
+    {
+      "id": "T4-v2",
+      "what": "b(i). one signature only (lock = script + 65 bytes)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json"
+    },
+    {
+      "id": "T4-v2",
+      "what": "b(ii). one signature plus 65 zero bytes (an unfinished proposal)",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json"
+    },
+    {
+      "id": "T4-v2",
+      "what": "c(i). A's signature twice",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json"
+    },
+    {
+      "id": "T4-v2",
+      "what": "c(ii). A's signature and its high-s twin",
+      "result": "rejected by the node (-302)",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json"
+    },
+    {
+      "id": "T4-v2",
+      "what": "d. the other merge order (same tx hash, other witness bytes), sent after the canonical one committed",
+      "result": "rejected by the node (-301)",
+      "source": "tests/onchain/raw/T4/v2/result-run2.json"
+    },
+    {
+      "id": "T6-late",
+      "what": "The old proposal, completed with M signatures after the cancel",
+      "result": "refused: {\"ok\": false, \"error\": {\"code\": -301, \"message\": \"TransactionFailedToResolve: Resolve failed Unknown(OutPoint(0x80c3186ae2871761e13ff256ae72cce57d705f4bd7c661c8",
+      "source": "tests/onchain/raw/T6/result.json"
+    },
+    {
+      "id": "T7-r1-A",
+      "what": "The losing transaction of round 1 (0x31d94a6ffa9e41af57828e4e44321aa962ee8ab3573b266924787346eba17ced)",
+      "result": "never committed: its input was spent by the winner",
+      "source": "tests/onchain/raw/T7/r1/result.json"
+    },
+    {
+      "id": "T7-r2-B",
+      "what": "The losing transaction of round 2 (0x36e420559c40612c9908b3dc2ad9cbd51e4f4733abcde564194785316951f055)",
+      "result": "never committed: its input was spent by the winner",
+      "source": "tests/onchain/raw/T7/r2/result.json"
+    },
+    {
+      "id": "T7-r3-A",
+      "what": "The losing transaction of round 3 (0xd287e06e7728d550ee2f61fdf67cb87cfd2c7d15a577cca877ded379665bef61)",
+      "result": "never committed: its input was spent by the winner",
+      "source": "tests/onchain/raw/T7/r3/result.json"
+    },
+    {
+      "id": "T7-r4-A",
+      "what": "The losing transaction of round 4 (0xac5b78c8eb1a1debe17d3fe838c1884ca4c6451b1ee69a717a89105a670811c4)",
+      "result": "never committed: its input was spent by the winner",
+      "source": "tests/onchain/raw/T7/r4/result.json"
+    },
+    {
+      "id": "T7-r5-B",
+      "what": "The losing transaction of round 5 (0x16489612215e12ddbeb82de9c74f081223156c19a4d5036578bddeaf3110bea3)",
+      "result": "never committed: its input was spent by the winner",
+      "source": "tests/onchain/raw/T7/r5/result.json"
+    },
+    {
+      "id": "T8-P1",
+      "what": "Proposal P1 (0x2b1912607ebf7eb291a532729b9060fbcbcfa5b1e2f28d966c2c235286542e08), after P2 committed",
+      "result": "dead: its input is spent",
+      "source": "tests/onchain/raw/T8/result.json"
+    },
+    {
+      "id": "T12-genesis",
+      "what": "The extension asked to sign a genesis multisig",
+      "result": "fails: the extension errors after its approval window (V1-onchain.md, section 12)",
+      "source": "tests/onchain/raw/T12/session/"
+    },
+    {
+      "id": "T12-v2",
+      "what": "The extension asked to sign a v2 multisig",
+      "result": "fails: the extension errors after its approval window (V1-onchain.md, section 12)",
+      "source": "tests/onchain/raw/T12/session/"
+    },
+    {
+      "id": "G03-genesis-2of11-0-10",
+      "what": "genesis-2of11 with members 0,10 signing (member 10 among them)",
+      "result": "rejected by the genesis lock with error -52",
+      "source": "tests/onchain/raw/G03/result.json"
+    },
+    {
+      "id": "G03-genesis-9of15-0-1-2-3-4-5-6-7-10",
+      "what": "genesis-9of15 with members 0,1,2,3,4,5,6,7,10 signing (member 10 among them)",
+      "result": "rejected by the genesis lock with error -52",
+      "source": "tests/onchain/raw/G03/result.json"
+    },
+    {
+      "id": "G14",
+      "what": "ckb-cli's own transaction commands on a 2024 multisig, and sign-data",
+      "result": "refused: ckb-cli rejects the 2024 code hash, and a sign-data signature fails the lock (-52)",
+      "source": "tests/onchain/raw/G14/result.json"
+    }
+  ],
+  "localSuites": [
+    {
+      "id": "B-wraps-bindings",
+      "cwd": "tests/delivery/harness",
+      "run": "node b1_spec.mjs",
+      "output": "b1-spec.json",
+      "checks": "every check passes (the ckb-cli comparison runs only when ckb-cli is installed)",
+      "covers": "NIP-44 and NIP-59 wraps, sizes, chunking, and the member binding"
+    },
+    {
+      "id": "B-file-fallback",
+      "cwd": "tests/delivery/harness",
+      "run": "node b2_files.mjs",
+      "output": "b2-files.json",
+      "checks": "every check passes",
+      "covers": "all relays down, or all dropping: files finish the group"
+    },
+    {
+      "id": "B-resend-election",
+      "cwd": "tests/delivery/harness",
+      "run": "ONLYN=5 node b4_resend.mjs one-run 3",
+      "quick": "ONLYN=5 node b4_resend.mjs one-run 1",
+      "output": "b4-resend-one-run.json",
+      "checks": "mean ratio of re-sends to what was needed is 1.00 for 3-of-5, as recorded in b4-resend-after3.json",
+      "covers": "the resend election after the fix (B4.5)"
+    },
+    {
+      "id": "B-dedup-reminders",
+      "cwd": "tests/delivery/harness",
+      "run": "TRIALS=20000 node b7_sim.mjs",
+      "quick": "TRIALS=2000 node b7_sim.mjs",
+      "output": "b7-reminder-sim.json",
+      "checks": "the seeded simulation reproduces the recorded rows; quick: the marker, jitter and settle policy posts no duplicate where wallets see each other",
+      "covers": "reminder deduplication (B7)"
+    },
+    {
+      "id": "B-dedup-notices",
+      "cwd": "tests/delivery/harness",
+      "run": "TRIALS=20000 node b7_notices.mjs",
+      "quick": "TRIALS=2000 node b7_notices.mjs",
+      "output": "b7-notices-sim.json",
+      "checks": "the seeded simulation reproduces the recorded rows; quick: as above",
+      "covers": "'ready' and 'dead' notices (B7.5)"
+    },
+    {
+      "id": "B-virtual-delivery",
+      "cwd": "tests/delivery/harness",
+      "run": "node b2_virtual.mjs",
+      "quick": null,
+      "output": "b2-virtual.json",
+      "checks": "every scenario converges as recorded",
+      "covers": "delivery over three relays in virtual time: relays down, dropping, rate-limited"
+    },
+    {
+      "id": "B-localhost-attacks",
+      "cwd": "tests/claims-and-security/harness",
+      "run": "node --test --test-timeout=15000 attack-tests.js",
+      "checks": "every test passes",
+      "covers": "the local page refuses other pages in the browser (V3 C1)"
+    },
+    {
+      "id": "C-scrub",
+      "cwd": ".",
+      "run": "bash tools/ev-scrub.sh",
+      "checks": "0 hits",
+      "covers": "nothing private in the repository"
+    },
+    {
+      "id": "D-relays",
+      "cwd": "tests/delivery/harness",
+      "run": "node b3_recheck.mjs",
+      "optional": true,
+      "checks": "Reports which public relays still serve the test events, and how old the events are.",
+      "covers": "relay retention (B3)"
+    }
+  ]
+}
