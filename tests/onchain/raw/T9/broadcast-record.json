@@ -1,0 +1,40 @@
+{
+  "utc": "2026-12-09T11:13:55.987Z",
+  "signedUtc": "2026-12-08T08:43:08.436Z",
+  "heldHours": 26.512666944444444,
+  "sha256": "910d6bd351c60fdddfc575f1db4d8abd6e4c0b5d91f0343320ebdf97cbf751cd",
+  "sha256MatchesSigning": true,
+  "sameAsScratchCopy": true,
+  "inputStatus": "live",
+  "early": true,
+  "plannedHoldHours": 72,
+  "send": {
+    "ok": true,
+    "hash": "0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11",
+    "error": null,
+    "sentUtc": "2026-12-09T11:13:55.995Z"
+  },
+  "explorer": "https://testnet.explorer.nervos.org/transaction/0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11",
+  "commit": {
+    "status": "committed",
+    "blockNumber": 23329924,
+    "blockHash": "0xffa34bae5fcda05f6283c04a3c6932bf5437dc20122492cfb3b553e97285463f",
+    "blockTimestampUtc": "2026-12-09T11:14:42.366Z",
+    "msSinceSendAtDetection": 52313,
+    "msSendToBlockTimestamp": 46370,
+    "changes": [
+      {
+        "status": "pending",
+        "utc": "2026-12-09T11:13:56.771Z",
+        "msSinceSend": 775,
+        "reason": null
+      },
+      {
+        "status": "committed",
+        "utc": "2026-12-09T11:14:47.898Z",
+        "msSinceSend": 51902,
+        "reason": null
+      }
+    ]
+  }
+}

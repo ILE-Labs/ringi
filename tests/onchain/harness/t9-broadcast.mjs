@@ -1,6 +1,7 @@
 // T9, part 2: send the file signed in part 1, unchanged, once 72 hours have passed. Refuses to send earlier.
 // Records: the file's SHA-256 (must equal part 1's), the input's liveness before sending, the send, and the commit.
-// Usage: node t9-broadcast.mjs [--check-only]
+// Usage: node t9-broadcast.mjs [--check-only] [--early]
+// --early (added 2026-12-09): send before 72 h because the proposal had to go out that day; the record keeps the real hold time.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,7 +22,7 @@ const pre = { utc: nowIso(), signedUtc: signed.signedUtc, heldHours, sha256, sha
 console.log(JSON.stringify(pre));
 if (process.argv.includes("--check-only")) {
   // done
-} else if (heldHours < 72) {
+} else if (heldHours < 72 && !process.argv.includes("--early")) {
   console.error(`refusing: held ${heldHours.toFixed(2)} h < 72 h; hold ends ${state.t9.holdEndsUtc}`);
   process.exitCode = 2;
 } else {
@@ -32,7 +33,7 @@ async function broadcast() {
 const tx = fromRpc(signed.tx);
 if (tx.hash() !== signed.txHash) throw new Error("tx hash changed");
 const res = await sendTx(tx);
-const out = { ...pre, send: { ok: res.ok, hash: res.hash ?? null, error: res.error ?? null, sentUtc: res.sentUtc } };
+const out = { ...pre, early: process.argv.includes("--early"), plannedHoldHours: 72, send: { ok: res.ok, hash: res.hash ?? null, error: res.error ?? null, sentUtc: res.sentUtc } };
 if (res.ok) {
   out.explorer = EXPLORER(res.hash);
   out.commit = await waitCommit(res.hash, { sentMs: res.sentMs });

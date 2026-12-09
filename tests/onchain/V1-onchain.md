@@ -1,7 +1,7 @@
 # V1: on-chain proof on CKB testnet (stage 4)
 
-Written for ILE Labs, 2026-12-08; T11 and T12 added 2026-12-09. Status: T1 to T8, T10, T11, T12 and D1 done; T9
-signed and on its 72-hour hold (ends **2026-12-11T08:43:08Z**); gap runs G-02 (by T11 and T12), G-03, G-04, G-06,
+Written for ILE Labs, 2026-12-08; T11 and T12 added 2026-12-09. Status: T1 to T12 and D1 done; T9
+was sent early, after a 26.51-hour hold instead of 72 (section 10); gap runs G-02 (by T11 and T12), G-03, G-04, G-06,
 G-13 and G-14 pass (section 14). T11 and T12 were run by ILE Labs on 2026-12-08/09 from the instructions here.
 
 **What was tested.** Ringi isn't built yet. Every result here is **shown with the harness**: prototype code built
@@ -24,7 +24,7 @@ Every transaction below is on testnet: `https://testnet.explorer.nervos.org/tran
 | T6 cancel | cancel commits; the old proposal, completed later, is rejected | **Pass**: error `-301 ... Resolve failed Unknown(OutPoint(...))` |
 | T7 cancel race | record which commits and when | 5 rounds: the cancel won 3, lost 2 (section 8) |
 | T8 stale detection | every method reports the dead proposal; the spender is named | **Pass**: 1 to 3 RPC calls, 0.4 to 1.3 s |
-| T9 72-hour hold | the same signed bytes commit ≥ 72 h after signing | **Running**: signed 2026-12-08T08:43:08Z, can be sent from 2026-12-11T08:43:08Z |
+| T9 72-hour hold | the same signed bytes commit ≥ 72 h after signing | **Not met as stated**: sent early, after 26.51 h; the same bytes committed in block 23,329,924 (section 10) |
 | T10 lost key, sweep | key file deleted; the other two sweep everything; it commits | **Pass** |
 | T11 Neuron (run by ILE Labs) | Neuron's signature, with a ckb-cli one, makes the spend commit | **Pass, 3 of 3**: v2 twice (one exported, one broadcast by Neuron), genesis once (section 12) |
 | T12 UTXO Global extension (run by ILE Labs) | the extension's signature, with a ckb-cli one, makes the spend commit | **2024: pass** (commits). **Genesis, v2: fail**: the extension errors after its approval window (a bug in the extension) |
@@ -193,7 +193,7 @@ inputs spend (`raw/T5/chain-data.json`). Then:
 | T6 cancel | `0xa91f29f9...` | equal | equal | equal | yes |
 | T7 winners × 3, T8 P2 | (not recorded by the round scripts) | computed | equal to Sigsheet | equal to Sigsheet | yes; both signatures verify over Sigsheet's message |
 | T10 sweep (one group, 3 inputs, 1 witness) | `0x23b7a3a8...` | equal | equal | **`0x81f64f8f...`, differs** | yes |
-| T9 signed file (not yet sent) | `0x74d358a0...` | equal | (not run) | (not run) | yes, equal to the signed file |
+| T9 signed file (checked before it was sent) | `0x74d358a0...` | equal | (not run) | (not run) | yes, equal to the signed file |
 
 **Result: pass.** Sigsheet's code agrees with CCC on all 15 committed transactions and the T9 file, verifies every
 signature, and rebuilds every committed transaction byte for byte; ckb-sdk agrees on all 15. This stands in for the
@@ -290,7 +290,7 @@ inside an open wallet. While every member's wallet is closed:
 The first wallet to open sees all of it within a few seconds at the cost above (m1 or m2 per pending proposal; m3 to
 name the spender). Until then, the only protection is on-chain: cancel by spending an input (T6).
 
-## 10. T9: the long hold (running)
+## 10. T9: the long hold (sent early)
 
 `node t9-sign.mjs` (`raw/T9/sign-record.json`). 2024 2-of-3, cell `0x49e4255b...af44f:6` (300 CKB). Fully signed
 by A and B with ckb-cli at **2026-12-08T08:43:08.436Z**; transaction
@@ -301,7 +301,7 @@ by A and B with ckb-cli at **2026-12-08T08:43:08.436Z**; transaction
 6). At 20:07Z the input was still live.
 
 **Criterion:** the same bytes, sent on or after **2026-12-11T08:43:08Z**, commit. `node t9-broadcast.mjs` refuses
-earlier (checked: exit 2), checks the file's SHA-256 and the input's liveness, sends, and waits.
+earlier (checked: exit 2) unless it is given `--early`, which records the real hold, checks the file's SHA-256 and the input's liveness, sends, and waits.
 
 **Why it holds for 33 days and longer (source).** The lock reads only its own script (args), the witnesses, the
 transaction hash, the secp256k1 table from its cell dep and, through `check_since`, each input's `since` field
@@ -309,7 +309,9 @@ transaction hash, the secp256k1 table from its cell dep and, through `check_sinc
 L205, L235, L264; `check_since` in `common.h` L91-L125). It never loads a header, a block number or a time. `since` is
 a lower bound only: each input's since must have the constraint's flags and a value at least the constraint's
 (`common.h` L87-L90 comment and L109-L121), never at most. The message covers no time either. So a signature never
-expires: it stays valid until an input is spent. 72 hours is tested; longer holds rest on this reading.
+expires: it stays valid until an input is spent. 26.51 hours is tested; longer holds rest on this reading.
+
+**Result (2026-12-09): the bytes committed, but the 72-hour criterion was not met.** The proposal went out on 2026-12-09, so the file was sent early with `node t9-broadcast.mjs --early`, after a hold of **26.51 hours** (signed 2026-12-08T08:43:08.436Z, sent 2026-12-09T11:13:55.995Z). Before sending, the file's SHA-256 matched the signing record and the input was still live. The same bytes **committed** in block **23,329,924**, 52 seconds after they were sent: [`0xd75df5cb...4c11`](https://testnet.explorer.nervos.org/transaction/0xd75df5cb4e3be079a5783e4c437add3d8b54aeee32d66905e7434998f3744c11) (`raw/T9/broadcast-record.json`). What is shown is a 26.51-hour hold, not 72.
 
 ## 11. T10: a lost member key, then a sweep
 
@@ -556,7 +558,7 @@ amount and the address are on the screen.
   extension: T11 and T12, run by a person.
 - Timings are from this laptop to public nodes; they include network latency and the nodes' own block production.
 - The race (T7) ran five rounds on testnet; its window is a measurement of this network on this day, not a bound.
-- Keys: A, B, C, D, F, N, U (and the gap keys K13, Z1-Z3, G3K0-G3K14) stay outside the repository until T9 is sent
+- Keys: A, B, C, D, F, N, U (and the gap keys K13, Z1-Z3, G3K0-G3K14) stay outside the repository; T9 was sent on 2026-12-09,
   and T11/T12 are processed; L was deleted in T10. Nothing is left on the server.
 
 ## Changes from the internal version
