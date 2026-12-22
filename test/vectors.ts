@@ -1,0 +1,39 @@
+// Sigsheet's test vectors, read from test/vectors.
+
+import { readFileSync, readdirSync } from "node:fs";
+
+const ROOT = new URL("./vectors/", import.meta.url);
+
+export interface IndexEntry {
+  readonly id: string;
+  readonly kind: "case" | "attack" | "mainnet";
+  readonly chain: string;
+  readonly files: Readonly<Record<string, string>>;
+}
+
+export const INDEX = (
+  JSON.parse(readFileSync(new URL("index.json", ROOT), "utf8")) as {
+    vectors: readonly IndexEntry[];
+  }
+).vectors;
+
+const FOLDERS = { case: "cases", attack: "attacks", mainnet: "mainnet" };
+
+const folderOf = (vector: IndexEntry): URL =>
+  new URL(`${FOLDERS[vector.kind]}/${vector.id}/`, ROOT);
+
+export function fileOf(vector: IndexEntry, name: string): Uint8Array {
+  return new Uint8Array(readFileSync(new URL(name, folderOf(vector))));
+}
+
+/** The names of all files in a vector's folder, as its entry in index.json writes them. */
+export function namesOf(vector: IndexEntry): string[] {
+  return readdirSync(folderOf(vector), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      entry.parentPath.endsWith("partial")
+        ? `partial/${entry.name}`
+        : entry.name,
+    )
+    .sort();
+}

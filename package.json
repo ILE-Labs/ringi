@@ -1,0 +1,24 @@
+{
+  "name": "ringi",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A multisig wallet for groups on CKB",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "types": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@scure/base": "2.5.1"
+  },
+  "devDependencies": {
+    "@ckb-ccc/core": "1.25.0",
+    "typescript": "7.0.2"
+  }
+}
