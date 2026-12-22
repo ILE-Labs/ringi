@@ -22,11 +22,18 @@ The name comes from *ringi* (稟議): the practice of passing a proposal around 
 
 The design is tested on testnet: payments signed with ckb-cli, Neuron and UTXO Global's extension went through ([results](https://github.com/ILE-Labs/ringi/blob/evidence/tests/onchain/V1-onchain.md)). The app isn't built yet.
 
+**Built so far: the engine** ([`src/engine`](src/engine)). It checks a payment file, joins the copies that members signed, and finishes the payment.
+- **Checked against Sigsheet:** it agrees with Sigsheet's own reader on every [test vector](test/vectors) of the locks it knows, and on thousands of damaged files.
+- **Left out for now:** CKB's quantum-resistant lock. The engine refuses its files, as the specification allows.
+- **Not reviewed yet** by anyone outside the project, so don't use it with real money.
+
+To run its tests, with Node.js 26: `npm ci`, then `npm test`.
+
 Deliverables and milestones will be published here once they are settled.
 
 ## Branches
 
-- **`main`:** the wallet's code once it's built, plus the project files.
+- **`main`:** the wallet's code as it's built, plus the project files.
 - **`evidence`:** the research, designs, benchmarks and test results behind the design.
   - It includes the testnet transactions.
   - One script re-runs the checks: `bash tools/run-all.sh` ([how to run it](https://github.com/ILE-Labs/ringi/blob/evidence/README.md#everything-at-once-bash-toolsrun-allsh)).
