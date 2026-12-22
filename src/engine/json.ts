@@ -230,16 +230,26 @@ export function readCanonical(text: string): JsonValue {
   }
 }
 
-/** The RFC 8785 text of a value the engine made or has checked, whose nesting is known to be shallow. */
-export function canonicalText(value: JsonValue): string {
-  if (value instanceof Map) {
-    const members: JsonObject = value;
-    // The default order compares UTF-16 code units.
-    const written = [...members.keys()].sort().map((key) => {
-      return `${JSON.stringify(key)}:${canonicalText(members.get(key) ?? null)}`;
-    });
-    return `{${written.join(",")}}`;
-  }
+/** What can be written: a value of the domain, whose objects may also be plain ones with fixed names. */
+export type Writable =
+  | null
+  | boolean
+  | number
+  | string
+  | readonly Writable[]
+  | ReadonlyMap<string, Writable>
+  | { readonly [name: string]: Writable };
+
+/** The RFC 8785 text of a value that the engine made or has checked, so its nesting is known to be shallow. */
+export function canonicalText(value: Writable): string {
+  if (typeof value !== "object" || value === null) return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalText).join(",")}]`;
-  return JSON.stringify(value);
+  const members: readonly (readonly [string, Writable])[] =
+    value instanceof Map ? [...value] : Object.entries(value);
+  const written = new Map(
+    members.map(([key, member]) => [key, canonicalText(member)]),
+  );
+  // The default order compares UTF-16 code units, as RFC 8785 asks.
+  const keys = [...written.keys()].sort();
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${written.get(key)}`).join(",")}}`;
 }

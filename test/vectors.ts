@@ -37,3 +37,29 @@ export function namesOf(vector: IndexEntry): string[] {
     )
     .sort();
 }
+
+export function vector(id: string): IndexEntry {
+  const found = INDEX.find((entry) => entry.id === id);
+  if (found === undefined) throw new Error(`no vector ${id}`);
+  return found;
+}
+
+/** Parsed JSON that a test may take apart and change. */
+export type Loose = any;
+
+export function valueOf(id: string, name: string): Loose {
+  return JSON.parse(new TextDecoder().decode(fileOf(vector(id), name)));
+}
+
+/** The canonical text of plain JSON, written without the engine. */
+export function textFrom(value: Loose): string {
+  if (Array.isArray(value)) return `[${value.map(textFrom).join(",")}]`;
+  if (typeof value !== "object" || value === null) return JSON.stringify(value);
+  const members = Object.keys(value)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${textFrom(value[key])}`);
+  return `{${members.join(",")}}`;
+}
+
+export const encoded = (value: Loose): Uint8Array =>
+  new TextEncoder().encode(textFrom(value));
