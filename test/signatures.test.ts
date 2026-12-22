@@ -27,7 +27,9 @@ import {
   sample,
   seal,
   sign,
+  signatureOf,
   spentFrom,
+  twin,
 } from "./build.ts";
 import { Random, randomPayment } from "./random.ts";
 import {
@@ -49,18 +51,6 @@ function verify(
 ): Signatures {
   const text = file instanceof Uint8Array ? textOf(file) : textFrom(file);
   return verifySignatures(check(readSheet(text), chain), recovered);
-}
-
-const signatureOf = (r: bigint, s: bigint, recovery: number): Hex => {
-  const part = (value: bigint, size: number) =>
-    value.toString(16).padStart(size, "0");
-  return `0x${part(r, 64)}${part(s, 64)}${part(BigInt(recovery), 2)}`;
-};
-/** The other valid form of a signature. */
-function twin(signature: Hex): Hex {
-  const r = BigInt(signature.slice(0, 66));
-  const s = BigInt(`0x${signature.slice(66, 130)}`);
-  return signatureOf(r, ORDER - s, Number(`0x${signature.slice(130)}`) ^ 1);
 }
 
 const count = (entries: Signatures["verified"]) =>

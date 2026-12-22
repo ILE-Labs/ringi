@@ -1,0 +1,94 @@
+// Ringi's engine: it decides exactly what the Sigsheet specification decides about a payment file. It uses no disk, no
+// network and no clock, and whatever is in a file, it comes to an answer.
+//
+//   read     checks a file, and gives the payment in it or the reason why it's refused
+//   join     makes one file from copies of a payment that different people signed
+//   finish   puts the signatures into the transaction, once there are enough
+
+import { CHECKS, Refused, type CheckId } from "./checks.ts";
+import { finishRecord, type Finished, type NotReady } from "./finish.ts";
+import { unite } from "./join.ts";
+import { bytesOf, canonicalText } from "./json.ts";
+import type { Chain } from "./locks.ts";
+import { open, recordOf, type Payment } from "./payment.ts";
+import { Recovered } from "./signatures.ts";
+
+export type { CheckId } from "./checks.ts";
+export type { Finished, NotReady } from "./finish.ts";
+export type { Chain, SignedKind } from "./locks.ts";
+export type { KnownGroup, Payment, UnknownGroup } from "./payment.ts";
+export type { Hex, Transaction } from "./sheet.ts";
+export type { Drop, DropReason, Place } from "./signatures.ts";
+
+/** Why a file is refused, and nothing of what's in it. */
+export interface Refusal {
+  readonly outcome: "refused";
+  /** The specification's id of the first check that failed; one of our own for a limit or a failure of this program. */
+  readonly check: CheckId;
+  /** The same in one plain sentence. */
+  readonly sentence: string;
+  /** Which of the files to join was refused, from 0, unless it's about all of them. */
+  readonly file?: number;
+}
+
+export interface Accepted {
+  readonly outcome: "accepted";
+  readonly payment: Payment;
+}
+
+export interface Joined {
+  readonly outcome: "joined";
+  /** The joined file. */
+  readonly file: Uint8Array;
+  readonly payment: Payment;
+}
+
+/** Whatever goes wrong with a file, the answer is a refusal. Nothing a file holds may stop the program. */
+function refusal(error: unknown, file?: number): Refusal {
+  const check = error instanceof Refused ? error.check : "reader.failed";
+  const sentence = CHECKS[check];
+  return Object.freeze({
+    outcome: "refused",
+    check,
+    sentence,
+    ...(file === undefined ? {} : { file }),
+  });
+}
+
+/** `chain` is for a development chain only: it has its own code hash for the 2024 multisig. */
+export function read(file: Uint8Array, chain: Chain = {}): Accepted | Refusal {
+  try {
+    const payment = open(file, chain, new Recovered());
+    return Object.freeze({ outcome: "accepted", payment });
+  } catch (error) {
+    return refusal(error);
+  }
+}
+
+export function join(
+  files: readonly [Uint8Array, ...Uint8Array[]],
+  chain: Chain = {},
+): Joined | Refusal {
+  const recovered = new Recovered();
+  const copies: Payment[] = [];
+  for (const [position, file] of files.entries()) {
+    try {
+      copies.push(open(file, chain, recovered));
+    } catch (error) {
+      return refusal(error, position);
+    }
+  }
+  const [first, ...others] = copies.map(recordOf);
+  if (first === undefined) throw new TypeError("there's no file to join");
+  try {
+    const file = bytesOf(canonicalText(unite([first, ...others])));
+    // Read like any other file: what's handed out has passed every check itself.
+    const payment = open(file, chain, recovered);
+    return Object.freeze({ outcome: "joined", file, payment });
+  } catch (error) {
+    return refusal(error);
+  }
+}
+
+export const finish = (payment: Payment): Finished | NotReady =>
+  finishRecord(recordOf(payment));

@@ -43,13 +43,30 @@ export function keyHash(key: number): Hex {
   return hash;
 }
 
-/** A key's signature over a message, as CKB has it: r || s || recovery id. */
-export function sign(message: Hex, key: number): Hex {
+/** A key's signature over a message, as CKB has it: r || s || recovery id. Another `nonce` makes another signature. */
+export function sign(message: Hex, key: number, nonce = 0): Hex {
   const [recovery = 0, ...rs] = secp256k1.sign(toBytes(message), secret(key), {
     prehash: false,
     format: "recovered",
+    extraEntropy: nonce === 0 ? false : new Uint8Array(32).fill(nonce),
   });
   return toHex(Uint8Array.of(...rs, recovery));
+}
+
+const { ORDER } = secp256k1.Point.Fn;
+
+/** A signature from its parts. */
+export function signatureOf(r: bigint, s: bigint, recovery: number): Hex {
+  const part = (value: bigint, size: number) =>
+    value.toString(16).padStart(size, "0");
+  return `0x${part(r, 64)}${part(s, 64)}${part(BigInt(recovery), 2)}`;
+}
+
+/** The other valid form of a signature. */
+export function twin(signature: Hex): Hex {
+  const r = BigInt(signature.slice(0, 66));
+  const s = BigInt(`0x${signature.slice(66, 130)}`);
+  return signatureOf(r, ORDER - s, Number(`0x${signature.slice(130)}`) ^ 1);
 }
 
 export const singleKey = (key: number): Script => ({
