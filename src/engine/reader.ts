@@ -1,0 +1,307 @@
+// Checks 11 to 33 of the specification's section 5, in its order: each one over the whole file before the next begins,
+// so the first that fails is the one the specification names.
+
+import { Refused, type CheckId } from "./checks.ts";
+import { withdrawingDepositNumber } from "./dao.ts";
+import {
+  blake160,
+  ckbHash,
+  headerHash,
+  scriptHash,
+  transactionHash,
+} from "./hash.ts";
+import {
+  isMisnamed,
+  kindOf,
+  type Chain,
+  type Kind,
+  type SignedKind,
+} from "./locks.ts";
+import { provesTransaction } from "./merkle.ts";
+import { decodeWitnessArgs, sizeOf, type WitnessArgs } from "./molecule.ts";
+import type { CellOutput, Hex, MultisigConfig, Script, Sheet } from "./sheet.ts";
+
+const CARRIED_LIMIT = 255;
+
+/** The cell an input spends, and the transaction that made it. */
+export interface Spent {
+  readonly from: Hex;
+  readonly output: CellOutput;
+  readonly data: Hex;
+}
+
+/** Who signs a group. A single key is the one member of one, with no script before its signature. */
+export interface Rule {
+  /** Each member's key hash, and its position. */
+  readonly members: ReadonlyMap<Hex, number>;
+  /** R: the members at the first R positions must all sign. */
+  readonly first: number;
+  /** M: how many must sign. */
+  readonly threshold: number;
+  /** What the final lock holds before the signatures. */
+  readonly script: Hex;
+}
+
+interface Inputs {
+  readonly lockHash: Hex;
+  readonly lock: Script;
+  /** The positions of its inputs, in order; `first` is the first of them. */
+  readonly inputs: readonly number[];
+  readonly first: number;
+}
+
+export interface CarriedGroup extends Inputs {
+  readonly kind: null;
+}
+
+export interface SignedGroup extends Inputs {
+  readonly kind: SignedKind;
+  readonly rule: Rule;
+  readonly template: WitnessArgs;
+}
+
+export type Group = CarriedGroup | SignedGroup;
+
+/** A group as its lock alone tells it. */
+interface Found extends Inputs {
+  readonly kind: Kind | null;
+}
+
+/** A file that passed every check, and what the checks derived from it. */
+export interface Checked {
+  readonly sheet: Sheet;
+  readonly chain: Chain;
+  readonly spent: readonly Spent[];
+  /** The lock groups, in the order of their first input. */
+  readonly groups: ReadonlyMap<Hex, Group>;
+  readonly transactionHash: Hex;
+  readonly unsignedId: Hex;
+}
+
+function need(ok: boolean, check: CheckId): asserts ok {
+  if (!ok) throw new Refused(check);
+}
+
+/** S || R || M || N || the key hashes (section 2.6). */
+function multisigScript(config: MultisigConfig): Hex {
+  const { public_key_hashes: keys, require_first_n, threshold } = config;
+  const head = [0, require_first_n, threshold, keys.length].map((value) =>
+    value.toString(16).padStart(2, "0"),
+  );
+  return `0x${head.join("")}${keys.map((key) => key.slice(2)).join("")}`;
+}
+
+/** Which of these 20-byte keys occur in some args, at any byte. */
+function keysIn(args: Iterable<Hex>, keys: ReadonlySet<Hex>): Set<Hex> {
+  const found = new Set<Hex>();
+  if (keys.size === 0) return found;
+  for (const each of args) {
+    for (let at = 2; at + 40 <= each.length; at += 2) {
+      const key: Hex = `0x${each.slice(at, at + 40)}`;
+      if (keys.has(key)) found.add(key);
+    }
+  }
+  return found;
+}
+
+/** A template: `0x`, or a WitnessArgs without a lock and with something else in it (section 4). */
+function readTemplate(witness: Hex): WitnessArgs | null {
+  if (witness === "0x") {
+    return { lock: null, input_type: null, output_type: null };
+  }
+  const args = decodeWitnessArgs(witness);
+  if (args === null || args.lock !== null) return null;
+  return args.input_type === null && args.output_type === null ? null : args;
+}
+
+/** ckbhash(transaction hash || for each witness, in order: u64le(length) || witness) (section 4). */
+const unsignedIdOf = (hash: Hex, witnesses: readonly Hex[]): Hex =>
+  ckbHash((to) => {
+    to.bytes(hash);
+    for (const witness of witnesses) {
+      to.count(sizeOf(witness), 8);
+      to.bytes(witness);
+    }
+  });
+
+/** Checks 11 to 15: gives each input's cell. */
+function spentCells({ transaction, context }: Sheet): Spent[] {
+  const { inputs, outputs, outputs_data } = transaction;
+  need(outputs.length === outputs_data.length, "transaction.outputs-data");
+  const points = inputs.map((input) => input.previous_output);
+  const names = new Set(points.map((point) => point.tx_hash + point.index));
+  need(names.size === points.length, "transaction.duplicate-input");
+
+  for (const [hash, earlier] of context) {
+    need(transactionHash(earlier) === hash, "context.hash");
+  }
+  const spent = points.map(({ tx_hash, index }) => {
+    const earlier = context.get(tx_hash);
+    const output = earlier?.outputs[Number(index)];
+    const data = earlier?.outputs_data[Number(index)];
+    need(output !== undefined && data !== undefined, "context.missing");
+    return { from: tx_hash, output, data };
+  });
+  const from = new Set(points.map((point) => point.tx_hash));
+  for (const hash of context.keys()) need(from.has(hash), "context.unused");
+  return spent;
+}
+
+/** Checks 16 to 18. */
+function checkHeaders({ transaction, headers }: Sheet): void {
+  for (const [hash, header] of headers) {
+    need(headerHash(header) === hash, "headers.hash");
+  }
+  const deps = new Set(transaction.header_deps);
+  for (const hash of deps) need(headers.has(hash), "headers.missing");
+  for (const hash of headers.keys()) need(deps.has(hash), "headers.unused");
+}
+
+/** Checks 19 to 21: gives the lock groups, in the order of their first input. */
+function lockGroups(spent: readonly Spent[], chain: Chain): Found[] {
+  const found = new Map<Hex, Found & { inputs: number[] }>();
+  spent.forEach(({ output: { lock } }, first) => {
+    const lockHash = scriptHash(lock);
+    const group = found.get(lockHash);
+    if (group !== undefined) {
+      group.inputs.push(first);
+    } else {
+      const kind = kindOf(lock, chain);
+      found.set(lockHash, { lockHash, lock, kind, inputs: [first], first });
+    }
+  });
+  const groups = [...found.values()];
+  for (const { lock } of groups) {
+    need(!isMisnamed(lock, chain), "lock.hash-type");
+  }
+  for (const { kind, lock } of groups) {
+    if (kind !== "single-key") continue;
+    need(sizeOf(lock.args) === 20, "lock.single-key-args");
+  }
+  for (const { kind, lock } of groups) {
+    if (kind === null || kind === "single-key") continue;
+    const sizes = kind === "multisig-slh-dsa" ? [32] : [20, 28];
+    need(sizes.includes(sizeOf(lock.args)), "lock.multisig-args");
+  }
+  return groups;
+}
+
+/** Checks 22 to 25: gives each config's rule, by the config's key. */
+function readConfigs(
+  configs: Sheet["multisig_configs"],
+  groups: readonly Found[],
+): Map<Hex, Rule> {
+  for (const config of configs.values()) {
+    const { public_key_hashes: keys, require_first_n, threshold } = config;
+    // 1 <= M <= N, so there's at least one member.
+    need(
+      keys.length <= 255 &&
+        threshold >= 1 &&
+        threshold <= keys.length &&
+        require_first_n <= threshold,
+      "multisig-configs.values",
+    );
+  }
+  const rules = new Map<Hex, Rule>();
+  for (const [key, config] of configs) {
+    const { public_key_hashes: keys, require_first_n, threshold } = config;
+    const members = new Map(keys.map((member, position) => [member, position]));
+    need(members.size === keys.length, "multisig-configs.repeated-key");
+    const script = multisigScript(config);
+    rules.set(key, { members, first: require_first_n, threshold, script });
+  }
+  for (const [key, { script }] of rules) {
+    need(blake160((to) => to.bytes(script)) === key, "multisig-configs.hash");
+  }
+  const args = groups.map(({ lock }) => lock.args);
+  const named = keysIn(args, new Set(rules.keys()));
+  need(named.size === rules.size, "multisig-configs.unused");
+  return rules;
+}
+
+/** Who signs a group, from its args and the configs; undefined if its config isn't there. */
+function ruleOf(
+  kind: SignedKind,
+  { args }: Script,
+  configs: ReadonlyMap<Hex, Rule>,
+): Rule | undefined {
+  return kind === "single-key"
+    ? { members: new Map([[args, 0]]), first: 0, threshold: 1, script: "0x" }
+    : configs.get(args.slice(0, 2 + 2 * 20) as Hex);
+}
+
+/** Checks 26 to 29: gives every group, with what signing it needs. */
+function readGroups(
+  found: readonly Found[],
+  configs: ReadonlyMap<Hex, Rule>,
+  witnesses: readonly Hex[],
+): Map<Hex, Group> {
+  const signed: Omit<SignedGroup, "template">[] = [];
+  for (const { kind, ...group } of found) {
+    if (kind === null) continue;
+    // No config of the quantum-resistant lock is ever read, so a group of it always lacks its config, and check 27,
+    // `multisig-configs.shared-key`, has nothing to look at.
+    need(kind !== "multisig-slh-dsa", "multisig-configs.missing");
+    const rule = ruleOf(kind, group.lock, configs);
+    need(rule !== undefined, "multisig-configs.missing");
+    signed.push({ ...group, kind, rule });
+  }
+  for (const { first } of signed) {
+    need(first < witnesses.length, "template.missing");
+  }
+  const groups = new Map<Hex, Group>(
+    found.map((group) => [group.lockHash, { ...group, kind: null }]),
+  );
+  for (const group of signed) {
+    const template = readTemplate(witnesses[group.first] ?? "0x");
+    need(template !== null, "template.form");
+    groups.set(group.lockHash, { ...group, template });
+  }
+  return groups;
+}
+
+/** Checks 30 to 32. */
+function checkProofs(sheet: Sheet, spent: readonly Spent[]): void {
+  const { headers, inclusion_proofs: proofs } = sheet;
+  const withdrawing = new Set(
+    spent
+      .filter((cell) => withdrawingDepositNumber(cell) !== null)
+      .map((cell) => cell.from),
+  );
+  for (const hash of proofs.keys()) {
+    need(withdrawing.has(hash), "inclusion-proofs.target");
+  }
+  for (const { block_hash } of proofs.values()) {
+    need(headers.has(block_hash), "inclusion-proofs.header");
+  }
+  for (const [hash, proof] of proofs) {
+    const root = headers.get(proof.block_hash)?.transactions_root;
+    need(
+      root !== undefined && provesTransaction(hash, proof, root),
+      "inclusion-proofs.verify",
+    );
+  }
+}
+
+export function check(sheet: Sheet, chain: Chain): Checked {
+  const { transaction, multisig_configs, signatures } = sheet;
+  const spent = spentCells(sheet);
+  checkHeaders(sheet);
+  const found = lockGroups(spent, chain);
+  const configs = readConfigs(multisig_configs, found);
+  const groups = readGroups(found, configs, transaction.witnesses);
+  checkProofs(sheet, spent);
+  for (const [lockHash, entries] of signatures) {
+    if (groups.get(lockHash)?.kind !== null) continue;
+    need(entries.size <= CARRIED_LIMIT, "signatures.carried-limit");
+  }
+  const hash = transactionHash(transaction);
+  return {
+    sheet,
+    chain,
+    spent,
+    groups,
+    transactionHash: hash,
+    unsignedId: unsignedIdOf(hash, transaction.witnesses),
+  };
+}

@@ -3,6 +3,8 @@
   "compilerOptions": {
     "types": ["node"],
     "lib": ["ES2024", "DOM"],
+    // CCC's own types weren't written for it.
+    "exactOptionalPropertyTypes": false,
     "skipLibCheck": true
   },
   "include": ["."]
