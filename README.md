@@ -29,7 +29,7 @@ Deliverables and milestones will be published here once they are settled.
 - **`main`:** the wallet's code once it's built, plus the project files.
 - **`evidence`:** the research, designs, benchmarks and test results behind the design.
   - It includes the testnet transactions.
-  - It will hold one script that re-runs the checks.
+  - One script re-runs the checks: `bash tools/run-all.sh` ([how to run it](https://github.com/ILE-Labs/ringi/blob/evidence/README.md#everything-at-once-bash-toolsrun-allsh)).
 
 ## Installing (planned)
 
