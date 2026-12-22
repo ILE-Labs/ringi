@@ -243,6 +243,7 @@ test("bytes that aren't exactly one WitnessArgs aren't read as one", () => {
     "a first offset for four fields": changed(4, 20),
     "an offset past the next": changed(8, 23),
     "an offset past the end": changed(12, 255),
+    "an offset past the end, and no room for a length": table(16, 16, 16, 99),
     "offsets out of order": changed(12, 15),
     "a part longer than its place": changed(16, 3),
     "a part shorter than its place": changed(16, 1),

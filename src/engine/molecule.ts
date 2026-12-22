@@ -204,11 +204,11 @@ export function decodeWitnessArgs(witness: Hex): WitnessArgs | null {
     const [start, end] = [starts[i], ends[i]];
     if (start === end) {
       parts.push(null);
-    } else if (start + 4 <= end && number(start) === end - start - 4) {
-      parts.push(toHex(bytes.subarray(start + 4, end)));
-    } else {
-      return null;
+      continue;
     }
+    if (start + 4 > end || end > bytes.length) return null;
+    if (number(start) !== end - start - 4) return null;
+    parts.push(toHex(bytes.subarray(start + 4, end)));
   }
   const [lock = null, input_type = null, output_type = null] = parts;
   return { lock, input_type, output_type };
