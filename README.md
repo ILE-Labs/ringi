@@ -20,9 +20,9 @@ The name comes from *ringi* (稟議): the practice of passing a proposal around 
 
 ## Status
 
-The design is being tested. The wallet itself isn't built yet.
+The design is tested on testnet: payments signed with ckb-cli, Neuron and UTXO Global's extension went through ([results](https://github.com/ILE-Labs/ringi/blob/evidence/tests/onchain/V1-onchain.md)). The app isn't built yet.
 
-Its first phase is proposed to the CKB Spark program on Nervos Talk, in [t/11369](https://talk.nervos.org/t/11369). Deliverables and milestones will be published here once they are settled.
+Deliverables and milestones will be published here once they are settled.
 
 ## Branches
 
