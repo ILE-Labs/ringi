@@ -9,10 +9,10 @@ The name comes from *ringi* (稟議): the practice of passing a proposal around 
 - **A multisig account wallet.** The group's multisig address is the account.
   - Any member can propose a payment, and every member sees it.
   - It's sent once enough members have signed.
-- **No server.**
+- **We run no server.**
   - Each member runs Ringi on their own computer.
   - ILE Labs runs no relay, server or bot.
-  - Proposals and signatures travel over public Nostr relays, as files, or through git.
+  - Proposals and signatures travel over public Nostr relays run by others, as files, or through git.
   - Alerts go to the group's own chat.
 - **No keys.** Ringi never holds a key that can move funds. Each member signs with the wallet they already use: UTXO Global's extension, Neuron or ckb-cli.
 - **The real payment, shown first.** Before anyone signs, Ringi shows every output, amount and token, with the change labelled.
