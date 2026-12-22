@@ -214,13 +214,19 @@ test("strings and keys are written as RFC 8785 says", () => {
   );
 });
 
-test("any depth is read", () => {
-  for (const text of [
-    "[".repeat(200_000) + "]".repeat(200_000),
-    '{"a":'.repeat(200_000) + "0" + "}".repeat(200_000),
-  ]) {
+test("arrays and objects are read 64 deep, and no deeper", () => {
+  const nested = (depth: number) => [
+    "[".repeat(depth) + "]".repeat(depth),
+    '{"a":'.repeat(depth) + "0" + "}".repeat(depth),
+    '[{"a":'.repeat(depth / 2) + (depth % 2 ? "{}" : "0") + "}]".repeat(depth / 2),
+  ];
+  for (const text of nested(64)) {
     assert.equal(refusal(text), null);
     assert.equal(refusal(text.slice(0, -1)), "canonical.json");
     assert.equal(refusal(`${text} `), "canonical.form");
   }
+  refusedAs("canonical.json", [...nested(65), ...nested(65).map((text) => ` ${text}`)]);
+  refusedAs("canonical.json", nested(200_000));
+  // Only what's inside one another counts, not how many there are.
+  assert.equal(refusal(`[${"[[]],".repeat(100)}[]]`), null);
 });

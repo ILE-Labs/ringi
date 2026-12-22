@@ -21,8 +21,6 @@ from sigsheet_vectors.ckb.molecule import transaction_hash  # noqa: E402
 from sigsheet_vectors.sigsheet import canonical, finalize, messages, reader, schema, signatures  # noqa: E402
 from sigsheet_vectors.sigsheet.reader import Refused  # noqa: E402
 
-DEEP = 100_000
-
 
 # ---- The corrections ----
 
@@ -60,13 +58,6 @@ def templates_in_order(sheet, groups, templates_as_they_are=reader._templates):
     templates_as_they_are(sheet, groups)
 
 
-class Names(dict):
-    """The names that a field may hold. A list or an object isn't one of them, though it can't be a dict's key either."""
-
-    def __contains__(self, name):
-        return isinstance(name, str) and super().__contains__(name)
-
-
 CORRECTIONS = {
     # Section 6.3: a reader may leave the quantum-resistant lock out. The Python has it, this engine doesn't.
     "the quantum-resistant lock left out": [
@@ -76,13 +67,6 @@ CORRECTIONS = {
     # Section 5: the checks run in their order, and the first that fails is named.
     "checks 19 to 21 in order": [(reader, "_groups", groups_in_order)],
     "checks 28 and 29 in order": [(reader, "_templates", templates_in_order)],
-    # Section 5: a reader gives one of three outcomes. These stop the Python with an error of another kind.
-    "a list or an object as a hash type": [
-        (rpc_json, "HASH_TYPES", Names(rpc_json.HASH_TYPES)),
-        (rpc_json, "DEP_TYPES", Names(rpc_json.DEP_TYPES)),
-    ],
-    "a number of over 4,300 digits": [],
-    "100,000 lists in each other": [],
 }
 
 
@@ -92,13 +76,9 @@ def corrected(names):
     for key in names:
         for module, name, value in CORRECTIONS[key]:
             setattr(module, name, value)
-    digits = sys.get_int_max_str_digits()
-    if "a number of over 4,300 digits" in names:
-        sys.set_int_max_str_digits(0)
     try:
         yield
     finally:
-        sys.set_int_max_str_digits(digits)
         for module, name, value in before:
             setattr(module, name, value)
 
@@ -133,9 +113,6 @@ def found(accepted):
 
 
 def answer(file, development, corrections=()):
-    if "100,000 lists in each other" in corrections:
-        # Whatever refuses the outermost list refuses it with only two others in it.
-        file = file.replace(b"[" * DEEP, b"[[[").replace(b"]" * DEEP, b"]]]")
     with corrected(corrections):
         try:
             text = canonical.encode(found(reader.read(file, development)))

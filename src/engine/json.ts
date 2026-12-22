@@ -10,6 +10,9 @@ export type JsonValue =
 export type JsonArray = readonly JsonValue[];
 export interface JsonObject extends ReadonlyMap<string, JsonValue> {}
 
+/** How many arrays and objects may be inside one another: a valid file nests 6, and parsers fail at different depths. */
+const MAX_DEPTH = 64;
+
 const NO_ITEMS: JsonArray = Object.freeze([]);
 const NO_MEMBERS: JsonObject = new Map<string, JsonValue>();
 
@@ -66,8 +69,8 @@ export function bytesOf(text: string): Uint8Array {
 
 /**
  * Checks 1 and 2: the value of a text that is one JSON value of the domain (ASCII, integers below 2^53, no key twice
- * in one object) in its RFC 8785 form: no white space, keys in the order of their UTF-16 code units, and every string
- * and number as JSON.stringify writes it, which is how RFC 8785 defines them.
+ * in one object, nested at most 64 deep) in its RFC 8785 form: no white space, keys in the order of their UTF-16 code
+ * units, and every string and number as JSON.stringify writes it, which is how RFC 8785 defines them.
  */
 export function readCanonical(text: string): JsonValue {
   let at = 0;
@@ -174,6 +177,8 @@ export function readCanonical(text: string): JsonValue {
   for (;;) {
     let value: JsonValue;
     const c = peek();
+    const opens = c === OPEN_ARRAY || c === OPEN_OBJECT;
+    if (opens && open.length === MAX_DEPTH) refuse();
     if (c === OPEN_ARRAY) {
       at += 1;
       if (peek() !== CLOSE_ARRAY) {

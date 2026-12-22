@@ -111,6 +111,13 @@ const text = (written: string) => new TextEncoder().encode(written);
 const FILES: Record<string, [make: () => Uint8Array, answer: string]> = {
   "lists in lists": [
     () => text("[".repeat(fileBytes / 2) + "]".repeat(fileBytes / 2)),
+    "canonical.json",
+  ],
+  "lists as deep as they may be": [
+    () => {
+      const deep = "[".repeat(63) + "]".repeat(63);
+      return text(`[${`${deep},`.repeat(fileBytes / 127 - 1)}${deep}]`);
+    },
     "schema.fields",
   ],
   "tiny values": [
