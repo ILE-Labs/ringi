@@ -13,17 +13,20 @@ import {
 } from "../src/engine/hash.ts";
 import { textOf } from "../src/engine/json.ts";
 import {
+  Writer,
   decodeWitnessArgs,
   encodeWitnessArgs,
   sizeOf,
   toBytes,
   toHex,
-  uint,
 } from "../src/engine/molecule.ts";
-import { readSheet, type Hex, type Script } from "../src/engine/sheet.ts";
+import {
+  readSheet,
+  type Hex,
+  type RawTransaction,
+  type Script,
+} from "../src/engine/sheet.ts";
 import { INDEX, fileOf, valueOf } from "./vectors.ts";
-
-const NONE = new Uint8Array();
 
 // RFC 0021, "Examples and Demo Code":
 // https://github.com/nervosnetwork/rfcs/blob/0c945451c24194f4d34d81195c0159df0a67581a/rfcs/0021-ckb-address-format/0021-ckb-address-format.md
@@ -85,9 +88,9 @@ test("hashes and addresses are those the vectors expect", () => {
       assert.equal(scriptHash(lock), group.lock_hash);
     }
     for (const [i, cell] of expected.shown.outputs.entries()) {
-      const data = toBytes(transaction.outputs_data[i]);
-      assert.equal(ckbHash(data), cell.data_hash);
-      assert.equal(data.length, cell.data_bytes);
+      const data = transaction.outputs_data[i];
+      assert.equal(ckbHash((to) => to.bytes(data)), cell.data_hash);
+      assert.equal(sizeOf(data), cell.data_bytes);
       for (const [network, address] of Object.entries(cell.lock.addresses)) {
         const script = cell.lock.script;
         assert.equal(encodeAddress(script, network as "mainnet"), address);
@@ -103,25 +106,53 @@ test("hashes and addresses are those the vectors expect", () => {
 test("ckbhash and blake160", () => {
   // The hash of nothing, as CKB's own code has it (BLAKE2B_256 of an empty input, "BLANK_HASH").
   assert.equal(
-    ckbHash(),
+    ckbHash(() => {}),
     "0x44f4c69744d5f8c55d642062949dcae49bc4e7ef43d388c5a12f42b5633d163e",
   );
-  const [a, b] = [Uint8Array.of(1, 2), Uint8Array.of(3)];
-  assert.equal(ckbHash(a, b), ckbHash(Uint8Array.of(1, 2, 3)));
-  assert.equal(blake160(a), ckbHash(a).slice(0, 42));
+  const whole = ckbHash((to) => to.bytes("0x010203"));
+  const parts = ckbHash((to) => {
+    to.bytes("0x0102");
+    to.count(3, 1);
+  });
+  assert.equal(parts, whole);
+  assert.equal(blake160((to) => to.bytes("0x010203")), whole.slice(0, 42));
 });
 
+const written = (write: (to: Writer) => void): Hex => {
+  const to = new Writer();
+  write(to);
+  return toHex(to.written);
+};
+
 test("integers are little-endian and must fit", () => {
-  assert.deepEqual(uint("0x1", 4), Uint8Array.of(1, 0, 0, 0));
-  assert.deepEqual(uint(0x01020304, 4), Uint8Array.of(4, 3, 2, 1));
-  assert.deepEqual(uint("0xffffffffffffffff", 8), new Uint8Array(8).fill(255));
-  assert.deepEqual(
-    uint("0x20000000000001", 8), // 2^53 + 1, which no double holds
-    Uint8Array.of(1, 0, 0, 0, 0, 0, 0x20, 0),
-  );
-  for (const [value, size] of [["0x100000000", 4], ["0x1000000000", 4], ["0x100", 1], [256, 1]] as const) {
-    assert.throws(() => uint(value, size), /doesn't fit/, `${value}`);
+  for (const [value, size, bytes] of [
+    ["0x0", 4, "0x00000000"],
+    ["0x1", 4, "0x01000000"],
+    ["0xabc", 4, "0xbc0a0000"],
+    ["0xffffffff", 4, "0xffffffff"],
+    ["0x20000000000001", 8, "0x0100000000002000"], // 2^53 + 1, which no double holds
+    ["0x123456789abcdef0", 8, "0xf0debc9a78563412"],
+    ["0x1", 16, `0x01${"00".repeat(15)}`],
+  ] as const) {
+    assert.equal(written((to) => to.integer(value, size)), bytes);
   }
+  for (const [value, size] of [["0x100000000", 4], ["0x1000000000", 4], ["0x100", 1]] as const) {
+    assert.throws(() => written((to) => to.integer(value, size)), RangeError);
+  }
+  assert.equal(written((to) => to.count(0x01020304, 4)), "0x04030201");
+  assert.equal(written((to) => to.count(0x01020304, 8)), "0x0403020100000000");
+  assert.equal(written((to) => to.count(0x90000000, 4)), "0x00000090");
+});
+
+test("a transaction with as many items as a file can hold is hashed", () => {
+  const none = { cell_deps: [], header_deps: [], inputs: [], outputs: [] };
+  const outputs_data = Array<Hex>(800_000).fill("0x");
+  const tx: RawTransaction = { version: "0x0", ...none, outputs_data };
+  assert.match(transactionHash(tx), /^0x[0-9a-f]{64}$/);
+  assert.notEqual(
+    transactionHash(tx),
+    transactionHash({ ...tx, outputs_data: outputs_data.slice(1) }),
+  );
 });
 
 test("the address of RFC 0021", () => {
@@ -183,7 +214,7 @@ test("only a full-format CKB address is one", () => {
 });
 
 test("a WitnessArgs is read back as it was written", () => {
-  const some = [null, NONE, Uint8Array.of(1), new Uint8Array(300).fill(2)];
+  const some: (Hex | null)[] = [null, "0x", "0x01", `0x${"02".repeat(300)}`];
   for (const lock of some) {
     for (const input_type of some) {
       for (const output_type of some) {
@@ -195,21 +226,18 @@ test("a WitnessArgs is read back as it was written", () => {
 });
 
 test("bytes that aren't exactly one WitnessArgs aren't read as one", () => {
-  const good = encodeWitnessArgs({
-    lock: null,
-    input_type: Uint8Array.of(9, 9),
-    output_type: null,
-  });
-  assert.equal(toHex(good), "0x160000001000000010000000160000000200000009" + "09");
-  assert.notEqual(decodeWitnessArgs(good), null);
-  const changed = (at: number, value: number) => good.with(at, value);
+  const input_type = "0x0909";
+  const good = encodeWitnessArgs({ lock: null, input_type, output_type: null });
+  assert.equal(good, "0x16000000100000001000000016000000020000000909");
+  const bytes = toBytes(good);
+  const changed = (at: number, value: number) => bytes.with(at, value);
   const table = (...numbers: number[]) =>
     Uint8Array.of(...numbers.flatMap((number) => [number, 0, 0, 0]));
-  for (const [why, bytes] of Object.entries({
-    empty: NONE,
-    "cut short": good.subarray(0, 15),
-    "one byte less": good.subarray(0, -1),
-    "one byte more": Uint8Array.of(...good, 0),
+  for (const [why, wrong] of Object.entries({
+    empty: table(),
+    "cut short": bytes.subarray(0, 15),
+    "one byte less": bytes.subarray(0, -1),
+    "one byte more": Uint8Array.of(...bytes, 0),
     "another size": changed(0, 23),
     "a first offset for two fields": changed(4, 12),
     "a first offset for four fields": changed(4, 20),
@@ -219,19 +247,34 @@ test("bytes that aren't exactly one WitnessArgs aren't read as one", () => {
     "a part longer than its place": changed(16, 3),
     "a part shorter than its place": changed(16, 1),
     "a part too short for its length": Uint8Array.of(
-      18, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 18, 0, 0, 0, 0, 0,
+      ...table(18, 16, 16, 18),
+      ...[0, 0],
     ),
     "four fields, all absent": table(20, 20, 20, 20, 20),
     "four fields, the third there": table(24, 20, 20, 20, 24, 0),
     "four fields, the last there": table(24, 20, 20, 20, 20, 0),
     "two fields": table(16, 12, 12, 0),
-    "a table of nothing": Uint8Array.of(4, 0, 0, 0),
+    "no fields": table(4),
   })) {
-    assert.equal(decodeWitnessArgs(bytes), null, why);
+    assert.equal(decodeWitnessArgs(toHex(wrong)), null, why);
   }
-  // The same bytes at an offset in a larger buffer are read the same way.
-  const larger = Uint8Array.of(7, 7, 7, ...good, 7);
-  const inside = larger.subarray(3, 3 + good.length);
-  assert.deepEqual(decodeWitnessArgs(inside), decodeWitnessArgs(good));
-  assert.equal(sizeOf("0x0102"), 2);
+});
+
+test("whatever is read as a WitnessArgs is written back as the same bytes", () => {
+  // Every change of one byte, on a template that has all three parts.
+  const bytes = toBytes(
+    encodeWitnessArgs({ lock: "0x01", input_type: "0x", output_type: "0x02" }),
+  );
+  let read = 0;
+  for (let at = 0; at < bytes.length; at++) {
+    for (let value = 0; value < 256; value++) {
+      const witness = toHex(bytes.with(at, value));
+      const args = decodeWitnessArgs(witness);
+      if (args === null) continue;
+      assert.equal(encodeWitnessArgs(args), witness);
+      read += 1;
+    }
+  }
+  // The two content bytes can have any value; each other byte only its own.
+  assert.equal(read, 2 * 256 + bytes.length - 2);
 });

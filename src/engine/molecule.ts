@@ -1,7 +1,10 @@
 // The CKB types as Molecule bytes (RFC 0008), for hashing, and strict reading of the one Molecule type a file carries,
 // WitnessArgs. The layouts are those of ckb v0.210.0's blockchain.mol (specification, section 1.1).
+//
+// A file can hold most of a million tiny items, so everything is written once, into one buffer, and no call takes a
+// list's items as its arguments: too many of them would overflow the stack.
 
-import { bytesToHex, concatBytes, hexToBytes } from "@noble/hashes/utils.js";
+import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 
 import type {
   CellDep,
@@ -23,122 +26,189 @@ export const sizeOf = (hex: Hex): number => (hex.length - 2) / 2;
 export const HASH_TYPES = { data: 0, type: 1, data1: 2, data2: 4 } as const;
 const DEP_TYPES = { code: 0, dep_group: 1 } as const;
 
-/** A number as little-endian bytes. */
-export function uint(value: Hex | number, size: number): Uint8Array {
-  const digits = BigInt(value).toString(16).padStart(2 * size, "0");
-  if (digits.length !== 2 * size) {
-    throw new RangeError(`the number doesn't fit in ${size} bytes`);
-  }
-  return hexToBytes(digits).reverse();
-}
+/** The value of a lowercase hex digit, from its character code. */
+const digit = (code: number): number => (code < 58 ? code - 48 : code - 87);
 
-/** Molecule's Bytes: the length, then the bytes. */
-export const encodeBytes = (bytes: Uint8Array): Uint8Array =>
-  concatBytes(uint(bytes.length, 4), bytes);
+/** Bytes written one after another. What it's given has been read by `sheet.ts`, so hex is known to be hex. */
+export class Writer {
+  #buffer = new Uint8Array(512);
+  #length = 0;
 
-/** A vector of items of one fixed size: their number, then the items. */
-const fixedVector = (items: readonly Uint8Array[]): Uint8Array =>
-  concatBytes(uint(items.length, 4), ...items);
-
-/** A table, or a vector of items of any size: the whole size, where each item starts, then the items. */
-function table(items: readonly Uint8Array[]): Uint8Array {
-  let end = 4 + 4 * items.length;
-  const starts = items.map((item) => {
-    const start = uint(end, 4);
-    end += item.length;
+  /** Makes room for `size` more bytes, all zero, and returns where they start. */
+  #take(size: number): number {
+    const start = this.#length;
+    this.#length += size;
+    if (this.#length > this.#buffer.length) {
+      const larger = new Uint8Array(2 * this.#length);
+      larger.set(this.#buffer.subarray(0, start));
+      this.#buffer = larger;
+    }
     return start;
-  });
-  return concatBytes(uint(end, 4), ...starts, ...items);
+  }
+
+  #put(at: number, value: number, size: number): void {
+    let rest = value;
+    for (let i = 0; i < size; i++) {
+      this.#buffer[at + i] = rest % 256;
+      rest = Math.floor(rest / 256);
+    }
+  }
+
+  /** What has been written. Not a copy: take it when nothing more is to come. */
+  get written(): Uint8Array {
+    return this.#buffer.subarray(0, this.#length);
+  }
+
+  /** A number of items or bytes, little-endian. */
+  count(value: number, size: 1 | 4 | 8): void {
+    this.#put(this.#take(size), value, size);
+  }
+
+  /** An integer of the file, little-endian. */
+  integer(value: Hex, size: number): void {
+    const start = this.#take(size);
+    let end = value.length;
+    for (let i = 0; i < size && end > 2; i++, end -= 2) {
+      const low = digit(value.charCodeAt(end - 1));
+      const high = end > 3 ? digit(value.charCodeAt(end - 2)) : 0;
+      this.#buffer[start + i] = 16 * high + low;
+    }
+    if (end > 2) throw new RangeError(`the number needs over ${size} bytes`);
+  }
+
+  /** The bytes themselves. */
+  bytes(hex: Hex): void {
+    const size = sizeOf(hex);
+    const start = this.#take(size);
+    for (let i = 0; i < size; i++) {
+      const high = digit(hex.charCodeAt(2 + 2 * i));
+      this.#buffer[start + i] = 16 * high + digit(hex.charCodeAt(3 + 2 * i));
+    }
+  }
+
+  /** Molecule's Bytes: how many, then the bytes. */
+  sized(hex: Hex): void {
+    this.count(sizeOf(hex), 4);
+    this.bytes(hex);
+  }
+
+  /** A vector of items of one fixed size: how many, then the items. */
+  vector<T>(items: readonly T[], write: (item: T) => void): void {
+    this.count(items.length, 4);
+    items.forEach((item) => write(item));
+  }
+
+  /** A vector of items of any size: the whole size, where each item starts, then the items. */
+  table<T>(items: readonly T[], write: (item: T) => void): void {
+    const start = this.#take(4 + 4 * items.length);
+    items.forEach((item, i) => {
+      this.#put(start + 4 + 4 * i, this.#length - start, 4);
+      write(item);
+    });
+    this.#put(start, this.#length - start, 4);
+  }
+
+  /** A table, which has the same layout, from what writes each of its fields. */
+  fields(...fields: (() => void)[]): void {
+    this.table(fields, (write) => write());
+  }
 }
 
-export const encodeScript = (script: Script): Uint8Array =>
-  table([
-    toBytes(script.code_hash),
-    Uint8Array.of(HASH_TYPES[script.hash_type]),
-    encodeBytes(toBytes(script.args)),
-  ]);
-
-const encodeOutPoint = (point: OutPoint): Uint8Array =>
-  concatBytes(toBytes(point.tx_hash), uint(point.index, 4));
-
-const encodeCellDep = (dep: CellDep): Uint8Array =>
-  concatBytes(
-    encodeOutPoint(dep.out_point),
-    Uint8Array.of(DEP_TYPES[dep.dep_type]),
+export function writeScript(to: Writer, script: Script): void {
+  to.fields(
+    () => to.bytes(script.code_hash),
+    () => to.count(HASH_TYPES[script.hash_type], 1),
+    () => to.sized(script.args),
   );
+}
 
-const encodeCellInput = (input: CellInput): Uint8Array =>
-  concatBytes(uint(input.since, 8), encodeOutPoint(input.previous_output));
+function writeOutPoint(to: Writer, point: OutPoint): void {
+  to.bytes(point.tx_hash);
+  to.integer(point.index, 4);
+}
 
-const encodeCellOutput = (output: CellOutput): Uint8Array =>
-  table([
-    uint(output.capacity, 8),
-    encodeScript(output.lock),
-    output.type === null ? new Uint8Array() : encodeScript(output.type),
-  ]);
+function writeCellDep(to: Writer, dep: CellDep): void {
+  writeOutPoint(to, dep.out_point);
+  to.count(DEP_TYPES[dep.dep_type], 1);
+}
 
-export const encodeRawTransaction = (tx: RawTransaction): Uint8Array =>
-  table([
-    uint(tx.version, 4),
-    fixedVector(tx.cell_deps.map(encodeCellDep)),
-    fixedVector(tx.header_deps.map(toBytes)),
-    fixedVector(tx.inputs.map(encodeCellInput)),
-    table(tx.outputs.map(encodeCellOutput)),
-    table(tx.outputs_data.map((data) => encodeBytes(toBytes(data)))),
-  ]);
+function writeCellInput(to: Writer, input: CellInput): void {
+  to.integer(input.since, 8);
+  writeOutPoint(to, input.previous_output);
+}
 
-export const encodeHeader = (header: Header): Uint8Array =>
-  concatBytes(
-    uint(header.version, 4),
-    uint(header.compact_target, 4),
-    uint(header.timestamp, 8),
-    uint(header.number, 8),
-    uint(header.epoch, 8),
-    toBytes(header.parent_hash),
-    toBytes(header.transactions_root),
-    toBytes(header.proposals_hash),
-    toBytes(header.extra_hash),
-    toBytes(header.dao),
-    uint(header.nonce, 16),
+function writeCellOutput(to: Writer, output: CellOutput): void {
+  to.fields(
+    () => to.integer(output.capacity, 8),
+    () => writeScript(to, output.lock),
+    () => {
+      if (output.type !== null) writeScript(to, output.type);
+    },
   );
+}
+
+export function writeRawTransaction(to: Writer, tx: RawTransaction): void {
+  to.fields(
+    () => to.integer(tx.version, 4),
+    () => to.vector(tx.cell_deps, (dep) => writeCellDep(to, dep)),
+    () => to.vector(tx.header_deps, (hash) => to.bytes(hash)),
+    () => to.vector(tx.inputs, (input) => writeCellInput(to, input)),
+    () => to.table(tx.outputs, (output) => writeCellOutput(to, output)),
+    () => to.table(tx.outputs_data, (data) => to.sized(data)),
+  );
+}
+
+export function writeHeader(to: Writer, header: Header): void {
+  to.integer(header.version, 4);
+  to.integer(header.compact_target, 4);
+  to.integer(header.timestamp, 8);
+  to.integer(header.number, 8);
+  to.integer(header.epoch, 8);
+  to.bytes(header.parent_hash);
+  to.bytes(header.transactions_root);
+  to.bytes(header.proposals_hash);
+  to.bytes(header.extra_hash);
+  to.bytes(header.dao);
+  to.integer(header.nonce, 16);
+}
 
 /** The three parts of a group's first witness; null for one that's absent. */
 export interface WitnessArgs {
-  readonly lock: Uint8Array | null;
-  readonly input_type: Uint8Array | null;
-  readonly output_type: Uint8Array | null;
+  readonly lock: Hex | null;
+  readonly input_type: Hex | null;
+  readonly output_type: Hex | null;
 }
 
-export const encodeWitnessArgs = (args: WitnessArgs): Uint8Array =>
-  table(
-    [args.lock, args.input_type, args.output_type].map((part) =>
-      part === null ? new Uint8Array() : encodeBytes(part),
-    ),
-  );
+export function encodeWitnessArgs(args: WitnessArgs): Hex {
+  const to = new Writer();
+  to.table([args.lock, args.input_type, args.output_type], (part) => {
+    if (part !== null) to.sized(part);
+  });
+  return toHex(to.written);
+}
 
 /**
  * Bytes read as a WitnessArgs the way the locks read one: exactly three fields, every size and offset right, nothing
- * after the last. Null for any other bytes.
+ * after the last. So what's read is written back as the same bytes. Null for any other bytes.
  */
-export function decodeWitnessArgs(bytes: Uint8Array): WitnessArgs | null {
+export function decodeWitnessArgs(witness: Hex): WitnessArgs | null {
+  const bytes = toBytes(witness);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (bytes.length < 16 || view.getUint32(0, true) !== bytes.length) {
-    return null;
-  }
-  const starts = [4, 8, 12].map((at) => view.getUint32(at, true));
-  const ends = [...starts.slice(1), bytes.length];
+  const number = (at: number): number => view.getUint32(at, true);
+  if (bytes.length < 16 || number(0) !== bytes.length) return null;
+  const starts = [number(4), number(8), number(12)] as const;
   if (starts[0] !== 16) return null; // as many offsets as three fields have
-  const parts: (Uint8Array | null)[] = [];
-  for (const [i, start] of starts.entries()) {
-    const end = ends[i] ?? 0;
+  const ends = [starts[1], starts[2], bytes.length] as const;
+  const parts: (Hex | null)[] = [];
+  for (const i of [0, 1, 2] as const) {
+    const [start, end] = [starts[i], ends[i]];
     if (start === end) {
       parts.push(null);
-      continue;
-    }
-    if (end < start + 4 || view.getUint32(start, true) !== end - start - 4) {
+    } else if (start + 4 <= end && number(start) === end - start - 4) {
+      parts.push(toHex(bytes.subarray(start + 4, end)));
+    } else {
       return null;
     }
-    parts.push(bytes.subarray(start + 4, end));
   }
   const [lock = null, input_type = null, output_type = null] = parts;
   return { lock, input_type, output_type };

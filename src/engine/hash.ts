@@ -4,10 +4,11 @@ import { blake2b } from "@noble/hashes/blake2.js";
 
 import { bytesOf } from "./json.ts";
 import {
-  encodeHeader,
-  encodeRawTransaction,
-  encodeScript,
+  Writer,
   toHex,
+  writeHeader,
+  writeRawTransaction,
+  writeScript,
 } from "./molecule.ts";
 import type { Header, Hex, RawTransaction, Script } from "./sheet.ts";
 
@@ -16,22 +17,23 @@ const CKB = {
   personalization: bytesOf("ckb-default-hash"),
 };
 
-/** ckbhash of the parts, one after another. */
-export function ckbHash(...parts: readonly Uint8Array[]): Hex {
-  const hasher = blake2b.create(CKB);
-  for (const part of parts) hasher.update(part);
-  return toHex(hasher.digest());
+/** ckbhash of what `write` writes. */
+export function ckbHash(write: (to: Writer) => void): Hex {
+  const to = new Writer();
+  write(to);
+  return toHex(blake2b(to.written, CKB));
 }
 
-/** The first 20 bytes of ckbhash. */
-export const blake160 = (bytes: Uint8Array): Hex =>
-  ckbHash(bytes).slice(0, 2 + 2 * 20) as Hex;
+/** The first 20 bytes of the ckbhash of what `write` writes. */
+export const blake160 = (write: (to: Writer) => void): Hex =>
+  ckbHash(write).slice(0, 2 + 2 * 20) as Hex;
 
-export const scriptHash = (script: Script): Hex => ckbHash(encodeScript(script));
+export const scriptHash = (script: Script): Hex =>
+  ckbHash((to) => writeScript(to, script));
 
 /** A transaction's hash doesn't cover its witnesses. */
 export const transactionHash = (tx: RawTransaction): Hex =>
-  ckbHash(encodeRawTransaction(tx));
+  ckbHash((to) => writeRawTransaction(to, tx));
 
 export const headerHash = (header: Header): Hex =>
-  ckbHash(encodeHeader(header));
+  ckbHash((to) => writeHeader(to, header));
