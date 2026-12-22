@@ -10,7 +10,7 @@ import { LIMITS } from "../src/engine/limits.ts";
 import { COSIGNERS, addSignatures, repeat, sample } from "./build.ts";
 import { encoded, textFrom, type Loose } from "./vectors.ts";
 
-const { finish, join, read } = engine;
+const { finish, join, read, show } = engine;
 
 const FOLDER = new URL("../src/engine/", import.meta.url);
 const SOURCES = readdirSync(FOLDER).map((name) => ({
@@ -21,8 +21,8 @@ const SOURCES = readdirSync(FOLDER).map((name) => ({
     .replace(/(^|\s)\/\/.*$/gm, ""),
 }));
 
-test("the engine offers three things and nothing else", () => {
-  assert.deepEqual(Object.keys(engine).toSorted(), ["finish", "join", "read"]);
+test("the engine offers four things and nothing else", () => {
+  assert.deepEqual(Object.keys(engine).toSorted(), ["finish", "join", "read", "show"]);
 });
 
 test("the engine imports only itself and three libraries", () => {
@@ -77,14 +77,19 @@ test("nothing of a payment can be changed, and it's plain data", () => {
   const { payment } = result;
   const finished = finish(payment);
   assert.ok(finished.outcome === "finished");
-  const reached = new Set([...reach(result), ...reach(finished)]);
+  const shown = show(payment);
+  const reached = new Set([...reach(result), ...reach(finished), ...reach(shown)]);
   for (const each of reached) {
     assert.ok(Object.isFrozen(each));
     const plain = [Object.prototype, Array.prototype];
     assert.ok(plain.includes(Object.getPrototypeOf(each)));
   }
   const [output] = finished.transaction.outputs;
-  for (const deep of [payment.groups[1]?.inputs, payment.dropped[0], output?.lock]) {
+  const { balance } = shown.groups[1] ?? {};
+  for (const deep of [
+    ...[payment.groups[1]?.inputs, payment.dropped[0], output?.lock],
+    ...[shown.outputs[0]?.lock.addresses, shown.fee.dao_inputs[0], balance?.[0], shown.warnings[0]],
+  ]) {
     assert.ok(deep !== undefined && reached.has(deep));
   }
 });
@@ -111,7 +116,7 @@ test("every check has one plain sentence of its own", () => {
   }
 });
 
-test("only a payment that the engine accepted can be finished", () => {
+test("only a payment that the engine accepted can be finished or shown", () => {
   const file = sample();
   addSignatures(file, 0, 1);
   addSignatures(file, 1, 11, 12);
@@ -127,10 +132,12 @@ test("only a payment that the engine accepted can be finished", () => {
     {},
     result,
   ]) {
-    assert.throws(() => finish(forged as Loose), {
-      name: "TypeError",
-      message: "this isn't a payment that the engine accepted",
-    });
+    for (const use of [finish, show]) {
+      assert.throws(() => use(forged as Loose), {
+        name: "TypeError",
+        message: "this isn't a payment that the engine accepted",
+      });
+    }
   }
 });
 

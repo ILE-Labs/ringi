@@ -1,8 +1,9 @@
 // Which signatures the final transaction takes, and where they go (specification, sections 8.2 and 8.3).
 
-import { withLock } from "./message.ts";
+import { withLock, withZeros } from "./message.ts";
+import { Writer, writeTransaction } from "./molecule.ts";
 import type { PaymentRecord } from "./payment.ts";
-import type { SignedGroup } from "./reader.ts";
+import type { Checked, SignedGroup } from "./reader.ts";
 import type { Hex, Transaction } from "./sheet.ts";
 
 /**
@@ -51,6 +52,21 @@ export interface NotReady {
   readonly outcome: "not ready";
   /** The lock hashes of the known groups that lack signatures. */
   readonly missing: readonly Hex[];
+}
+
+/**
+ * The bytes a node counts for the transaction once it's finished, whoever signs: the transaction's own, and the 4 of
+ * its place in a block (section 10.1). Null with a group whose lock is unknown, since nobody here knows its witness.
+ */
+export function finishedSize({ sheet, groups }: Checked): number | null {
+  const witnesses = [...sheet.transaction.witnesses];
+  for (const group of groups.values()) {
+    if (group.kind === null) return null;
+    witnesses[group.first] = withZeros(group);
+  }
+  const to = new Writer();
+  writeTransaction(to, { ...sheet.transaction, witnesses });
+  return to.written.length + 4;
 }
 
 export function finishRecord({

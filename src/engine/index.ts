@@ -2,6 +2,7 @@
 // network and no clock, and whatever is in a file, it comes to an answer.
 //
 //   read     checks a file, and gives the payment in it or the reason why it's refused
+//   show     gives what a signer is shown of a payment
 //   join     makes one file from copies of a payment that different people signed
 //   finish   puts the signatures into the transaction, once there are enough
 
@@ -12,14 +13,19 @@ import { bytesOf, canonicalText } from "./json.ts";
 import type { Chain } from "./locks.ts";
 import { open, recordOf, type Payment } from "./payment.ts";
 import type { Sheet } from "./sheet.ts";
+import { showRecord, type Shown } from "./show.ts";
 import { Recovered } from "./signatures.ts";
 
+export type { Network } from "./address.ts";
 export type { CheckId } from "./checks.ts";
 export type { Finished, NotReady } from "./finish.ts";
 export type { Chain, SignedKind } from "./locks.ts";
 export type { KnownGroup, Payment, UnknownGroup } from "./payment.ts";
-export type { Hex, Transaction } from "./sheet.ts";
+export type { Hex, Script, Transaction } from "./sheet.ts";
+export type * from "./show.ts";
+export type { Since } from "./since.ts";
 export type { Drop, DropReason, Place } from "./signatures.ts";
+export type { Token, TokenKind } from "./tokens.ts";
 
 /** Why a file is refused, and nothing of what's in it. */
 export interface Refusal {
@@ -96,3 +102,7 @@ export function join(
 
 export const finish = (payment: Payment): Finished | NotReady =>
   finishRecord(recordOf(payment));
+
+/** What a signer is shown (section 9), worked out from the checked file and from nothing else. */
+export const show = (payment: Payment): Shown =>
+  showRecord(payment, recordOf(payment));

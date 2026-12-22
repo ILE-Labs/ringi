@@ -15,6 +15,7 @@ import type {
   OutPoint,
   RawTransaction,
   Script,
+  Transaction,
 } from "./sheet.ts";
 
 export const toBytes = (hex: Hex): Uint8Array => hexToBytes(hex.slice(2));
@@ -161,6 +162,13 @@ export function writeRawTransaction(to: Writer, tx: RawTransaction): void {
     () => to.vector(tx.inputs, (input) => writeCellInput(to, input)),
     () => to.table(tx.outputs, (output) => writeCellOutput(to, output)),
     () => to.table(tx.outputs_data, (data) => to.sized(data)),
+  );
+}
+
+export function writeTransaction(to: Writer, tx: Transaction): void {
+  to.fields(
+    () => writeRawTransaction(to, tx),
+    () => to.table(tx.witnesses, (witness) => to.sized(witness)),
   );
 }
 

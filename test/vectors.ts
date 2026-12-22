@@ -45,7 +45,7 @@ export function vector(id: string): IndexEntry {
 }
 
 /** The 2024 multisig's code hash on the development chain that some vectors come from. */
-const DEVELOPMENT_CHAIN = {
+export const DEVELOPMENT_CHAIN = {
   multisig2024:
     "0x6283a479a3cf5d4276cd93594de9f1827ab9b55c7b05b3d28e4c2e0a696cfefd",
 } as const;

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join as pathOf } from "node:path";
 import { test } from "node:test";
 
-import { finish, join, read } from "../src/engine/index.ts";
+import { finish, join, read, show } from "../src/engine/index.ts";
 import { Random } from "./random.ts";
 import { INDEX, textFrom, valueOf } from "./vectors.ts";
 
@@ -41,6 +41,10 @@ for (const { id, kind } of INDEX) {
       assert.ok(joined.outcome === "joined");
       assert.deepEqual(joined.file, files.get("merged.json"));
       const { payment } = joined;
+      const { shown } = JSON.parse(
+        new TextDecoder().decode(files.get("expected.json")),
+      );
+      assert.deepEqual(show(payment), shown);
       assert.equal(payment.unsignedId, expected.unsigned_id);
       assert.equal(payment.ready, expected.ready);
       assert.deepEqual(payment.dropped, []);

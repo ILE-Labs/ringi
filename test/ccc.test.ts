@@ -7,9 +7,13 @@ import { ccc } from "@ckb-ccc/core";
 import { JsonRpcTransformers } from "@ckb-ccc/core/advanced";
 
 import { encodeAddress } from "../src/engine/address.ts";
+import { finishedSize } from "../src/engine/finish.ts";
 import { textOf } from "../src/engine/json.ts";
+import { networksOf } from "../src/engine/networks.ts";
 import { check, type Checked, type SignedGroup } from "../src/engine/reader.ts";
 import { readSheet, type Script } from "../src/engine/sheet.ts";
+import { tokenOf } from "../src/engine/tokens.ts";
+import { repeat } from "./build.ts";
 import { Random, randomPayment } from "./random.ts";
 import { INDEX, chainOf, fileOf, namesOf, textFrom, valueOf } from "./vectors.ts";
 
@@ -152,4 +156,49 @@ test("the message changes with every byte it covers", () => {
   for (const [hash, message] of before) {
     assert.notEqual(after.get(hash), message, "a witness beyond the inputs");
   }
+});
+
+test("CCC's tables have the same scripts on the same networks", async () => {
+  const { KnownScript } = ccc;
+  const LOCKS = [KnownScript.Secp256k1Blake160, KnownScript.Secp256k1Multisig, KnownScript.Secp256k1MultisigV2];
+  const TOKENS = new Map([[KnownScript.SUdt, "sUDT"], [KnownScript.XUdt, "xUDT"]] as const);
+  // The two locks that have a type id on one network only.
+  const ONE_NETWORK = [KnownScript.Secp256k1MultisigV2Beta, KnownScript.Sphincs];
+  let deps = 0;
+  for (const [network, Client] of [["mainnet", ccc.ClientPublicMainnet], ["testnet", ccc.ClientPublicTestnet]] as const) {
+    const client = new Client({ url: CLOSED_PORT });
+    for (const name of [...LOCKS, ...ONE_NETWORK, KnownScript.NervosDao, ...TOKENS.keys()]) {
+      const known = await client.getKnownScript(name);
+      for (const { cellDep } of known.cellDeps) {
+        const { outPoint, depType } = cellDep;
+        const dep = {
+          out_point: { tx_hash: outPoint.txHash, index: ccc.numToHex(outPoint.index) },
+          dep_type: depType === "depGroup" ? "dep_group" : "code",
+        } as const;
+        assert.deepEqual([...networksOf([dep], [])], [network], `${network} ${name}`);
+        deps += 1;
+      }
+      const script = { code_hash: known.codeHash, hash_type: known.hashType, args: "0x" } as Script;
+      const isSign = ONE_NETWORK.includes(name) && known.hashType === "type";
+      assert.deepEqual([...networksOf([], [script])], isSign ? [network] : [], `${network} ${name}`);
+      const token = tokenOf(script, repeat("01", 16));
+      assert.equal(token?.kind, TOKENS.get(name as typeof KnownScript.SUdt), `${network} ${name}`);
+      if (token !== null) assert.equal(token.type_hash, scriptOf(script).hash());
+    }
+  }
+  assert.equal(deps, 16);
+});
+
+test("a finished transaction is as large as CCC counts it", () => {
+  let count = 0;
+  for (const entry of INDEX) {
+    if (!namesOf(entry).includes("final-tx.json") || entry.id.startsWith("slh-dsa-")) continue;
+    const size = finishedSize(check(readSheet(textOf(fileOf(entry, "file.json"))), chainOf(entry)));
+    if (size === null) continue;
+    const final = JsonRpcTransformers.transactionTo(valueOf(entry.id, "final-tx.json"));
+    // CCC as well counts the 4 bytes of its place in a block.
+    assert.equal(size, final.toBytes().length + 4, entry.id);
+    count += 1;
+  }
+  assert.equal(count, 17);
 });

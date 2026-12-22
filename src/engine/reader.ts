@@ -11,6 +11,7 @@ import {
   transactionHash,
 } from "./hash.ts";
 import {
+  ARGS_SIZES,
   isMisnamed,
   kindOf,
   type Chain,
@@ -190,8 +191,7 @@ function lockGroups(spent: readonly Spent[], chain: Chain): Found[] {
   }
   for (const { kind, lock } of groups) {
     if (kind === null || kind === "single-key") continue;
-    const sizes = kind === "multisig-slh-dsa" ? [32] : [20, 28];
-    need(sizes.includes(sizeOf(lock.args)), "lock.multisig-args");
+    need(ARGS_SIZES[kind].includes(sizeOf(lock.args)), "lock.multisig-args");
   }
   return groups;
 }

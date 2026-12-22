@@ -14,11 +14,16 @@ export const SIGNATURE_SIZE = 65;
 export const withLock = (group: SignedGroup, lock: Hex): Hex =>
   encodeWitnessArgs({ ...group.template, lock });
 
-/** The group's own part of what its message covers: its first witness, with zeros for signatures, then its others. */
-function ownWitnesses(group: SignedGroup, witnesses: readonly Hex[]): Hex[] {
+/** The group's first witness as large as it will be, with zeros for the signatures. */
+export function withZeros(group: SignedGroup): Hex {
   const { script, threshold } = group.rule;
   const zeros = "00".repeat(SIGNATURE_SIZE * threshold);
-  const own = [withLock(group, `${script}${zeros}`)];
+  return withLock(group, `${script}${zeros}`);
+}
+
+/** The group's own part of what its message covers: its first witness, with zeros for signatures, then its others. */
+function ownWitnesses(group: SignedGroup, witnesses: readonly Hex[]): Hex[] {
+  const own = [withZeros(group)];
   for (const input of group.inputs.slice(1)) {
     const witness = witnesses[input];
     // The locks stop at the group's first input without a witness. No later input has one either: only the last

@@ -1,6 +1,7 @@
-"""Writes answers.txt: what Sigsheet's own reader, which is in Python, says about each damaged file.
+"""Writes what Sigsheet's own reader, which is in Python, says about each damaged file, and about each random valid one.
 
-    node test/damage/print.ts 4000 | python3 -B test/damage/answers.py <Sigsheet> > test/damage/answers.txt
+    node test/damage/print.ts damaged 4000 | python3 -B test/damage/answers.py <Sigsheet> > test/damage/answers.txt
+    node test/damage/print.ts shown 3000 | python3 -B test/damage/answers.py <Sigsheet> > test/shown/answers.txt
 
 <Sigsheet> is a clone of https://github.com/ILE-Labs/Sigsheet at the commit in test/vectors-source.txt. Nothing here
 knows this repository's engine, so the two readers can't share a mistake.
@@ -11,14 +12,15 @@ written is the corrected one; where the reader itself says something else, that 
 
 import base64
 import contextlib
+import dataclasses
 import hashlib
 import json
 import sys
 
 sys.path.insert(0, sys.argv[1] + "/generator")
-from sigsheet_vectors.ckb import rpc_json, scripts  # noqa: E402
+from sigsheet_vectors.ckb import dao, rpc_json, scripts  # noqa: E402
 from sigsheet_vectors.ckb.molecule import transaction_hash  # noqa: E402
-from sigsheet_vectors.sigsheet import canonical, finalize, messages, reader, schema, signatures  # noqa: E402
+from sigsheet_vectors.sigsheet import canonical, fee, finalize, messages, reader, schema, show, signatures  # noqa: E402
 from sigsheet_vectors.sigsheet.reader import Refused  # noqa: E402
 
 
@@ -58,6 +60,28 @@ def templates_in_order(sheet, groups, templates_as_they_are=reader._templates):
     templates_as_they_are(sheet, groups)
 
 
+def amount_or_stop(output, data, deposit, withdraw, amount_as_it_is=dao.maximum_withdraw):
+    """No amount where the script would stop: less capacity than the cell occupies, a rate of zero, over 2^64."""
+    if output.capacity < dao.occupied_capacity(output, len(data)) or dao.accumulated_rate(deposit) == 0:
+        return None
+    amount = amount_as_it_is(output, data, deposit, withdraw)
+    return amount if amount < 1 << 64 else None
+
+
+def since_or_stop(deposit, withdraw, since_as_it_is=dao.minimal_since):
+    """The script rejects an epoch whose index isn't below its length."""
+    epochs = [dao.epoch_parts(header.epoch) for header in (deposit, withdraw)]
+    return since_as_it_is(deposit, withdraw) if all(index < length for _, index, length in epochs) else None
+
+
+def withdrawal_or_stop(accepted, i, deposit_number, withdrawal_as_it_is=fee._dao_input):
+    found = withdrawal_as_it_is(accepted, i, deposit_number)
+    if found.amount is not None or found.problem is not None:
+        return found
+    problem = "an amount the DAO script can't work out"
+    return dataclasses.replace(found, exact=False, minimal_since=None, problem=problem)
+
+
 CORRECTIONS = {
     # Section 6.3: a reader may leave the quantum-resistant lock out. The Python has it, this engine doesn't.
     "the quantum-resistant lock left out": [
@@ -67,6 +91,12 @@ CORRECTIONS = {
     # Section 5: the checks run in their order, and the first that fails is named.
     "checks 19 to 21 in order": [(reader, "_groups", groups_in_order)],
     "checks 28 and 29 in order": [(reader, "_templates", templates_in_order)],
+    # Section 9.2: a reader follows the DAO's script, and shows no fee where that would reject an input.
+    "where the DAO's script stops": [
+        (dao, "maximum_withdraw", amount_or_stop),
+        (dao, "minimal_since", since_or_stop),
+        (fee, "_dao_input", withdrawal_or_stop),
+    ],
 }
 
 
@@ -87,7 +117,7 @@ def corrected(names):
 
 
 def found(accepted):
-    """What the reader finds in a file it accepts; damage.test.ts writes the same of what the engine finds."""
+    """What the reader finds in a file it accepts; compare.ts writes the same of what the engine finds."""
     verified = signatures.verify(accepted)
     x = rpc_json.fmt_bytes
     groups = []
@@ -109,6 +139,7 @@ def found(accepted):
         "dropped": [[x(drop.group), x(drop.signer), drop.reason] for drop in verified.dropped],
         "normalized": [[x(group), x(signer)] for group, signer in verified.normalized],
         "final": final,
+        "shown": show.view(accepted, verified),
     }
 
 
