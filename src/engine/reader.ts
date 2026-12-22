@@ -18,6 +18,7 @@ import {
   type SignedKind,
 } from "./locks.ts";
 import { provesTransaction } from "./merkle.ts";
+import { messagesOf } from "./message.ts";
 import { decodeWitnessArgs, sizeOf, type WitnessArgs } from "./molecule.ts";
 import type { CellOutput, Hex, MultisigConfig, Script, Sheet } from "./sheet.ts";
 
@@ -74,6 +75,8 @@ export interface Checked {
   readonly spent: readonly Spent[];
   /** The lock groups, in the order of their first input. */
   readonly groups: ReadonlyMap<Hex, Group>;
+  /** What the members of each signed group sign, by the group's lock hash. */
+  readonly messages: ReadonlyMap<Hex, Hex>;
   readonly transactionHash: Hex;
   readonly unsignedId: Hex;
 }
@@ -296,11 +299,13 @@ export function check(sheet: Sheet, chain: Chain): Checked {
     need(entries.size <= CARRIED_LIMIT, "signatures.carried-limit");
   }
   const hash = transactionHash(transaction);
+  const signed = [...groups.values()].filter((group) => group.kind !== null);
   return {
     sheet,
     chain,
     spent,
     groups,
+    messages: messagesOf(hash, transaction, signed),
     transactionHash: hash,
     unsignedId: unsignedIdOf(hash, transaction.witnesses),
   };

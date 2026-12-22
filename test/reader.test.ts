@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { Refused, type CheckId } from "../src/engine/checks.ts";
 import { textOf } from "../src/engine/json.ts";
+import { LIMITS } from "../src/engine/limits.ts";
 import type { Chain } from "../src/engine/locks.ts";
-import { messageOf } from "../src/engine/message.ts";
 import { encodeWitnessArgs } from "../src/engine/molecule.ts";
 import { check, type Checked } from "../src/engine/reader.ts";
 import { readSheet, type Hex, type Script } from "../src/engine/sheet.ts";
@@ -98,12 +98,9 @@ test("ids, hashes and each group's message are those the vectors expect", () => 
       const file = accepted(fileOf(entry, name), chainOf(entry));
       assert.equal(file.unsignedId, expected.unsigned_id);
       assert.equal(file.transactionHash, expected.transaction_hash);
-      const found: Record<string, string> = {};
-      for (const [hash, group] of file.groups) {
-        if (group.kind !== null) found[hash] = messageOf(file, group);
-      }
+      const found = Object.fromEntries(file.messages);
       assert.deepEqual(found, expected.messages, entry.id);
-      messages += Object.keys(found).length;
+      messages += file.messages.size;
     }
   }
   assert.equal(messages, 2 * 27);
@@ -576,6 +573,25 @@ test("a proof is only for the transaction of an input that withdraws from the DA
   ] as const) {
     assert.equal(verdictOf(type, data), "inclusion-proofs.target", why);
   }
+});
+
+test("groups that together have too much to sign are refused", () => {
+  // Every group signs all the witnesses beyond the inputs, so their size counts once for each of the two groups here.
+  const beyond = (sizes: number[]) =>
+    verdict(
+      changed((f) => {
+        const { witnesses } = f.transaction;
+        const more = sizes.map((size) => repeat("00", size));
+        f.transaction.witnesses = witnesses.slice(0, 3).concat(more);
+      }),
+    );
+  const half = LIMITS.messageBytes / 2;
+  assert.equal(beyond([half - 1000]), "accepted");
+  assert.equal(beyond([half]), "limit.messages");
+  assert.equal(beyond([half / 2, half / 2 - 1000]), "accepted");
+  // Witnesses of no bytes are work too: each has its length hashed.
+  assert.equal(beyond(Array(half / 8 - 1000).fill(0)), "accepted");
+  assert.equal(beyond(Array(half / 8).fill(0)), "limit.messages");
 });
 
 test("a carried group keeps at most 255 signatures; elsewhere there's no such limit", () => {

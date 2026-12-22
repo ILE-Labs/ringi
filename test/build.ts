@@ -10,7 +10,8 @@ import {
   transactionHash,
 } from "../src/engine/hash.ts";
 import { encodeWitnessArgs, toBytes, toHex } from "../src/engine/molecule.ts";
-import type { Hex, Script } from "../src/engine/sheet.ts";
+import { check } from "../src/engine/reader.ts";
+import { readSheet, type Hex, type Script } from "../src/engine/sheet.ts";
 import { textFrom, type Loose } from "./vectors.ts";
 
 export const DAO_CODE_HASH =
@@ -219,8 +220,10 @@ export function sample(): Loose {
 export const spentFrom = (file: Loose, input: number): Loose =>
   file.context[file.transaction.inputs[input].previous_output.tx_hash];
 
-export const lockOf = (file: Loose, input: number): Script =>
-  spentFrom(file, input).outputs[0].lock;
+export const lockOf = (file: Loose, input: number): Script => {
+  const { index } = file.transaction.inputs[input].previous_output;
+  return spentFrom(file, input).outputs[Number(index)].lock;
+};
 
 export const groupOf = (file: Loose, input: number): Hex =>
   scriptHash(lockOf(file, input));
@@ -230,4 +233,13 @@ export function changed(change: (file: Loose) => void): string {
   const file = sample();
   change(file);
   return textFrom(seal(file));
+}
+
+/** Files the signatures of these keys, over the right message, in the group of an input. */
+export function addSignatures(file: Loose, input: number, ...keys: number[]) {
+  const group = groupOf(file, input);
+  const message = check(readSheet(textFrom(file)), {}).messages.get(group);
+  if (message === undefined) throw new Error("not a group that's signed here");
+  const entries = (file.signatures[group] ??= {});
+  for (const key of keys) entries[keyHash(key)] = sign(message, key);
 }

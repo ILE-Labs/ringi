@@ -66,6 +66,12 @@ export const CHECKS = {
   "merge.unsigned-id": "The files are for different payments.",
   "merge.carried-conflict":
     "The files hold two different signatures of one signer for a lock that this program doesn't know.",
+  // Not the specification's: this reader's own limits (`limits.ts`).
+  "limit.file-size": "The file is larger than 4 MiB, the most this program reads.",
+  "limit.messages":
+    "The file is too much work to check: its groups have too much to sign.",
+  "limit.signatures":
+    "The file holds more than 255 members' signatures, the most this program checks.",
 } as const;
 
 export type CheckId = keyof typeof CHECKS;

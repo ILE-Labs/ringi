@@ -8,9 +8,8 @@ import { JsonRpcTransformers } from "@ckb-ccc/core/advanced";
 
 import { encodeAddress } from "../src/engine/address.ts";
 import { textOf } from "../src/engine/json.ts";
-import { messageOf } from "../src/engine/message.ts";
 import { check, type Checked, type SignedGroup } from "../src/engine/reader.ts";
-import { readSheet, type Hex, type Script } from "../src/engine/sheet.ts";
+import { readSheet, type Script } from "../src/engine/sheet.ts";
 import { Random, randomPayment } from "./random.ts";
 import { INDEX, chainOf, fileOf, namesOf, textFrom, valueOf } from "./vectors.ts";
 
@@ -101,7 +100,8 @@ async function compare(file: Checked): Promise<number> {
       ccc.Address.fromScript(script, client).toString(),
     );
     if (group.kind === null) continue;
-    assert.equal(messageOf(file, group), await messageByCcc(client, tx, group));
+    const message = await messageByCcc(client, tx, group);
+    assert.equal(file.messages.get(hash), message);
     groups += 1;
   }
   return groups;
@@ -140,14 +140,7 @@ test("the message changes with every byte it covers", () => {
   // CCC's agreement covers the shape; here each witness of a payment is changed in turn.
   const { file } = randomPayment(new Random(1));
   const read = (value: typeof file) => check(readSheet(textFrom(value)), {});
-  const messages = (checked: Checked): Map<Hex, string> => {
-    const out = new Map<Hex, string>();
-    for (const [hash, group] of checked.groups) {
-      if (group.kind !== null) out.set(hash, messageOf(checked, group));
-    }
-    return out;
-  };
-  const before = messages(read(file));
+  const before = read(file).messages;
   const count = file.transaction.inputs.length;
   assert.ok(before.size > 0);
   const extra = structuredClone(file);
@@ -155,7 +148,7 @@ test("the message changes with every byte it covers", () => {
     extra.transaction.witnesses.push("0x01");
   }
   extra.transaction.witnesses.push("0x02");
-  const after = messages(read(extra));
+  const after = read(extra).messages;
   for (const [hash, message] of before) {
     assert.notEqual(after.get(hash), message, "a witness beyond the inputs");
   }
