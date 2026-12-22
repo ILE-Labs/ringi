@@ -71,7 +71,7 @@ export const CHECKS = {
   "limit.messages":
     "The file is too much work to check: its groups have too much to sign.",
   "limit.signatures":
-    "The file holds more than 255 members' signatures, the most this program checks.",
+    "The file holds more than 128 members' signatures, the most this program checks.",
   // Not a check at all: something went wrong in here, so nothing is known about the file.
   "reader.failed": "This program failed to check the file.",
 } as const;

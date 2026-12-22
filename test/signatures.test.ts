@@ -254,10 +254,10 @@ test("the same signature is recovered once, however often it comes up", () => {
   assert.notEqual(recovered.signer(repeat("08", 32), signature), keyHash(1));
 });
 
-test("over 255 members' signatures in one file are refused, however they're spread", () => {
-  // Two groups of 200 members each. What the entries hold doesn't matter: each would cost a recovery.
+test("over 128 members' signatures in one file are refused, however they're spread", () => {
+  // Two groups of 100 members each. What the entries hold doesn't matter: each would cost a recovery.
   const members = (from: number): Hex[] =>
-    Array.from({ length: 200 }, (_, i): Hex => `0x${(from + i).toString(16).padStart(40, "0")}`);
+    Array.from({ length: 100 }, (_, i): Hex => `0x${(from + i).toString(16).padStart(40, "0")}`);
   const build = (first: number, second: number, others: number) => {
     const file = sample();
     const rules = [members(1000), members(2000)].map((keys) => config(0, 1, keys));
@@ -277,10 +277,10 @@ test("over 255 members' signatures in one file are refused, however they're spre
     };
     return sealed;
   };
-  assert.equal(LIMITS.signatures, 255);
-  assert.equal(verify(build(200, 55, 100)).dropped.length, 355);
+  assert.equal(LIMITS.signatures, 128);
+  assert.equal(verify(build(100, 28, 100)).dropped.length, 228);
   assert.throws(
-    () => verify(build(200, 56, 0)),
+    () => verify(build(100, 29, 0)),
     (error) => error instanceof Refused && error.check === "limit.signatures",
   );
 });

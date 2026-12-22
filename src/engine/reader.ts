@@ -19,7 +19,13 @@ import {
 } from "./locks.ts";
 import { provesTransaction } from "./merkle.ts";
 import { messagesOf } from "./message.ts";
-import { decodeWitnessArgs, sizeOf, type WitnessArgs } from "./molecule.ts";
+import {
+  decodeWitnessArgs,
+  sizeOf,
+  toBytes,
+  writeWitnesses,
+  type WitnessArgs,
+} from "./molecule.ts";
 import type { CellOutput, Hex, MultisigConfig, Script, Sheet } from "./sheet.ts";
 
 const CARRIED_LIMIT = 255;
@@ -94,17 +100,21 @@ function multisigScript(config: MultisigConfig): Hex {
   return `0x${head.join("")}${keys.map((key) => key.slice(2)).join("")}`;
 }
 
-/** Which of these 20-byte keys occur in some args, at any byte. */
-function keysIn(args: Iterable<Hex>, keys: ReadonlySet<Hex>): Set<Hex> {
-  const found = new Set<Hex>();
-  if (keys.size === 0) return found;
+/** Whether each of these 20-byte keys occurs in some args, at any byte. */
+function areIn(args: readonly Hex[], keys: Iterable<Hex>): boolean {
+  // A file has room for thousands of keys and for megabytes of args, so it's one pass for all keys together, and a key's
+  // first four bytes, as one number, rule out nearly every place before any text is compared.
+  const missing = new Set([...keys].map((key) => key.slice(2)));
+  const heads = new Set([...missing].map((key) => parseInt(key.slice(0, 8), 16)));
   for (const each of args) {
-    for (let at = 2; at + 40 <= each.length; at += 2) {
-      const key: Hex = `0x${each.slice(at, at + 40)}`;
-      if (keys.has(key)) found.add(key);
-    }
+    let head = 0;
+    toBytes(each).forEach((byte, i) => {
+      head = ((head << 8) | byte) >>> 0;
+      const start = 2 + 2 * (i - 3);
+      if (heads.has(head)) missing.delete(each.slice(start, start + 40));
+    });
   }
-  return found;
+  return missing.size === 0;
 }
 
 /** A template: `0x`, or a WitnessArgs without a lock and with something else in it (section 4). */
@@ -121,10 +131,7 @@ function readTemplate(witness: Hex): WitnessArgs | null {
 const unsignedIdOf = (hash: Hex, witnesses: readonly Hex[]): Hex =>
   ckbHash((to) => {
     to.bytes(hash);
-    for (const witness of witnesses) {
-      to.count(sizeOf(witness), 8);
-      to.bytes(witness);
-    }
+    writeWitnesses(to, witnesses);
   });
 
 /** Checks 11 to 15: gives each input's cell. */
@@ -217,8 +224,7 @@ function readConfigs(
     need(blake160((to) => to.bytes(script)) === key, "multisig-configs.hash");
   }
   const args = groups.map(({ lock }) => lock.args);
-  const named = keysIn(args, new Set(rules.keys()));
-  need(named.size === rules.size, "multisig-configs.unused");
+  need(areIn(args, rules.keys()), "multisig-configs.unused");
   return rules;
 }
 

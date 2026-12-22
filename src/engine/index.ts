@@ -7,10 +7,11 @@
 
 import { CHECKS, Refused, type CheckId } from "./checks.ts";
 import { finishRecord, type Finished, type NotReady } from "./finish.ts";
-import { unite } from "./join.ts";
+import { copyOf, unite, type Copy } from "./join.ts";
 import { bytesOf, canonicalText } from "./json.ts";
 import type { Chain } from "./locks.ts";
 import { open, recordOf, type Payment } from "./payment.ts";
+import type { Sheet } from "./sheet.ts";
 import { Recovered } from "./signatures.ts";
 
 export type { CheckId } from "./checks.ts";
@@ -70,18 +71,21 @@ export function join(
   chain: Chain = {},
 ): Joined | Refusal {
   const recovered = new Recovered();
-  const copies: Payment[] = [];
+  // Only one file is held whole, however many there are: the largest take over 100 MB each.
+  let whole: Sheet | undefined;
+  const copies: Copy[] = [];
   for (const [position, file] of files.entries()) {
     try {
-      copies.push(open(file, chain, recovered));
+      const record = recordOf(open(file, chain, recovered));
+      whole ??= record.file.sheet;
+      copies.push(copyOf(record));
     } catch (error) {
       return refusal(error, position);
     }
   }
-  const [first, ...others] = copies.map(recordOf);
-  if (first === undefined) throw new TypeError("there's no file to join");
+  if (whole === undefined) throw new TypeError("there's no file to join");
   try {
-    const file = bytesOf(canonicalText(unite([first, ...others])));
+    const file = bytesOf(canonicalText(unite(whole, copies)));
     // Read like any other file: what's handed out has passed every check itself.
     const payment = open(file, chain, recovered);
     return Object.freeze({ outcome: "joined", file, payment });

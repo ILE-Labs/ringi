@@ -86,6 +86,12 @@ export class Writer {
     }
   }
 
+  /** Bytes that are written already. */
+  copy(bytes: Uint8Array): void {
+    const start = this.#take(bytes.length);
+    this.#buffer.set(bytes, start);
+  }
+
   /** Molecule's Bytes: how many, then the bytes. */
   sized(hex: Hex): void {
     this.count(sizeOf(hex), 4);
@@ -156,6 +162,14 @@ export function writeRawTransaction(to: Writer, tx: RawTransaction): void {
     () => to.table(tx.outputs, (output) => writeCellOutput(to, output)),
     () => to.table(tx.outputs_data, (data) => to.sized(data)),
   );
+}
+
+/** Witnesses as the unsigned id and the locks hash them: each after its length as a u64 (sections 4 and 6.2). */
+export function writeWitnesses(to: Writer, witnesses: readonly Hex[]): void {
+  for (const witness of witnesses) {
+    to.count(sizeOf(witness), 8);
+    to.bytes(witness);
+  }
 }
 
 export function writeHeader(to: Writer, header: Header): void {

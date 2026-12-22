@@ -4,6 +4,7 @@
 import { Refused } from "./checks.ts";
 import { canonicalText } from "./json.ts";
 import type { PaymentRecord } from "./payment.ts";
+import type { Entries } from "./signatures.ts";
 import type {
   Hex,
   MultisigConfig,
@@ -11,16 +12,32 @@ import type {
   TransactionProof,
 } from "./sheet.ts";
 
-/** One file's contents from those of its copies. Throws `Refused` if they don't go together. */
-export function unite(
-  copies: readonly [PaymentRecord, ...PaymentRecord[]],
-): Sheet {
-  const [{ file }] = copies;
-  if (copies.some((copy) => copy.file.unsignedId !== file.unsignedId)) {
-    throw new Refused("merge.unsigned-id");
-  }
+/** What a file adds to the others of its payment. */
+export interface Copy {
+  readonly unsignedId: Hex;
+  readonly proofs: Sheet["inclusion_proofs"];
+  readonly configs: Sheet["multisig_configs"];
+  readonly verified: Entries;
+  readonly carried: Entries;
+}
+
+export const copyOf = ({ file, signatures }: PaymentRecord): Copy => ({
+  unsignedId: file.unsignedId,
+  proofs: file.sheet.inclusion_proofs,
+  configs: file.sheet.multisig_configs,
+  verified: signatures.verified,
+  carried: signatures.carried,
+});
+
+/**
+ * One file's contents from any one of the files, and what each of them adds. Throws `Refused` if they don't go together.
+ */
+export function unite(sheet: Sheet, copies: readonly Copy[]): Sheet {
   // With one unsigned id, the transactions are the same, and so are the earlier transactions and headers: each file
   // holds exactly those its transaction needs, under their hashes.
+  if (new Set(copies.map((copy) => copy.unsignedId)).size > 1) {
+    throw new Refused("merge.unsigned-id");
+  }
   const proofs = new Map<Hex, TransactionProof>();
   const configs = new Map<Hex, MultisigConfig>();
   const signatures = new Map<Hex, Map<Hex, Hex>>();
@@ -30,8 +47,7 @@ export function unite(
     return entries;
   };
   for (const copy of copies) {
-    const { inclusion_proofs, multisig_configs } = copy.file.sheet;
-    for (const [hash, proof] of inclusion_proofs) {
+    for (const [hash, proof] of copy.proofs) {
       const known = proofs.get(hash);
       if (
         known === undefined ||
@@ -40,8 +56,8 @@ export function unite(
         proofs.set(hash, proof);
       }
     }
-    for (const [key, config] of multisig_configs) configs.set(key, config);
-    for (const [group, entries] of copy.signatures.verified) {
+    for (const [key, config] of copy.configs) configs.set(key, config);
+    for (const [group, entries] of copy.verified) {
       const kept = entriesOf(group);
       for (const [signer, signature] of entries) {
         const known = kept.get(signer);
@@ -50,7 +66,7 @@ export function unite(
         }
       }
     }
-    for (const [group, entries] of copy.signatures.carried) {
+    for (const [group, entries] of copy.carried) {
       const kept = entriesOf(group);
       for (const [signer, signature] of entries) {
         // Nobody here can tell which of two is right, and keeping either could throw away the only good one.
@@ -62,7 +78,7 @@ export function unite(
     }
   }
   return {
-    ...file.sheet,
+    ...sheet,
     inclusion_proofs: proofs,
     multisig_configs: configs,
     signatures,

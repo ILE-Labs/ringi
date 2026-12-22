@@ -31,7 +31,7 @@ export const QUANTUM_CODE_HASHES = {
 export const repeat = (byte: string, size: number): Hex =>
   `0x${byte.repeat(size)}`;
 
-/** The key that a number stands for in the tests, 1 to 255. */
+/** The key that a number stands for in the tests, 1 to 254: more than that isn't a key. */
 const secret = (key: number) => new Uint8Array(32).fill(key);
 const hashes = new Map<number, Hex>();
 export function keyHash(key: number): Hex {

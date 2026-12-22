@@ -20,6 +20,7 @@ import {
   earlier,
   groupOf,
   keyHash,
+  lockOf,
   repeat,
   sample,
   seal,
@@ -551,6 +552,29 @@ test("only the first witness of a signed group is a template", () => {
   assert.equal(verdict(witnesses(0)), "template.missing");
 });
 
+test("four times as many configs don't take sixteen times as long", () => {
+  // All of them in the args of one lock. Sought there one after the other, they'd take the square of their number.
+  const seconds = (count: number) => {
+    const rules = Array.from({ length: count }, (_, i) => config(0, 1, [keyOf(i)]));
+    const keys = rules.map(configKey);
+    const file = sample();
+    file.multisig_configs = {};
+    rules.forEach((rule, i) => (file.multisig_configs[keys[i] ?? ""] = rule));
+    const lock = { ...UNKNOWN_LOCK, args: `0x${keys.map((key) => key.slice(2)).join("")}` };
+    for (const input of [0, 1, 2]) spentFrom(file, input).outputs[0].lock = lock;
+    const sheet = readSheet(textFrom(seal(file)));
+    const times = [1, 2, 3].map(() => {
+      const start = performance.now();
+      check(sheet, {});
+      return performance.now() - start;
+    });
+    return Math.min(...times) / 1000;
+  };
+  seconds(3000);
+  const [some, more] = [seconds(3000), seconds(12_000)];
+  assert.ok(more < 9 * some, `${some} s, then ${more} s`);
+});
+
 test("a proof is only for the transaction of an input that withdraws from the DAO", () => {
   const DAO = spentFrom(sample(), 1).outputs[0].type;
   const verdictOf = (type: Script | null, data: string) =>
@@ -592,6 +616,26 @@ test("groups that together have too much to sign are refused", () => {
   // Witnesses of no bytes are work too: each has its length hashed.
   assert.equal(beyond(Array(half / 8 - 1000).fill(0)), "accepted");
   assert.equal(beyond(Array(half / 8).fill(0)), "limit.messages");
+});
+
+test("a group's own lock counts too in what it has to sign", () => {
+  // One set of 255 members, all needed, serves any number of groups, each with another since in its args. Each message
+  // holds 32 + 8 + 20 + 4 + 255 * 20 + 255 * 65 bytes, so 192 of them fit in 4 MiB.
+  const rule = config(0, 255, Array.from({ length: 255 }, (_, i) => repeat((i + 1).toString(16).padStart(2, "0"), 20)));
+  const key = configKey(rule);
+  const groups = (count: number) =>
+    verdict(
+      changed((f) => {
+        f.multisig_configs[key] = rule;
+        for (let i = 0; i < count; i++) {
+          const args: Hex = `${key}${i.toString(16).padStart(16, "0")}`;
+          const lock = { ...lockOf(f, 1), args };
+          addInput(f, 100 + i, lock);
+        }
+      }),
+    );
+  assert.equal(groups(192), "accepted");
+  assert.equal(groups(193), "limit.messages");
 });
 
 test("a carried group keeps at most 255 signatures; elsewhere there's no such limit", () => {
