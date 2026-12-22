@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { transactionHash } from "../src/engine/hash.ts";
 import { LIMITS } from "../src/engine/limits.ts";
@@ -24,7 +25,8 @@ const SECONDS = 4;
 
 /** What the engine answers, in a process with a heap of so many MiB. */
 function answerOf(file: Uint8Array, heap = 200, copies = 1) {
-  const program = new URL("./hostile.ts", import.meta.url).pathname;
+  // On Windows a URL's own path isn't a file's name.
+  const program = fileURLToPath(new URL("./hostile.ts", import.meta.url));
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     [`--max-old-space-size=${heap}`, program, String(copies)],
