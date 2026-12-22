@@ -211,7 +211,7 @@ Written 2026-12-08 by track V3. Inputs: the draft of ILE Labs' proposal (its pub
 | R-10 | Spark: 87 spends in 365 days; 13 configs hold 4,537,171.74 CKB | 2.1 | Fact | A §2.5, §5.6. | PROVEN-MEAS | -- |
 | R-11 | DAO treasury time of day (34 of 35 spends between 00:00 and 16:00 UTC) and gaps up to 52.8 days | 2.1 | Fact | A §1.5, §4.4. | PROVEN-MEAS | The UTC+8 reading is an ASSUMPTION; labelled. |
 | R-12 | Announcements come 13.5 hours (median) after the chain; none of 56 before commit; grantee-to-payout median 36.7 hours | 2.2 | Fact | A §3.1. | PROVEN-MEAS | Sign time itself is UNKNOWN: stated. |
-| R-13 | 35 DAO payout hashes could not be found in forum search | 2.2 | Fact | A §3.2. | PROVEN-MEAS (search-based, so a negative) | -- |
+| R-13 | 35 DAO payout hashes could not be found in forum search (they are posted, inside links that search doesn't index: A §3.2, corrected 2026-12-22) | 2.2 | Fact | A §3.2. | PROVEN-MEAS (search-based, so a negative) | -- |
 | R-14 | Fiber v0.6.0: 22 to 33 days; nostr-binding signer change about 21 days | 2.2 | Fact | A §3.3, §4.3. | PROVEN-SRC | -- |
 | R-15 | ILE Labs' first application was "declined" | 2.4 | Fact | t/11151 #2. | PROVEN-SRC | The PRD says "declined"; the proposal says "reviewed". Align. |
 | R-16 | Second application "set to Pending" | 2.4 | Fact | t/11369 #2. | PROVEN-SRC | -- |

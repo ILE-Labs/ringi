@@ -129,7 +129,7 @@ The chain gives key hashes, not names. Groups are linked to names only where a p
 ### 3.2 DAO treasury payouts
 
 - **The flow, as stated:** "一位委员会成员在 8月21 该项目通过投票后 [...] 发起了打款，随后在 9.4 其他委员会成员才完成了多签" (after the project passed its vote on Aug 21, a committee member started the payout, and only on Sept 4 did the other committee members complete the multisig; zz_tovarishch, [t/10583/20](https://talk.nervos.org/t/10583/20)). The transaction `0x63a7f3a5…baa4` committed on 2026-09-04 08:50 UTC (research notes §12): 14 days.
-- **Announcement:** none of the treasury's payout hashes is posted where forum search finds it. Searching `search.json?q=<hash>` for all 35 spends found no post for 28; the other 7 returned HTTP errors (curl error 22). Rerun on 2026-12-06 with 2-second pacing, all 7 returned HTTP 200 and no post. A control search for a Spark payout hash written in a post finds it (t/10008/61), so none of the 35 treasury payouts is in what forum search indexes. Payout times can't be measured against posts the way Spark's can.
+- **Announcement (corrected 2026-12-22):** the DAO's payouts are posted. All 40 grant payouts of the 12 months to 2026-12-22 have their transaction hash in the grant's own forum thread, a median of 1.5 hours after landing; 7 came more than 24 hours after, the latest 9.3 days. Each hash sits inside an explorer link, which forum search doesn't index, so searching `search.json?q=<hash>` finds no post, while a Spark payout hash written out in a post is found (t/10008/61). An earlier version of this file took that search result to mean the hashes weren't on the forum. That was our mistake.
 - **Measured:** 35 spends in 365 days in 30 sessions (26 single, 3 pairs, 1 of three); 34 of 35 between 00:00 and 16:00 UTC.
 - **Why it matters to the DAO:** the 10% price-recalculation rule exists because "DAO's funds are stored in a multisig wallet, so it takes some time to collect signatures due to timezone and other factors" ([t/7849/1](https://talk.nervos.org/t/7849/1)). A community member asked why a payout was 2.87 million CKB; the answer was the gap between starting and completing the multisig ([t/10583/19](https://talk.nervos.org/t/10583/19), [t/10583/20](https://talk.nervos.org/t/10583/20)).
 
@@ -154,7 +154,7 @@ The chain gives key hashes, not names. Groups are linked to names only where a p
 ### 4.2 DAO treasury: "started" and "multisig completed" are separate events
 
 - The DAO's own account separates the two: a committee member "发起了打款" (started the payment) on Aug 21, and the others "完成了多签" (completed the multisig) on Sept 4 ([t/10583/20](https://talk.nervos.org/t/10583/20)). Who sends the final transaction isn't stated.
-- DAO v1.1's rule: "The balances and all transfer operations of both treasury tiers should be publicly disclosed on the DAO governance platform." ([fund-management.mdx L8](https://github.com/CCF-DAO1-1/ccfdao-v1.1-docs/blob/12a6e8e15c0ebfdfbe42215cae40badde6b1e5c7/content/docs/en/meta-rule/fund-management.mdx#L8)). Payout hashes aren't findable on the forum (§3.2).
+- DAO v1.1's rule: "The balances and all transfer operations of both treasury tiers should be publicly disclosed on the DAO governance platform." ([fund-management.mdx L8](https://github.com/CCF-DAO1-1/ccfdao-v1.1-docs/blob/12a6e8e15c0ebfdfbe42215cae40badde6b1e5c7/content/docs/en/meta-rule/fund-management.mdx#L8)). The hashes of the DAO's grant payouts are in the grants' own forum threads, inside explorer links (§3.2, corrected 2026-12-22).
 
 ### 4.3 Deployments: enough signatures isn't done
 
@@ -290,7 +290,7 @@ Incident pages were fetched with curl on 2026-12-05 and read through a tag-strip
 6. Who sends the final transaction (§4.2).
 7. Whether any DAO v1.1 project wallet exists (§1.2). Still open. Since 2025-10-23 the multisig method has been left to a future Operations Manual, and the docs name no real project wallet.
 8. Who the 9-of-15, 7-of-12, other genesis 2-of-3 and 1-of-1 groups are, and what privacy they need (§1.4, §5.5). For the two large groups, 56 forum and GitHub searches of their addresses, args and key hashes found nothing (2026-12-06, §1.4).
-9. **Resolved 2026-12-06:** none of the 35 DAO treasury payout hashes is in forum search. The 7 searches that had failed returned no post on rerun, while a control hash was found (§3.2).
+9. **Corrected 2026-12-22:** the DAO's payout hashes are on the forum, inside explorer links that forum search doesn't index (§3.2).
 10. Whether today's signing tools show USDI amounts (§5.2). **Partly resolved 2026-12-06:** UTXO Global's site shows the token amount and symbol before a co-signer signs; the other tools are still open.
 11. Whether a fake multisig proposal has happened on CKB (§5.3).
 12. Which private channels the committees use among themselves (§6.4).
