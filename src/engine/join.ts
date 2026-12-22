@@ -30,7 +30,8 @@ export const copyOf = ({ file, signatures }: PaymentRecord): Copy => ({
 });
 
 /**
- * One file's contents from any one of the files, and what each of them adds. Throws `Refused` if they don't go together.
+ * One file's contents from any one of the files, and what each of them adds. Throws `Refused` if they don't go
+ * together.
  */
 export function unite(sheet: Sheet, copies: readonly Copy[]): Sheet {
   // With one unsigned id, the transactions are the same, and so are the earlier transactions and headers: each file

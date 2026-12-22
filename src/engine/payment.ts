@@ -48,7 +48,10 @@ export interface Payment {
   readonly unsignedId: Hex;
   readonly transactionHash: Hex;
   readonly groups: readonly (KnownGroup | UnknownGroup)[];
-  /** Whether every known group has enough signatures. Without a known group a payment is never ready. */
+  /**
+   * Whether every known group has enough signatures (section 8.2). True as well when no group is known at all: there's
+   * nothing to wait for here, and `finish` gives the payment as it came, marked as partial.
+   */
   readonly ready: boolean;
   /** The signatures in the file that don't count, each with its reason. */
   readonly dropped: readonly Drop[];
@@ -115,12 +118,11 @@ export function open(
   const signatures = verifySignatures(file, recovered);
   const record: PaymentRecord = { file, signatures };
   const groups = groupsOf(record);
-  const known = groups.filter((group) => group.kind !== null);
   const payment: Payment = Object.freeze({
     unsignedId: file.unsignedId,
     transactionHash: file.transactionHash,
     groups,
-    ready: known.length > 0 && known.every((group) => group.ready),
+    ready: groups.every((group) => group.kind === null || group.ready),
     dropped: freezeAll(signatures.dropped),
     normalized: freezeAll(signatures.normalized),
   });

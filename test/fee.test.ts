@@ -61,8 +61,8 @@ test("the vectors' fees are those they expect", () => {
 });
 
 // The sample's DAO cell holds 1,000 CKB and occupies 102 bytes: 8 for the capacity, 53 for the lock, 33 for the type
-// and 8 for the data. The rate rises by a tenth, so it pays out 102 + 898 * 1.1 = 1,089.8 CKB. Its two other inputs hold
-// 1,000 CKB each, and its two outputs too.
+// and 8 for the data. The rate rises by a tenth, so it pays out 102 + 898 * 1.1 = 1,089.8 CKB. Its two other inputs
+// hold 1,000 CKB each, and its two outputs too.
 const CKB = 100_000_000n;
 const PAID = 108_980_000_000n;
 

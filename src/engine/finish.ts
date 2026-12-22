@@ -49,7 +49,7 @@ export interface Finished {
 
 export interface NotReady {
   readonly outcome: "not ready";
-  /** The lock hashes of the known groups that lack signatures; none if there's no known group at all. */
+  /** The lock hashes of the known groups that lack signatures. */
   readonly missing: readonly Hex[];
 }
 
@@ -60,7 +60,6 @@ export function finishRecord({
   const { transaction } = file.sheet;
   const witnesses = [...transaction.witnesses];
   const missing: Hex[] = [];
-  let known = 0;
   let partial = false;
   let tryOnNodeFirst = false;
   for (const [lockHash, group] of file.groups) {
@@ -68,7 +67,6 @@ export function finishRecord({
       partial = true;
       continue;
     }
-    known += 1;
     const { members, script } = group.rule;
     const byPosition = new Map<number, Hex>();
     for (const [signer, signature] of signatures.verified.get(lockHash) ?? []) {
@@ -86,7 +84,7 @@ export function finishRecord({
       tryOnNodeFirst = true;
     }
   }
-  if (known === 0 || missing.length > 0) {
+  if (missing.length > 0) {
     return Object.freeze({
       outcome: "not ready",
       missing: Object.freeze(missing),

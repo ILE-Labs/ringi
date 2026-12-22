@@ -259,7 +259,8 @@ test("a join that would hold too many signatures is refused", () => {
   }
   // A conflict is named first, wherever it is among the files.
   const conflict = sample();
-  conflict.signatures[groupOf(conflict, 2)] = { ...entries(200, 100), [Object.keys(entries(0, 1))[0] as string]: repeat("01", 65) };
+  const [shared = ""] = Object.keys(entries(0, 1));
+  conflict.signatures[groupOf(conflict, 2)] = { ...entries(200, 100), [shared]: repeat("01", 65) };
   for (const files of [[a, encoded(conflict)], [encoded(conflict), a]]) {
     assert.deepEqual(refusedBy(files), ["merge.carried-conflict", undefined]);
   }

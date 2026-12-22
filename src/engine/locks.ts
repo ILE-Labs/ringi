@@ -1,5 +1,5 @@
-// The lock kinds that version 1 signs (specification, section 6.1). A lock's kind comes from its code hash and hash type
-// only, never from a field of the file.
+// The lock kinds that version 1 signs (specification, section 6.1). A lock's kind comes from its code hash and hash
+// type only, never from a field of the file.
 
 import type { Hex, Script } from "./sheet.ts";
 

@@ -14,7 +14,7 @@ export const SIGNATURE_SIZE = 65;
 export const withLock = (group: SignedGroup, lock: Hex): Hex =>
   encodeWitnessArgs({ ...group.template, lock });
 
-/** The group's own part of what its message covers: its first witness with zeros for the signatures, then its others. */
+/** The group's own part of what its message covers: its first witness, with zeros for signatures, then its others. */
 function ownWitnesses(group: SignedGroup, witnesses: readonly Hex[]): Hex[] {
   const { script, threshold } = group.rule;
   const zeros = "00".repeat(SIGNATURE_SIZE * threshold);

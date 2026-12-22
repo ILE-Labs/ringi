@@ -193,15 +193,22 @@ test("a payment isn't finished while a group lacks signatures", () => {
   assert.deepEqual(missing(file), null);
 });
 
-test("a payment without a group we know is never ready", () => {
+test("a payment without a group we know is ready as it came, but partial", () => {
   const file = sample();
   for (const input of [0, 1]) {
     spentFrom(file, input).outputs[0].lock = { ...UNKNOWN_LOCK, args: "0x" };
   }
   file.multisig_configs = {};
-  const read = payment(seal(file));
-  assert.equal(read.ready, false);
-  assert.deepEqual(finish(read), { outcome: "not ready", missing: [] });
+  const sealed = seal(file);
+  const from = payment(sealed);
+  assert.equal(from.ready, true);
+  assert.deepEqual(finish(from), {
+    outcome: "finished",
+    transaction: sealed.transaction,
+    transactionHash: from.transactionHash,
+    partial: true,
+    tryOnNodeFirst: false,
+  });
 });
 
 test("a genesis group of over 10 members must be tried on a node first", () => {
@@ -251,7 +258,8 @@ test("CCC finds every signature it needs in a finished payment", async () => {
         const { required, flexible } = multisig.calcMatchedSignaturesCount(group.message);
         assert.equal(required, group.required);
         assert.equal(required + flexible, group.threshold);
-        assert.equal(ccc.hashCkb(`0x${lock.slice(2, 2 + 2 * (4 + 20 * group.members.length))}`).slice(0, 42), args.slice(0, 42));
+        const script: Hex = `0x${lock.slice(2, 2 + 2 * (4 + 20 * group.members.length))}`;
+        assert.equal(ccc.hashCkb(script).slice(0, 42), args.slice(0, 42));
       }
       checked += 1;
     }

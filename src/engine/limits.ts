@@ -1,6 +1,6 @@
-// How much work one file may ask for. The specification sets no limits, and a file that passes all its checks could still
-// keep a program busy for minutes, but a reader must always come to an answer. With these limits it does within about a
-// second. They leave far more room than a payment needs that a node would take.
+// How much work one file may ask for. The specification sets no limits, and a file that passes all its checks could
+// still keep a program busy for minutes, but a reader must always come to an answer. With these limits it does within
+// about a second. They leave far more room than a payment needs that a node would take.
 
 export const LIMITS = {
   /**

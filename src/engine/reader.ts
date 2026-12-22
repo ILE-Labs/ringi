@@ -102,8 +102,8 @@ function multisigScript(config: MultisigConfig): Hex {
 
 /** Whether each of these 20-byte keys occurs in some args, at any byte. */
 function areIn(args: readonly Hex[], keys: Iterable<Hex>): boolean {
-  // A file has room for thousands of keys and for megabytes of args, so it's one pass for all keys together, and a key's
-  // first four bytes, as one number, rule out nearly every place before any text is compared.
+  // A file has room for thousands of keys and for megabytes of args. So it's one pass for all keys together, and a
+  // key's first four bytes, as one number, rule out nearly every place before any text is compared.
   const missing = new Set([...keys].map((key) => key.slice(2)));
   const heads = new Set([...missing].map((key) => parseInt(key.slice(0, 8), 16)));
   for (const each of args) {
