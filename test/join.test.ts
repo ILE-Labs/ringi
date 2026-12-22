@@ -107,7 +107,7 @@ test("an attack's file joined with the real one gives what the vectors expect", 
       }
     }
   }
-  assert.deepEqual(counts, { refused: 26, merged: 6 });
+  assert.deepEqual(counts, { refused: 28, merged: 6 });
 });
 
 test("random payments join to one file, which holds every member's signature", () => {

@@ -1,4 +1,4 @@
-files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
+files 6f07788ea30e33b665da42eaca233688ee8c08e1620a15ea3a12ddf3fff9fe5a
 1 accepted ea6aa938ac8d3e00
 2 canonical.json
 3 lock.hash-type
@@ -7,16 +7,16 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 6 schema.transaction
 7 template.form
 8 schema.context
-9 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+9 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 10 canonical.json
 11 accepted 9bd39e310e69160c
 12 accepted adf884a77c5bcc03
 13 accepted 1e6ed9d9d7b0e454
-14 accepted eb2374e68d52536d
+14 accepted 6a6c566739a91df4
 15 schema.signatures
 16 schema.fields
 17 schema.signatures
-18 accepted c7fb8b1c0433d16e
+18 accepted 71a2ba370fe769f9
 19 canonical.json
 20 canonical.json
 21 schema.fields
@@ -37,33 +37,33 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 36 template.missing
 37 lock.hash-type
 38 schema.fields
-39 accepted 184f9d4e87faf9f5
+39 accepted 481c183c90a26988
 40 schema.transaction
 41 schema.context
 42 schema.context
 43 accepted d4d6edbd58f728f7
 44 accepted c82d8971a2ba64f4
-45 multisig-configs.missing
+45 context.unused
 46 schema.fields
 47 schema.fields
 48 multisig-configs.unused
-49 template.missing
+49 accepted 58963cbb09ebc022
 50 headers.missing
 51 schema.fields
 52 schema.transaction
 53 canonical.json
-54 schema.signatures
+54 schema.fields
 55 lock.hash-type
 56 multisig-configs.unused
 57 accepted b06a65d47acf472b
-58 accepted 128f4b03ab4c0884
+58 accepted d5e032e3f56326d6
 59 schema.signatures
 60 canonical.form
 61 transaction.duplicate-input
 62 accepted 2e183129f9a12e1b
 63 transaction.outputs-data
 64 transaction.duplicate-input
-65 accepted 85c63760a39bd0bb
+65 accepted 0ede16b967285e3a
 66 canonical.json
 67 multisig-configs.unused
 68 canonical.json
@@ -74,15 +74,15 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 73 canonical.json
 74 transaction.duplicate-input
 75 multisig-configs.unused
-76 accepted 5756a7e711bd44f1
+76 accepted 7e6960d8515496e0
 77 accepted ed31e9d178a60751
 78 schema.signatures
-79 accepted 09b554e2d6716457
+79 accepted f5c2805f5f4e0bf7
 80 transaction.duplicate-input
 81 schema.context
 82 schema.version
 83 schema.context
-84 transaction.duplicate-input
+84 accepted efb0e1bebc96f077
 85 transaction.duplicate-input
 86 context.missing
 87 schema.context
@@ -90,16 +90,16 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 89 accepted 7920497a6039cfaa
 90 schema.signatures
 91 accepted 4b79e6a10e0252f9
-92 accepted f36c7662c41551b0
-93 accepted 96bfe5b8bf22784b
-94 accepted 14136825c2b38856
+92 accepted 220acfb975edf542
+93 accepted 7fc202f95b5a638e
+94 accepted e3277df68a818986
 95 lock.multisig-args
 96 schema.fields
 97 accepted 0efe1ce2f5ef9e98
 98 canonical.json
-99 accepted bc4868548b57b081
+99 accepted f4765a474a9603e9
 100 accepted a5efb7e1ae17fa67
-101 accepted 6025dfb37b8c8709
+101 accepted e27a80a6d6ecde3a
 102 lock.multisig-args
 103 canonical.json
 104 schema.headers
@@ -113,13 +113,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 112 schema.version
 113 schema.context
 114 multisig-configs.missing
-115 transaction.duplicate-input
+115 accepted 09b554e2d6716457
 116 canonical.json
 117 transaction.duplicate-input
 118 canonical.json
 119 multisig-configs.unused
 120 accepted 97ad9ad3c26c4f32
-121 transaction.duplicate-input
+121 lock.single-key-args
 122 accepted 4e0bcd3a85cecc31
 123 multisig-configs.hash
 124 schema.fields
@@ -133,7 +133,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 132 lock.hash-type
 133 transaction.outputs-data
 134 accepted dc01635e5f357a1d
-135 accepted 5756a7e711bd44f1
+135 accepted 7e6960d8515496e0
 136 schema.signatures
 137 canonical.form
 138 multisig-configs.values
@@ -145,7 +145,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 144 schema.fields
 145 schema.signatures
 146 schema.context
-147 accepted 5bc03c7d569419e1
+147 accepted 638651bedae7a151
 148 accepted 37f47d311a0921dd
 149 multisig-configs.missing
 150 accepted 52c74bfffad996b9
@@ -155,11 +155,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 154 accepted b5f0b46d7887a421
 155 template.form
 156 canonical.json
-157 transaction.outputs-data
+157 schema.fields
 158 accepted c095fc7df1d7c69b
 159 canonical.json
 160 accepted 84c90bde3abdf533
-161 accepted 66abbf2a0b613936
+161 accepted 543960b33c35438a
 162 schema.transaction
 163 schema.headers
 164 schema.multisig-configs
@@ -179,23 +179,23 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 178 canonical.form
 179 context.missing
 180 accepted 1e990b08bdd15137
-181 accepted 6beca5b1605633d2
+181 accepted 5e9e5ad9bb185e2e
 182 schema.fields
 183 schema.signatures
-184 accepted 785019e66f302506
+184 accepted 3d57a77329607826
 185 multisig-configs.values
 186 accepted 00e0ab6aef535e4e
 187 schema.multisig-configs; the Python reader: multisig-configs.hash (the quantum-resistant lock left out)
 188 schema.fields
-189 accepted d0b59344fb6beb75
+189 accepted 08ac550586ef2aa3
 190 accepted 02221cf6631a2ec1
-191 accepted 5756a7e711bd44f1
+191 schema.signatures
 192 schema.multisig-configs; the Python reader: headers.missing (the quantum-resistant lock left out)
 193 template.form
 194 schema.multisig-configs
 195 schema.version
 196 schema.signatures
-197 accepted 2633d525d312ff56
+197 accepted 3a683cc767c0a3c6
 198 schema.fields
 199 schema.version
 200 schema.multisig-configs
@@ -203,24 +203,24 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 202 canonical.form
 203 context.missing
 204 transaction.duplicate-input
-205 multisig-configs.hash
+205 context.unused
 206 schema.fields
-207 transaction.duplicate-input
+207 schema.fields
 208 transaction.duplicate-input
-209 accepted b3c1b04feba07ec0
+209 accepted 023220e00a10ee9b
 210 canonical.json
-211 accepted 6038474ec31ff156
+211 accepted 10316d1671b7b3bc
 212 schema.context
 213 schema.multisig-configs
 214 schema.headers
-215 accepted 50a0918c4ad2c4cb
-216 accepted 74653c56d40ce9da
-217 accepted 6d8e7969b66cf626
+215 accepted 135eb018f395433a
+216 accepted 5970fcb5731a1108
+217 accepted 9995fd6125453c61
 218 schema.fields
 219 schema.context
 220 schema.fields
 221 canonical.form
-222 accepted 31c52b9e1aebef6a
+222 accepted 90ea5402af430c9d
 223 schema.context
 224 schema.version
 225 schema.signatures
@@ -234,28 +234,28 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 233 transaction.duplicate-input
 234 schema.headers
 235 context.missing
-236 accepted 48ad9f373b4f720a
+236 accepted b23a1cff1d210bee
 237 canonical.json
 238 schema.transaction
-239 accepted 37a0c2c40285cd2b
+239 accepted 302f34acedeeaa0d
 240 schema.fields
-241 accepted 6038474ec31ff156
+241 accepted 10316d1671b7b3bc
 242 schema.fields
-243 accepted 55f12baf0a5ef00c
+243 accepted d0b59344fb6beb75
 244 lock.multisig-args
 245 inclusion-proofs.verify
 246 transaction.outputs-data
-247 accepted 947ae72d8bfbda8f
+247 accepted 71a2ba370fe769f9
 248 schema.multisig-configs; the Python reader: context.missing (the quantum-resistant lock left out)
 249 schema.headers
 250 schema.version
-251 accepted 9479658883d05444
+251 schema.signatures
 252 template.form
 253 schema.context
 254 lock.single-key-args
-255 multisig-configs.unused
+255 schema.signatures
 256 canonical.json
-257 accepted 0fd0eb3d4cdabff1
+257 accepted b68b8a7e20b27f71
 258 schema.inclusion-proofs
 259 lock.multisig-args
 260 context.missing
@@ -263,13 +263,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 262 schema.multisig-configs
 263 schema.fields
 264 schema.fields
-265 accepted 6a509f6a7d5fa5bb
+265 accepted ca3d1ccc88ef1991
 266 schema.context
 267 lock.multisig-args
 268 schema.headers
 269 schema.context
 270 canonical.json
-271 transaction.duplicate-input
+271 lock.single-key-args
 272 schema.fields
 273 context.missing
 274 schema.fields
@@ -279,19 +279,19 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 278 canonical.json
 279 lock.hash-type
 280 transaction.outputs-data
-281 accepted 302f34acedeeaa0d
+281 accepted 0ede16b967285e3a
 282 accepted 224447edb5dadce5
 283 lock.hash-type
-284 accepted 128f4b03ab4c0884
-285 accepted f08e09d548c9e944
+284 accepted 6db806bd8e962e88
+285 multisig-configs.hash
 286 canonical.form
 287 schema.fields
 288 schema.multisig-configs; the Python reader: multisig-configs.hash (the quantum-resistant lock left out)
 289 schema.fields
-290 multisig-configs.unused
+290 multisig-configs.hash
 291 schema.context
 292 accepted 8a370f9e27ee41c0
-293 accepted 6a509f6a7d5fa5bb
+293 accepted ca3d1ccc88ef1991
 294 accepted 6c8c28d469ed3a0d
 295 multisig-configs.missing
 296 headers.missing
@@ -310,9 +310,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 309 schema.transaction
 310 multisig-configs.missing
 311 canonical.json
-312 accepted 14186daa87c8b3d8
+312 accepted c158d9185f0f2875
 313 schema.context
-314 signatures.carried-limit
+314 schema.signatures
 315 multisig-configs.unused
 316 canonical.form
 317 schema.context
@@ -328,7 +328,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 327 canonical.json
 328 schema.fields
 329 schema.context
-330 accepted 8338f39e4ab6c853
+330 accepted e3fe3c95eabcd117
 331 schema.fields
 332 schema.headers
 333 context.hash
@@ -337,14 +337,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 336 accepted b41ff5ae3ea689e0
 337 canonical.json
 338 canonical.json
-339 accepted 02d2d4570247fa74
+339 accepted 488563336a69b308
 340 canonical.json
-341 transaction.duplicate-input
+341 schema.fields
 342 schema.fields
 343 schema.context
 344 inclusion-proofs.target
 345 context.missing
-346 schema.multisig-configs
+346 schema.context
 347 canonical.json
 348 canonical.form
 349 canonical.form
@@ -357,7 +357,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 356 multisig-configs.missing
 357 lock.hash-type
 358 schema.signatures
-359 accepted 6025dfb37b8c8709
+359 accepted e27a80a6d6ecde3a
 360 canonical.json
 361 context.missing
 362 schema.multisig-configs; the Python reader: transaction.duplicate-input (the quantum-resistant lock left out)
@@ -365,27 +365,27 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 364 lock.hash-type
 365 template.missing; the Python reader: template.form (checks 28 and 29 in order)
 366 context.missing
-367 accepted 6e680f54df0abf49
+367 accepted 1244fdb0e3aee54f
 368 accepted 95332b65b350662f
 369 context.missing
-370 accepted f309ae895bb66c3c
+370 accepted ef4f62f82c23c2ff
 371 schema.headers
 372 context.missing
 373 schema.context
 374 schema.multisig-configs
-375 accepted 43b1f02d42f78d8e
+375 accepted 89abf1ffefb047ab
 376 transaction.outputs-data
 377 canonical.json
 378 canonical.form
 379 schema.fields
 380 lock.multisig-args
-381 accepted 6038474ec31ff156
+381 accepted 10316d1671b7b3bc
 382 lock.hash-type; the Python reader: lock.single-key-args (checks 19 to 21 in order)
 383 accepted 776a477bacd2be56
-384 schema.context
+384 canonical.form
 385 schema.fields
-386 schema.context
-387 canonical.json
+386 canonical.json
+387 context.hash
 388 schema.multisig-configs; the Python reader: context.missing (the quantum-resistant lock left out)
 389 schema.fields
 390 schema.version
@@ -394,10 +394,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 393 schema.signatures
 394 schema.fields
 395 multisig-configs.repeated-key
-396 schema.context
+396 context.hash
 397 schema.context
 398 accepted cc16d8d4e39f07b5
-399 accepted 909f11ae938ec2a1
+399 accepted 0fd0eb3d4cdabff1
 400 schema.signatures
 401 schema.transaction
 402 schema.fields
@@ -423,11 +423,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 422 canonical.json
 423 schema.signatures
 424 schema.fields
-425 accepted a844fe1c42a2179d
-426 accepted f810f29b135a7512
+425 accepted f810f29b135a7512
+426 accepted bc4868548b57b081
 427 transaction.duplicate-input
 428 canonical.json
-429 accepted 5a06c6a1e739b50b
+429 accepted f586f07aea47a8e1
 430 inclusion-proofs.target
 431 multisig-configs.unused
 432 accepted 9e3254cf7307159c
@@ -436,18 +436,18 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 435 transaction.duplicate-input
 436 schema.context
 437 schema.signatures
-438 schema.fields
+438 headers.hash
 439 schema.context
 440 schema.fields
 441 accepted 1f621bc7161dac0e
 442 canonical.json
-443 accepted 48f8328b9d07a71a
+443 accepted c0cf172f42c2ea54
 444 template.form
 445 canonical.form
-446 accepted 0fc61f81c1588769
-447 accepted 1cf10e207e358381
+446 accepted 2a46069f401aa6da
+447 accepted 71a2ba370fe769f9
 448 schema.multisig-configs; the Python reader: multisig-configs.hash (the quantum-resistant lock left out)
-449 accepted e92309bb15746159
+449 accepted 367d0af0eef56a0a
 450 schema.fields
 451 lock.hash-type
 452 accepted e91b047d4f67eb16
@@ -459,14 +459,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 458 canonical.json
 459 schema.multisig-configs
 460 accepted 77e285d5bf6d07a6
-461 accepted 2e8a9e9835f72b1f
+461 accepted 870e07b06ff5ad68
 462 schema.context
 463 lock.hash-type
 464 accepted f4de147475306e1c
 465 canonical.json
 466 context.hash
 467 canonical.form
-468 accepted c2630fba7e75057b
+468 accepted f0f9343d293861db
 469 schema.fields
 470 schema.multisig-configs; the Python reader: headers.unused (the quantum-resistant lock left out)
 471 schema.version
@@ -476,14 +476,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 475 schema.fields
 476 schema.fields
 477 schema.fields
-478 schema.fields
+478 inclusion-proofs.verify
 479 canonical.json
 480 schema.signatures
 481 context.missing
 482 schema.headers
 483 schema.version
-484 accepted b12e68595d4c14c7
-485 accepted e964026a359623ac
+484 accepted 224447edb5dadce5
+485 accepted dff1d96db3181072
 486 schema.multisig-configs
 487 canonical.json
 488 template.form
@@ -494,13 +494,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 493 accepted 499e7cc7ac96472d
 494 lock.single-key-args
 495 schema.fields
-496 accepted dc1e8cfc6c0c4be7
+496 accepted 53909025efcace44
 497 accepted d8cc4d6c9b315658
 498 accepted 85dbaec8fe3163c1
 499 schema.multisig-configs
 500 schema.fields
 501 schema.signatures
-502 schema.context
+502 schema.fields
 503 template.form
 504 headers.hash
 505 schema.signatures
@@ -508,8 +508,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 507 schema.context
 508 accepted ec871b148fc47b7d
 509 schema.context
-510 accepted 35e666b6feb848f5
-511 accepted 321760ce67611175
+510 accepted d6864c8bcbf49c04
+511 accepted 5e1be2525ee84f4f
 512 schema.transaction
 513 schema.context
 514 accepted 7711a407520e5516
@@ -521,32 +521,32 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 520 schema.fields
 521 schema.fields
 522 schema.fields
-523 canonical.json
+523 schema.context
 524 canonical.json
 525 accepted 1b7428283a578b8f
 526 canonical.json
 527 schema.context
 528 schema.fields
 529 transaction.duplicate-input
-530 accepted d5e032e3f56326d6
-531 lock.multisig-args
+530 accepted 24ceea6967867bd0
+531 context.unused
 532 transaction.duplicate-input
 533 accepted 821d35c854f40a13
 534 accepted 1bb6ba57f0308f04
 535 accepted 4e3433960febe042
-536 context.missing
+536 context.hash
 537 canonical.json
 538 schema.fields
 539 schema.version
 540 canonical.json
 541 accepted 8e1c4904a184a6da
 542 schema.fields
-543 accepted 0334432ca361059c
+543 accepted a8f4098e3915d43c
 544 multisig-configs.missing
 545 accepted ac0b4fa75fb577cc
 546 canonical.json
 547 canonical.json
-548 accepted 95f0d3cc015e3719
+548 accepted 8e97997fbdf047fe
 549 context.hash
 550 schema.multisig-configs; the Python reader: lock.hash-type (the quantum-resistant lock left out)
 551 accepted 98f1b7d6183f918e
@@ -556,7 +556,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 555 multisig-configs.repeated-key
 556 lock.multisig-args
 557 canonical.json
-558 accepted 66c640112425cd43
+558 accepted ee87a325856bde52
 559 schema.fields
 560 schema.fields
 561 transaction.duplicate-input
@@ -570,16 +570,16 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 569 schema.fields
 570 canonical.json
 571 schema.signatures
-572 accepted 27bb96f995b75602
-573 accepted 6cdddc4f765c4cd0
+572 accepted a694858ba5cf1950
+573 accepted a4100bee2de764b2
 574 schema.inclusion-proofs
 575 multisig-configs.repeated-key
 576 transaction.duplicate-input
 577 canonical.json
 578 transaction.duplicate-input
 579 multisig-configs.missing
-580 accepted 71a2ba370fe769f9
-581 accepted efb0e1bebc96f077
+580 accepted 947ae72d8bfbda8f
+581 accepted 1cf10e207e358381
 582 multisig-configs.hash
 583 context.missing
 584 schema.signatures
@@ -590,17 +590,17 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 589 canonical.json
 590 canonical.json
 591 lock.multisig-args
-592 accepted f7689d0ffc29b5c7
+592 accepted ab180a055d4e3040
 593 canonical.json
 594 multisig-configs.unused
 595 accepted b47bbcc7932aea1b
 596 schema.signatures
 597 template.missing
 598 schema.multisig-configs
-599 schema.fields
+599 accepted 736906848d94f4b0
 600 canonical.json
-601 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
-602 schema.transaction
+601 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
+602 schema.signatures
 603 canonical.form
 604 schema.signatures
 605 schema.multisig-configs
@@ -614,8 +614,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 613 canonical.json
 614 accepted 23db0945b1e6142f
 615 schema.fields
-616 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
-617 accepted 16ed7ba06290b722
+616 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
+617 accepted e5a45eba8dfbf1d8
 618 schema.fields
 619 schema.context
 620 transaction.duplicate-input
@@ -629,8 +629,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 628 template.missing
 629 headers.missing
 630 schema.fields
-631 accepted 3c6d628d026c1481
-632 canonical.form
+631 accepted ae0739c264607d7c
+632 schema.context
 633 accepted 6249d8c9e9da8010
 634 schema.multisig-configs; the Python reader: transaction.duplicate-input (the quantum-resistant lock left out)
 635 multisig-configs.missing
@@ -640,7 +640,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 639 accepted 0d0f07b7cbd693da
 640 accepted 4beba98bd6be48ce
 641 canonical.json
-642 accepted f240f183791e0eae
+642 accepted 8f72074c34c9b5b5
 643 lock.hash-type
 644 multisig-configs.missing
 645 lock.multisig-args
@@ -660,7 +660,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 659 schema.fields
 660 schema.signatures
 661 schema.fields
-662 accepted 8650f8a41855d951
+662 accepted 71a2ba370fe769f9
 663 lock.hash-type
 664 canonical.json
 665 transaction.duplicate-input
@@ -668,7 +668,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 667 schema.transaction
 668 multisig-configs.unused
 669 canonical.json
-670 accepted 0b6def423c968b58
+670 accepted bb79db47ede0bfff
 671 canonical.form
 672 accepted 1dd7b69f346b12e5
 673 accepted f1d6cdf9c1c9310f
@@ -679,10 +679,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 678 canonical.json
 679 schema.multisig-configs
 680 lock.multisig-args
-681 schema.multisig-configs
+681 schema.fields
 682 context.missing
 683 canonical.form
-684 accepted 3342a3a2f944ee2b
+684 accepted e0c0c09d71f88962
 685 schema.fields
 686 accepted 5df6cd12af78a4fc
 687 canonical.json
@@ -692,7 +692,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 691 transaction.duplicate-input
 692 transaction.duplicate-input
 693 transaction.duplicate-input
-694 schema.fields
+694 context.unused
 695 schema.fields
 696 lock.multisig-args
 697 canonical.form
@@ -706,7 +706,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 705 canonical.json
 706 template.form
 707 lock.hash-type
-708 canonical.json
+708 schema.context
 709 accepted 82d784f215cc8a17
 710 schema.context
 711 context.hash
@@ -719,7 +719,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 718 accepted 4700024b8920297a
 719 accepted 05bc973612a5a587
 720 accepted 9606e9e817fd6062
-721 headers.unused
+721 accepted 0b9ac1a2568934c8
 722 schema.context
 723 context.missing
 724 accepted 64166c99cbed7842
@@ -728,7 +728,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 727 schema.multisig-configs
 728 schema.transaction
 729 schema.multisig-configs; the Python reader: multisig-configs.values (the quantum-resistant lock left out)
-730 accepted 71a2ba370fe769f9
+730 accepted d5e032e3f56326d6
 731 schema.fields
 732 schema.fields
 733 schema.transaction
@@ -742,21 +742,21 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 741 schema.fields
 742 accepted c239fbb9520daef1
 743 transaction.duplicate-input
-744 accepted 6f447bfcaa8c5e64
+744 accepted 5dcb08e7479b2c16
 745 multisig-configs.values
-746 accepted 00a9f83fb9841fe7
+746 accepted dde56d25a890c1c3
 747 schema.inclusion-proofs
-748 lock.single-key-args
+748 accepted cd396014d7d50c12
 749 schema.signatures
 750 schema.fields
 751 schema.transaction
 752 template.missing
 753 accepted 4bb5fa788bb849c9
-754 accepted 970686e8af8ceb58
+754 accepted e5bc610e210a4d4e
 755 transaction.duplicate-input
 756 schema.transaction
 757 accepted 50b2b600b283cfc3
-758 accepted 241e48d6b4bb8779
+758 accepted 375dabf49d0a15dc
 759 template.form
 760 schema.context
 761 schema.fields
@@ -779,8 +779,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 778 multisig-configs.hash
 779 schema.transaction
 780 schema.transaction
-781 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
-782 schema.fields
+781 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
+782 multisig-configs.unused
 783 canonical.json
 784 canonical.form
 785 schema.multisig-configs
@@ -790,9 +790,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 789 schema.version
 790 schema.version
 791 canonical.json
-792 accepted 30ff4f81d55289cf
-793 accepted 3152c122dea4e493
-794 accepted f2c724b2f8174b02
+792 accepted 04d3020e59b52c50
+793 accepted 0a639457046aa5ce
+794 multisig-configs.hash
 795 schema.context
 796 schema.context
 797 schema.multisig-configs
@@ -811,22 +811,22 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 810 schema.fields
 811 schema.fields
 812 schema.context
-813 schema.version
+813 schema.fields
 814 canonical.form
 815 canonical.form
 816 canonical.json
 817 canonical.form
-818 schema.fields
+818 schema.signatures
 819 canonical.form
 820 accepted 2402efe91f45cf29
 821 schema.context
 822 schema.headers
 823 schema.fields
-824 accepted 947ae72d8bfbda8f
+824 accepted 71a2ba370fe769f9
 825 canonical.form
-826 accepted 239baa32e86ce880
-827 accepted bb68470fecc92188
-828 accepted dcfb16675efaeb9f
+826 accepted e3b6b43438036d4e
+827 multisig-configs.hash
+828 accepted 8338f39e4ab6c853
 829 accepted 8a607ab086aaf9e2
 830 schema.context
 831 lock.hash-type
@@ -841,7 +841,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 840 headers.missing
 841 lock.multisig-args
 842 transaction.duplicate-input
-843 accepted 043f435c82cd1262
+843 accepted 7a0e6f6bce1fae3e
 844 schema.fields
 845 canonical.json
 846 schema.multisig-configs
@@ -859,7 +859,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 858 accepted 37371eceda198657
 859 accepted 655bd9b54cd65696
 860 multisig-configs.unused
-861 schema.multisig-configs
+861 canonical.json
 862 schema.context
 863 headers.missing
 864 multisig-configs.values
@@ -872,17 +872,17 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 871 canonical.json
 872 canonical.form
 873 canonical.json
-874 accepted 6038474ec31ff156
+874 accepted 10316d1671b7b3bc
 875 schema.inclusion-proofs
 876 schema.context
 877 accepted b3f2a18ae623cd1a
 878 accepted db5821c9737dcb82
 879 lock.hash-type
-880 accepted 09b554e2d6716457
+880 accepted f5c2805f5f4e0bf7
 881 schema.fields
 882 schema.multisig-configs; the Python reader: transaction.duplicate-input (the quantum-resistant lock left out)
 883 transaction.outputs-data
-884 schema.signatures
+884 schema.fields
 885 transaction.duplicate-input
 886 accepted ac393dbbc990c4d2
 887 schema.context
@@ -890,22 +890,22 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 889 transaction.duplicate-input
 890 multisig-configs.unused
 891 schema.fields
-892 accepted e6559c4ed274ff3f
+892 accepted 6cbb95edd0fb0398
 893 accepted 5ce703b591d35202
 894 canonical.json
 895 accepted e6fc48adf1a5fd7d
 896 schema.fields
 897 canonical.form
 898 accepted 579dfcd2e4a09697
-899 lock.hash-type
+899 headers.missing
 900 canonical.form
 901 transaction.duplicate-input
 902 accepted 5d3a6be975495188
-903 accepted bd3a008a2b74c3a4
+903 accepted 8d8ef5868411e9c6
 904 accepted 58747ecfb74cd16c
-905 accepted 27e7fd55477c0b86
+905 inclusion-proofs.verify
 906 schema.context
-907 headers.unused
+907 context.hash
 908 canonical.json
 909 accepted 3808b2cf5ae42408
 910 schema.context
@@ -917,7 +917,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 916 canonical.form
 917 schema.signatures
 918 canonical.form
-919 canonical.json
+919 schema.multisig-configs
 920 canonical.form
 921 canonical.json
 922 canonical.json
@@ -937,7 +937,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 936 schema.signatures
 937 canonical.json
 938 template.form
-939 accepted 23d4431e3bab49fc
+939 accepted 5a3d71dc7874e6b2
 940 canonical.form
 941 accepted 4e3057d2303155ab
 942 accepted b24eafc2bc63852f
@@ -947,7 +947,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 946 accepted d9ecf1798bd23942
 947 multisig-configs.hash
 948 accepted 2e5f1b05787ab4ee
-949 canonical.json
+949 schema.context
 950 schema.context
 951 accepted 50c16d6352710c80
 952 canonical.json
@@ -961,14 +961,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 960 canonical.form
 961 lock.multisig-args
 962 lock.multisig-args
-963 accepted a7bc1302b3bfa1cb
-964 accepted eacca8ed80280e05
+963 accepted 371c9831a34fcf87
+964 accepted 7e470378185cba10
 965 schema.fields
 966 inclusion-proofs.verify
 967 accepted ece4b074e2914c02
 968 template.form
 969 transaction.duplicate-input
-970 schema.fields
+970 schema.signatures
 971 context.missing
 972 canonical.json
 973 multisig-configs.unused
@@ -983,13 +983,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 982 transaction.outputs-data
 983 accepted ff16c72d07c488b4
 984 canonical.json
-985 schema.context; the Python reader: RecursionError (100,000 lists in each other)
+985 schema.context; the Python reader: canonical.json (100,000 lists in each other)
 986 schema.fields
 987 accepted 97d7e8cb53268285
 988 accepted f16b745edd2292f4
 989 template.form
 990 accepted 910d5da7ee758d75
-991 accepted 5a40f875e6f5eb69
+991 accepted b6adfa5833c46edb
 992 schema.fields
 993 schema.fields
 994 accepted 27b0ecc1a9d659eb
@@ -999,8 +999,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 998 accepted 4e84ec828300be4c
 999 accepted c887c443576f8dc4
 1000 canonical.json
-1001 schema.context
-1002 schema.fields
+1001 context.hash
+1002 schema.signatures
 1003 accepted 4c8bedc15f724c69
 1004 schema.context
 1005 schema.signatures
@@ -1008,9 +1008,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1007 canonical.json
 1008 accepted 5db2d29aeec8dc8e
 1009 schema.signatures
-1010 accepted d7fda640a485f302
+1010 accepted 6a64907b71b7a3ed
 1011 schema.context
-1012 schema.headers
+1012 schema.context
 1013 schema.multisig-configs
 1014 transaction.duplicate-input
 1015 canonical.json
@@ -1018,11 +1018,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1017 canonical.json
 1018 accepted daa6cac52b904d68
 1019 lock.single-key-args
-1020 context.unused
+1020 transaction.duplicate-input
 1021 multisig-configs.missing
 1022 accepted 92d337421515f658
 1023 schema.context
-1024 accepted a2c667c7cb61621a
+1024 accepted 40ee3c147db703ae
 1025 schema.signatures
 1026 lock.multisig-args
 1027 canonical.json
@@ -1038,20 +1038,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1037 canonical.json
 1038 multisig-configs.unused
 1039 lock.multisig-args
-1040 accepted 71a2ba370fe769f9
+1040 accepted d5e032e3f56326d6
 1041 schema.transaction
 1042 schema.signatures
-1043 accepted 1cf10e207e358381
+1043 accepted 71a2ba370fe769f9
 1044 canonical.json
 1045 schema.context
 1046 multisig-configs.unused
 1047 schema.signatures
-1048 accepted 145b4ce8d6113877
+1048 accepted a4dc02c06b64972e
 1049 canonical.json
 1050 transaction.duplicate-input
 1051 canonical.json
 1052 schema.multisig-configs
-1053 accepted 71a2ba370fe769f9
+1053 accepted 947ae72d8bfbda8f
 1054 accepted 6124ea4a2b7944e8
 1055 schema.multisig-configs
 1056 canonical.form
@@ -1064,8 +1064,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1063 accepted 7d59424b853cd477
 1064 schema.context
 1065 schema.context
-1066 accepted 8d3bb71274c71386
-1067 accepted 0fee5b74440e89e9
+1066 accepted 15b22f368301515f
+1067 schema.signatures
 1068 accepted fefe1ae0c8ccaa31
 1069 schema.signatures
 1070 multisig-configs.missing
@@ -1092,15 +1092,15 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1091 canonical.json
 1092 accepted cd812bb65aaa9579
 1093 canonical.json
-1094 accepted 947ae72d8bfbda8f
+1094 accepted 71a2ba370fe769f9
 1095 accepted d39c0e7a065e50e7
 1096 schema.signatures
 1097 schema.fields
 1098 context.missing
 1099 canonical.form
 1100 schema.signatures
-1101 accepted ffab82414f3d224b
-1102 accepted 960117bd8b700617
+1101 accepted f810f29b135a7512
+1102 accepted 239baa32e86ce880
 1103 schema.fields
 1104 accepted 264ef89d43d716ef
 1105 headers.missing
@@ -1112,15 +1112,15 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1111 multisig-configs.repeated-key
 1112 canonical.json
 1113 schema.inclusion-proofs
-1114 accepted 8338f39e4ab6c853
-1115 canonical.json
+1114 accepted 9b0660732d73038f
+1115 schema.context
 1116 canonical.form
 1117 accepted 50e80b1978388500
 1118 canonical.json
 1119 accepted 31b906cdf239ce8a
 1120 schema.multisig-configs
-1121 accepted 83d223d5f1cfb2b4
-1122 canonical.form
+1121 accepted 1dba5371796059b7
+1122 accepted f3550dfe7fd452e7
 1123 schema.signatures
 1124 lock.hash-type; the Python reader: lock.single-key-args (checks 19 to 21 in order)
 1125 accepted 75ea6347ed2ac66d
@@ -1128,7 +1128,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1127 schema.fields
 1128 canonical.json
 1129 schema.multisig-configs; the Python reader: multisig-configs.values (the quantum-resistant lock left out)
-1130 accepted 508ac20c5684a647
+1130 accepted 1c58b55c730c8a28
 1131 schema.multisig-configs
 1132 transaction.outputs-data
 1133 multisig-configs.unused
@@ -1138,7 +1138,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1137 canonical.json
 1138 context.missing
 1139 schema.context
-1140 accepted 6a509f6a7d5fa5bb
+1140 accepted ca3d1ccc88ef1991
 1141 schema.fields
 1142 schema.context
 1143 canonical.form
@@ -1152,13 +1152,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1151 canonical.json
 1152 canonical.json
 1153 schema.multisig-configs
-1154 accepted 24ceea6967867bd0
+1154 schema.signatures
 1155 canonical.form
 1156 schema.fields
-1157 schema.fields
+1157 schema.context
 1158 accepted 168cff607fe4c670
 1159 schema.fields
-1160 accepted 8b2370d0bddca93a
+1160 multisig-configs.hash
 1161 canonical.form
 1162 schema.signatures
 1163 schema.multisig-configs
@@ -1166,18 +1166,18 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1165 transaction.outputs-data
 1166 canonical.json
 1167 context.missing
-1168 inclusion-proofs.verify
+1168 accepted 8338f39e4ab6c853
 1169 schema.context
 1170 canonical.json
 1171 canonical.json
-1172 accepted e2f0cd5052222d56
+1172 accepted 32697a040d7b1b2b
 1173 context.missing
 1174 schema.version
 1175 accepted d63e7f862a23bd30
-1176 accepted 1da9a950579ad443
+1176 accepted 87a1519df1a77fda
 1177 canonical.form
 1178 schema.fields
-1179 template.form
+1179 multisig-configs.unused
 1180 canonical.json
 1181 canonical.json
 1182 schema.fields
@@ -1186,25 +1186,25 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1185 canonical.json
 1186 accepted 5922fab54255cad1
 1187 schema.fields
-1188 schema.signatures
-1189 accepted 4cb3cdc948c3652d
+1188 inclusion-proofs.verify
+1189 accepted a9b21e97c3920fa3
 1190 accepted 9e13a7d58729b061
 1191 canonical.form
 1192 schema.headers
 1193 canonical.json
 1194 canonical.json
 1195 template.form
-1196 accepted d6203aaa684a8cd7
+1196 accepted 9e80c22a2ae06865
 1197 template.missing
 1198 canonical.json
 1199 accepted 5c46136bce1967d6
-1200 accepted a72c93583160ac7f
+1200 accepted 70d8867fe5e129b2
 1201 accepted 11e6ef04af899d52
 1202 transaction.outputs-data
-1203 schema.context; the Python reader: TypeError (a list or an object as a hash type)
-1204 canonical.json
-1205 accepted a5fc5a92b258bf0a
-1206 accepted 8338f39e4ab6c853
+1203 schema.context
+1204 schema.transaction
+1205 inclusion-proofs.verify
+1206 accepted 27e7fd55477c0b86
 1207 accepted e8273ac4620c93b0
 1208 accepted 8a607ab086aaf9e2
 1209 accepted 58747ecfb74cd16c
@@ -1215,13 +1215,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1214 headers.missing
 1215 schema.headers
 1216 schema.version
-1217 transaction.duplicate-input
+1217 context.hash
 1218 headers.missing
 1219 schema.multisig-configs
 1220 schema.signatures
-1221 schema.context
+1221 canonical.json
 1222 canonical.json
-1223 accepted e72d6a6e58e45e20
+1223 accepted 36bc829a14c7115e
 1224 multisig-configs.missing
 1225 canonical.json
 1226 canonical.form
@@ -1229,7 +1229,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1228 accepted 22a1506336a10447
 1229 accepted 3c563b05c8bc549e
 1230 canonical.form
-1231 accepted 4eba68bf08634de4
+1231 accepted 3e5a53ffe060bc93
 1232 multisig-configs.repeated-key
 1233 accepted 7fe9b73908f3ecd1
 1234 multisig-configs.unused
@@ -1237,21 +1237,21 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1236 inclusion-proofs.verify
 1237 accepted 8b3b30719d6dcf50
 1238 accepted c676cd0ed29757d4
-1239 schema.headers
+1239 multisig-configs.values
 1240 context.hash
 1241 multisig-configs.unused
 1242 accepted 301330b7b28e851b
 1243 schema.fields
-1244 accepted 8f68f9f9f070ba12
+1244 accepted f08e09d548c9e944
 1245 canonical.json
 1246 accepted 9450b611629be5b4
 1247 accepted e7b2eebd6836bb3d
 1248 schema.signatures
 1249 transaction.outputs-data
 1250 schema.multisig-configs; the Python reader: multisig-configs.values (the quantum-resistant lock left out)
-1251 accepted 5e1be2525ee84f4f
+1251 accepted 7ec09a8245d92538
 1252 schema.transaction
-1253 accepted 71a2ba370fe769f9
+1253 accepted d5e032e3f56326d6
 1254 lock.multisig-args
 1255 schema.fields
 1256 accepted 0e1d7995898246c6
@@ -1263,14 +1263,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1262 schema.multisig-configs
 1263 multisig-configs.unused
 1264 schema.fields
-1265 accepted 7cb9ea6aecfca090
+1265 multisig-configs.hash
 1266 canonical.form
 1267 schema.signatures
 1268 lock.multisig-args
 1269 schema.context
 1270 schema.context
 1271 canonical.form
-1272 accepted bdca17803d0dbd43
+1272 accepted e9726ec3c08dd2c5
 1273 canonical.json
 1274 context.missing
 1275 schema.multisig-configs
@@ -1281,7 +1281,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1280 multisig-configs.missing
 1281 canonical.form
 1282 schema.signatures
-1283 schema.context
+1283 canonical.json
 1284 canonical.json
 1285 lock.multisig-args
 1286 multisig-configs.unused
@@ -1306,7 +1306,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1305 canonical.json
 1306 schema.multisig-configs
 1307 schema.transaction
-1308 accepted 2c0d5d5a4955091e
+1308 accepted 02dc4a7b8e9294aa
 1309 schema.multisig-configs
 1310 accepted 4577955704c87a81
 1311 schema.context
@@ -1314,18 +1314,18 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1313 schema.version
 1314 transaction.outputs-data
 1315 canonical.json
-1316 schema.context; the Python reader: TypeError (a list or an object as a hash type)
-1317 accepted 947ae72d8bfbda8f
-1318 accepted d64c79bbb08958f8
+1316 schema.context
+1317 accepted 8650f8a41855d951
+1318 accepted 51996c9bb20a4830
 1319 canonical.json
 1320 accepted 6763b41df8938570
 1321 lock.multisig-args
 1322 lock.multisig-args
 1323 headers.missing
-1324 accepted d8a3939867ac4eff
+1324 accepted d565b6fb4c2705aa
 1325 transaction.duplicate-input
 1326 schema.signatures
-1327 context.hash
+1327 headers.hash
 1328 canonical.form
 1329 schema.signatures
 1330 transaction.outputs-data
@@ -1337,7 +1337,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1336 accepted 3e4bf5cdf7c753ea
 1337 multisig-configs.unused
 1338 accepted d7c9a77df1d78414
-1339 accepted 09b554e2d6716457
+1339 accepted f5c2805f5f4e0bf7
 1340 schema.context
 1341 multisig-configs.missing
 1342 schema.multisig-configs; the Python reader: multisig-configs.hash (the quantum-resistant lock left out)
@@ -1347,7 +1347,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1346 schema.fields
 1347 inclusion-proofs.target
 1348 template.missing
-1349 transaction.duplicate-input
+1349 lock.single-key-args
 1350 multisig-configs.unused
 1351 accepted f86a2dd137b6b120
 1352 canonical.json
@@ -1356,10 +1356,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1355 schema.signatures
 1356 schema.inclusion-proofs
 1357 transaction.outputs-data
-1358 canonical.json; the Python reader: ValueError (a number of over 4,300 digits)
+1358 canonical.json
 1359 lock.multisig-args
 1360 schema.headers
-1361 accepted bc4868548b57b081
+1361 accepted f4765a474a9603e9
 1362 context.missing
 1363 canonical.json
 1364 schema.headers
@@ -1367,13 +1367,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1366 canonical.json
 1367 multisig-configs.missing
 1368 lock.hash-type
-1369 schema.fields
+1369 schema.context
 1370 context.hash
 1371 accepted 5db2d29aeec8dc8e
 1372 schema.fields
 1373 accepted d6864c8bcbf49c04
 1374 canonical.form
-1375 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+1375 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 1376 canonical.json
 1377 schema.fields
 1378 accepted 28e34e200f8be4c5
@@ -1385,11 +1385,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1384 multisig-configs.unused
 1385 template.form
 1386 schema.inclusion-proofs
-1387 accepted 671d98897f2bb763
+1387 schema.signatures
 1388 schema.fields
 1389 accepted 8bee1b34aebed138
 1390 schema.fields
-1391 accepted ea435fcc43b4ef64
+1391 accepted 2b6a7c259630fb8c
 1392 multisig-configs.values
 1393 template.form
 1394 schema.fields
@@ -1398,9 +1398,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1397 transaction.duplicate-input
 1398 lock.hash-type
 1399 schema.headers
-1400 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+1400 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 1401 canonical.json
-1402 context.unused
+1402 transaction.duplicate-input
 1403 schema.fields
 1404 canonical.json
 1405 transaction.outputs-data
@@ -1408,25 +1408,25 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1407 schema.version
 1408 multisig-configs.missing
 1409 schema.multisig-configs; the Python reader: multisig-configs.values (the quantum-resistant lock left out)
-1410 schema.context
+1410 schema.transaction
 1411 canonical.json
-1412 accepted 1f2afcb2299eadf2
+1412 accepted d24e957eb1268f25
 1413 accepted 8d70e1359b57d52c
 1414 schema.context
 1415 accepted 4377321f81613578
 1416 multisig-configs.missing
-1417 accepted d69b713de7cf55d1
+1417 accepted 63d6102bef2cd62b
 1418 inclusion-proofs.target
-1419 accepted afa549c97f8163ed
-1420 lock.single-key-args
+1419 accepted de506cc4d6e33345
+1420 accepted cd396014d7d50c12
 1421 schema.fields
 1422 canonical.json
 1423 accepted 0f351d6ea5684735
-1424 context.hash
+1424 headers.unused
 1425 context.hash
 1426 canonical.json
 1427 schema.context
-1428 accepted 05f113187aaf1615
+1428 transaction.duplicate-input
 1429 accepted 4c315dfaf9f052ea
 1430 schema.version
 1431 accepted 72f50601487ff079
@@ -1453,7 +1453,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1452 lock.hash-type
 1453 schema.signatures
 1454 lock.multisig-args
-1455 accepted 9893cf63f3237183
+1455 accepted a91a6b5d101af259
 1456 schema.transaction
 1457 accepted e5cfeb50e64eacdd
 1458 schema.transaction
@@ -1463,15 +1463,15 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1462 schema.version
 1463 context.missing
 1464 schema.fields
-1465 multisig-configs.unused
+1465 accepted 09b554e2d6716457
 1466 canonical.json
 1467 canonical.json
 1468 context.missing
 1469 schema.headers
-1470 accepted d56ae28388790317
+1470 accepted 6ef3c5091483cb45
 1471 schema.multisig-configs
 1472 transaction.outputs-data
-1473 accepted 7daa43397f911968
+1473 accepted 3c80a71968f614b6
 1474 template.missing
 1475 accepted 1984eb7f10f25f19
 1476 headers.missing
@@ -1486,7 +1486,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1485 schema.context
 1486 context.missing
 1487 canonical.json
-1488 accepted a18079dc704d4e9c
+1488 accepted ee284219df5da4f4
 1489 multisig-configs.values
 1490 schema.context
 1491 schema.multisig-configs
@@ -1512,8 +1512,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1511 canonical.json
 1512 canonical.json
 1513 accepted c9561a7db6f1152e
-1514 transaction.duplicate-input
-1515 template.form
+1514 context.missing
+1515 accepted 6bdaae986cb4f994
 1516 schema.context
 1517 canonical.json
 1518 canonical.json
@@ -1521,10 +1521,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1520 schema.version
 1521 transaction.outputs-data
 1522 multisig-configs.missing
-1523 schema.context
+1523 context.hash
 1524 schema.transaction
 1525 accepted 12fd30a06b8bf8df
-1526 multisig-configs.unused
+1526 accepted 09b554e2d6716457
 1527 canonical.form
 1528 canonical.form
 1529 transaction.duplicate-input
@@ -1536,7 +1536,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1535 schema.context
 1536 schema.fields
 1537 multisig-configs.unused
-1538 schema.version
+1538 schema.fields
 1539 multisig-configs.unused
 1540 canonical.json
 1541 schema.transaction
@@ -1551,9 +1551,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1550 schema.fields
 1551 canonical.json
 1552 schema.context
-1553 accepted 87143c27ee2077c6
+1553 accepted 0856675aefeceb0d
 1554 schema.context
-1555 accepted 71a2ba370fe769f9
+1555 accepted 947ae72d8bfbda8f
 1556 canonical.json
 1557 schema.transaction
 1558 schema.context
@@ -1564,16 +1564,16 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1563 transaction.duplicate-input
 1564 schema.transaction
 1565 template.form
-1566 accepted 0ede16b967285e3a
+1566 accepted 6a509f6a7d5fa5bb
 1567 multisig-configs.values
-1568 canonical.json
+1568 schema.context
 1569 schema.context
 1570 multisig-configs.unused
 1571 accepted d6864c8bcbf49c04
 1572 accepted 75bdedce6f02884f
 1573 canonical.json
 1574 schema.multisig-configs
-1575 accepted 494a29b76ad3582c
+1575 accepted e2f0cd5052222d56
 1576 schema.fields
 1577 lock.multisig-args
 1578 multisig-configs.unused
@@ -1590,7 +1590,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1589 lock.hash-type
 1590 accepted a8dae713383b8948
 1591 canonical.form
-1592 accepted b8788e8c4f57a500
+1592 accepted 598ff91c97b774b4
 1593 accepted 4a447d47445ebb8b
 1594 lock.multisig-args
 1595 schema.context
@@ -1598,11 +1598,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1597 accepted 9cd93f012944895d
 1598 template.missing
 1599 canonical.json
-1600 accepted d6864c8bcbf49c04
+1600 accepted dd996c943e330cb0
 1601 schema.fields
 1602 context.hash
 1603 accepted 33af6eee8663ce3f
-1604 accepted 396a41d050055e61
+1604 accepted eac2024fa77d1220
 1605 accepted d288783ff319e7be
 1606 accepted 1fe6c4373c9fe09f
 1607 schema.fields
@@ -1610,20 +1610,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1609 lock.multisig-args
 1610 schema.fields
 1611 canonical.json
-1612 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+1612 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 1613 multisig-configs.unused
 1614 lock.multisig-args
 1615 multisig-configs.unused
-1616 accepted 2a63eb860a81c7d0
+1616 accepted dbb9bcf359e136f4
 1617 accepted 96df99ba46aa8d41
 1618 canonical.form
 1619 accepted be9373e792857a55
-1620 canonical.json
+1620 schema.transaction
 1621 lock.multisig-args
 1622 schema.multisig-configs; the Python reader: multisig-configs.values (the quantum-resistant lock left out)
 1623 schema.version
 1624 canonical.json
-1625 accepted 5a51bc2bbeda3f67
+1625 accepted 960117bd8b700617
 1626 accepted b47787c322cd52d2
 1627 canonical.json
 1628 canonical.json
@@ -1650,7 +1650,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1649 schema.multisig-configs
 1650 schema.fields
 1651 lock.hash-type
-1652 accepted 0856675aefeceb0d
+1652 template.form
 1653 accepted d311f186e1d43d20
 1654 accepted a663645d102b606e
 1655 schema.signatures
@@ -1665,7 +1665,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1664 multisig-configs.missing
 1665 context.missing
 1666 schema.context
-1667 context.unused
+1667 transaction.duplicate-input
 1668 schema.context
 1669 accepted 704cdc19bf953745
 1670 schema.context
@@ -1677,11 +1677,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1676 schema.context
 1677 multisig-configs.unused
 1678 transaction.duplicate-input
-1679 accepted 8e16af6185a7a21c
+1679 accepted 65cc49ee6ea4c156
 1680 schema.version
 1681 canonical.json
 1682 transaction.duplicate-input
-1683 accepted 9da4dd98bdc5a397
+1683 accepted 542f1f9a5d47a748
 1684 canonical.form
 1685 schema.transaction
 1686 accepted 0227d768e4a779a7
@@ -1693,7 +1693,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1692 schema.fields
 1693 lock.hash-type
 1694 canonical.form
-1695 accepted f810f29b135a7512
+1695 accepted bc4868548b57b081
 1696 canonical.json
 1697 accepted 2f9cbaf1b1a9e975
 1698 accepted b8544e07c8ec1d66
@@ -1710,10 +1710,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1709 schema.signatures
 1710 schema.context
 1711 transaction.duplicate-input
-1712 multisig-configs.missing
+1712 multisig-configs.unused
 1713 template.form
 1714 canonical.json
-1715 accepted 8650f8a41855d951
+1715 accepted 128f4b03ab4c0884
 1716 schema.fields
 1717 schema.transaction
 1718 accepted 77e97279fa296e87
@@ -1721,18 +1721,18 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1720 accepted 18afb3ea5442c687
 1721 multisig-configs.unused
 1722 canonical.json
-1723 accepted 2e408db4402388ac
+1723 accepted 094122fb300f07a1
 1724 schema.version
 1725 transaction.duplicate-input
 1726 canonical.json
 1727 schema.multisig-configs
 1728 canonical.json
 1729 accepted c2db7790fa39a748
-1730 accepted 08ac550586ef2aa3
+1730 accepted 5e1be2525ee84f4f
 1731 transaction.outputs-data
 1732 lock.multisig-args
-1733 canonical.json; the Python reader: ValueError (a number of over 4,300 digits)
-1734 accepted 9d677f35d8be83ee
+1733 canonical.json
+1734 accepted 185cdec583acb8fd
 1735 schema.transaction
 1736 schema.multisig-configs
 1737 accepted a2f74e8ae477d27c
@@ -1746,13 +1746,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1745 multisig-configs.hash
 1746 canonical.form
 1747 transaction.outputs-data
-1748 schema.fields
+1748 accepted 127d038ee70db46b
 1749 schema.fields
 1750 lock.hash-type
 1751 accepted 96734adcd700c4bd
 1752 schema.context
 1753 canonical.json
-1754 schema.context; the Python reader: RecursionError (100,000 lists in each other)
+1754 schema.context; the Python reader: canonical.json (100,000 lists in each other)
 1755 canonical.json
 1756 canonical.json
 1757 schema.multisig-configs
@@ -1771,31 +1771,31 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1770 template.missing
 1771 schema.fields
 1772 multisig-configs.unused
-1773 schema.fields
+1773 schema.signatures
 1774 accepted c1e3d1f1bf662db3
 1775 canonical.form
 1776 schema.transaction
-1777 accepted f1d6cdf9c1c9310f
+1777 accepted 55f892256cc5143d
 1778 schema.fields
 1779 canonical.form
 1780 inclusion-proofs.verify
 1781 schema.inclusion-proofs
 1782 schema.fields
 1783 transaction.outputs-data
-1784 accepted 52f3394d0ebb0ea1
+1784 accepted 730f5262ee0ecf3f
 1785 schema.context
 1786 schema.signatures
 1787 canonical.json
 1788 canonical.json
-1789 schema.context; the Python reader: RecursionError (100,000 lists in each other)
+1789 schema.context; the Python reader: canonical.json (100,000 lists in each other)
 1790 schema.fields
 1791 template.missing
-1792 transaction.outputs-data
+1792 inclusion-proofs.verify
 1793 schema.fields
 1794 schema.version
 1795 canonical.json
 1796 canonical.form
-1797 canonical.json
+1797 canonical.form
 1798 multisig-configs.unused
 1799 context.missing
 1800 schema.context
@@ -1816,9 +1816,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1815 schema.transaction
 1816 canonical.form
 1817 transaction.duplicate-input
-1818 multisig-configs.unused
+1818 multisig-configs.hash
 1819 canonical.form
-1820 accepted 5a40f875e6f5eb69
+1820 accepted b6adfa5833c46edb
 1821 schema.fields
 1822 accepted f38375fd8ee5fbdc
 1823 canonical.json
@@ -1833,14 +1833,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1832 accepted 05fda11c10db6072
 1833 accepted 410efadbfca06f92
 1834 canonical.json
-1835 accepted d6864c8bcbf49c04
+1835 accepted 9e861694ccfd104f
 1836 canonical.json
 1837 schema.fields
 1838 canonical.json
 1839 lock.multisig-args
 1840 lock.multisig-args
 1841 schema.version
-1842 accepted 0b9ac1a2568934c8
+1842 accepted ecb4dad668ca7467
 1843 schema.headers
 1844 accepted 3bc0c487a1e7ab49
 1845 canonical.json
@@ -1854,11 +1854,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1853 schema.transaction
 1854 canonical.json
 1855 inclusion-proofs.header
-1856 accepted 17390dbf4a778dce
-1857 accepted 5c34bcf193aeaa66
+1856 accepted 35660387ae0c994c
+1857 accepted 6e8697fb43e13cb7
 1858 accepted 52e9717b30e8d112
 1859 schema.context
-1860 accepted bc4868548b57b081
+1860 accepted e23abb31bd4891aa
 1861 canonical.json
 1862 schema.multisig-configs
 1863 schema.context
@@ -1876,7 +1876,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1875 canonical.json
 1876 schema.fields
 1877 schema.transaction
-1878 schema.signatures
+1878 accepted 232fd0b544f11e00
 1879 canonical.form
 1880 headers.missing
 1881 schema.context
@@ -1930,7 +1930,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1929 accepted 7572e126fb1ebb30
 1930 transaction.duplicate-input
 1931 schema.multisig-configs
-1932 accepted 53b50794f3c436de
+1932 accepted 3881ac6a998a0365
 1933 multisig-configs.missing
 1934 schema.context
 1935 schema.signatures
@@ -1950,13 +1950,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1949 canonical.json
 1950 accepted 5753a38923b6d8dc
 1951 inclusion-proofs.verify
-1952 multisig-configs.unused
+1952 accepted 736cb3f2f36d5a7c
 1953 multisig-configs.missing
 1954 transaction.duplicate-input
 1955 accepted a0ec869076fa1dd7
-1956 schema.context
-1957 multisig-configs.unused
-1958 accepted 6db806bd8e962e88
+1956 canonical.json
+1957 transaction.duplicate-input
+1958 accepted 32a9238359346094
 1959 multisig-configs.unused
 1960 accepted 224447edb5dadce5
 1961 multisig-configs.values
@@ -1969,7 +1969,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1968 schema.signatures
 1969 schema.inclusion-proofs
 1970 schema.transaction
-1971 multisig-configs.hash
+1971 canonical.json
 1972 lock.single-key-args
 1973 canonical.json
 1974 context.hash
@@ -1982,25 +1982,25 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 1981 transaction.duplicate-input
 1982 context.missing
 1983 accepted ec748354db9e37bc
-1984 accepted a844fe1c42a2179d
+1984 accepted f810f29b135a7512
 1985 accepted 299512181e528b90
 1986 accepted 4c7a184225eb96ad
-1987 accepted 16fab8e8a08da54b
+1987 accepted 68c3b25965d8f119
 1988 accepted 3a7c8aa42e975760
 1989 schema.context
 1990 transaction.duplicate-input
 1991 canonical.json
 1992 template.form
-1993 accepted 0c96a93eea5c4611
+1993 accepted 243123ea692a49f5
 1994 schema.transaction
 1995 schema.fields
-1996 accepted b6e42714fff03729
+1996 accepted 58ea541e0f488ad8
 1997 schema.headers
-1998 schema.version
+1998 accepted 0a8da23df75b2788
 1999 template.form
 2000 schema.inclusion-proofs
 2001 schema.context
-2002 transaction.duplicate-input
+2002 lock.single-key-args
 2003 canonical.json
 2004 transaction.outputs-data
 2005 canonical.json
@@ -2010,7 +2010,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2009 multisig-configs.unused
 2010 schema.version
 2011 schema.signatures
-2012 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2012 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2013 context.hash
 2014 context.missing
 2015 multisig-configs.values
@@ -2027,7 +2027,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2026 template.form
 2027 schema.version
 2028 canonical.json
-2029 schema.fields
+2029 schema.transaction
 2030 transaction.outputs-data
 2031 canonical.json
 2032 canonical.form
@@ -2035,13 +2035,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2034 schema.fields
 2035 accepted e5afc23e51047961
 2036 schema.context
-2037 accepted fa56c43828279af5
+2037 accepted 0b7b85e7b4ccfc69
 2038 multisig-configs.repeated-key
-2039 schema.version
+2039 schema.fields
 2040 canonical.json
 2041 schema.version
 2042 accepted 638651bedae7a151
-2043 inclusion-proofs.verify
+2043 accepted 0b9ac1a2568934c8
 2044 canonical.json
 2045 lock.multisig-args
 2046 schema.fields
@@ -2050,9 +2050,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2049 canonical.form
 2050 multisig-configs.repeated-key
 2051 schema.fields
-2052 accepted 909f11ae938ec2a1
+2052 accepted 0fd0eb3d4cdabff1
 2053 multisig-configs.hash
-2054 accepted 79bf4816e26db919
+2054 accepted a20e07057b250f88
 2055 schema.fields
 2056 accepted ad3171b0f19e7253
 2057 accepted 8bf4400a1221dcad
@@ -2077,15 +2077,15 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2076 schema.multisig-configs
 2077 schema.fields
 2078 multisig-configs.values
-2079 canonical.json; the Python reader: ValueError (a number of over 4,300 digits)
-2080 accepted f1d6cdf9c1c9310f
+2079 canonical.json
+2080 accepted 55f892256cc5143d
 2081 accepted 8b3dff5db7a32981
 2082 accepted a06c26f1ac5ee75c
 2083 schema.signatures
 2084 schema.multisig-configs
 2085 canonical.json
 2086 schema.multisig-configs
-2087 schema.fields
+2087 context.unused
 2088 headers.missing
 2089 schema.fields
 2090 multisig-configs.repeated-key
@@ -2093,7 +2093,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2092 canonical.json
 2093 schema.context
 2094 schema.fields
-2095 accepted f810f29b135a7512
+2095 accepted 0334432ca361059c
 2096 canonical.form
 2097 schema.transaction
 2098 inclusion-proofs.target
@@ -2102,7 +2102,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2101 transaction.outputs-data
 2102 canonical.form
 2103 lock.multisig-args
-2104 accepted 2ce4d195043cb6bf
+2104 accepted 088df952f082801e
 2105 schema.fields
 2106 accepted 5bdaa829d143fd8f
 2107 schema.fields
@@ -2113,19 +2113,19 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2112 schema.signatures
 2113 multisig-configs.unused
 2114 transaction.outputs-data
-2115 accepted 7065ddc5d8c7dd0a
+2115 accepted 088b19a3d280bb64
 2116 lock.multisig-args
 2117 transaction.outputs-data
 2118 schema.fields
 2119 schema.signatures
 2120 schema.context
 2121 transaction.duplicate-input
-2122 accepted f309ae895bb66c3c
+2122 accepted ef4f62f82c23c2ff
 2123 accepted 1613ab2e9587aa65
 2124 canonical.form
 2125 accepted 4683af62e106ae5d
 2126 schema.headers
-2127 schema.signatures
+2127 accepted 6ab1994e1cb07667
 2128 canonical.json
 2129 accepted 264ef89d43d716ef
 2130 schema.fields
@@ -2133,13 +2133,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2132 accepted 556769e6b7654d67
 2133 accepted 605864b86ab66ded
 2134 lock.hash-type
-2135 accepted 8f68f9f9f070ba12
+2135 accepted f08e09d548c9e944
 2136 multisig-configs.missing
 2137 accepted 21895449d6be99b1
 2138 transaction.duplicate-input
 2139 multisig-configs.missing
-2140 accepted f2523933d3614e6d
-2141 accepted 9eeda906af419ce3
+2140 accepted a72c93583160ac7f
+2141 accepted ffab82414f3d224b
 2142 schema.version
 2143 accepted a22853b9e6468b32
 2144 canonical.json
@@ -2149,7 +2149,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2148 canonical.json
 2149 schema.context
 2150 schema.transaction
-2151 schema.signatures
+2151 schema.fields
 2152 transaction.outputs-data
 2153 schema.fields
 2154 canonical.json
@@ -2164,7 +2164,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2163 lock.multisig-args
 2164 accepted 52305b5b8ae701c2
 2165 schema.transaction
-2166 schema.signatures
+2166 accepted 947ae72d8bfbda8f
 2167 canonical.form
 2168 context.missing
 2169 multisig-configs.missing
@@ -2175,7 +2175,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2174 schema.context
 2175 canonical.json
 2176 schema.signatures
-2177 accepted 4062cc27dfebb495
+2177 accepted ff23864bce92aa7f
 2178 accepted 7fff756774e43d31
 2179 multisig-configs.unused
 2180 schema.context
@@ -2186,10 +2186,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2185 lock.hash-type
 2186 canonical.form
 2187 headers.missing
-2188 canonical.form
+2188 schema.multisig-configs
 2189 accepted 67e32583657bba2f
 2190 schema.multisig-configs
-2191 schema.context
+2191 canonical.json
 2192 transaction.outputs-data
 2193 multisig-configs.unused
 2194 canonical.json
@@ -2197,12 +2197,12 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2196 accepted 96df99ba46aa8d41
 2197 schema.signatures
 2198 lock.multisig-args
-2199 accepted 8a8de14351cc6b98
+2199 accepted e8a1f95416b43220
 2200 schema.transaction
 2201 template.missing
 2202 headers.unused
 2203 multisig-configs.missing
-2204 multisig-configs.unused
+2204 accepted 09b554e2d6716457
 2205 schema.fields
 2206 accepted e337de00027eac96
 2207 schema.version
@@ -2211,12 +2211,12 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2210 schema.fields
 2211 multisig-configs.unused
 2212 accepted 00ffe09ccfa88872
-2213 schema.context
+2213 schema.multisig-configs
 2214 multisig-configs.missing
-2215 multisig-configs.missing
+2215 accepted d5e032e3f56326d6
 2216 canonical.json
 2217 canonical.form
-2218 schema.context
+2218 schema.transaction
 2219 accepted e865cd1c283a78bc
 2220 schema.fields
 2221 lock.multisig-args
@@ -2243,20 +2243,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2242 canonical.form
 2243 canonical.form
 2244 schema.fields
-2245 accepted f309ae895bb66c3c
+2245 accepted 898d45be286e0845
 2246 multisig-configs.unused
-2247 accepted 184ce2e51c77a7b6
+2247 accepted 0c8699a0892be76f
 2248 canonical.json
 2249 schema.context
 2250 multisig-configs.values
-2251 headers.hash
+2251 context.hash
 2252 accepted 4714f87cad30bce9
 2253 canonical.json
 2254 lock.multisig-args
 2255 transaction.duplicate-input
 2256 schema.fields
 2257 accepted 2c80ea3b24089a4b
-2258 schema.signatures
+2258 accepted 34995ddec67c4aaf
 2259 schema.multisig-configs
 2260 accepted 596ad494fcd92548
 2261 schema.fields
@@ -2264,12 +2264,12 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2263 schema.headers
 2264 schema.context
 2265 schema.fields
-2266 accepted 909f11ae938ec2a1
+2266 accepted 0fd0eb3d4cdabff1
 2267 context.hash
 2268 schema.context
 2269 accepted e91b047d4f67eb16
 2270 transaction.duplicate-input
-2271 schema.inclusion-proofs
+2271 schema.context
 2272 canonical.json
 2273 canonical.json
 2274 canonical.json
@@ -2297,36 +2297,36 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2296 accepted a0ec869076fa1dd7
 2297 schema.fields
 2298 transaction.outputs-data
-2299 context.hash
+2299 schema.context
 2300 template.missing
 2301 canonical.json
 2302 accepted 2389e4399799a840
-2303 accepted 48153938336a33d0
+2303 accepted 14a69e4f30f9b9ba
 2304 context.missing
 2305 schema.signatures
 2306 multisig-configs.unused
 2307 template.missing
-2308 canonical.json
+2308 schema.context
 2309 schema.signatures
 2310 schema.headers
 2311 schema.multisig-configs; the Python reader: multisig-configs.values (the quantum-resistant lock left out)
-2312 multisig-configs.missing
+2312 accepted 5a40f875e6f5eb69
 2313 canonical.json
 2314 canonical.json
 2315 schema.fields
 2316 schema.transaction
-2317 accepted cde016866f2e7205
+2317 accepted 25b43e866eca20a1
 2318 schema.fields
 2319 schema.multisig-configs
 2320 schema.fields
 2321 schema.multisig-configs
 2322 canonical.json
 2323 accepted 0bcb128e13e34786
-2324 accepted 1148928e8336b3c7
+2324 accepted 5756a7e711bd44f1
 2325 canonical.json
 2326 canonical.json
 2327 accepted 51ce0af8b7f16df0
-2328 accepted ef4f62f82c23c2ff
+2328 accepted bc4868548b57b081
 2329 lock.single-key-args
 2330 transaction.duplicate-input
 2331 schema.multisig-configs
@@ -2334,7 +2334,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2333 accepted 24a1603ef06ca5c9
 2334 canonical.json
 2335 schema.context
-2336 accepted 1cf10e207e358381
+2336 accepted 71a2ba370fe769f9
 2337 accepted 237dcf24c97770ba
 2338 accepted 48cf96675c8029f0
 2339 context.hash
@@ -2342,7 +2342,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2341 headers.missing
 2342 canonical.json
 2343 schema.fields
-2344 accepted 5a40f875e6f5eb69
+2344 accepted b6adfa5833c46edb
 2345 lock.multisig-args
 2346 schema.multisig-configs
 2347 canonical.json
@@ -2354,13 +2354,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2353 schema.version
 2354 headers.missing
 2355 transaction.outputs-data
-2356 schema.multisig-configs
+2356 schema.fields
 2357 schema.fields
 2358 template.missing
-2359 schema.multisig-configs
+2359 schema.context
 2360 schema.inclusion-proofs
-2361 accepted 40a6b198d523f34c
-2362 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2361 accepted 40ff1f3a725642c1
+2362 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2363 canonical.form
 2364 schema.fields
 2365 canonical.json
@@ -2371,7 +2371,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2370 accepted 87b53a71a655b701
 2371 schema.fields
 2372 canonical.json
-2373 accepted 7ec09a8245d92538
+2373 accepted 1929eae75b711617
 2374 context.missing
 2375 schema.version
 2376 canonical.json
@@ -2380,10 +2380,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2379 transaction.outputs-data
 2380 context.missing
 2381 context.missing
-2382 template.form
+2382 multisig-configs.unused
 2383 accepted 9be6f882fe620752
 2384 schema.multisig-configs
-2385 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2385 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2386 accepted 0ddff358f75b3452
 2387 lock.single-key-args; the Python reader: lock.multisig-args (checks 19 to 21 in order)
 2388 accepted ca9b6b6fb00396f7
@@ -2393,20 +2393,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2392 accepted fc0161799ac7b412
 2393 schema.signatures
 2394 accepted 0ed8df27364acba6
-2395 accepted 911c134fb149fd95
+2395 accepted eb2374e68d52536d
 2396 transaction.outputs-data
 2397 schema.headers
 2398 canonical.json
 2399 headers.missing
 2400 accepted 01be6d292a5e6249
 2401 schema.fields
-2402 template.form
+2402 accepted 949d775a9c6e4de4
 2403 schema.fields
-2404 accepted 99ef64eafd0a39c9
+2404 schema.signatures
 2405 canonical.form
 2406 schema.signatures
 2407 template.missing
-2408 accepted f02de60bc865f8cb
+2408 accepted 3be4635c8f5448e8
 2409 transaction.outputs-data
 2410 multisig-configs.values
 2411 context.missing
@@ -2417,10 +2417,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2416 context.missing
 2417 canonical.json
 2418 schema.fields
-2419 accepted 1b8121f146c914f8
+2419 accepted 6c044867825ba4cc
 2420 transaction.outputs-data
 2421 schema.fields
-2422 multisig-configs.hash
+2422 context.unused
 2423 schema.multisig-configs
 2424 accepted 0093ca0ba73b9535
 2425 schema.signatures
@@ -2428,7 +2428,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2427 schema.transaction
 2428 schema.multisig-configs
 2429 accepted 82b7d69e3e40f865
-2430 schema.fields
+2430 schema.multisig-configs
 2431 schema.fields
 2432 canonical.form
 2433 schema.fields
@@ -2442,20 +2442,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2441 multisig-configs.values
 2442 schema.fields
 2443 template.missing
-2444 accepted 5e1be2525ee84f4f
+2444 schema.fields
 2445 context.missing
 2446 schema.fields
 2447 canonical.json
 2448 canonical.json
-2449 accepted 89af9e6fb3d00e6a
+2449 accepted 71a2ba370fe769f9
 2450 canonical.json
 2451 context.missing
 2452 accepted a150c8a04cfde4b8
 2453 transaction.outputs-data
 2454 context.missing
 2455 transaction.outputs-data
-2456 accepted 2eaf9f7e5f3cb9c4
-2457 accepted 09b554e2d6716457
+2456 accepted b9a4165c96b3dea2
+2457 accepted f5c2805f5f4e0bf7
 2458 template.form
 2459 schema.fields
 2460 schema.fields
@@ -2470,14 +2470,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2469 schema.headers
 2470 schema.multisig-configs
 2471 template.missing
-2472 schema.multisig-configs
+2472 schema.fields
 2473 schema.multisig-configs
 2474 schema.context
 2475 schema.fields
 2476 schema.fields
 2477 schema.fields
 2478 canonical.json
-2479 context.hash
+2479 inclusion-proofs.verify
 2480 canonical.json
 2481 schema.transaction
 2482 schema.fields
@@ -2485,10 +2485,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2484 schema.multisig-configs
 2485 accepted 7f712ad68ecbdda0
 2486 multisig-configs.unused
-2487 accepted 90f715cd210e4094
+2487 accepted 7d7f6ba0c5057629
 2488 schema.context
 2489 multisig-configs.unused
-2490 accepted 563274d00b482089
+2490 accepted 9f7bd0fef2a646ed
 2491 transaction.duplicate-input
 2492 lock.hash-type
 2493 schema.multisig-configs
@@ -2499,13 +2499,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2498 canonical.json
 2499 schema.context
 2500 context.hash
-2501 accepted c3610d47cbc654f8
-2502 accepted 4c488c99dc7878fd
+2501 accepted b27021634bb28844
+2502 accepted ad3171b0f19e7253
 2503 schema.transaction
 2504 accepted 899186d68eb13c7c
 2505 accepted fc2f02a01c953bdf
 2506 canonical.json
-2507 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2507 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2508 lock.hash-type
 2509 schema.context
 2510 multisig-configs.missing
@@ -2521,17 +2521,17 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2520 schema.signatures
 2521 canonical.json
 2522 template.form
-2523 accepted 239baa32e86ce880
-2524 context.hash
+2523 accepted 616954238716651b
+2524 schema.context
 2525 transaction.outputs-data
 2526 canonical.json
 2527 template.missing
-2528 accepted 6bdaae986cb4f994
+2528 schema.signatures
 2529 multisig-configs.missing
 2530 schema.fields
 2531 schema.fields
 2532 headers.missing
-2533 accepted e1e383ffb5d2ed31
+2533 accepted 65848b3479db1d6b
 2534 schema.fields
 2535 multisig-configs.values
 2536 schema.fields
@@ -2543,20 +2543,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2542 schema.transaction
 2543 canonical.form
 2544 context.missing
-2545 accepted 191a2077d9482439
+2545 accepted 909f11ae938ec2a1
 2546 multisig-configs.missing
 2547 schema.multisig-configs
 2548 canonical.form
 2549 template.form
 2550 schema.headers
-2551 schema.transaction; the Python reader: TypeError (a list or an object as a hash type)
+2551 schema.transaction
 2552 accepted 5e1b18735bf69608
-2553 accepted c394589c89db0c55
+2553 accepted a72c93583160ac7f
 2554 schema.context
 2555 accepted 786ccab8ce8cf338
 2556 lock.hash-type
 2557 schema.context
-2558 accepted 09b554e2d6716457
+2558 accepted f5c2805f5f4e0bf7
 2559 schema.transaction
 2560 template.form
 2561 canonical.json
@@ -2566,7 +2566,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2565 schema.transaction
 2566 multisig-configs.values
 2567 accepted 3c9d35338a1ed828
-2568 accepted a444d93bdafff164
+2568 accepted 09a9d083ec08ace2
 2569 schema.multisig-configs; the Python reader: lock.multisig-args (the quantum-resistant lock left out)
 2570 accepted 994d0fe1f9b7ea0c
 2571 headers.missing
@@ -2577,7 +2577,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2576 schema.context
 2577 accepted a7fd9391310eee43
 2578 schema.fields
-2579 schema.context
+2579 schema.fields
 2580 template.form
 2581 schema.multisig-configs
 2582 schema.version
@@ -2603,7 +2603,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2602 schema.signatures
 2603 canonical.json
 2604 accepted 129c706d0e92ef62
-2605 accepted d3f722b35d402b84
+2605 accepted f2aefb218487d2ad
 2606 headers.missing
 2607 canonical.form
 2608 schema.signatures
@@ -2616,8 +2616,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2615 transaction.outputs-data
 2616 schema.fields
 2617 headers.missing
-2618 accepted ef2e8493a776092f
-2619 accepted 0a8da23df75b2788
+2618 accepted 7029399bdbf23005
+2619 accepted a72c93583160ac7f
 2620 schema.context
 2621 canonical.json
 2622 context.missing
@@ -2635,7 +2635,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2634 schema.fields
 2635 headers.unused
 2636 canonical.form
-2637 canonical.form
+2637 canonical.json
 2638 accepted 0368583318562cf9
 2639 multisig-configs.values
 2640 multisig-configs.unused
@@ -2659,11 +2659,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2658 multisig-configs.unused
 2659 canonical.form
 2660 lock.multisig-args
-2661 accepted 8a183abf9a2618fd
+2661 accepted 57a697d67f64b158
 2662 lock.hash-type
-2663 accepted b0806411ae6d1df3
+2663 accepted 8851ee3215a6b1c7
 2664 template.missing
-2665 accepted 1148928e8336b3c7
+2665 accepted 5756a7e711bd44f1
 2666 schema.context
 2667 lock.multisig-args
 2668 schema.fields
@@ -2681,10 +2681,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2680 schema.signatures
 2681 transaction.outputs-data
 2682 schema.fields
-2683 accepted f1d6cdf9c1c9310f
+2683 accepted 55f892256cc5143d
 2684 lock.single-key-args
 2685 accepted e62a2dbf01692010
-2686 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2686 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2687 schema.signatures
 2688 canonical.json
 2689 schema.fields
@@ -2695,16 +2695,16 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2694 multisig-configs.unused
 2695 accepted ca487a906401465a
 2696 accepted ae65ad5e41a42f11
-2697 accepted 6ef3c5091483cb45
+2697 accepted 960117bd8b700617
 2698 canonical.json
 2699 canonical.form
 2700 schema.fields
-2701 accepted 40a6b198d523f34c
+2701 accepted 40ff1f3a725642c1
 2702 accepted 8641340ab4526cb3
 2703 lock.multisig-args
 2704 schema.context
-2705 accepted 97a11658cf8993cc
-2706 accepted 757fbbb5e9c7c352
+2705 accepted 876c479caefd6b3e
+2706 accepted 70d8867fe5e129b2
 2707 accepted 21895449d6be99b1
 2708 multisig-configs.missing
 2709 schema.headers
@@ -2723,20 +2723,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2722 lock.hash-type
 2723 template.missing
 2724 accepted 6a073df1ede69027
-2725 accepted 6bdaae986cb4f994
+2725 accepted f124ed8cffd321da
 2726 context.missing
 2727 canonical.json
 2728 schema.headers
 2729 schema.signatures
 2730 schema.fields
-2731 schema.signatures; the Python reader: accepted 4d6e531d0b2866de (the quantum-resistant lock left out)
+2731 accepted eeb4f66b5b9eee0b
 2732 template.form
 2733 transaction.duplicate-input
 2734 canonical.json
-2735 accepted 7e6960d8515496e0
+2735 accepted a844fe1c42a2179d
 2736 template.missing
 2737 schema.transaction
-2738 accepted 56fd62fad9fa1658
+2738 accepted 474cc02116cb3d04
 2739 transaction.duplicate-input
 2740 context.hash
 2741 canonical.json
@@ -2748,7 +2748,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2747 template.missing
 2748 transaction.duplicate-input
 2749 schema.headers
-2750 accepted c70776d4af8d9b3f
+2750 accepted 3e215b770ff26ccc
 2751 canonical.json
 2752 canonical.json
 2753 canonical.json
@@ -2756,7 +2756,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2755 lock.multisig-args
 2756 canonical.json
 2757 canonical.json
-2758 accepted 78bbe5b4006db0a7
+2758 template.form
 2759 schema.fields
 2760 schema.inclusion-proofs
 2761 accepted 5bdaa829d143fd8f
@@ -2765,23 +2765,23 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2764 schema.context
 2765 canonical.json
 2766 accepted 96a58599b171ec1a
-2767 canonical.json
+2767 schema.context
 2768 transaction.duplicate-input
 2769 canonical.json
 2770 schema.context
-2771 accepted ab0c6c90c39fb46f
+2771 accepted 3453050c1b59abb9
 2772 schema.fields
-2773 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2773 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2774 schema.fields
 2775 context.missing
-2776 accepted 50e1d6cf0f9902e2
+2776 accepted 427ce4ae914ae194
 2777 transaction.outputs-data
 2778 lock.hash-type
 2779 schema.transaction
 2780 canonical.json
 2781 schema.version
 2782 canonical.json
-2783 context.unused
+2783 template.form
 2784 schema.context
 2785 context.hash
 2786 schema.headers
@@ -2790,28 +2790,28 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2789 lock.multisig-args
 2790 accepted 0edd28f99dc30145
 2791 context.missing
-2792 accepted 12fcc3d4e55eaee5
+2792 schema.signatures
 2793 accepted 044f1719aae06987
-2794 accepted 85c95df42305a212
+2794 accepted c195eec7d07437a3
 2795 accepted 3b0f61ebd633ef14
-2796 accepted 150cc047f52c2abf
+2796 accepted 5f39d06f5a20dbda
 2797 schema.fields
-2798 schema.inclusion-proofs
+2798 schema.multisig-configs
 2799 schema.fields
 2800 schema.transaction
 2801 lock.multisig-args
 2802 canonical.json
 2803 transaction.duplicate-input
 2804 canonical.form
-2805 template.form
+2805 multisig-configs.unused
 2806 canonical.json
 2807 schema.context
 2808 canonical.json
 2809 multisig-configs.missing
-2810 lock.single-key-args
+2810 accepted a8baedd26fe9bfe3
 2811 schema.context
 2812 transaction.duplicate-input
-2813 schema.transaction; the Python reader: TypeError (a list or an object as a hash type)
+2813 schema.transaction
 2814 template.missing
 2815 context.hash
 2816 schema.fields
@@ -2819,27 +2819,27 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2818 schema.transaction
 2819 schema.fields
 2820 schema.signatures
-2821 transaction.duplicate-input
+2821 schema.fields
 2822 schema.fields
-2823 accepted a8d22d02c6a434e2
+2823 accepted 1ef39fa3a460288f
 2824 canonical.json
 2825 accepted 6cfce37900a8afa3
 2826 schema.context
 2827 schema.fields
 2828 schema.fields
-2829 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2829 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2830 schema.fields
 2831 schema.fields
 2832 lock.single-key-args
 2833 schema.fields
 2834 canonical.json
 2835 canonical.json
-2836 accepted 5af9909f15f05218
+2836 accepted 2bea30df3a335440
 2837 accepted f6d0b9427f466106
 2838 schema.multisig-configs
-2839 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+2839 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 2840 schema.signatures
-2841 accepted 1fdde97880655ce5
+2841 accepted 26679a9eba5fd7d7
 2842 canonical.form
 2843 schema.context
 2844 multisig-configs.missing
@@ -2850,7 +2850,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2849 schema.fields
 2850 schema.multisig-configs
 2851 lock.multisig-args
-2852 schema.transaction; the Python reader: TypeError (a list or an object as a hash type)
+2852 schema.transaction
 2853 template.missing
 2854 canonical.form
 2855 accepted 481920ba3c3af8a2
@@ -2861,7 +2861,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2860 schema.fields
 2861 multisig-configs.unused
 2862 canonical.json
-2863 schema.fields
+2863 accepted 71a2ba370fe769f9
 2864 schema.version
 2865 canonical.json
 2866 canonical.json
@@ -2874,7 +2874,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2873 accepted e2185e38fbe57cd6
 2874 accepted dc1bd1a0da2b9367
 2875 canonical.json
-2876 accepted a517584ae415542b
+2876 accepted 89d8dde0b2efae62
 2877 canonical.json
 2878 schema.inclusion-proofs
 2879 lock.hash-type
@@ -2889,7 +2889,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2888 canonical.json
 2889 multisig-configs.missing
 2890 schema.fields
-2891 accepted 0fd0eb3d4cdabff1
+2891 accepted 3d84576dedee4867
 2892 schema.version
 2893 canonical.json
 2894 schema.fields
@@ -2902,10 +2902,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2901 transaction.duplicate-input
 2902 canonical.json
 2903 schema.headers
-2904 context.missing
-2905 canonical.form
+2904 multisig-configs.unused
+2905 canonical.json
 2906 canonical.json
-2907 accepted f1d6cdf9c1c9310f
+2907 accepted 55f892256cc5143d
 2908 lock.hash-type; the Python reader: lock.multisig-args (checks 19 to 21 in order)
 2909 canonical.json
 2910 accepted 606b964e79bad92d
@@ -2930,7 +2930,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2929 canonical.json
 2930 multisig-configs.unused
 2931 canonical.form
-2932 multisig-configs.unused
+2932 accepted e8c3879a0c49b427
 2933 multisig-configs.values
 2934 canonical.json
 2935 schema.signatures
@@ -2948,14 +2948,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2947 schema.context
 2948 schema.headers
 2949 schema.context
-2950 inclusion-proofs.verify
+2950 accepted 88be2f9bce1a5c29
 2951 schema.multisig-configs; the Python reader: transaction.duplicate-input (the quantum-resistant lock left out)
 2952 template.missing
 2953 schema.headers
 2954 schema.headers
 2955 template.missing
 2956 schema.context
-2957 accepted 3bbd1badef23ad1c
+2957 accepted 86bc29f82432d3a4
 2958 template.missing
 2959 multisig-configs.unused
 2960 context.missing
@@ -2971,36 +2971,36 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 2970 context.missing
 2971 schema.fields
 2972 template.form
-2973 accepted 5f0154386cde70e5
+2973 accepted d145b0d686c422a5
 2974 canonical.json
 2975 schema.context
 2976 canonical.json
 2977 schema.version
 2978 canonical.json
-2979 schema.fields
+2979 multisig-configs.unused
 2980 accepted 15a6b83b003d265f
 2981 lock.multisig-args
 2982 canonical.json
 2983 template.form
 2984 schema.version
 2985 transaction.outputs-data
-2986 accepted 92ba9d81385ca4c9
+2986 accepted a844fe1c42a2179d
 2987 schema.fields
 2988 canonical.json
 2989 canonical.json
 2990 schema.version
-2991 accepted 1148928e8336b3c7
+2991 accepted 5756a7e711bd44f1
 2992 schema.transaction
 2993 accepted 1c351eff65dc30d7
 2994 schema.transaction
 2995 canonical.json
-2996 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
-2997 accepted e2f01b6643f1875d
+2996 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
+2997 accepted b34d2d4224b3bffc
 2998 schema.fields
 2999 headers.missing
 3000 accepted ebc1642faa3b7a0c
 3001 schema.signatures
-3002 transaction.duplicate-input
+3002 lock.single-key-args
 3003 transaction.duplicate-input
 3004 multisig-configs.unused
 3005 canonical.json
@@ -3020,19 +3020,19 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3019 schema.signatures
 3020 schema.multisig-configs
 3021 canonical.json
-3022 schema.signatures; the Python reader: accepted 6dd90cc4e66872d7 (the quantum-resistant lock left out)
+3022 schema.signatures; the Python reader: accepted 5f57c25051c32b63 (the quantum-resistant lock left out)
 3023 accepted 0f8b191c6a40f2ef
 3024 schema.signatures
 3025 context.missing
 3026 transaction.duplicate-input
-3027 template.form
+3027 multisig-configs.unused
 3028 accepted 82f2aa504c93dea0
 3029 schema.signatures
 3030 canonical.json
 3031 accepted a85c8eb9144db340
 3032 canonical.json
 3033 schema.signatures
-3034 accepted 8338f39e4ab6c853
+3034 accepted 9260e146a8932e5c
 3035 schema.transaction
 3036 canonical.json
 3037 canonical.json
@@ -3042,7 +3042,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3041 schema.version
 3042 canonical.form
 3043 canonical.json
-3044 accepted 6bdaae986cb4f994
+3044 accepted 8650f8a41855d951
 3045 accepted 5286e79cfd9e3aeb
 3046 schema.context
 3047 schema.multisig-configs
@@ -3050,7 +3050,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3049 canonical.json
 3050 inclusion-proofs.target
 3051 transaction.duplicate-input
-3052 accepted ba8e9b0f3cacdd5c
+3052 accepted 2a99e64e2f781ddd
 3053 accepted 2a2502c0dbd481bc
 3054 schema.fields
 3055 lock.hash-type
@@ -3069,31 +3069,31 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3068 accepted 1f24ed9c5efae077
 3069 lock.hash-type
 3070 canonical.json
-3071 accepted 6045ced1088b9ea0
+3071 accepted f9c1f4b57499d461
 3072 schema.transaction
 3073 context.missing
 3074 multisig-configs.missing
 3075 accepted 0fd0eb3d4cdabff1
-3076 context.hash
+3076 accepted d3ff8b3687f7c191
 3077 canonical.form
 3078 schema.signatures
-3079 accepted 9a7c2da85be89e40
+3079 accepted df4f36ef25756870
 3080 accepted 5049ff9c17373362
 3081 schema.fields
 3082 schema.context
 3083 context.hash
 3084 multisig-configs.unused
-3085 accepted d56ae28388790317
+3085 accepted 960117bd8b700617
 3086 canonical.json
 3087 template.form
-3088 schema.multisig-configs
+3088 schema.signatures
 3089 multisig-configs.unused
 3090 headers.missing
 3091 canonical.json
-3092 accepted baeb3405628699e5
+3092 accepted f8ba1278751b604e
 3093 schema.headers
-3094 accepted b963e4c953bf3799
-3095 schema.context
+3094 accepted f23e11f5eeffc27b
+3095 context.hash
 3096 multisig-configs.missing
 3097 schema.multisig-configs
 3098 schema.fields
@@ -3125,15 +3125,15 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3124 schema.context
 3125 accepted 051f5904bb143fc7
 3126 headers.hash
-3127 transaction.duplicate-input
+3127 multisig-configs.unused
 3128 accepted 4d6546f9255191a2
-3129 accepted 598220fb509fa20b
+3129 accepted a0588889fe376c56
 3130 canonical.json
 3131 schema.context
 3132 schema.fields
 3133 multisig-configs.missing
-3134 accepted df4f36ef25756870
-3135 accepted 6a509f6a7d5fa5bb
+3134 accepted 0bcc2e8741af9508
+3135 accepted ca3d1ccc88ef1991
 3136 multisig-configs.missing
 3137 canonical.json
 3138 schema.fields
@@ -3141,10 +3141,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3140 accepted 0329c11a85ddcea5
 3141 accepted e1876d040e8c7b8a
 3142 schema.fields
-3143 accepted 61058d85db3ac265
+3143 accepted a72c93583160ac7f
 3144 context.hash
 3145 accepted b908d9a3fee18ca0
-3146 multisig-configs.missing
+3146 multisig-configs.unused
 3147 canonical.json
 3148 schema.fields
 3149 schema.multisig-configs
@@ -3153,12 +3153,12 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3152 schema.fields
 3153 transaction.outputs-data
 3154 schema.context
-3155 accepted 94f47a9738f79d17
+3155 multisig-configs.missing
 3156 schema.version
 3157 canonical.form
 3158 schema.transaction
 3159 accepted 1c170d2385336fa1
-3160 accepted aac4bf07c5e81911
+3160 accepted b846028bf63447b2
 3161 inclusion-proofs.target
 3162 accepted a20ad29089ad356d
 3163 canonical.form
@@ -3168,17 +3168,17 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3167 canonical.json
 3168 context.hash
 3169 schema.multisig-configs
-3170 schema.transaction; the Python reader: TypeError (a list or an object as a hash type)
+3170 schema.transaction
 3171 accepted d5294596adeb7ba6
 3172 multisig-configs.unused
 3173 accepted de296d786bf6039f
-3174 accepted 0b9ac1a2568934c8
-3175 accepted 551a9221b7117ad4
+3174 accepted ecb4dad668ca7467
+3175 template.form
 3176 lock.hash-type
 3177 context.missing
 3178 template.form
 3179 accepted 50a177cbe78447c0
-3180 accepted 71a2ba370fe769f9
+3180 accepted 7036984e6c2caeee
 3181 accepted 725c7269f40769e8
 3182 multisig-configs.missing
 3183 inclusion-proofs.verify
@@ -3193,7 +3193,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3192 accepted 07ccd6e0bdfe2ed0
 3193 canonical.form
 3194 accepted bb580363b574bd21
-3195 schema.signatures
+3195 schema.context
 3196 schema.context
 3197 canonical.json
 3198 canonical.json
@@ -3202,36 +3202,36 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3201 schema.fields
 3202 schema.signatures
 3203 schema.multisig-configs
-3204 canonical.form
+3204 canonical.json
 3205 canonical.form
 3206 canonical.json
 3207 multisig-configs.unused
 3208 schema.signatures
 3209 schema.inclusion-proofs
 3210 canonical.json
-3211 context.missing
+3211 transaction.duplicate-input
 3212 schema.context
 3213 schema.signatures
 3214 schema.fields
 3215 context.hash
 3216 context.missing
-3217 accepted 6bdaae986cb4f994
+3217 lock.single-key-args
 3218 canonical.json
 3219 schema.fields
 3220 schema.multisig-configs
-3221 accepted e2f0cd5052222d56
+3221 accepted 32697a040d7b1b2b
 3222 canonical.json
 3223 context.hash
-3224 schema.context
+3224 canonical.json
 3225 inclusion-proofs.verify
 3226 canonical.json
-3227 accepted 2a8743ec37462946
+3227 accepted 47d60dc00307e940
 3228 canonical.json
 3229 schema.context
 3230 multisig-configs.missing
 3231 canonical.form
 3232 schema.multisig-configs; the Python reader: multisig-configs.values (the quantum-resistant lock left out)
-3233 template.missing
+3233 schema.fields
 3234 accepted 4f2dd5a9b5d59b2e
 3235 multisig-configs.missing
 3236 schema.transaction
@@ -3246,8 +3246,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3245 accepted 68061976a76e614f
 3246 schema.multisig-configs
 3247 schema.signatures
-3248 accepted 9dd5c2d481a02b0e
-3249 accepted 5a51bc2bbeda3f67
+3248 accepted a93987c31d422b02
+3249 accepted 960117bd8b700617
 3250 schema.fields
 3251 context.missing
 3252 canonical.json
@@ -3255,12 +3255,12 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3254 schema.version
 3255 schema.signatures
 3256 accepted e5ca551de958ff39
-3257 accepted f08e09d548c9e944
+3257 multisig-configs.hash
 3258 headers.missing
 3259 schema.fields
 3260 lock.multisig-args
 3261 accepted d1bf8646a35ee927
-3262 schema.context; the Python reader: TypeError (a list or an object as a hash type)
+3262 schema.context
 3263 schema.inclusion-proofs
 3264 template.missing
 3265 canonical.json
@@ -3271,7 +3271,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3270 schema.headers
 3271 canonical.form
 3272 schema.signatures
-3273 accepted 1fb0b10a6d52ad11
+3273 accepted 321760ce67611175
 3274 schema.multisig-configs
 3275 canonical.json
 3276 lock.hash-type
@@ -3292,12 +3292,12 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3291 canonical.json
 3292 schema.fields
 3293 accepted 8651e955ba4621c9
-3294 accepted 4ec2d82753d38dbc
+3294 accepted a3e3c8be147ffeb7
 3295 schema.fields
-3296 schema.transaction; the Python reader: TypeError (a list or an object as a hash type)
-3297 context.hash
-3298 canonical.form
-3299 accepted 32a9238359346094
+3296 schema.transaction
+3297 lock.multisig-args
+3298 canonical.json
+3299 accepted 00dffebde1114e71
 3300 schema.signatures
 3301 lock.multisig-args
 3302 schema.fields
@@ -3305,7 +3305,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3304 schema.context
 3305 accepted 1fa1109d128f5473
 3306 accepted 1efb8bc6a3606d33
-3307 schema.signatures; the Python reader: accepted 9b2ef7d1f9f163eb (the quantum-resistant lock left out)
+3307 schema.signatures; the Python reader: accepted b3a4cd0daa35acf5 (the quantum-resistant lock left out)
 3308 canonical.form
 3309 canonical.form
 3310 schema.version
@@ -3323,41 +3323,41 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3322 schema.signatures
 3323 canonical.form
 3324 context.missing
-3325 inclusion-proofs.verify
+3325 accepted 1ef39fa3a460288f
 3326 transaction.outputs-data
 3327 lock.multisig-args
-3328 accepted 5e1be2525ee84f4f
+3328 schema.headers
 3329 accepted af293b519a8489c0
 3330 accepted 9acdb28ebe10716b
-3331 schema.fields
-3332 accepted 2f591394f505161c
-3333 accepted b1167a1d451f69d5
+3331 schema.transaction
+3332 accepted b0123f38f6665583
+3333 accepted b0fb877b4ed3778d
 3334 canonical.form
 3335 headers.unused
 3336 template.form
 3337 context.hash
 3338 canonical.json
-3339 accepted 24ceea6967867bd0
+3339 accepted 9bad4f09e6e957bd
 3340 transaction.outputs-data
 3341 accepted b622c534ec012056
 3342 schema.fields
 3343 schema.headers
 3344 schema.transaction
-3345 context.hash
+3345 canonical.form
 3346 schema.fields
 3347 schema.signatures
 3348 canonical.json
 3349 schema.transaction
-3350 accepted d24119d2abdd2792
+3350 accepted 4113f860766ff4a9
 3351 accepted 70727b9f071827fe
 3352 multisig-configs.missing
 3353 canonical.json
-3354 context.hash
+3354 schema.context
 3355 schema.transaction
 3356 accepted c4864a0b8bd9227d
 3357 canonical.json
 3358 multisig-configs.unused
-3359 accepted efb0e1bebc96f077
+3359 accepted 1cf10e207e358381
 3360 schema.transaction
 3361 schema.version
 3362 schema.context
@@ -3365,7 +3365,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3364 accepted 55dd582a6b8486ca
 3365 canonical.json
 3366 canonical.form
-3367 accepted 960117bd8b700617
+3367 accepted bb2c57a1ad4348b8
 3368 canonical.json
 3369 multisig-configs.missing
 3370 canonical.form
@@ -3377,8 +3377,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3376 template.missing
 3377 schema.fields
 3378 schema.headers
-3379 accepted cf127c0c9cfdc426
-3380 accepted 370e74ef7021a3f4
+3379 accepted 90091b3becd9c4fe
+3380 accepted 19f5fd0882f750bd
 3381 schema.fields
 3382 canonical.json
 3383 multisig-configs.missing
@@ -3391,17 +3391,17 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3390 canonical.form
 3391 template.form
 3392 schema.fields
-3393 schema.signatures
+3393 schema.multisig-configs
 3394 canonical.json
-3395 accepted 12fcc3d4e55eaee5
+3395 accepted 1ef39fa3a460288f
 3396 accepted b0d782c6501dd3cd
 3397 schema.fields
 3398 schema.signatures
 3399 schema.context
 3400 schema.context
 3401 schema.signatures
-3402 multisig-configs.missing
-3403 accepted 450b6df78fc030d9
+3402 schema.fields
+3403 accepted 0487d555c2427d1f
 3404 multisig-configs.missing
 3405 transaction.outputs-data
 3406 schema.fields
@@ -3418,7 +3418,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3417 multisig-configs.missing
 3418 multisig-configs.values
 3419 canonical.form
-3420 accepted 20b5817a4f61c2ee
+3420 accepted 8445a718cf884018
 3421 schema.signatures
 3422 schema.version
 3423 multisig-configs.missing
@@ -3430,7 +3430,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3429 multisig-configs.unused
 3430 schema.signatures
 3431 schema.fields
-3432 accepted 616954238716651b
+3432 schema.fields
 3433 schema.transaction
 3434 canonical.json
 3435 headers.missing
@@ -3442,10 +3442,10 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3441 schema.context
 3442 schema.context
 3443 template.missing
-3444 schema.context
+3444 canonical.json
 3445 transaction.duplicate-input
-3446 accepted bc4868548b57b081
-3447 accepted 0a8bb1c76a21093b
+3446 accepted e23abb31bd4891aa
+3447 accepted 8f99890ac0f9fa14
 3448 schema.signatures
 3449 canonical.json
 3450 canonical.json
@@ -3509,7 +3509,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3508 schema.context
 3509 schema.version
 3510 schema.fields
-3511 accepted f4765a474a9603e9
+3511 accepted 5a51bc2bbeda3f67
 3512 schema.context
 3513 accepted 47d60dc00307e940
 3514 schema.version
@@ -3521,18 +3521,18 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3520 canonical.form
 3521 lock.multisig-args
 3522 accepted 614ef16f92fe07b1
-3523 accepted dd996c943e330cb0
+3523 accepted 191a2077d9482439
 3524 multisig-configs.unused
 3525 canonical.form
 3526 multisig-configs.missing
-3527 schema.fields
+3527 context.unused
 3528 transaction.duplicate-input
 3529 schema.fields
 3530 context.missing
-3531 schema.multisig-configs
+3531 schema.fields
 3532 schema.context
 3533 lock.hash-type
-3534 accepted 6038474ec31ff156
+3534 accepted 10316d1671b7b3bc
 3535 schema.fields
 3536 accepted 1b7b00a55a5b88f4
 3537 accepted 52462dcf75b5cb68
@@ -3546,14 +3546,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3545 transaction.duplicate-input
 3546 schema.version
 3547 transaction.duplicate-input
-3548 accepted 27e7fd55477c0b86
+3548 accepted 12fcc3d4e55eaee5
 3549 canonical.json
 3550 schema.context
 3551 transaction.outputs-data
 3552 lock.multisig-args
 3553 accepted 9349556b70ffb865
 3554 schema.multisig-configs; the Python reader: lock.multisig-args (the quantum-resistant lock left out)
-3555 schema.fields
+3555 headers.missing
 3556 transaction.duplicate-input
 3557 schema.fields
 3558 schema.context
@@ -3563,14 +3563,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3562 canonical.form
 3563 context.hash
 3564 canonical.form
-3565 context.hash
+3565 accepted 67c096aa6a6b1d4e
 3566 schema.signatures
 3567 multisig-configs.missing
 3568 canonical.form
 3569 multisig-configs.repeated-key
 3570 canonical.json
 3571 signatures.carried-limit
-3572 canonical.form
+3572 canonical.json
 3573 schema.multisig-configs
 3574 schema.signatures
 3575 schema.context
@@ -3581,12 +3581,12 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3580 schema.fields
 3581 schema.multisig-configs
 3582 canonical.json
-3583 accepted 27e7fd55477c0b86
+3583 inclusion-proofs.verify
 3584 context.missing
 3585 schema.transaction
 3586 schema.context
 3587 multisig-configs.values
-3588 accepted ec6ccdefafb94446
+3588 accepted ab583ee1c4995df3
 3589 transaction.duplicate-input
 3590 schema.multisig-configs
 3591 schema.multisig-configs
@@ -3599,8 +3599,8 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3598 schema.fields
 3599 schema.context
 3600 canonical.form
-3601 accepted bc4868548b57b081
-3602 accepted 8f68f9f9f070ba12
+3601 accepted e23abb31bd4891aa
+3602 accepted f08e09d548c9e944
 3603 schema.transaction
 3604 schema.fields
 3605 schema.context
@@ -3609,45 +3609,45 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3608 accepted 162fd2b51dab1557
 3609 schema.signatures
 3610 schema.signatures
-3611 accepted e3b6b43438036d4e
-3612 accepted 1d9d96a0be483065
+3611 accepted 1257f1785ddfca39
+3612 accepted 5a1e95813fa8ea8a
 3613 canonical.json
 3614 schema.multisig-configs; the Python reader: transaction.outputs-data (the quantum-resistant lock left out)
 3615 multisig-configs.hash
 3616 schema.fields
 3617 schema.headers
-3618 accepted 1ef39fa3a460288f
-3619 schema.version
+3618 accepted efb0e1bebc96f077
+3619 schema.context
 3620 accepted d6949c8edd78f9ec
 3621 accepted 4590087617e44aae
 3622 schema.version
-3623 template.missing; the Python reader: template.form (checks 28 and 29 in order)
+3623 template.form
 3624 multisig-configs.missing
-3625 accepted 56920dc97f0a7f3d
+3625 accepted 0cedf5f73cb8e0ee
 3626 transaction.outputs-data
-3627 accepted 960117bd8b700617
+3627 accepted 8f68f9f9f070ba12
 3628 canonical.form
 3629 canonical.json
 3630 canonical.form
-3631 headers.missing
+3631 schema.fields
 3632 schema.fields
-3633 accepted 39644240f0db5faf
+3633 accepted cbd46869de5e374d
 3634 canonical.json
 3635 schema.headers
 3636 transaction.outputs-data
 3637 accepted 1d5e4a5b1350d541
-3638 accepted 0ede16b967285e3a
-3639 lock.single-key-args
+3638 schema.signatures
+3639 accepted cd396014d7d50c12
 3640 schema.context
-3641 accepted fa77bec589040fe7
+3641 accepted 5ce7e863c17cb19c
 3642 lock.hash-type
 3643 lock.multisig-args
 3644 schema.multisig-configs
 3645 schema.context
 3646 schema.signatures
 3647 canonical.json
-3648 accepted e624b71574e9f2b6
-3649 accepted eb4131f5445194fc
+3648 accepted 23f9128ab927d770
+3649 accepted d718423d1708087e
 3650 schema.signatures
 3651 transaction.outputs-data
 3652 schema.transaction
@@ -3678,7 +3678,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3677 accepted c4c488b0b44d343d
 3678 template.form
 3679 schema.signatures
-3680 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+3680 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 3681 canonical.json
 3682 schema.multisig-configs
 3683 schema.headers
@@ -3693,7 +3693,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3692 schema.fields
 3693 canonical.json
 3694 canonical.form
-3695 accepted a694858ba5cf1950
+3695 accepted 6038474ec31ff156
 3696 schema.fields
 3697 schema.context
 3698 schema.signatures
@@ -3709,11 +3709,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3708 lock.single-key-args
 3709 schema.version
 3710 context.hash
-3711 accepted 601842713e8e5d49
+3711 accepted 84387e9c032ee180
 3712 accepted 25a13b56c50a59ea
 3713 transaction.duplicate-input
 3714 multisig-configs.unused
-3715 multisig-configs.missing
+3715 context.missing
 3716 accepted 347d860847e857be
 3717 schema.signatures
 3718 schema.context
@@ -3727,9 +3727,9 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3726 schema.headers
 3727 canonical.json
 3728 multisig-configs.missing
-3729 multisig-configs.missing
+3729 multisig-configs.unused
 3730 canonical.json
-3731 schema.fields
+3731 inclusion-proofs.verify
 3732 inclusion-proofs.target
 3733 schema.headers
 3734 transaction.duplicate-input
@@ -3737,33 +3737,33 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3736 schema.context
 3737 headers.missing
 3738 schema.fields
-3739 schema.fields
-3740 schema.fields
-3741 schema.fields; the Python reader: RecursionError (100,000 lists in each other)
+3739 canonical.json
+3740 canonical.json
+3741 schema.fields; the Python reader: canonical.json (100,000 lists in each other)
 3742 schema.context
 3743 canonical.form
 3744 context.missing
-3745 accepted ed31e9d178a60751
-3746 schema.context; the Python reader: RecursionError (100,000 lists in each other)
+3745 accepted dcd963f1b8deb2e4
+3746 schema.context; the Python reader: canonical.json (100,000 lists in each other)
 3747 canonical.form
 3748 schema.fields
 3749 transaction.duplicate-input
-3750 accepted d3d519328b67fe0e
+3750 accepted e23d4ae549fc785d
 3751 schema.transaction
 3752 template.missing
 3753 schema.transaction
 3754 lock.multisig-args
 3755 schema.context
-3756 accepted 647d8b48d65f922a
-3757 accepted 71a2ba370fe769f9
+3756 accepted 1fa1e73ab33a95d7
+3757 accepted 947ae72d8bfbda8f
 3758 schema.fields
 3759 lock.multisig-args
 3760 schema.fields
-3761 multisig-configs.unused
+3761 accepted 6bdaae986cb4f994
 3762 accepted 994d0fe1f9b7ea0c
 3763 multisig-configs.unused
 3764 transaction.duplicate-input
-3765 accepted 5a40f875e6f5eb69
+3765 accepted b6adfa5833c46edb
 3766 schema.signatures
 3767 schema.fields
 3768 canonical.json
@@ -3772,15 +3772,15 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3771 schema.context
 3772 schema.fields
 3773 schema.context
-3774 lock.multisig-args
+3774 multisig-configs.unused
 3775 schema.context
 3776 transaction.outputs-data
 3777 canonical.form
-3778 accepted 06ec6942b511440d
+3778 inclusion-proofs.verify
 3779 schema.context
 3780 context.missing
 3781 canonical.json
-3782 accepted 488563336a69b308
+3782 accepted 1bfa03ec5a8dd7a7
 3783 accepted 23c1828f77af06d0
 3784 schema.fields
 3785 canonical.json
@@ -3792,14 +3792,14 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3791 multisig-configs.values
 3792 lock.hash-type
 3793 accepted f36e3fe00287c43b
-3794 transaction.outputs-data
+3794 schema.fields
 3795 accepted fe4e02431666941f
 3796 schema.signatures
 3797 accepted 0184306845415cce
 3798 multisig-configs.unused
-3799 canonical.json
-3800 accepted 7daa43397f911968
-3801 canonical.form
+3799 schema.fields
+3800 accepted 3c80a71968f614b6
+3801 schema.context
 3802 multisig-configs.unused
 3803 schema.inclusion-proofs
 3804 lock.hash-type
@@ -3810,25 +3810,25 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3809 canonical.json
 3810 canonical.form
 3811 schema.context
-3812 schema.multisig-configs
+3812 schema.signatures
 3813 canonical.json
 3814 canonical.json
 3815 schema.inclusion-proofs
-3816 canonical.json
-3817 schema.inclusion-proofs
+3816 schema.context
+3817 accepted efb0e1bebc96f077
 3818 schema.version
-3819 accepted 604fb1cc0713070a
+3819 accepted f1a604d1631ae214
 3820 accepted 01298bcabac82a8c
 3821 accepted fdf9673934cf8039
 3822 canonical.json
 3823 canonical.json
-3824 accepted 5bfe79f5f67ac2ca
+3824 accepted 9995fd6125453c61
 3825 schema.fields
 3826 canonical.json
 3827 transaction.duplicate-input
 3828 context.missing
 3829 schema.transaction
-3830 accepted d56ae28388790317
+3830 accepted 960117bd8b700617
 3831 transaction.duplicate-input
 3832 canonical.json
 3833 schema.multisig-configs; the Python reader: lock.multisig-args (the quantum-resistant lock left out)
@@ -3840,20 +3840,20 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3839 canonical.json
 3840 schema.transaction
 3841 canonical.json
-3842 accepted 0a8da23df75b2788
+3842 accepted a72c93583160ac7f
 3843 schema.transaction
 3844 transaction.outputs-data
-3845 accepted 09b554e2d6716457
+3845 accepted f5c2805f5f4e0bf7
 3846 context.missing
 3847 accepted 96734adcd700c4bd
 3848 context.missing
 3849 accepted 11661d14fbdfec42
 3850 template.form
 3851 context.missing
-3852 accepted 09b554e2d6716457
+3852 accepted f5c2805f5f4e0bf7
 3853 canonical.json
 3854 schema.fields
-3855 accepted 4713eab85a6726d2
+3855 accepted 44b40a08093fe87a
 3856 schema.fields
 3857 schema.signatures
 3858 schema.context
@@ -3862,11 +3862,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3861 accepted 75ea6347ed2ac66d
 3862 accepted 77728ac276f62427
 3863 accepted ddcca1063f7e0a52
-3864 accepted 6a3dd065d12ea736
-3865 accepted 3233c46fffd1d3b7
-3866 accepted 3263e5c159c5012e
+3864 accepted a7cb89f579eb5989
+3865 accepted ab961a686855509b
+3866 accepted 441b2cc914ce14af
 3867 canonical.json
-3868 context.hash
+3868 accepted 239baa32e86ce880
 3869 schema.multisig-configs
 3870 schema.headers
 3871 canonical.json
@@ -3881,7 +3881,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3880 schema.fields
 3881 schema.fields
 3882 schema.transaction
-3883 accepted 60e7934befd06c1d
+3883 accepted 278f34817919e87b
 3884 context.missing
 3885 lock.single-key-args
 3886 schema.context
@@ -3891,18 +3891,18 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3890 accepted 3808b2cf5ae42408
 3891 schema.transaction
 3892 canonical.json
-3893 accepted 8f4f3ded94c91f4d
+3893 context.hash
 3894 schema.multisig-configs
 3895 canonical.json
 3896 schema.fields
-3897 accepted c5c45e63bbbd2ca7
+3897 multisig-configs.unused
 3898 schema.signatures
 3899 schema.multisig-configs
 3900 canonical.form
-3901 accepted 6ef3c5091483cb45
+3901 context.hash
 3902 schema.multisig-configs
 3903 schema.signatures
-3904 accepted ef4f62f82c23c2ff
+3904 accepted a8f4098e3915d43c
 3905 schema.transaction
 3906 canonical.json
 3907 schema.context
@@ -3926,7 +3926,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3925 template.form
 3926 accepted fdd674c3e7531d9a
 3927 transaction.duplicate-input
-3928 multisig-configs.missing
+3928 accepted 2e28fec0821d82cf
 3929 schema.fields
 3930 schema.context
 3931 multisig-configs.unused
@@ -3937,11 +3937,11 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3936 schema.transaction
 3937 multisig-configs.missing
 3938 schema.context
-3939 schema.context; the Python reader: RecursionError (100,000 lists in each other)
+3939 schema.context; the Python reader: canonical.json (100,000 lists in each other)
 3940 canonical.json
 3941 canonical.json
-3942 accepted 12fcc3d4e55eaee5
-3943 accepted 8068f0a2f682ab2c
+3942 context.hash
+3943 accepted 28adbcf0c262658a
 3944 lock.hash-type
 3945 lock.multisig-args
 3946 canonical.json
@@ -3949,7 +3949,7 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3948 multisig-configs.missing
 3949 schema.fields
 3950 schema.signatures
-3951 schema.context
+3951 schema.transaction
 3952 canonical.json
 3953 multisig-configs.unused
 3954 canonical.json
@@ -3964,13 +3964,13 @@ files 082ed5501462b673eea7429351ec6d99f9f690bc4287a207877cb01ea97edac3
 3963 context.missing
 3964 context.hash
 3965 schema.context
-3966 schema.fields
+3966 schema.transaction
 3967 lock.multisig-args
 3968 multisig-configs.missing
 3969 schema.multisig-configs
 3970 canonical.json
-3971 context.unused
-3972 schema.signatures
+3971 template.form
+3972 accepted 08468374b081bd6d
 3973 schema.version
 3974 accepted 638651bedae7a151
 3975 schema.fields

@@ -86,7 +86,7 @@ test("every vector is accepted or refused as it expects", () => {
       assert.equal(got, wanted, `${entry.id}/${name}`);
     }
   }
-  assert.deepEqual(counts, { accepted: 124, refused: 10, quantum: 30 });
+  assert.deepEqual(counts, { accepted: 127, refused: 10, quantum: 30 });
 });
 
 test("ids, hashes and each group's message are those the vectors expect", () => {

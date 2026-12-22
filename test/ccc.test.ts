@@ -120,7 +120,7 @@ test("CCC agrees on every group of the vectors", async () => {
       files += 1;
     }
   }
-  assert.deepEqual({ files, groups }, { files: 55, groups: 63 });
+  assert.deepEqual({ files, groups }, { files: 58, groups: 68 });
 });
 
 test("CCC agrees on 400 random payments", async () => {

@@ -1,5 +1,5 @@
 test/vectors is an unchanged copy of vectors/ from Sigsheet at commit
-05728e0aab268817c477b5f34d9fc0349fd27af5:
-https://github.com/ILE-Labs/Sigsheet/tree/05728e0aab268817c477b5f34d9fc0349fd27af5/vectors
+c8d0fd1e8a409778555e17ccd107f4d2c100df40:
+https://github.com/ILE-Labs/Sigsheet/tree/c8d0fd1e8a409778555e17ccd107f4d2c100df40/vectors
 
 Never edit a file there. To take a newer set, replace the whole folder and this commit.

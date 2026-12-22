@@ -74,7 +74,7 @@ test("every file of a vector has the shape, except those with the quantum-resist
       }
     }
   }
-  assert.deepEqual([read, refused], [134, 30]);
+  assert.deepEqual([read, refused], [137, 30]);
 });
 
 test("the file has exactly seven fields", () => {

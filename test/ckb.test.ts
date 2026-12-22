@@ -68,7 +68,7 @@ test("every transaction and header in the vectors hashes to its key", () => {
       headers += 1;
     }
   }
-  assert.deepEqual([transactions, headers], [72, 28]);
+  assert.deepEqual([transactions, headers], [75, 28]);
 });
 
 test("hashes and addresses are those the vectors expect", () => {
@@ -100,7 +100,7 @@ test("hashes and addresses are those the vectors expect", () => {
       }
     }
   }
-  assert.equal(cells, 116);
+  assert.equal(cells, 130);
 });
 
 test("ckbhash and blake160", () => {

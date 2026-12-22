@@ -74,7 +74,7 @@ test("the vectors finish as they expect, byte for byte", () => {
     }
     counts[result.partial ? "partial" : "whole"] += 1;
   }
-  assert.deepEqual(counts, { whole: 20, partial: 3, "not ready": 9 });
+  assert.deepEqual(counts, { whole: 20, partial: 3, "not ready": 12 });
 });
 
 test("who signed, and whether it's enough, is what the vectors expect", () => {
@@ -104,7 +104,7 @@ test("who signed, and whether it's enough, is what the vectors expect", () => {
       groups += 1;
     }
   }
-  assert.equal(groups, 36);
+  assert.equal(groups, 41);
 });
 
 /** A group of which only the choice of signatures is looked at. */

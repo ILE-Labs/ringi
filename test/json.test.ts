@@ -39,7 +39,7 @@ test("every file of the vectors is canonical, and is written back byte for byte"
       count += 1;
     }
   }
-  assert.equal(count, 300);
+  assert.equal(count, 309);
 });
 
 test("values of the domain are read as they are", () => {

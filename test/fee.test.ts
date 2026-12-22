@@ -57,7 +57,7 @@ test("the vectors' fees are those they expect", () => {
     const kind = fee.withdrawals.length > 0 ? `${fee.kind}, DAO` : fee.kind;
     kinds[kind] = (kinds[kind] ?? 0) + 1;
   }
-  assert.deepEqual(kinds, { exact: 29, "exact, DAO": 2, "at most, DAO": 1 });
+  assert.deepEqual(kinds, { exact: 32, "exact, DAO": 2, "at most, DAO": 1 });
 });
 
 // The sample's DAO cell holds 1,000 CKB and occupies 102 bytes: 8 for the capacity, 53 for the lock, 33 for the type
