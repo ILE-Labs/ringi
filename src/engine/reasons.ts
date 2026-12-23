@@ -55,6 +55,9 @@ export const REASONS = {
     "The cell that this request names is spent: the group has paid something since, and it may have been this.",
   "request.not-oldest":
     "The cell that this request names isn't the group's oldest, so a second payment could land beside this one.",
+  "request.paid": "This request is paid already.",
+  "request.open":
+    "An earlier payment for this request can still land, and this one could land as well.",
   // What `build` is handed.
   "cells.wrong":
     "These aren't cells that a payment for this request can spend.",

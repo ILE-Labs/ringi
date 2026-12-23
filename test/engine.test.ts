@@ -12,7 +12,7 @@ import { COSIGNERS, addSignatures, repeat, sample } from "./build.ts";
 import { CKB, Ledger, groupOf, requestOf } from "./chain.ts";
 import { encoded, textFrom, type Loose } from "./vectors.ts";
 
-const { build, choose, finish, join, read, show } = engine;
+const { build, choose, finish, join, mayFollow, read, show } = engine;
 
 const FOLDER = new URL("../src/engine/", import.meta.url);
 const SOURCES = readdirSync(FOLDER).map((name) => ({
@@ -23,8 +23,8 @@ const SOURCES = readdirSync(FOLDER).map((name) => ({
     .replace(/(^|\s)\/\/.*$/gm, ""),
 }));
 
-test("the engine offers six things and nothing else", () => {
-  const names = ["build", "choose", "finish", "join", "read", "show"];
+test("the engine offers seven things and nothing else", () => {
+  const names = ["build", "choose", "finish", "join", "mayFollow", "read", "show"];
   assert.deepEqual(Object.keys(engine).toSorted(), names);
 });
 
@@ -114,7 +114,9 @@ test("nothing of an answer about a new payment can be changed, and it's plain da
   const built = build(requestOf(), chosen.cells, ledger.transactions);
   assert.ok(built.outcome === "built" && Object.isFrozen(built));
   const { payment } = built;
-  const reached = assertPlain(chosen, wait, cannot, payment, show(payment), build(requestOf(), [], new Map()));
+  const allowed = mayFollow(payment, []);
+  assert.equal(allowed.outcome, "allowed");
+  const reached = assertPlain(chosen, wait, cannot, payment, show(payment), allowed, build(requestOf(), [], new Map()));
   for (const deep of [chosen.cells[0]?.output.lock, chosen.cells[0]?.out_point, cannot.amounts, payment.groups[0]]) {
     assert.ok(deep !== undefined && reached.has(deep));
   }

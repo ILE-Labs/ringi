@@ -1,18 +1,20 @@
 // Ringi's engine: it decides exactly what the Sigsheet specification decides about a payment file. It uses no disk, no
 // network and no clock, and whatever is in a file, it comes to an answer.
 //
-//   choose   picks the group's cells that a payment for a request spends, from what two nodes list
-//   build    makes the payment's file from those cells
-//   read     checks a file, and gives the payment in it or the reason why it's refused
-//   show     gives what a signer is shown of a payment
-//   join     makes one file from copies of a payment that different people signed
-//   finish   puts the signatures into the transaction, once there are enough
+//   choose     picks the group's cells that a payment for a request spends, from what two nodes list
+//   build      makes the payment's file from those cells
+//   mayFollow  says whether a request may get this payment too, after earlier ones
+//   read       checks a file, and gives the payment in it or the reason why it's refused
+//   show       gives what a signer is shown of a payment
+//   join       makes one file from copies of a payment that different people signed
+//   finish     puts the signatures into the transaction, once there are enough
 
 import { buildFile, type Built } from "./build.ts";
 import type { LiveCell, NodeCells } from "./cells.ts";
 import { CHECKS, Refused, type CheckId } from "./checks.ts";
 import { chooseCells, type Chosen } from "./choose.ts";
 import { finishRecord, type Finished, type NotReady } from "./finish.ts";
+import { checkFollowing, type Allowed, type Earlier } from "./follow.ts";
 import { copyOf, unite, type Copy } from "./join.ts";
 import { bytesOf, canonicalText } from "./json.ts";
 import type { Chain } from "./locks.ts";
@@ -29,6 +31,7 @@ export type { LiveCell, NodeCells } from "./cells.ts";
 export type { CheckId } from "./checks.ts";
 export type { Chosen } from "./choose.ts";
 export type { Finished, NotReady } from "./finish.ts";
+export type { Allowed, Earlier } from "./follow.ts";
 export type { Chain, SignedKind } from "./locks.ts";
 export type { KnownGroup, Payment, UnknownGroup } from "./payment.ts";
 export type { Amounts, Cannot, Reason, Wait } from "./reasons.ts";
@@ -146,6 +149,18 @@ export function build(
 ): Built | Cannot {
   try {
     return buildFile(request, cells, earlier);
+  } catch (error) {
+    return cannot(error);
+  }
+}
+
+/** Whether this payment and any of the earlier ones for its request could both land. `earlier` has to name them all. */
+export function mayFollow(
+  payment: Payment,
+  earlier: readonly Earlier[],
+): Allowed | Cannot {
+  try {
+    return checkFollowing(payment, earlier);
   } catch (error) {
     return cannot(error);
   }
