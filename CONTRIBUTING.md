@@ -1,6 +1,6 @@
 # Contributing to Ringi
 
-Thanks for your interest. Ringi is at an early stage: the design and its evidence are in the `evidence` branch, and the wallet itself isn't built yet. The most useful contributions right now are questions and reports about how your group signs multisig payments today.
+Thanks for your interest. Ringi is at an early stage: the design and its evidence are in the `evidence` branch, and the wallet is being built on `main`. The most useful contributions right now are questions and reports about how your group signs multisig payments today.
 
 ## Issues
 

@@ -20,14 +20,25 @@ The name comes from *ringi* (稟議): the practice of passing a proposal around 
 
 ## Status
 
-The design is tested on testnet: payments signed with ckb-cli, Neuron and UTXO Global's extension went through ([results](https://github.com/ILE-Labs/ringi/blob/evidence/tests/onchain/V1-onchain.md)). The app isn't built yet.
+The design is tested on testnet: payments signed with ckb-cli, Neuron and UTXO Global's extension went through ([results](https://github.com/ILE-Labs/ringi/blob/evidence/tests/onchain/V1-onchain.md)).
 
-**Built so far: the engine** ([`src/engine`](src/engine)). It checks a payment file, joins the copies that members signed, and finishes the payment.
-- **Checked against Sigsheet:** it agrees with Sigsheet's own reader on every [test vector](test/vectors) of the locks it knows, and on thousands of damaged files.
-- **Left out for now:** CKB's quantum-resistant lock. The engine refuses its files, as the specification allows.
-- **Not reviewed yet** by anyone outside the project, so don't use it with real money.
+**The app is being built.** So far it checks a payment and shows what it does. It can't sign or send one yet.
 
-To run its tests, with Node.js 26: `npm ci`, then `npm test`.
+To try it, with Node.js 26:
+1. Run `npm ci`, then `npm start`. Ringi's page opens in your browser.
+2. Open a payment file, such as this [real testnet payment](test/payments/testnet.json).
+
+What works:
+- **The page** ([`src/page`](src/page)) says in plain words who gets how much, what the fee is and who has signed, or why Ringi refuses the file. It also compares the payee's address with one that you paste.
+- **The program behind it** ([`src/program`](src/program)) runs on your computer only, and sends the file nowhere. It checks each file in a process of its own.
+- **The engine** ([`src/engine`](src/engine)) checks a payment file, joins the copies that members signed, and finishes the payment. It agrees with Sigsheet's own reader on every [test vector](test/vectors) of the locks it knows, and on thousands of damaged files.
+
+What doesn't:
+- **Mainnet:** Ringi refuses mainnet payments for now.
+- **CKB's quantum-resistant lock:** Ringi refuses its files for now, as the specification allows.
+- **Real money:** nobody outside the project has reviewed Ringi yet, so use it on testnet only.
+
+To run the tests: `npm test`. Those of the page need Chrome or Chromium, and are left out without it.
 
 Deliverables and milestones will be published here once they are settled.
 
