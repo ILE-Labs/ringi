@@ -6,11 +6,13 @@ import { test } from "node:test";
 
 import { JsonRpcTransformers } from "@ckb-ccc/core/advanced";
 
-import { finish, read, show } from "../src/engine/index.ts";
+import { finish, read, rebuild, show, type Hex, type RawTransaction } from "../src/engine/index.ts";
 import { wordsFor } from "../src/words/index.ts";
 import { ckb } from "../src/words/numbers.ts";
 import { builtFile } from "./built/files.ts";
 import { compare } from "./damage/compare.ts";
+import { Random } from "./random.ts";
+import { textFrom, type Loose } from "./vectors.ts";
 import { NOW } from "./words/text.ts";
 
 const FILES = Array.from({ length: 500 }, (_, i) => builtFile(i + 1));
@@ -18,6 +20,22 @@ const FILES = Array.from({ length: 500 }, (_, i) => builtFile(i + 1));
 test("Sigsheet's own reader finds the same in every file that's built here", () => {
   const counts = compare(new URL("./built/answers.txt", import.meta.url), (seed) => FILES[seed - 1] ?? builtFile(seed));
   assert.deepEqual([...counts], [["accepted", FILES.length]]);
+});
+
+test("the names of its cells give the same file again, and in another order nothing else changes", () => {
+  for (const [i, { built, request }] of FILES.entries()) {
+    const random = new Random(i);
+    const file = JSON.parse(new TextDecoder().decode(built.file));
+    const earlier = new Map(Object.entries(file.context) as [Hex, RawTransaction][]);
+    const { inputs } = file.transaction;
+    for (const order of [inputs, random.shuffled(inputs)]) {
+      const names = order.map(({ previous_output }: Loose) => previous_output);
+      const again = rebuild({ ...request, first: random.pick(names) }, names, earlier);
+      assert.ok(again.outcome === "built", `file ${i + 1}`);
+      const wanted = textFrom({ ...file, transaction: { ...file.transaction, inputs: order } });
+      assert.equal(new TextDecoder().decode(again.file), wanted, `file ${i + 1}`);
+    }
+  }
 });
 
 test("one calm sentence says all of a payment: who gets how much", () => {

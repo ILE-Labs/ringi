@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 
-import { build, choose, read } from "../src/engine/index.ts";
+import { build, choose, read, rebuild } from "../src/engine/index.ts";
 
 const FOLDER = new URL("./requests/", import.meta.url);
 
@@ -25,12 +25,16 @@ test("fixed requests give exactly their files, or their answers", () => {
       continue;
     }
     assert.deepEqual(chosen.cells.map(({ out_point }) => ({ ...out_point })), answer.cells, name);
-    const built = build(request, chosen.cells, new Map(Object.entries(earlier)) as Parameters<typeof build>[2]);
+    const transactions = new Map(Object.entries(earlier)) as Parameters<typeof build>[2];
+    const built = build(request, chosen.cells, transactions);
     assert.ok(built.outcome === "built", name);
     const wanted = readFileSync(new URL(name.replace(".request.", ".payment."), FOLDER));
     assert.equal(new TextDecoder().decode(built.file), wanted.toString("utf8"), name);
     assert.equal(Buffer.compare(built.file, wanted), 0, name);
     assert.equal(read(wanted).outcome, "accepted", name);
+    // And once more from the cells' names, for the request with its first cell in it.
+    const again = rebuild({ ...request, first: request.first ?? answer.cells[0] }, answer.cells, transactions);
+    assert.deepEqual(again, built, name);
     counts.built += 1;
   }
   assert.deepEqual(counts, { built: 10, wait: 2, "can't": 2 });

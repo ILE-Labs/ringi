@@ -1,8 +1,9 @@
 // The file of one payment, from the cells that `choose` gave and the transactions that made them. Nothing a node said
-// goes into it unproven: a cell's amount and lock come from a transaction whose hash the cell's own name holds.
+// goes into it unproven: a cell's amount and lock come from a transaction whose hash the cell's own name holds. So the
+// cells' names are enough to make the same file again, also when the nodes have long stopped listing these cells.
 
 import type { LiveCell } from "./cells.ts";
-import { inOrder, isAt, isPlain, sumOf } from "./choose.ts";
+import { inOrder, isAt, isPlain, sumOf, type Cell } from "./choose.ts";
 import { transactionHash } from "./hash.ts";
 import { bytesOf, canonicalText } from "./json.ts";
 import { LIMITS } from "./limits.ts";
@@ -10,7 +11,7 @@ import { SIGNATURE_SIZE } from "./message.ts";
 import { open, type Payment } from "./payment.ts";
 import { Stopped } from "./reasons.ts";
 import { termsOf, type PaymentRequest, type Terms } from "./request.ts";
-import { readEarlier, type Hex, type RawTransaction, type Transaction } from "./sheet.ts";
+import { readEarlier, type Hex, type OutPoint, type RawTransaction, type Transaction } from "./sheet.ts";
 import { Recovered } from "./signatures.ts";
 import { Budget, transactionFor } from "./transaction.ts";
 
@@ -59,14 +60,20 @@ const paysMiner = ({ inputs }: RawTransaction): boolean =>
   inputs[0]?.previous_output.index === "0xffffffff" &&
   /^0x0+$/.test(inputs[0].previous_output.tx_hash);
 
+/** What a transaction says of one of the cells that it made. Null if it made no such cell. */
+function cellIn(made: RawTransaction, out_point: OutPoint): Cell | null {
+  const index = Number(out_point.index);
+  const [output, data] = [made.outputs[index], made.outputs_data[index]];
+  return output === undefined || data === undefined ? null : { out_point, output, data };
+}
+
 /** Whether the transaction that made a cell says the same of it as the nodes. */
 function isTrue({ out_point, output, data, place }: LiveCell, made: RawTransaction): boolean {
-  const index = Number(out_point.index);
-  const real = made.outputs[index];
+  const real = cellIn(made, out_point);
   return (
-    real !== undefined &&
-    canonicalText(real) === canonicalText(output) &&
-    made.outputs_data[index] === data &&
+    real !== null &&
+    canonicalText(real.output) === canonicalText(output) &&
+    real.data === data &&
     // Otherwise a miner's reward could be spent before a node takes it.
     paysMiner(made) === (place === 0)
   );
@@ -82,19 +89,17 @@ function roomFor({ rule }: Terms): number {
   return LIMITS.fileBytes - GROUP_TEXT - signatures * SIGNATURE_TEXT;
 }
 
-export function buildFile(
-  request: PaymentRequest,
-  given: readonly LiveCell[],
-  earlier: ReadonlyMap<Hex, RawTransaction>,
+/** The file that spends these cells, in this order. For each of them, `madeBy` gives the transaction that made it. */
+function fileOf<T extends Cell>(
+  terms: Terms,
+  cells: readonly T[],
+  madeBy: (cell: T) => RawTransaction,
 ): Built {
-  const terms = termsOf(request);
   const { lock, configKey, config, first } = terms;
   const budget = new Budget(terms);
-  const cells = inOrder(given);
   const change = budget.changeFrom(cells.length, sumOf(cells));
   if (
     change === null ||
-    cells.length !== given.length ||
     cells.length > budget.mostCells ||
     !cells.every((cell) => isPlain(cell, lock)) ||
     (first !== null && !cells.some((cell) => isAt(cell, first)))
@@ -115,15 +120,13 @@ export function buildFile(
       signatures: {},
     });
   let left = roomFor(terms) - textWith({ inputs: [], witnesses: [] }).length;
-  const madeBy = provenFrom(earlier);
   for (const [i, cell] of cells.entries()) {
     const { tx_hash } = cell.out_point;
-    const made = madeBy(tx_hash);
+    const made = madeBy(cell);
     if (!context.has(tx_hash)) {
       left -= canonicalText({ [tx_hash]: made }).length;
       context.set(tx_hash, made);
     }
-    if (!isTrue(cell, made)) throw new Stopped("earlier.other");
     left -= canonicalText([transaction.inputs[i] ?? null, "0x"]).length;
     if (left < 0) {
       // The amounts that work with the cells before this one: their file is small enough.
@@ -134,4 +137,41 @@ export function buildFile(
   const file = bytesOf(textWith(transaction));
   const payment = open(file, {}, new Recovered());
   return Object.freeze({ outcome: "built", file, payment });
+}
+
+export function buildFile(
+  request: PaymentRequest,
+  given: readonly LiveCell[],
+  earlier: ReadonlyMap<Hex, RawTransaction>,
+): Built {
+  const terms = termsOf(request);
+  const cells = inOrder(given);
+  if (cells.length !== given.length) throw new Stopped("cells.wrong");
+  const proven = provenFrom(earlier);
+  return fileOf(terms, cells, (cell) => {
+    const made = proven(cell.out_point.tx_hash);
+    if (!isTrue(cell, made)) throw new Stopped("earlier.other");
+    return made;
+  });
+}
+
+export function rebuildFile(
+  request: PaymentRequest,
+  points: readonly OutPoint[],
+  earlier: ReadonlyMap<Hex, RawTransaction>,
+): Built {
+  const terms = termsOf(request);
+  // The list is somebody else's. If it's longer than any payment can be, nothing in it is looked at.
+  if (terms.first === null || points.length > new Budget(terms).mostCells) {
+    throw new Stopped("cells.wrong");
+  }
+  const names = new Set(points.map(({ tx_hash, index }) => tx_hash + index));
+  if (names.size !== points.length) throw new Stopped("cells.wrong");
+  const proven = provenFrom(earlier);
+  const cells = points.map((point): Cell => {
+    const cell = cellIn(proven(point.tx_hash), point);
+    if (cell === null) throw new Stopped("cells.wrong");
+    return cell;
+  });
+  return fileOf(terms, cells, ({ out_point }) => proven(out_point.tx_hash));
 }

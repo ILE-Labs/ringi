@@ -49,11 +49,14 @@ const byAge = (a: LiveCell, b: LiveCell): number =>
 export const isSamePoint = (a: OutPoint, b: OutPoint): boolean =>
   a.tx_hash === b.tx_hash && a.index === b.index;
 
-export const isAt = ({ out_point }: LiveCell, point: OutPoint): boolean =>
+/** What a cell is, wherever it lies. */
+export type Cell = Omit<LiveCell, "block" | "place">;
+
+export const isAt = ({ out_point }: Cell, point: OutPoint): boolean =>
   isSamePoint(out_point, point);
 
 /** Whether a cell holds the group's money and nothing else. */
-export const isPlain = ({ output, data }: LiveCell, lock: Script): boolean =>
+export const isPlain = ({ output, data }: Cell, lock: Script): boolean =>
   isSameScript(output.lock, lock) && output.type === null && data === "0x";
 
 /** Cells in the order in which they're spent, each out point once. */
@@ -66,7 +69,7 @@ export function inOrder(cells: readonly LiveCell[]): LiveCell[] {
   });
 }
 
-export const sumOf = (cells: readonly LiveCell[]): bigint =>
+export const sumOf = (cells: readonly Cell[]): bigint =>
   cells.reduce((all, { output }) => all + BigInt(output.capacity), 0n);
 
 /** The same cells with the one that a request names before all others. Without that one, none of them is of any use. */

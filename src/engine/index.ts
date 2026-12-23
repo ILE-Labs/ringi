@@ -3,13 +3,14 @@
 //
 //   choose     picks the group's cells that a payment for a request spends, from what two nodes list
 //   build      makes the payment's file from those cells
+//   rebuild    makes the same file again from the names of its cells, when the nodes may not list them any more
 //   mayFollow  says whether a request may get this payment too, after earlier ones
 //   read       checks a file, and gives the payment in it or the reason why it's refused
 //   show       gives what a signer is shown of a payment
 //   join       makes one file from copies of a payment that different people signed
 //   finish     puts the signatures into the transaction, once there are enough
 
-import { buildFile, type Built } from "./build.ts";
+import { buildFile, rebuildFile, type Built } from "./build.ts";
 import type { LiveCell, NodeCells } from "./cells.ts";
 import { CHECKS, Refused, type CheckId } from "./checks.ts";
 import { chooseCells, type Chosen } from "./choose.ts";
@@ -21,7 +22,7 @@ import type { Chain } from "./locks.ts";
 import { open, recordOf, type Payment } from "./payment.ts";
 import { cannot, type Cannot, type Wait } from "./reasons.ts";
 import type { PaymentRequest } from "./request.ts";
-import type { Hex, RawTransaction, Sheet } from "./sheet.ts";
+import type { Hex, OutPoint, RawTransaction, Sheet } from "./sheet.ts";
 import { showRecord, type Shown } from "./show.ts";
 import { Recovered } from "./signatures.ts";
 
@@ -149,6 +150,24 @@ export function build(
 ): Built | Cannot {
   try {
     return buildFile(request, cells, earlier);
+  } catch (error) {
+    return cannot(error);
+  }
+}
+
+/**
+ * The payment for a request from its cells' names, in this order, as somebody else has signed it. For the cells and the
+ * order of `build` it's the same file, to the last byte. The request has to name its first cell. Whether the cells are
+ * still there isn't known here, nor whether a miner's reward is old enough yet. With other transactions in `earlier`,
+ * "earlier.missing" can become another answer. No other answer can.
+ */
+export function rebuild(
+  request: PaymentRequest,
+  points: readonly OutPoint[],
+  earlier: ReadonlyMap<Hex, RawTransaction>,
+): Built | Cannot {
+  try {
+    return rebuildFile(request, points, earlier);
   } catch (error) {
     return cannot(error);
   }
