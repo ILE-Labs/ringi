@@ -27,7 +27,7 @@ export function addressOf(node: string): URL {
   return url;
 }
 
-/** Bytes a second that a slow line still takes. The largest payment is about a million and a half. */
+/** Bytes a second that a slow line still takes. The largest transaction that a node accepts is over a million. */
 const SLOW_LINE = 50_000;
 
 /**
