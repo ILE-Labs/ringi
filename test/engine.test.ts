@@ -7,10 +7,12 @@ import { test } from "node:test";
 import { CHECKS } from "../src/engine/checks.ts";
 import * as engine from "../src/engine/index.ts";
 import { LIMITS } from "../src/engine/limits.ts";
+import { REASONS } from "../src/engine/reasons.ts";
 import { COSIGNERS, addSignatures, repeat, sample } from "./build.ts";
+import { CKB, Ledger, groupOf, requestOf } from "./chain.ts";
 import { encoded, textFrom, type Loose } from "./vectors.ts";
 
-const { finish, join, read, show } = engine;
+const { choose, finish, join, read, show } = engine;
 
 const FOLDER = new URL("../src/engine/", import.meta.url);
 const SOURCES = readdirSync(FOLDER).map((name) => ({
@@ -21,8 +23,9 @@ const SOURCES = readdirSync(FOLDER).map((name) => ({
     .replace(/(^|\s)\/\/.*$/gm, ""),
 }));
 
-test("the engine offers four things and nothing else", () => {
-  assert.deepEqual(Object.keys(engine).toSorted(), ["finish", "join", "read", "show"]);
+test("the engine offers five things and nothing else", () => {
+  const names = ["choose", "finish", "join", "read", "show"];
+  assert.deepEqual(Object.keys(engine).toSorted(), names);
 });
 
 test("the engine imports only itself and three libraries", () => {
@@ -67,6 +70,17 @@ function* reach(value: unknown): Generator<object> {
   }
 }
 
+/** Checks that nothing in these values can be changed, and that there's nothing in them but data. */
+function assertPlain(...values: unknown[]): Set<object> {
+  const reached = new Set(values.flatMap((value) => [...reach(value)]));
+  for (const each of reached) {
+    assert.ok(Object.isFrozen(each));
+    const plain = [Object.prototype, Array.prototype];
+    assert.ok(plain.includes(Object.getPrototypeOf(each)));
+  }
+  return reached;
+}
+
 test("nothing of a payment can be changed, and it's plain data", () => {
   const file = sample();
   addSignatures(file, 0, 1);
@@ -78,18 +92,27 @@ test("nothing of a payment can be changed, and it's plain data", () => {
   const finished = finish(payment);
   assert.ok(finished.outcome === "finished");
   const shown = show(payment);
-  const reached = new Set([...reach(result), ...reach(finished), ...reach(shown)]);
-  for (const each of reached) {
-    assert.ok(Object.isFrozen(each));
-    const plain = [Object.prototype, Array.prototype];
-    assert.ok(plain.includes(Object.getPrototypeOf(each)));
-  }
+  const reached = assertPlain(result, finished, shown);
   const [output] = finished.transaction.outputs;
   const { balance } = shown.groups[1] ?? {};
   for (const deep of [
     ...[payment.groups[1]?.inputs, payment.dropped[0], output?.lock],
     ...[shown.outputs[0]?.lock.addresses, shown.fee.dao_inputs[0], balance?.[0], shown.warnings[0]],
   ]) {
+    assert.ok(deep !== undefined && reached.has(deep));
+  }
+});
+
+test("nothing of an answer about a new payment can be changed, and it's plain data", () => {
+  const { lock } = groupOf();
+  const ledger = new Ledger();
+  ledger.add(100, 1, { lock, shannons: 1000n * CKB });
+  ledger.add(990, 1, { lock, shannons: 1000n * CKB });
+  const node = ledger.at(1000);
+  const [chosen, wait, cannot] = [100n, 1500n, 2000n].map((amount) => choose(requestOf({ amount: amount * CKB }), [node, node]));
+  assert.ok(chosen?.outcome === "chosen" && wait?.outcome === "wait" && cannot?.outcome === "can't");
+  const reached = assertPlain(chosen, wait, cannot);
+  for (const deep of [chosen.cells[0]?.output.lock, chosen.cells[0]?.out_point, cannot.amounts]) {
     assert.ok(deep !== undefined && reached.has(deep));
   }
 });
@@ -108,8 +131,8 @@ test("a refusal says why, and nothing of what's in the file", () => {
   assert.ok(refusals.every((refusal) => Object.isFrozen(refusal)));
 });
 
-test("every check has one plain sentence of its own", () => {
-  const sentences = Object.values(CHECKS);
+test("every check and every other reason has one plain sentence of its own", () => {
+  const sentences = [...Object.values(CHECKS), ...Object.values(REASONS)];
   assert.equal(new Set(sentences).size, sentences.length);
   for (const sentence of sentences) {
     assert.match(sentence, /^[A-Z][^\n]{10,140}\.$/);

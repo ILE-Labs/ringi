@@ -197,9 +197,9 @@ function lockGroups(spent: readonly Spent[], chain: Chain): Found[] {
 }
 
 /** Checks 22 to 25: gives each config's rule, by the config's key. */
-function readConfigs(
+export function readConfigs(
   configs: Sheet["multisig_configs"],
-  groups: readonly Found[],
+  groups: readonly Pick<Found, "lock">[],
 ): Map<Hex, Rule> {
   for (const config of configs.values()) {
     const { public_key_hashes: keys, require_first_n, threshold } = config;

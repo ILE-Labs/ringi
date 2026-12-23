@@ -1,7 +1,7 @@
 // Full-format CKB addresses (RFC 0021): 0x00, the code hash, the hash type and the args, as Bech32m without a limit on
-// the length. The older formats aren't read: RFC 0021 calls them deprecated.
+// the length. The older formats aren't read, only recognized: RFC 0021 calls them deprecated.
 
-import { bech32m } from "@scure/base";
+import { bech32, bech32m } from "@scure/base";
 import { concatBytes } from "@noble/hashes/utils.js";
 
 import { HASH_TYPES, toBytes, toHex } from "./molecule.ts";
@@ -14,6 +14,7 @@ const PREFIXES: Readonly<Record<Network, string>> = {
   testnet: "ckt",
 };
 const FULL_FORMAT = 0x00;
+const DEPRECATED_FORMATS = [0x01, 0x02, 0x04];
 
 export function encodeAddress(script: Script, network: Network): string {
   const payload = concatBytes(
@@ -47,4 +48,16 @@ export function decodeAddress(
     args: toHex(payload.subarray(34)),
   });
   return Object.freeze({ network, script });
+}
+
+/** Whether this is an address in one of the three deprecated formats, which are Bech32 without the m. */
+export function isOldAddress(address: string): boolean {
+  const decoded = bech32.decodeUnsafe(address, false);
+  if (decoded === undefined) return false;
+  const [format] = bech32.fromWordsUnsafe(decoded.words) ?? [];
+  return (
+    Object.values(PREFIXES).includes(decoded.prefix) &&
+    format !== undefined &&
+    DEPRECATED_FORMATS.includes(format)
+  );
 }

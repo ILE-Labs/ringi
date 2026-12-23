@@ -1,27 +1,44 @@
 // Ringi's engine: it decides exactly what the Sigsheet specification decides about a payment file. It uses no disk, no
 // network and no clock, and whatever is in a file, it comes to an answer.
 //
+//   choose   picks the group's cells that a payment for a request spends, from what two nodes list
 //   read     checks a file, and gives the payment in it or the reason why it's refused
 //   show     gives what a signer is shown of a payment
 //   join     makes one file from copies of a payment that different people signed
 //   finish   puts the signatures into the transaction, once there are enough
 
+import type { NodeCells } from "./cells.ts";
 import { CHECKS, Refused, type CheckId } from "./checks.ts";
+import { chooseCells, type Chosen } from "./choose.ts";
 import { finishRecord, type Finished, type NotReady } from "./finish.ts";
 import { copyOf, unite, type Copy } from "./join.ts";
 import { bytesOf, canonicalText } from "./json.ts";
 import type { Chain } from "./locks.ts";
 import { open, recordOf, type Payment } from "./payment.ts";
+import { cannot, type Cannot, type Wait } from "./reasons.ts";
+import type { PaymentRequest } from "./request.ts";
 import type { Sheet } from "./sheet.ts";
 import { showRecord, type Shown } from "./show.ts";
 import { Recovered } from "./signatures.ts";
 
 export type { Network } from "./address.ts";
+export type { LiveCell, NodeCells } from "./cells.ts";
 export type { CheckId } from "./checks.ts";
+export type { Chosen } from "./choose.ts";
 export type { Finished, NotReady } from "./finish.ts";
 export type { Chain, SignedKind } from "./locks.ts";
 export type { KnownGroup, Payment, UnknownGroup } from "./payment.ts";
-export type { Hex, Script, Transaction } from "./sheet.ts";
+export type { Amounts, Cannot, Reason, Wait } from "./reasons.ts";
+export type { GroupSettings, PaymentRequest } from "./request.ts";
+export type {
+  CellOutput,
+  Hex,
+  MultisigConfig,
+  OutPoint,
+  RawTransaction,
+  Script,
+  Transaction,
+} from "./sheet.ts";
 export type * from "./show.ts";
 export type { Since } from "./since.ts";
 export type { Drop, DropReason, Place } from "./signatures.ts";
@@ -106,3 +123,14 @@ export const finish = (payment: Payment): Finished | NotReady =>
 /** What a signer is shown (section 9), worked out from the checked file and from nothing else. */
 export const show = (payment: Payment): Shown =>
   showRecord(payment, recordOf(payment));
+
+export function choose(
+  request: PaymentRequest,
+  nodes: readonly [NodeCells, NodeCells],
+): Chosen | Wait | Cannot {
+  try {
+    return chooseCells(request, nodes);
+  } catch (error) {
+    return cannot(error);
+  }
+}
