@@ -32,9 +32,9 @@ export const TRANSACTION_BYTES = 512_000;
 
 /**
  * The most cells that one payment spends. That's a rule of this program, not of CKB: a member's signature goes to the
- * others with the names of these cells, 103 bytes each, in a message of 28,672 bytes at most. A longer one, sealed and
- * wrapped, has more than the 65,536 bytes that relays take. With 100 cells there's still room for the smallest
- * signature of CKB's quantum-resistant lock, 7,856 bytes (specification, section 6.3).
+ * others in an encrypted message, together with the names of these cells. Many relays take none of more than 65,536
+ * bytes, and that's room for 40,960 bytes of text. The names of 100 cells, 103 bytes each, and the smallest signature
+ * of CKB's quantum-resistant lock, 7,856 bytes (specification, section 6.3), fit in there with room to spare.
  * https://github.com/hoytech/strfry/blob/16c00df04e264f4d68db5e10a48127f015c7824b/strfry.conf#L20-L21
  * https://github.com/nostr-protocol/nips/blob/733a0471804116e1e3958a895435c2f08ce800fa/44.md?plain=1#L188-L198
  */
