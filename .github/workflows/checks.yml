@@ -1,4 +1,4 @@
-# The engine's types and tests, on Linux and Windows, for every push to main and every pull request.
+# Ringi's types and tests, on Linux and Windows, for every push to main and every pull request.
 # Read-only: no secret, and nothing is published, released or tagged.
 name: checks
 
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  engine:
+  tests:
     strategy:
       fail-fast: false
       matrix:
