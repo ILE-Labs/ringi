@@ -11,8 +11,11 @@ export const LIMITS = {
   /** The bytes hashed for all the groups' messages together: each covers all the witnesses beyond the inputs. */
   messageBytes: 4 * 1024 * 1024,
   /**
-   * The signatures filed under members, over all groups: for each one a key is recovered. By default a node takes no
-   * transaction that needs over 70 million cycles, and about 50 signatures need that many.
+   * The signatures filed under members, over all groups: for each one a key is recovered. The limit is this reader's, not
+   * CKB's: a payment with 128 signatures and as many cells as fit took 196 million cycles on the multisig locks' own
+   * programs, and a block has 3,500 million. But above 70 million, which about 50 signatures need, a node that undoes a
+   * block drops its payment, and somebody has to send it again:
+   * https://github.com/nervosnetwork/ckb/blob/2592ddf0502cd4adfe886db893cccc866db3c60f/tx-pool/src/process.rs#L891
    */
   signatures: 128,
 } as const;
