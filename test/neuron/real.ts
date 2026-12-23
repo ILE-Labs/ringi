@@ -12,9 +12,12 @@ import type { Loose } from "../vectors.ts";
 
 const ROOT = new URL("./real/", import.meta.url);
 
-/** The member whose key is in Neuron. The other two are 0x0e90… and 0x2321…, and two of the three have to sign. */
+/** The group's first member, whose key is in Neuron, and the other two. Any two of them have to sign. */
 export const NEURON: Hex = "0x678234d67a3d6f21a2d9c126fc8fa4bb5bf49cf4";
-export const OTHER: Hex = "0x0e90385218af0394f374f2da9803a08c471a6e08";
+export const OTHERS: readonly Hex[] = [
+  "0x0e90385218af0394f374f2da9803a08c471a6e08",
+  "0x2321cc9f52916ce70c982b738e087420425cf326",
+];
 
 /** By lock, number of cells, and what Neuron did. */
 export const SAVED = [

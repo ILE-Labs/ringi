@@ -23,7 +23,7 @@ import {
 } from "./build.ts";
 import { groupOf, MULTISIGS } from "./chain.ts";
 import { filed, opened, paymentOf, signedBy, type Made } from "./neuron/payments.ts";
-import { NEURON, SAVED, SENT, bytesIn, paymentIn, valueIn } from "./neuron/real.ts";
+import { NEURON, OTHERS, SAVED, SENT, bytesIn, paymentIn, valueIn } from "./neuron/real.ts";
 import type { Loose } from "./vectors.ts";
 
 const textOf = (file: Uint8Array): string => new TextDecoder().decode(file);
@@ -262,7 +262,7 @@ const lockWith = (kind: "multisig-v2" | "multisig-genesis", args: Hex): Script =
 
 test("a group's settings are byte for byte what Neuron exports", () => {
   const real = bytesIn("settings.json");
-  const settings = config(0, 2, [NEURON, "0x0e90385218af0394f374f2da9803a08c471a6e08", "0x2321cc9f52916ce70c982b738e087420425cf326"]);
+  const settings = config(0, 2, [NEURON, ...OTHERS]);
   const args = configKey(settings);
   const answer = settingsForNeuron([
     { name: "Garden club", group: { lock: lockWith("multisig-v2", args), config: settings } },
@@ -309,8 +309,8 @@ test("settings are refused for a group that Neuron can't sign for, and when they
   refusedFor({ ...right, lock: singleKey(11) }, "group.lock");
   refusedFor({ ...right, lock: { ...right.lock, hash_type: "type" } }, "group.lock");
   refusedFor({ ...right, lock: { ...right.lock, args: `${right.lock.args}0000000000000000` } }, "group.waiting-time");
-  for (const other of [groupOf("multisig-v2", 0, 1), groupOf("multisig-v2", 1, 2), groupOf("multisig-v2", 0, 2, [12, 11, 13])]) {
-    refusedFor({ ...right, config: other.config }, "group.settings");
+  for (const [first, threshold, keys] of [[0, 1, KEYS], [1, 2, KEYS], [0, 2, [12, 11, 13]]] as const) {
+    refusedFor({ ...right, config: groupOf("multisig-v2", first, threshold, keys).config }, "group.settings");
   }
   refusedFor({ ...right, config: config(0, 4, KEYS.map(keyHash)) }, "group.settings");
   refusedFor({ ...right, config: config(0, 2, [keyHash(11), keyHash(11)]) }, "group.settings");

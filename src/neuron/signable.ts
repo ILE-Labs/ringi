@@ -10,7 +10,7 @@ import { recordOf } from "../engine/payment.ts";
 import type { Checked, SignedGroup } from "../engine/reader.ts";
 import { Stop } from "./reasons.ts";
 
-/** Neuron knows two of the multisig locks, and makes their args from the settings alone (models/system-script-info.ts). */
+/** Neuron knows two of the multisig locks, and makes args from the settings alone (models/system-script-info.ts). */
 export function checkLock(lock: Script): void {
   const kind = kindOf(lock, {});
   if (kind === "multisig-2024") throw new Stop("group.2024");

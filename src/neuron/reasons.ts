@@ -23,6 +23,23 @@ export const REASONS = {
   "member.not-needed": "This member's signature isn't needed any more: enough others have signed.",
   "member.unusable":
     "The group's old lock doesn't accept this member's signature, so somebody else has to sign.",
+  // A file that came back.
+  "file.large": "This file has 5 MB or more, and this program doesn't read files as large as that.",
+  "file.incomplete": "This file isn't complete: Neuron may still be writing it, or it was cut off.",
+  "file.foreign": "This isn't a payment that Neuron saved.",
+  "file.other-group": "This file is for a payment of another group.",
+  "file.other-payment": "This file is for another payment.",
+  "file.damaged":
+    "This file is for this payment, but something in it was changed or lost: save it in Neuron once more.",
+  "file.unsigned": 'There\'s no new signature in this file: in Neuron, press "Sign & export" and not "Export Tx".',
+  "file.wrong-signature":
+    "A signature in this file isn't one that a member of the group made for this payment, so it doesn't count.",
+  // A transaction that a node gave.
+  "chain.foreign": "This isn't a transaction as a CKB node gives it.",
+  "chain.other-payment": "This transaction isn't this payment.",
+  "chain.nothing-new": "This transaction holds no signature that wasn't here before.",
+  "chain.wrong-signature":
+    "A signature in this transaction isn't one that a member of the group made for this payment, so it doesn't count.",
   // Not a rule at all: something went wrong in here.
   "neuron.failed": "This program failed to work out what it needs for Neuron.",
 } as const;
@@ -47,8 +64,22 @@ export interface Cannot {
   readonly sentence: string;
 }
 
-/** Whatever goes wrong, there's an answer. */
+/** There's no new signature, and why. */
+export interface Nothing {
+  readonly outcome: "nothing";
+  readonly reason: Reason;
+  readonly sentence: string;
+}
+
+/** Whatever goes wrong, there's an answer: nothing that comes from outside may stop the program. */
+const reasonOf = (error: unknown): Reason => (error instanceof Stop ? error.reason : "neuron.failed");
+
 export function cannot(error: unknown): Cannot {
-  const reason = error instanceof Stop ? error.reason : "neuron.failed";
+  const reason = reasonOf(error);
   return Object.freeze({ outcome: "can't", reason, sentence: REASONS[reason] });
+}
+
+export function nothing(error: unknown): Nothing {
+  const reason = reasonOf(error);
+  return Object.freeze({ outcome: "nothing", reason, sentence: REASONS[reason] });
 }
