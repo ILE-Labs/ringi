@@ -40,7 +40,7 @@ const compare = <T extends bigint | number | string>(a: T, b: T): number =>
 
 const byAge = (a: LiveCell, b: LiveCell): number =>
   compare(spendableFrom(a), spendableFrom(b)) ||
-  compare(a.block, b.block) ||
+  // Those that tie are of one block, or one of them is an earlier block's reward: that has the first place.
   compare(a.place, b.place) ||
   compare(Number(a.out_point.index), Number(b.out_point.index)) ||
   // Only a node that contradicts itself gets here. Any order will do, as long as it isn't the list's own.

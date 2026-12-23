@@ -63,13 +63,16 @@ test("in one block, the earlier transaction first, and in one transaction the ea
   const ledger = new Ledger();
   ledger.add(100, 10, money(101), { lock: PAYEE, shannons: 500n * CKB }, money(102));
   ledger.add(100, 9, money(103));
-  ledger.add(100, 2, ...Array.from({ length: 12 }, (_, i) => money(200 + i)));
-  const result = pay(2700n * CKB, ledger.at(1000));
-  assert.ok(result.outcome === "chosen");
-  const found = result.cells.map(({ place, output, out_point }) => [place, Number(out_point.index), Number(BigInt(output.capacity) / CKB)]);
-  // Output 10 comes after output 9, though "0xa" and "0x10" sort in another way as text.
-  const first = Array.from({ length: 12 }, (_, i) => [2, i, 200 + i]);
-  assert.deepEqual(found, [...first, [9, 0, 103], [10, 0, 101], [10, 2, 102]]);
+  ledger.add(100, 2, ...Array.from({ length: 20 }, (_, i) => money(200 + i)));
+  const { tip, cells } = ledger.at(1000);
+  // Output 16 comes after output 2, though "0x10" comes before "0x2" as text.
+  const first = Array.from({ length: 20 }, (_, i) => [2, i, 200 + i]);
+  for (const listed of [cells, cells.toReversed()]) {
+    const result = pay(4400n * CKB, { tip, cells: listed });
+    assert.ok(result.outcome === "chosen");
+    const found = result.cells.map(({ place, output, out_point }) => [place, Number(out_point.index), Number(BigInt(output.capacity) / CKB)]);
+    assert.deepEqual(found, [...first, [9, 0, 103], [10, 0, 101], [10, 2, 102]]);
+  }
 });
 
 test("a cell needs 24 blocks on top of its own, at both nodes", () => {
@@ -189,6 +192,25 @@ test("a node that lists a cell twice, or in two places, changes nothing", () => 
     assert.deepEqual(outcomeOf(pay(200n * CKB, one, two)), [100, 200, 300]);
     const result = pay(300n * CKB, one, two);
     assert.ok(result.outcome === "can't" && result.amounts?.has === 300n * CKB);
+  }
+});
+
+test("two transactions in one place, which can't be: still the same choice from any list", () => {
+  const node = ledgerWith([100, 1, 100], [200, 1, 101], [300, 1, 102]).at(1000);
+  const { tip } = node;
+  const cells = node.cells.map((cell) => ({ ...cell, block: 100n }));
+  const choices = [cells, cells.toReversed()].map((listed) => {
+    const result = pay(100n * CKB, { tip, cells: listed });
+    assert.ok(result.outcome === "chosen" && result.cells.length === 2);
+    return result.cells;
+  });
+  assert.deepEqual(choices[0], choices[1]);
+});
+
+test("a miner's reward and money that came in 7,176 blocks later, at the same age", () => {
+  const cells = ledgerWith([7276, 1, 200], [100, 0, 200]).at(8000).cells;
+  for (const listed of [cells, cells.toReversed()]) {
+    assert.deepEqual(outcomeOf(pay(100n * CKB, { tip: 8000n, cells: listed })), [100]);
   }
 });
 
