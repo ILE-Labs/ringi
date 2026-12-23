@@ -35,8 +35,8 @@ export function readFromChain(transaction: unknown, payment: Payment): Signed | 
     const lock = isBytes(first) ? (decodeWitnessArgs(first)?.lock ?? null) : null;
     const held = lock === null ? null : signaturesIn(lock, signable);
     if (held === null) throw new Stop("chain.wrong-signature");
-    if (held.added.length === 0) throw new Stop(held.wrong ? "chain.wrong-signature" : "chain.nothing-new");
-    return signed(held.added);
+    if (held.added.length > 0) return signed(held.added);
+    throw new Stop(held.wrong > 0 ? "chain.wrong-signature" : "chain.nothing-new");
   } catch (error) {
     return nothing(error);
   }

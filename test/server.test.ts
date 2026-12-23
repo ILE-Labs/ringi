@@ -449,13 +449,15 @@ test("one command, one link, one file, and a second start gets in again", async 
   await enter(second);
 });
 
-test("the program asks nobody on the network, and reads and writes no other file", () => {
-  // Every use of the disk, the network or another program, in all of Ringi's code.
+test("the disk, the network and other programs are used in these places only", () => {
+  // In all of Ringi's code. The program itself doesn't use the part for Neuron yet. So it still asks nobody on the
+  // network, and reads and writes no other file.
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith(".ts")) continue;
     const text = readFileSync(new URL(file.replaceAll("\\", "/"), folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    if (!file.startsWith("neuron")) assert.doesNotMatch(text, /from "[^"]*\/neuron\//, file);
     for (const [use] of text.matchAll(/\b(?:readFileSync|spawn|request|fetch|connect|createServer)\([^,)]*/g)) {
       found.push(`${file.replaceAll("\\", "/")}: ${use}`);
     }
@@ -464,6 +466,15 @@ test("the program asks nobody on the network, and reads and writes no other file
     }
   }
   assert.deepEqual(found.sort(), [
+    "neuron/find.ts: node:fs/promises",
+    "neuron/find.ts: node:path",
+    "neuron/find.ts: node:timers/promises",
+    "neuron/folder.ts: node:crypto",
+    "neuron/folder.ts: node:fs/promises",
+    "neuron/folder.ts: node:path",
+    "neuron/usual.ts: node:fs/promises",
+    "neuron/usual.ts: node:os",
+    "neuron/usual.ts: node:path",
     'page/page.ts: fetch("/api/check"',
     "program/browser.ts: node:child_process",
     "program/browser.ts: spawn(command",

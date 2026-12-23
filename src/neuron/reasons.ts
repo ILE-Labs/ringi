@@ -31,9 +31,14 @@ export const REASONS = {
   "file.other-payment": "This file is for another payment.",
   "file.damaged":
     "This file is for this payment, but something in it was changed or lost: save it in Neuron once more.",
-  "file.unsigned": 'There\'s no new signature in this file: in Neuron, press "Sign & export" and not "Export Tx".',
+  "file.unsigned": 'There\'s no signature in this file: in Neuron, press "Sign & export" and not "Export Tx".',
+  "file.nothing-new":
+    'The signatures in this file were here before: to add yours in Neuron, press "Sign & export" and not "Export Tx".',
   "file.wrong-signature":
     "A signature in this file isn't one that a member of the group made for this payment, so it doesn't count.",
+  "file.unreadable": "This program can't read this file at the moment.",
+  // The folder that this program writes into.
+  "folder.unusable": "This program can't write a file into this folder.",
   // A transaction that a node gave.
   "chain.foreign": "This isn't a transaction as a CKB node gives it.",
   "chain.other-payment": "This transaction isn't this payment.",

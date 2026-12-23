@@ -54,8 +54,9 @@ test("every file that the real Neuron saved gives the signature that Neuron made
     assert.deepEqual(signedIn(after), name === "v2-1-last" ? [0, 1] : [0], name);
     assert.equal(finish(after).outcome, name === "v2-1-last" ? "finished" : "not ready", name);
     // The file that Neuron opened holds nothing new, and neither does its answer once the signature is in.
-    nothing(readFromNeuron(bytesIn(`${name}/for-neuron.json`), payment), "file.unsigned", name);
-    nothing(readFromNeuron(bytesIn(`${name}/from-neuron.json`), after), "file.unsigned", name);
+    const before = name === "v2-1-last" ? "file.nothing-new" : "file.unsigned";
+    nothing(readFromNeuron(bytesIn(`${name}/for-neuron.json`), payment), before, name);
+    nothing(readFromNeuron(bytesIn(`${name}/from-neuron.json`), after), "file.nothing-new", name);
   }
 });
 
@@ -206,7 +207,9 @@ test("a signature is taken once, in the engine's form, whatever its order", () =
     outcome: "signed",
     signatures: both.slice(0, 1),
   });
-  nothing(readFromNeuron(answerFor(made, { lock: lockOf(c) }), payment), "file.unsigned");
+  nothing(readFromNeuron(answerFor(made, { lock: lockOf(c) }), payment), "file.nothing-new");
+  nothing(readFromNeuron(answerFor(made, { lock: lockOf(c, sign(message, 99)) }), payment), "file.wrong-signature");
+  nothing(readFromNeuron(answerFor(made, { lock: SCRIPT }), payment), "file.unsigned");
 });
 
 test("only the signatures count, whatever the other fields hold", () => {

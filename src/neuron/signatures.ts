@@ -24,8 +24,10 @@ export const signed = (signatures: readonly Signature[]): Signed =>
 export interface Held {
   /** The right ones that the payment doesn't have yet. */
   readonly added: readonly Signature[];
-  /** Whether there's one that no member made for this payment. */
-  readonly wrong: boolean;
+  /** How many of them the payment has already. */
+  readonly known: number;
+  /** How many of them no member made for this payment. */
+  readonly wrong: number;
 }
 
 /**
@@ -39,16 +41,18 @@ export function signaturesIn(lock: Hex, { group, message, signed }: Signable): H
   // For each signature a key is recovered, so no more of them are looked at than the lock can take.
   if (!lock.startsWith(script) || !Number.isInteger(count) || count > threshold) return null;
   const found = new Map<Hex, Hex>();
-  let wrong = false;
+  let known = 0;
+  let wrong = 0;
   for (let at = script.length; at < lock.length; at += digits) {
     const signature: Hex = `0x${lock.slice(at, at + digits)}`;
     const signer = recoverSigner(message, signature);
-    if (signer === null || !members.has(signer)) wrong = true;
-    else if (!signed.has(signer)) found.set(signer, lowS(signature));
+    if (signer === null || !members.has(signer)) wrong += 1;
+    else if (signed.has(signer)) known += 1;
+    else found.set(signer, lowS(signature));
   }
   const added = [...members.keys()].flatMap((signer) => {
     const signature = found.get(signer);
     return signature === undefined ? [] : [Object.freeze({ group: group.lockHash, signer, signature })];
   });
-  return { added, wrong };
+  return { added, known, wrong };
 }

@@ -53,8 +53,8 @@ function newIn(file: Uint8Array, signable: Signable): Signed {
   const lock = lockIn(first);
   const held = lock === null ? null : signaturesIn(lock, signable);
   if (held === null) throw new Stop("file.damaged");
-  if (held.added.length === 0) throw new Stop(held.wrong ? "file.wrong-signature" : "file.unsigned");
-  return signed(held.added);
+  if (held.added.length > 0) return signed(held.added);
+  throw new Stop(held.wrong > 0 ? "file.wrong-signature" : held.known > 0 ? "file.nothing-new" : "file.unsigned");
 }
 
 /** The new signatures for this payment in a file, whoever saved it, or the reason why there are none. */

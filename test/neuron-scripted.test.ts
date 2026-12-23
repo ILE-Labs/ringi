@@ -117,7 +117,8 @@ function signAll(cells: number, group: GroupSettings, signers: readonly Hex[], t
     assert.equal(last, done === signers.length - 1, what);
     assert.equal(opened.button, last ? "Sign & Broadcast" : "Sign & Export", what);
     const unsigned = readFromNeuron(opened.exportUnsigned(), payment);
-    assert.equal(unsigned.outcome === "nothing" && unsigned.reason, "file.unsigned", what);
+    const reason = done === 0 ? "file.unsigned" : "file.nothing-new";
+    assert.equal(unsigned.outcome === "nothing" && unsigned.reason, reason, what);
     const answer = readFromNeuron(opened.signAndExport(), payment);
     assert.deepEqual(signersOf(answer), [member], what);
     if (last) assert.deepEqual(readFromChain(opened.confirm(), payment), answer, what);
