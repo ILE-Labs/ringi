@@ -5,7 +5,7 @@ import { sizeOnceSigned } from "./finish.ts";
 import { depOf } from "./networks.ts";
 import type { Amounts } from "./reasons.ts";
 import { NETWORK, type Terms } from "./request.ts";
-import { TRANSACTION_BYTES, feeFor, leastFor } from "./rules.ts";
+import { MOST_CELLS, TRANSACTION_BYTES, feeFor, leastFor } from "./rules.ts";
 import type { CellOutput, Hex, OutPoint, Script, Transaction } from "./sheet.ts";
 
 const hexOf = (value: bigint): Hex => `0x${value.toString(16)}`;
@@ -71,9 +71,10 @@ export class Budget {
     return feeFor(first + (cells - 1) * this.#further);
   }
 
-  /** How many cells a node takes at most in one transaction, even with change. */
+  /** How many cells a payment spends at most. If the payee has a very long lock, a node takes fewer, or none. */
   get mostCells(): number {
-    return 1 + Math.floor((TRANSACTION_BYTES - this.#first[1]) / this.#further);
+    const taken = 1 + Math.floor((TRANSACTION_BYTES - this.#first[1]) / this.#further);
+    return Math.max(0, Math.min(MOST_CELLS, taken));
   }
 
   /** What comes back to the group from cells that hold so much together. Null if the amount doesn't work with them. */

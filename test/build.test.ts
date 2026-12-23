@@ -8,6 +8,7 @@ import {
   choose,
   finish,
   read,
+  rebuild,
   show,
   type CellOutput,
   type Hex,
@@ -18,8 +19,8 @@ import {
 } from "../src/engine/index.ts";
 import { transactionHash } from "../src/engine/hash.ts";
 import { LIMITS } from "../src/engine/limits.ts";
-import { keyHash, repeat, sign, singleKey } from "./build.ts";
-import { CKB, KINDS, Ledger, PAYEE, groupOf, requestOf, type Output } from "./chain.ts";
+import { UNKNOWN_LOCK, keyHash, repeat, sign, singleKey } from "./build.ts";
+import { CKB, KINDS, Ledger, PAYEE, addressOf, groupOf, requestOf, type Output } from "./chain.ts";
 import { encoded, textFrom, type Loose } from "./vectors.ts";
 
 const { lock } = groupOf();
@@ -265,20 +266,54 @@ test("cells that don't fit the request", () => {
   for (const { out_point: first } of [one, two]) assert.equal(attempt([two, one], { first }), "built");
 });
 
-test("more cells than a node takes in one transaction", () => {
-  // `choose` stops before that: see its test for the number.
+test("a hundred cells and no more, in all three functions", () => {
   const ledger = new Ledger();
-  const cells = ledger.add(100, 1, ...Array.from({ length: 9836 }, () => money(61)));
-  const buildWith = (count: number) => {
-    const request = requestOf({ amount: 61n * BigInt(count - 2) * CKB });
-    return build(request, cells.slice(0, count), ledger.transactions);
-  };
-  const [most, more] = [buildWith(9835), buildWith(9836)];
-  assert.ok(most.outcome === "built" && more.outcome === "can't");
-  assert.equal(more.reason, "cells.wrong");
-  // The fee is worked out from one input's size and another's, and it's still right with so many.
-  const { fee, warnings } = show(most.payment);
-  assert.deepEqual([fee.shannons, warnings], ["511961", []]);
+  const cells = ledger.add(100, 1, ...Array.from({ length: 101 }, () => money(100)));
+  const names = cells.map(({ out_point }) => out_point);
+  const node = ledger.at(1000);
+  // 593 bytes with one cell and 52 for each other: see test/choose.test.ts.
+  const fee = 593n + 99n * 52n;
+  const most = 10_000n * CKB - 61n * CKB - fee;
+  const asking = (amount: bigint) => requestOf({ amount, first: names[0] ?? null });
+
+  const chosen = choose(asking(most), [node, node]);
+  assert.ok(chosen.outcome === "chosen" && chosen.cells.length === 100);
+  const built = build(asking(most), chosen.cells, ledger.transactions);
+  assert.ok(built.outcome === "built");
+  assert.deepEqual(rebuild(asking(most), names.slice(0, 100), ledger.transactions), built);
+  assert.deepEqual([show(built.payment).fee.shannons, show(built.payment).warnings], [`${fee}`, []]);
+
+  // A shannon more takes all 101. They'd be enough, and there are still too many of them.
+  const more = asking(most + 1n);
+  const none = choose(more, [node, node]);
+  assert.ok(none.outcome === "can't" && none.reason === "money.many-cells" && none.amounts?.most === most);
+  for (const result of [build(more, cells, ledger.transactions), rebuild(more, names, ledger.transactions)]) {
+    assert.ok(result.outcome === "can't");
+    assert.equal(result.reason, "cells.wrong");
+  }
+});
+
+test("fewer cells, where the payee's lock is so long that a node takes no more", () => {
+  // The node's limit is 512,000 bytes. With 510,000 bytes of args, instead of 20, there's room for 28 cells.
+  const payee = addressOf({ ...UNKNOWN_LOCK, args: repeat("5a", 510_000) });
+  const fee = 593n + 509_980n + 27n * 52n;
+  assert.ok(fee <= 512_000n && fee + 52n > 512_000n);
+  const ledger = new Ledger();
+  const cells = ledger.add(100, 1, ...Array.from({ length: 200 }, () => money(20_000)));
+  const node = ledger.at(1000);
+  const most = 28n * 20_000n * CKB - 61n * CKB - fee;
+  const { payment, cells: chosen } = pay(ledger, { payee, amount: most });
+  assert.equal(chosen.length, 28);
+  // The fee is the size, and that's worked out from one input's size and another's.
+  assert.deepEqual([show(payment).fee.shannons, show(payment).warnings], [`${fee}`, []]);
+  const more = requestOf({ payee, amount: most + 1n });
+  const none = choose(more, [node, node]);
+  assert.ok(none.outcome === "can't" && none.reason === "money.many-cells" && none.amounts?.most === most);
+  const result = build(more, cells.slice(0, 29), ledger.transactions);
+  assert.ok(result.outcome === "can't" && result.reason === "cells.wrong");
+  // And no cell at all if the payee alone is more than a node takes.
+  const longer = requestOf({ payee: addressOf({ ...UNKNOWN_LOCK, args: repeat("5a", 520_000) }), amount: 521_000n * CKB });
+  assert.equal(choose(longer, [node, node]).outcome, "can't");
 });
 
 test("a file that's too large to read, and the amounts that work", () => {

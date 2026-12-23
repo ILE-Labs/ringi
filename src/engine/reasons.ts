@@ -41,7 +41,7 @@ export const REASONS = {
   "money.left-over":
     "What's left of the group's money would be too little for a cell of its own, and there's no other cell to add.",
   "money.many-cells":
-    "The group's money lies in too many small cells: a payment that spends enough of them is larger than a node takes.",
+    "The group's money lies in too many small cells: one payment can spend 100 of them at most.",
   "money.large-file":
     "The payment's file would be too large to read, because of the earlier transactions that it has to show.",
   "money.too-new":

@@ -133,16 +133,9 @@ test("a miner's reward, though its age isn't known here", () => {
   assert.deepEqual(again, build(request, cells, ledger.transactions));
 });
 
-test("as many cells as a node takes, and one more", () => {
+test("a list that's longer than any payment isn't even looked at", () => {
   const ledger = new Ledger();
-  // See test/choose.test.ts for the number.
-  const cells = ledger.add(100, 1, ...Array.from({ length: 9836 }, () => money(61)));
-  const names = namesOf(cells);
-  const request = requestOf({ amount: 61n * 9833n * CKB, first: names[0] ?? null });
-  const most = rebuild(request, names.slice(0, 9835), ledger.transactions);
-  assert.equal(most.outcome, "built");
-  assertSame(most, build(request, cells.slice(0, 9835), ledger.transactions));
-  // The list comes from outside. If it's too long, that's all that anybody looks at.
+  const names = namesOf(ledger.add(100, 1, ...Array.from({ length: 101 }, () => money(100))));
   let asked = 0;
   class Watched extends Map<Hex, RawTransaction> {
     override get(hash: Hex) {
@@ -150,8 +143,9 @@ test("as many cells as a node takes, and one more", () => {
       return super.get(hash);
     }
   }
-  const result = rebuild(request, names, new Watched(ledger.transactions));
-  assert.deepEqual([answerOf(result), asked], ["cells.wrong", 0]);
+  const attempt = (count: number) => rebuild(requestOf({ first: names[0] ?? null }), names.slice(0, count), new Watched(ledger.transactions));
+  assert.deepEqual([answerOf(attempt(101)), asked], ["cells.wrong", 0]);
+  assert.deepEqual([attempt(100).outcome, asked], ["built", 1]);
 });
 
 test("a file that would be too large to read", () => {

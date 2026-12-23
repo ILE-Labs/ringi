@@ -31,6 +31,16 @@ export const REWARD_DEPTH = 7_200n;
 export const TRANSACTION_BYTES = 512_000;
 
 /**
+ * The most cells that one payment spends. That's a rule of this program, not of CKB: a member's signature goes to the
+ * others with the names of these cells, 103 bytes each, in a message of 28,672 bytes at most. A longer one, sealed and
+ * wrapped, has more than the 65,536 bytes that relays take. With 100 cells there's still room for the smallest
+ * signature of CKB's quantum-resistant lock, 7,856 bytes (specification, section 6.3).
+ * https://github.com/hoytech/strfry/blob/16c00df04e264f4d68db5e10a48127f015c7824b/strfry.conf#L20-L21
+ * https://github.com/nostr-protocol/nips/blob/733a0471804116e1e3958a895435c2f08ce800fa/44.md?plain=1#L188-L198
+ */
+export const MOST_CELLS = 100;
+
+/**
  * The fee for a transaction of so many bytes, in shannons: the least that a node takes, 1,000 for 1,000 bytes. A node
  * counts the bytes as above, and nothing else, however much work the signatures are.
  * https://github.com/nervosnetwork/ckb/blob/2592ddf0502cd4adfe886db893cccc866db3c60f/tx-pool/src/util.rs#L31-L57

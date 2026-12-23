@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { choose, type LiveCell, type NodeCells, type PaymentRequest, type Script } from "../src/engine/index.ts";
+import { choose, type LiveCell, type NodeCells, type OutPoint, type PaymentRequest, type Script } from "../src/engine/index.ts";
 import { UNKNOWN_LOCK, repeat, singleKey } from "./build.ts";
 import { CKB, Ledger, PAYEE, addressOf, groupOf, requestOf, type Output } from "./chain.ts";
 
@@ -327,10 +327,8 @@ test("what a node says later doesn't change what was chosen", () => {
   assert.equal(JSON.stringify(result.cells.map(({ out_point, output }) => [out_point, output])), before);
 });
 
-test("more small cells than fit into one transaction", () => {
-  // A node takes 512,000 bytes: 593 for the first cell and 52 for each other, so 9,835 cells and 11 bytes to spare.
-  const most = 9835;
-  assert.ok(feeOf(most) <= 512_000n && feeOf(most + 1) > 512_000n);
+test("more small cells than one payment spends", () => {
+  const most = 100;
   const ledger = new Ledger();
   ledger.add(100, 1, ...Array.from({ length: most + 100 }, () => money(100)));
   const node = ledger.at(1000);
@@ -349,6 +347,7 @@ test("more small cells than fit into one transaction", () => {
     const result = pay(amount, node);
     assert.ok(result.outcome === "can't");
     assert.equal(result.reason, "money.many-cells");
+    assert.match(result.sentence, new RegExp(` ${most} `));
     assert.deepEqual(result.amounts, amounts);
   }
   // Not while one of the nodes misses some: with an older and larger one it could be enough.
@@ -356,6 +355,22 @@ test("more small cells than fit into one transaction", () => {
   const tooMuch = pay(all + 20_000n * CKB, node);
   assert.ok(tooMuch.outcome === "can't" && tooMuch.reason === "money.not-enough");
   assert.deepEqual(tooMuch.amounts, amounts);
+  // The cell that a request names always has its place among them, here the newest of all.
+  const [first] = node.cells.slice(-1).map(({ out_point }) => out_point) as [OutPoint];
+  const named = pay(amounts.most, node, node, { first });
+  assert.ok(named.outcome === "chosen" && named.cells.length === most);
+  assert.deepEqual(named.cells.at(-1)?.out_point, first);
+});
+
+test("nobody waits for new money that would be a cell too many", () => {
+  const outcomeWith = (old: number) => {
+    const ledger = new Ledger();
+    ledger.add(100, 1, ...Array.from({ length: old }, () => money(100)));
+    ledger.add(990, 1, money(50_000));
+    return outcomeOf(pay(20_000n * CKB, ledger.at(1000)));
+  };
+  assert.equal(outcomeWith(99), "money.too-new");
+  assert.equal(outcomeWith(100), "money.not-enough");
 });
 
 test("the fee and the change's least amount follow the group and the payee", () => {
