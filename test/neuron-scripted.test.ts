@@ -150,7 +150,7 @@ test("payments that spend 1 to 50 cells go through Neuron and are finished", () 
   }
 });
 
-test("groups of both locks, that need 1 to 5 members, with and without required ones, get their payments signed", () => {
+test("groups of both locks that need 1 to 5 members, some of them required, get their payments signed", () => {
   const random = new Random(2);
   for (const lock of LOCKS) {
     for (let threshold = 1; threshold <= 5; threshold++) {
