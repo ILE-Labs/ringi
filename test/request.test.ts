@@ -7,20 +7,23 @@ import { bech32 } from "@scure/base";
 import { concatBytes } from "@noble/hashes/utils.js";
 
 import { decodeAddress, encodeAddress, isOldAddress } from "../src/engine/address.ts";
-import { choose, type GroupSettings, type PaymentRequest, type Script } from "../src/engine/index.ts";
+import { build, choose, type GroupSettings, type PaymentRequest, type Script } from "../src/engine/index.ts";
 import { toBytes } from "../src/engine/molecule.ts";
 import { QUANTUM_CODE_HASHES, UNKNOWN_LOCK, configKey, keyHash, repeat, singleKey } from "./build.ts";
 import { CKB, KINDS, Ledger, MULTISIGS, PAYEE, addressOf, groupOf, requestOf } from "./chain.ts";
 
 const MAINNET_2024 = "0xd1a9f877aed3f5e07cb9c52b61ab96d06f250ae6883cc7f0a2423db0976fc821";
 
-/** What `choose` says to a request of a group that has all the money it could need. */
+/** What `choose` says to a request of a group that has all the money it could need. `build` has to say the same. */
 function answerTo(changes: Partial<PaymentRequest>) {
   const request = requestOf(changes);
   const ledger = new Ledger();
   ledger.add(1, 1, { lock: request.group.lock, shannons: 1_000_000n * CKB });
   const node = ledger.at(1000);
-  return choose(request, [node, node]);
+  const chosen = choose(request, [node, node]);
+  if (chosen.outcome === "chosen") return build(request, chosen.cells, ledger.transactions);
+  assert.deepEqual(build(request, node.cells, ledger.transactions), chosen);
+  return chosen;
 }
 
 function refused(changes: Partial<PaymentRequest>, reason: string, about = reason) {
@@ -32,7 +35,7 @@ function refused(changes: Partial<PaymentRequest>, reason: string, about = reaso
 }
 
 const paid = (changes: Partial<PaymentRequest>, about?: string) =>
-  assert.equal(answerTo(changes).outcome, "chosen", about);
+  assert.equal(answerTo(changes).outcome, "built", about);
 
 test("every kind of group can pay every kind of address", () => {
   const quantum = { code_hash: Object.keys(QUANTUM_CODE_HASHES)[2] as Script["code_hash"], hash_type: "data2", args: repeat("07", 32) } as const;
@@ -190,9 +193,12 @@ test("a request with nonsense in it is refused, not a crash", () => {
   ];
   for (const changes of nonsense) {
     const request = { ...requestOf(), ...changes };
-    assert.equal(choose(request, [node, node]).outcome, "can't", JSON.stringify(changes));
+    for (const answer of [choose(request, [node, node]), build(request, node.cells, ledger.transactions)]) {
+      assert.equal(answer.outcome, "can't", JSON.stringify(changes));
+    }
   }
   assert.equal(choose(null as never, null as never).outcome, "can't");
+  assert.equal(build(requestOf(), null as never, null as never).outcome, "can't");
 });
 
 test("an address is read back from what it's written as", () => {

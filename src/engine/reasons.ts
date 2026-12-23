@@ -42,6 +42,8 @@ export const REASONS = {
     "What's left of the group's money would be too little for a cell of its own, and there's no other cell to add.",
   "money.many-cells":
     "The group's money lies in too many small cells: a payment that spends enough of them is larger than a node takes.",
+  "money.large-file":
+    "The payment's file would be too large to read, because of the earlier transactions that it has to show.",
   "money.too-new":
     "Some of the money came in too recently to be spent safely.",
   "nodes.oldest":
@@ -53,6 +55,13 @@ export const REASONS = {
     "The cell that this request names is spent: the group has paid something since, and it may have been this.",
   "request.not-oldest":
     "The cell that this request names isn't the group's oldest, so a second payment could land beside this one.",
+  // What `build` is handed.
+  "cells.wrong":
+    "These aren't cells that a payment for this request can spend.",
+  "earlier.missing":
+    "An earlier transaction is missing, or it was changed: none here has the hash that a cell names.",
+  "earlier.other":
+    "A cell isn't what the nodes say: the transaction that made it says something else.",
   // Not a rule at all: something went wrong in here.
   "builder.failed": "This program failed to work out the payment.",
 } as const;
@@ -93,7 +102,7 @@ export interface Wait {
   readonly block?: bigint;
 }
 
-/** Not this way: the request has to change, or the group's money. */
+/** Not this way: the request has to change, or the group's money, or what `build` was handed. */
 export interface Cannot {
   readonly outcome: "can't";
   /** Settings of a group that can't be right fail one of the checks that a file has to pass. */

@@ -12,7 +12,7 @@ import { COSIGNERS, addSignatures, repeat, sample } from "./build.ts";
 import { CKB, Ledger, groupOf, requestOf } from "./chain.ts";
 import { encoded, textFrom, type Loose } from "./vectors.ts";
 
-const { choose, finish, join, read, show } = engine;
+const { build, choose, finish, join, read, show } = engine;
 
 const FOLDER = new URL("../src/engine/", import.meta.url);
 const SOURCES = readdirSync(FOLDER).map((name) => ({
@@ -23,8 +23,8 @@ const SOURCES = readdirSync(FOLDER).map((name) => ({
     .replace(/(^|\s)\/\/.*$/gm, ""),
 }));
 
-test("the engine offers five things and nothing else", () => {
-  const names = ["choose", "finish", "join", "read", "show"];
+test("the engine offers six things and nothing else", () => {
+  const names = ["build", "choose", "finish", "join", "read", "show"];
   assert.deepEqual(Object.keys(engine).toSorted(), names);
 });
 
@@ -111,10 +111,17 @@ test("nothing of an answer about a new payment can be changed, and it's plain da
   const node = ledger.at(1000);
   const [chosen, wait, cannot] = [100n, 1500n, 2000n].map((amount) => choose(requestOf({ amount: amount * CKB }), [node, node]));
   assert.ok(chosen?.outcome === "chosen" && wait?.outcome === "wait" && cannot?.outcome === "can't");
-  const reached = assertPlain(chosen, wait, cannot);
-  for (const deep of [chosen.cells[0]?.output.lock, chosen.cells[0]?.out_point, cannot.amounts]) {
+  const built = build(requestOf(), chosen.cells, ledger.transactions);
+  assert.ok(built.outcome === "built" && Object.isFrozen(built));
+  const { payment } = built;
+  const reached = assertPlain(chosen, wait, cannot, payment, show(payment), build(requestOf(), [], new Map()));
+  for (const deep of [chosen.cells[0]?.output.lock, chosen.cells[0]?.out_point, cannot.amounts, payment.groups[0]]) {
     assert.ok(deep !== undefined && reached.has(deep));
   }
+  // The file is the caller's. What the engine holds isn't tied to it.
+  const before = JSON.stringify([payment, show(payment), finish(payment)]);
+  built.file.fill(0);
+  assert.equal(JSON.stringify([payment, show(payment), finish(payment)]), before);
 });
 
 test("a refusal says why, and nothing of what's in the file", () => {

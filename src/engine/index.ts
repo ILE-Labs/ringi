@@ -2,12 +2,14 @@
 // network and no clock, and whatever is in a file, it comes to an answer.
 //
 //   choose   picks the group's cells that a payment for a request spends, from what two nodes list
+//   build    makes the payment's file from those cells
 //   read     checks a file, and gives the payment in it or the reason why it's refused
 //   show     gives what a signer is shown of a payment
 //   join     makes one file from copies of a payment that different people signed
 //   finish   puts the signatures into the transaction, once there are enough
 
-import type { NodeCells } from "./cells.ts";
+import { buildFile, type Built } from "./build.ts";
+import type { LiveCell, NodeCells } from "./cells.ts";
 import { CHECKS, Refused, type CheckId } from "./checks.ts";
 import { chooseCells, type Chosen } from "./choose.ts";
 import { finishRecord, type Finished, type NotReady } from "./finish.ts";
@@ -17,11 +19,12 @@ import type { Chain } from "./locks.ts";
 import { open, recordOf, type Payment } from "./payment.ts";
 import { cannot, type Cannot, type Wait } from "./reasons.ts";
 import type { PaymentRequest } from "./request.ts";
-import type { Sheet } from "./sheet.ts";
+import type { Hex, RawTransaction, Sheet } from "./sheet.ts";
 import { showRecord, type Shown } from "./show.ts";
 import { Recovered } from "./signatures.ts";
 
 export type { Network } from "./address.ts";
+export type { Built } from "./build.ts";
 export type { LiveCell, NodeCells } from "./cells.ts";
 export type { CheckId } from "./checks.ts";
 export type { Chosen } from "./choose.ts";
@@ -130,6 +133,19 @@ export function choose(
 ): Chosen | Wait | Cannot {
   try {
     return chooseCells(request, nodes);
+  } catch (error) {
+    return cannot(error);
+  }
+}
+
+/** `earlier` holds, by their hashes, at least the transactions that made these cells. */
+export function build(
+  request: PaymentRequest,
+  cells: readonly LiveCell[],
+  earlier: ReadonlyMap<Hex, RawTransaction>,
+): Built | Cannot {
+  try {
+    return buildFile(request, cells, earlier);
   } catch (error) {
     return cannot(error);
   }
