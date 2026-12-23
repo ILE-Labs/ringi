@@ -76,7 +76,7 @@ export class Budget {
     return 1 + Math.floor((TRANSACTION_BYTES - this.#first[1]) / this.#further);
   }
 
-  /** What comes back to the group from cells that hold this much together. Null when the amount doesn't work with them. */
+  /** What comes back to the group from cells that hold so much together. Null if the amount doesn't work with them. */
   changeFrom(cells: number, shannons: bigint): bigint | null {
     const rest = shannons - this.#terms.amount;
     const change = rest - this.#fee(cells, true);
@@ -85,7 +85,7 @@ export class Budget {
   }
 
   /**
-   * The amounts that work with these cells. Any amount up to `most` does: at the latest with all of them, there's enough
+   * The amounts that work with these cells. Any amount up to `most` does: at the latest with all of them, enough is
    * left for the change's cell.
    */
   amountsFrom(cells: number, shannons: bigint): Required<Amounts> {

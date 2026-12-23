@@ -1,6 +1,6 @@
 // Some weeks of a group: money comes in, somebody asks for payments, members look at them hours apart, sign, and look
-// again. Whatever has enough signatures is sent by somebody. The chain drops some of its newest blocks now and then. How
-// often is somebody paid twice?
+// again. Whatever has enough signatures is sent by somebody. The chain drops some of its newest blocks now and then.
+// How often is somebody paid twice?
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -60,7 +60,7 @@ class Life {
     addMoney(this.#random, this.#ledger, this.#group.lock, block, this.#random.pick([0, 1, 1, 1, 1]));
   }
 
-  /** What two nodes list for a member. They can be up to 40 blocks behind, and now and then both miss the same cells. */
+  /** What a member's two nodes list. They can be up to 40 blocks behind, and now and then both miss the same cells. */
   #nodes(): [NodeCells, NodeCells] {
     const random = this.#random;
     if (this.#isCalm) return [this.#ledger.at(this.#head), this.#ledger.at(this.#head)];

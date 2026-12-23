@@ -185,7 +185,7 @@ export function addMoney(random: Random, ledger: Ledger, lock: Script, block: nu
   ledger.add(block, place, ...Array.from({ length: count }, () => (random.chance(0.8) ? one() : other())));
 }
 
-/** The group's money that came in with these blocks. Several transactions can share a block, and none shares a place. */
+/** The group's money that came in with these blocks. Several transactions can share a block, but never a place. */
 export function addRandomMoney(random: Random, ledger: Ledger, lock: Script, from: number, to: number, count: number): void {
   const taken = new Set<string>();
   const blocks = Array.from({ length: 4 }, () => random.int(from, to));

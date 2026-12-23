@@ -1,6 +1,6 @@
 // Writes the fixed requests, each with the file that has to come of it: `node test/requests/write.ts`. Members who use
-// different versions of this program sign the same payment only if both make the same bytes of the same request. So when
-// one of these files changes, that's a change for everybody, and never one by the way.
+// different versions of this program sign the same payment only if both make the same bytes of the same request. So
+// when one of these files changes, that's a change for everybody, and never one by the way.
 
 import { writeFileSync } from "node:fs";
 

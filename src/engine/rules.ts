@@ -17,8 +17,9 @@ export const DEPTH = 24n;
  * The same for a cell that pays a miner: nobody can spend it for 4 epochs.
  * https://github.com/nervosnetwork/ckb/blob/2592ddf0502cd4adfe886db893cccc866db3c60f/spec/src/consensus.rs#L49-L53
  * https://github.com/nervosnetwork/ckb/blob/2592ddf0502cd4adfe886db893cccc866db3c60f/verification/src/transaction_verifier.rs#L436-L448
- * A list of cells says nothing of epochs, but none has more than 1,800 blocks (consensus.rs, L77 and L806). So 4 of them
- * take 7,200 blocks at most, from any place in an epoch to the same place in the fourth one after it.
+ * A list of cells says nothing of epochs, but none has more than 1,800 blocks (consensus.rs, L77 and L806). So 4 of
+ * them take 7,200 blocks at most, from any place in an epoch to the same place in the fourth one after it. Testnet's
+ * own settings change neither number (resource/specs/testnet.toml).
  */
 export const REWARD_DEPTH = 7_200n;
 
@@ -38,8 +39,8 @@ export const TRANSACTION_BYTES = 512_000;
 export const feeFor = (bytes: number): bigint => BigInt(bytes);
 
 /**
- * The least that a cell with this lock and nothing else has to hold, in shannons: 1 CKB for each of its bytes, 8 for the
- * amount, 33 for the lock's code hash and hash type, and the lock's args.
+ * The least that a cell with this lock and nothing else has to hold, in shannons: 1 CKB for each of its bytes, 8 for
+ * the amount, 33 for the lock's code hash and hash type, and the lock's args.
  * https://github.com/nervosnetwork/ckb/blob/2592ddf0502cd4adfe886db893cccc866db3c60f/util/gen-types/src/extension/capacity.rs#L14-L49
  * https://github.com/nervosnetwork/ckb/blob/2592ddf0502cd4adfe886db893cccc866db3c60f/verification/src/transaction_verifier.rs#L546-L560
  */

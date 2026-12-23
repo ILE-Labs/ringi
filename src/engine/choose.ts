@@ -6,9 +6,9 @@
 //      request from being paid twice, whatever anybody has or hasn't heard, and whatever else a node gets wrong.
 //   2. The rest. Then the oldest ones that both nodes list, until there's enough. A cell that only one of them lists is
 //      left out, and if it's needed, the answer is to wait.
-//   3. The order. The oldest cell is the one that can be spent since the longest time. That never changes, so whatever a
-//      later look adds comes last. By a cell's own age, a miner's reward would push in front of others on the day it can
-//      be spent, and two looks around that day would start with different cells.
+//   3. The order. The oldest cell is the one that could be spent before all others. That never changes, so whatever a
+//      later look adds comes last. By a cell's own age, a miner's reward would push in front of others on the day it
+//      can be spent, and two looks around that day would start with different cells.
 
 import type { LiveCell, NodeCells } from "./cells.ts";
 import { Stopped, wait, type Wait } from "./reasons.ts";

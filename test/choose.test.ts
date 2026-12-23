@@ -11,10 +11,11 @@ const GROUP = groupOf();
 const { lock } = GROUP;
 
 /**
- * The fee of a payment by 2 of 3 members to an address with one key, in shannons: its bytes. A real one with one cell and
- * change has 593: https://testnet.explorer.nervos.org/transaction/0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7
- * Another cell adds 44 bytes of input and 8 of an empty witness. Without change there's an output of 101 bytes less, and
- * 8 of its empty data.
+ * The fee of a payment by 2 of 3 members to an address with one key, in shannons: its bytes. A real one with one cell
+ * and change has 593:
+ * https://testnet.explorer.nervos.org/transaction/0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7
+ * Another cell adds 44 bytes of input and 8 of an empty witness. Without change there's an output of 101 bytes less,
+ * and 8 of its empty data.
  */
 const feeOf = (cells: number, withChange = true): bigint =>
   BigInt(593 + 52 * (cells - 1) - (withChange ? 0 : 109));

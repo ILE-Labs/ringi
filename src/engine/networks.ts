@@ -1,6 +1,6 @@
-// The networks that a transaction shows signs of (specification, section 9.1), and the cells it has to name for that:
-// where each network keeps the known scripts' programs. The networks share no out point, so the cell of a known script is
-// on one of them only, and so is a program named by its type id.
+// Where each network keeps the known scripts' programs: a transaction has to name those cells, and they show which
+// network it's for (specification, section 9.1). The networks share no out point, so the cell of a known script is on
+// one of them only, and so is a program named by its type id.
 
 import type { Network } from "./address.ts";
 import { networkOfLock, type Kind } from "./locks.ts";

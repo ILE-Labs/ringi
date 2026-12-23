@@ -75,7 +75,7 @@ export interface Amounts {
   readonly least: bigint;
   /** What the group's cells hold that can be spent now. */
   readonly has?: bigint;
-  /** Every amount from `least` up to this one can be paid now, and the rest comes back to the group. Null if none can. */
+  /** Every amount from `least` up to this one can be paid now, and the rest comes back. Null if none can. */
   readonly most?: bigint | null;
   /** This one can be paid as well: it uses its cells up, and nothing comes back. Null if it's less than `least`. */
   readonly exactly?: bigint | null;
