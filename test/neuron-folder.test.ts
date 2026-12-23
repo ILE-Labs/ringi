@@ -99,6 +99,12 @@ test("nothing that lies in the folder is written over, and the same file isn't w
   assert.equal(fourth.path, ours.path.replace(".json", "-4.json"));
   assert.deepEqual(new Uint8Array(await readFile(ours.path)), other);
   assert.equal(await readFile(second.path, "utf8"), "a note");
+  if (!isStopped) return;
+  // A file of another size isn't even opened, so it doesn't matter that this one is closed.
+  await rm(second.path);
+  await writeFile(ours.path, "a note");
+  await chmod(ours.path, 0);
+  assert.equal(placed(await placeFile(signHere, PAYMENT, OURS)).path, second.path);
 });
 
 test("a link in place of our file is neither followed nor written over", NEEDS_LINKS, async (t) => {
@@ -132,8 +138,10 @@ test("where a file can't be written, there's a reason", async (t) => {
   for (let count = 2; count <= 99; count++) await writeFile(path.replace(".json", `-${count}.json`), "a note");
   await unusable(full);
   if (isWindows) return;
-  await symlink(full, join(home, "link"));
+  await mkdir(join(home, "empty"));
+  await symlink(join(home, "empty"), join(home, "link"));
   await unusable(join(home, "link"));
+  assert.deepEqual(await readdir(join(home, "empty")), []);
   if (!isStopped) return;
   await mkdir(join(home, "closed"), { mode: 0o500 });
   await unusable(join(home, "closed"));
@@ -341,8 +349,10 @@ test("there's a look every two seconds while somebody asks for it, and none afte
   const slow = looksFor(ours, PAYMENT, usual, controller.signal, 3_600_000);
   assert.equal((await slow.next()).done, false);
   const last = slow.next();
+  const stop = performance.now();
   controller.abort();
   assert.deepEqual(await last, { done: true, value: undefined });
+  assert.ok(performance.now() - stop < 5000);
   assert.deepEqual(await looks.next(), { done: true, value: undefined });
   // A signal that comes while the folders are looked at counts as well.
   await writeFile(join(downloads, NEURONS_NAME), THEIRS);
@@ -350,7 +360,9 @@ test("there's a look every two seconds while somebody asks for it, and none afte
   const answer = looksFor(ours, PAYMENT, usual, late.signal).next();
   late.abort();
   assert.deepEqual(await answer, { done: true, value: undefined });
-  assert.deepEqual(await looksFor(ours, PAYMENT, usual, late.signal).next(), { done: true, value: undefined });
+  // From then on, nobody even asks where to look.
+  const untouched = Object.defineProperty({ ...ours }, "path", { get: () => assert.fail("a look") });
+  assert.deepEqual(await looksFor(untouched, PAYMENT, usual, late.signal).next(), { done: true, value: undefined });
 });
 
 test("the whole way: our file waits, Neuron's comes, the signature is in, and ours is gone", async (t) => {
@@ -413,8 +425,10 @@ test("the usual folders are those of the system", async (t) => {
     ...inHome("OneDrive/Desktop", "OneDrive/Documents"),
     ...inHome("OneDrive - Some Company/Desktop", "OneDrive - Some Company/Documents"),
   ]);
-  assert.deepEqual(await usualFolders({ platform: "linux", home: join(home, "nobody"), env: {} }), [
-    ...[".", "Desktop", "Documents", "Downloads"].map((name) => join(home, "nobody", name)),
-  ]);
-  assert.equal((await usualFolders()).length >= 4, true);
+  for (const platform of ["linux", "win32"] as const) {
+    const nobody = join(home, "nobody");
+    const folders = [".", "Desktop", "Documents", "Downloads"].map((name) => join(nobody, name));
+    assert.deepEqual(await usualFolders({ platform, home: nobody, env: {} }), folders);
+  }
+  assert.ok((await usualFolders()).length >= 4);
 });
