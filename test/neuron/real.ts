@@ -3,7 +3,8 @@
 //   payment.json      the payment in Sigsheet's format, as it was before Neuron signed
 //   for-neuron.json   the file that Neuron opened
 //   from-neuron.json  the file that Neuron saved
-//   sent.json         the transaction that Neuron sent to the node by itself, where it saved no file
+//   unsigned.json     the file that it saved after "Export Tx" instead of "Sign & export"
+//   sent.json         the transaction that Neuron sent by itself, where it saved no file
 
 import { readFileSync } from "node:fs";
 
@@ -30,8 +31,11 @@ export const SAVED = [
   "v2-1-restarted",
   // The other member had signed before, and the file holds both signatures.
   "v2-1-last",
+  "v2-3-first",
 ] as const;
-export const SENT = ["v2-5-last-sent", "genesis-5-last-sent"] as const;
+export const SENT = ["v2-5-last-sent", "genesis-5-last-sent", "genesis-2-last-sent"] as const;
+/** Neuron opened these as this program wrote them. The files of the others came from an earlier test. */
+export const OURS = ["v2-3-first", "genesis-2-last-sent"] as const;
 
 export const bytesIn = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(name, ROOT)));
 export const valueIn = (name: string): Loose => JSON.parse(readFileSync(new URL(name, ROOT), "utf8"));

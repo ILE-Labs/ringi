@@ -60,6 +60,10 @@ test("every file that the real Neuron saved gives the signature that Neuron made
   }
 });
 
+test('the real file after "Export Tx" holds no signature, and the answer says so', () => {
+  nothing(readFromNeuron(bytesIn("v2-3-first/unsigned.json"), paymentIn("v2-3-first")), "file.unsigned");
+});
+
 test("a payment that Neuron sent itself gives its signature from the chain", () => {
   for (const name of SENT) {
     const payment = paymentIn(name);

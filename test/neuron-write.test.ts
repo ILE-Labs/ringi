@@ -23,7 +23,7 @@ import {
 } from "./build.ts";
 import { groupOf, MULTISIGS } from "./chain.ts";
 import { filed, opened, paymentOf, signedBy, type Made } from "./neuron/payments.ts";
-import { NEURON, OTHERS, SAVED, SENT, bytesIn, paymentIn, valueIn } from "./neuron/real.ts";
+import { NEURON, OTHERS, OURS, SAVED, SENT, bytesIn, paymentIn, valueIn } from "./neuron/real.ts";
 import type { Loose } from "./vectors.ts";
 
 const textOf = (file: Uint8Array): string => new TextDecoder().decode(file);
@@ -50,7 +50,16 @@ const depsAt = (...hashes: Hex[]) =>
 /** The member at a position of the tests' usual group. */
 const member = (at: number, keys: readonly number[] = KEYS): Hex => keyHash(keys[at] ?? 0);
 
-test("the file for Neuron holds what the real Neuron signed", () => {
+test("the file for Neuron is the one that the real Neuron opened, byte for byte", () => {
+  for (const name of OURS) {
+    const answer = writeForNeuron(paymentIn(name), NEURON);
+    assert.ok(answer.outcome === "written", name);
+    assert.deepEqual(answer.file, bytesIn(`${name}/for-neuron.json`), name);
+    assert.equal(answer.last, name.includes("last"), name);
+  }
+});
+
+test("it holds the same as every other file that the real Neuron signed", () => {
   for (const name of [...SAVED, ...SENT]) {
     const { last, ...file } = written(paymentIn(name), NEURON);
     const real = valueIn(`${name}/for-neuron.json`);

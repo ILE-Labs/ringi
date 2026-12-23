@@ -48,13 +48,15 @@ test("the scripted Neuron writes byte for byte what the real one wrote", () => {
     const earlier = (hash: Hex) => real.context.find((each: Loose) => each.hash === hash);
     const opened = openInNeuron(bytesIn(`${name}/for-neuron.json`), config, wallet, before, earlier);
     assert.deepEqual(opened.signAndExport(), bytesIn(`${name}/from-neuron.json`), name);
+    if (name === "v2-3-first") assert.deepEqual(opened.exportUnsigned(), bytesIn(`${name}/unsigned.json`), name);
     // Opened once more, the signed file can only be exported as it is, or sent.
     const again = openInNeuron(bytesIn(`${name}/from-neuron.json`), config, wallet, [...before, NEURON], () => null);
     assert.equal(again.button, name === "v2-1-last" ? "Broadcast" : "Export Tx", name);
     assert.deepEqual(again.exportTx(), bytesIn(`${name}/from-neuron.json`), name);
   }
   for (const name of SENT) {
-    const sent = valueIn(`${name}/sent.json`);
+    // A node adds the hash.
+    const { hash: _, ...sent } = valueIn(`${name}/sent.json`);
     const [config, wallet] = realNeuron(name, lastSignature(sent.witnesses[0]));
     const opened = openInNeuron(bytesIn(`${name}/for-neuron.json`), config, wallet, OTHERS.slice(0, 1), () => null);
     assert.equal(opened.button, "Sign & Broadcast", name);
