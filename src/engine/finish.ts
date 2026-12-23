@@ -56,17 +56,25 @@ export interface NotReady {
 
 /**
  * The bytes a node counts for the transaction once it's finished, whoever signs: the transaction's own, and the 4 of
- * its place in a block (section 10.1). Null with a group whose lock is unknown, since nobody here knows its witness.
+ * its place in a block (section 10.1). `groups` are all the groups that sign.
  */
-export function finishedSize({ sheet, groups }: Checked): number | null {
-  const witnesses = [...sheet.transaction.witnesses];
-  for (const group of groups.values()) {
-    if (group.kind === null) return null;
-    witnesses[group.first] = withZeros(group);
-  }
+export function sizeOnceSigned(
+  transaction: Transaction,
+  groups: Iterable<Pick<SignedGroup, "first" | "rule" | "template">>,
+): number {
+  const witnesses = [...transaction.witnesses];
+  for (const group of groups) witnesses[group.first] = withZeros(group);
   const to = new Writer();
-  writeTransaction(to, { ...sheet.transaction, witnesses });
+  writeTransaction(to, { ...transaction, witnesses });
   return to.written.length + 4;
+}
+
+/** The same for a file's transaction. Null with a group whose lock is unknown: nobody here knows its witness. */
+export function finishedSize({ sheet, groups }: Checked): number | null {
+  const signed = [...groups.values()].filter((group) => group.kind !== null);
+  return signed.length < groups.size
+    ? null
+    : sizeOnceSigned(sheet.transaction, signed);
 }
 
 export function finishRecord({

@@ -11,11 +11,13 @@ import type { Hex, Transaction } from "./sheet.ts";
 export const SIGNATURE_SIZE = 65;
 
 /** The group's first witness with this lock in it; the template's other two parts stay. */
-export const withLock = (group: SignedGroup, lock: Hex): Hex =>
-  encodeWitnessArgs({ ...group.template, lock });
+export const withLock = (
+  { template }: Pick<SignedGroup, "template">,
+  lock: Hex,
+): Hex => encodeWitnessArgs({ ...template, lock });
 
 /** The group's first witness as large as it will be, with zeros for the signatures. */
-export function withZeros(group: SignedGroup): Hex {
+export function withZeros(group: Pick<SignedGroup, "rule" | "template">): Hex {
   const { script, threshold } = group.rule;
   const zeros = "00".repeat(SIGNATURE_SIZE * threshold);
   return withLock(group, `${script}${zeros}`);
