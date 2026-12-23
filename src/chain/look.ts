@@ -10,7 +10,7 @@ import { resultOf, type Question } from "./ask.ts";
 import { pageOf, pointKey, searchFor } from "./cells.ts";
 import { big, hash, nonsense, oneOf, orNull, record, type Block } from "./form.ts";
 import { SETTLED, type Both } from "./nodes.ts";
-import { CHAIN, both, sameBlock, type Options, type Talk } from "./talk.ts";
+import { both, sameBlock, type Options, type Talk } from "./talk.ts";
 import { fetchTransactions } from "./transactions.ts";
 
 /** What one node says. */
@@ -83,7 +83,7 @@ function placeOf(value: unknown): Block | "pool" | null {
 
 /** Asks for a transaction's block, together with the newest one. Null when the chain moved on meanwhile. */
 async function placeNow(talk: Talk, id: Hex): Promise<{ place: Block | "pool" | null; tip: bigint } | null> {
-  const now = await talk.askAtOnce(CHAIN, [statusOf(id)]);
+  const now = await talk.askAtOnce([statusOf(id)]);
   if (now === null) return null;
   const place = placeOf(now.results[0]);
   if (place !== null && place !== "pool" && place.number > now.tip.number) throw nonsense();

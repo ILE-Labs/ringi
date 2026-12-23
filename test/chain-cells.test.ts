@@ -22,6 +22,15 @@ const listIn = (said: Said<{ list: NodeCells }>): NodeCells => {
 };
 const amounts = (cells: readonly LiveCell[]) => cells.map(({ output }) => Number(BigInt(output.capacity) / 100_000_000n));
 
+/** Something happens each time as soon as a node's answer is out. */
+function whenever(node: MockNode, happens: (nth: number) => unknown): void {
+  let nth = 0;
+  node.how = (socket, right) => {
+    socket.end(`HTTP/1.1 200 OK\r\nContent-Length: ${right.length}\r\n\r\n${right}`);
+    happens(++nth);
+  };
+}
+
 /** What Ringi says of the first node when that node does this. The second one is honest, and has to be heard. */
 async function said(chain: Chain, make: (node: MockNode) => void): Promise<Trouble | NodeCells> {
   const { one, nodes } = await two(chain);
@@ -49,12 +58,12 @@ test("both nodes' lists come whole, oldest cell first", async () => {
     block: 4n,
     place: 2,
   });
-  assert.equal(one.came.length, 3, "11 cells are 3 pages of 4 or fewer");
+  assert.equal(one.came.length, 1 + 3, "11 cells are 3 pages of 4 or fewer");
 
   chain.land(money([310]));
   const again = await plainCellsAt(GROUP, { nodes, limits });
   assert.equal(listIn(again[0]).cells.length, 12, "3 full pages, and then one with nothing on it");
-  assert.equal(one.came.length, 7);
+  assert.equal(one.came.length, 1 + 3 + 1 + 4);
   assert.equal((await plainCellsAt(GROUP, { nodes })).every((each) => each.ok && each.list.cells.length === 12), true);
 });
 
@@ -83,7 +92,7 @@ test("cells with a token or with data aren't asked for: strangers could send any
   const { one, nodes } = await two(chain);
   const [first] = await plainCellsAt(GROUP, { nodes, limits });
   assert.deepEqual(amounts(listIn(first).cells), [200, 210, 210, 220, 230, 240]);
-  assert.equal(one.came.length, 2, "6 cells on 2 pages: the others never came");
+  assert.equal(one.came.length, 1 + 2, "6 cells on 2 pages: the others never came");
   // A node that doesn't know this filter.
   for (const [more, data] of [[TOKEN, "0x"], [{}, "0x00"]] as const) {
     const loose = await said(new Chain().land(money([200]), money([500], GROUP, more, data)), (node) => {
@@ -101,35 +110,53 @@ test("a cell spent between two pages doesn't hide its neighbour", async () => {
   const start = money([200, 210, 220, 230, 240, 250, 260]);
   const chain = new Chain().land(start);
   const { one, nodes } = await two(chain, chain.copy());
-  let pages = 0;
-  one.how = (socket, right) => {
-    // The last cell of the first page is spent as soon as that page is out.
-    if (++pages === 1) setImmediate(() => chain.land(pay([coin(start, 3)], 100)));
-    socket.end(`HTTP/1.1 200 OK\r\nContent-Length: ${right.length}\r\n\r\n${right}`);
-  };
+  whenever(one, (nth) => nth === 2 && chain.land(pay([coin(start, 3)], 100))); // the last cell of the first page
   const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
   assert.deepEqual(amounts(listIn(first).cells), [200, 210, 220, 240, 250, 260, 129]);
   assert.equal(listIn(first).tip, 2n);
   assert.deepEqual(amounts(listIn(second).cells), [200, 210, 220, 230, 240, 250, 260]);
-  assert.equal(pages, 4, "one page, then all over again");
+  assert.equal(one.came.length, 3 + 3, "the change shows with the second page, and then it's all over again");
 });
 
-test("a chain that moves on each time is no list, and neither is one that moves within a page", async () => {
-  for (const cells of [[200], [200, 210, 220, 230, 240]]) {
-    for (const moves of ["just before a page", "between two pages"]) {
-      if (cells.length === 1 && moves === "between two pages") continue;
-      const chain = new Chain().land(money(cells));
+test("new blocks don't disturb a long list, as long as nothing in them is about these cells", async () => {
+  const chain = new Chain().land(money(Array.from({ length: 38 }, (_, i) => 100 + i)));
+  const { one, nodes } = await two(chain, chain.copy());
+  whenever(one, () => chain.land(money([500], UNKNOWN_LOCK)).mine());
+  const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
+  assert.deepEqual(listIn(first), listIn(second));
+  assert.deepEqual([listIn(first).tip, listIn(first).cells.length], [1n, 38]);
+  assert.deepEqual([chain.height, one.came.length], [23, 11], "11 requests, and 2 blocks after each");
+});
+
+test("a list during which something happens is started again, and given up when it never ends", async () => {
+  // 6 cells, so 2 pages. The first question is for the newest block.
+  const start = () => new Chain().land(money([200, 210, 220, 230, 240, 250])).mine(3);
+  const happens: Record<string, (chain: Chain, one: MockNode) => void> = {
+    "money comes in": (chain) => chain.land(money([300])),
+    "money comes in, and a block after it": (chain) => chain.land(money([300])).mine(),
+    "the last block is undone": (chain) => chain.undo(chain.height - 1, [[], []]),
+    "blocks are undone, and the chain is shorter than before": (chain) => chain.undo(chain.height - 2, [[]]),
+    "another machine answers, and its list is behind": (_, one) => void (one.eyes.listBehind += 1),
+  };
+  for (const [what, happen] of Object.entries(happens)) {
+    for (const nth of [1, 2]) {
+      const chain = start();
       const { one, nodes } = await two(chain, chain.copy());
-      let tips = 0;
-      one.lie = (call, answer) => {
-        if (call.method === "get_indexer_tip" && ++tips % 2 === (moves === "just before a page" ? 1 : 0)) chain.mine();
-        return answer;
-      };
+      whenever(one, (request) => request === nth && happen(chain, one));
       const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
-      assert.equal(first.ok ? "" : first.trouble, "unsettled", `${cells.length} cells, ${moves}`);
-      assert.equal(listIn(second).cells.length, cells.length);
-      assert.ok(one.came.length <= 2 * limits.starts);
+      const isMore = what.startsWith("money");
+      assert.equal(listIn(first).cells.length, isMore ? 7 : 6, `${what}, after request ${nth}`);
+      assert.equal(listIn(first).tip, BigInt(chain.height - one.eyes.listBehind));
+      assert.equal(listIn(second).cells.length, 6);
+      assert.equal(one.came.length, nth + 1 + 3, "at the next page it shows, and then it's all over again");
     }
+    const chain = start().mine(20);
+    const { one, nodes } = await two(chain, chain.copy());
+    whenever(one, () => happen(chain, one));
+    const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
+    assert.equal(first.ok ? "" : first.trouble, "unsettled", `${what}, again and again`);
+    assert.equal(listIn(second).cells.length, 6);
+    assert.equal(one.came.length, 2 * limits.starts);
   }
 });
 

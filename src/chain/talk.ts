@@ -1,7 +1,7 @@
 // All that Ringi asks one node in one go, within one limit of time, and the same talk with both nodes side by side.
 
 import { addressOf, ask, resultOf, type Question, type Reply } from "./ask.ts";
-import { listTip, tipHeader, type Block, type Form } from "./form.ts";
+import { tipHeader, type Block } from "./form.ts";
 import { LIMITS, NODES, NodeTrouble, type Both, type Limits, type Nodes, type Said } from "./nodes.ts";
 
 export interface Options {
@@ -10,15 +10,7 @@ export interface Options {
   readonly limits?: Limits;
 }
 
-/** A way to ask for the newest block. */
-interface Newest {
-  readonly question: Question;
-  readonly form: Form<Block>;
-}
-/** The newest block of a node's chain. */
-export const CHAIN: Newest = { question: { method: "get_tip_header", params: [] }, form: tipHeader };
-/** The newest block that a node's lists know of. The lists follow the chain, up to a few blocks behind. */
-export const LISTS: Newest = { question: { method: "get_indexer_tip", params: [] }, form: listTip };
+const NEWEST: Question = { method: "get_tip_header", params: [] };
 
 export const sameBlock = (a: Block, b: Block): boolean => a.number === b.number && a.hash === b.hash;
 
@@ -40,15 +32,14 @@ export class Talk {
     return ask(this.#node, questions, { seconds, bytes: this.limits.bytes }, this.#signal);
   }
 
-  /** Answers from one moment: the newest block is the same before and after them. Null when it isn't. */
-  async askAtOnce(newest: Newest, questions: readonly Question[]): Promise<{ tip: Block; results: unknown[] } | null> {
-    const replies = await this.ask([newest.question, ...questions, newest.question]);
-    const results = replies.map(resultOf);
-    const [tip, then] = [newest.form(results.shift()), newest.form(results.pop())];
+  /** Answers from one moment: the chain's newest block is the same before and after them. Null when it isn't. */
+  async askAtOnce(questions: readonly Question[]): Promise<{ tip: Block; results: unknown[] } | null> {
+    const results = (await this.ask([NEWEST, ...questions, NEWEST])).map(resultOf);
+    const [tip, then] = [tipHeader(results.shift()), tipHeader(results.pop())];
     return sameBlock(tip, then) ? { tip, results } : null;
   }
 
-  /** Does something again for as long as the chain moves on meanwhile, which it does about every ten seconds. */
+  /** Does something again for as long as something changes meanwhile. */
   async settle<T>(work: () => Promise<T | null>): Promise<T> {
     for (let start = 0; start < this.limits.starts; start++) {
       const done = await work();

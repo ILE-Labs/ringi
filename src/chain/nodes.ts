@@ -23,9 +23,12 @@ export const FIRST_BLOCK: Hex = "0x10639e0895502b5688a6be8cf69460d76541bfa482162
 export const SETTLED = 24n;
 
 export interface Limits {
-  /** Seconds for one question, from asking to the last byte of the answer. Both nodes answer within one. */
+  /** Seconds for one question, from asking to the last byte of the answer. */
   readonly seconds: number;
-  /** Seconds for everything that one node is asked in one go, such as all pages of a list. */
+  /**
+   * Seconds for everything that one node is asked in one go, such as all pages of a list. The slower of the two nodes
+   * takes about three for a page of 400 cells, so 80 for as many as Ringi takes.
+   */
   readonly secondsInAll: number;
   /**
    * Bytes of one answer. The largest transaction that a node's pool takes, 512,000 bytes
@@ -39,13 +42,13 @@ export interface Limits {
   readonly page: number;
   /** Entries of one list. */
   readonly entries: number;
-  /** How often a list is started when the chain moves on while it's read. */
+  /** How often a list or a look is started when something changes while Ringi asks. */
   readonly starts: number;
 }
 
 export const LIMITS: Limits = {
   seconds: 10,
-  secondsInAll: 60,
+  secondsInAll: 120,
   bytes: 4 * 1024 * 1024,
   page: 400,
   entries: 10_000,
@@ -68,7 +71,7 @@ export type Trouble =
   | "error"
   /** Its first block isn't the test network's. */
   | "other-network"
-  /** Its chain moved on each time while Ringi read a list of several pages. */
+  /** Something changed each time while Ringi asked. */
   | "unsettled";
 
 /** Thrown inside `src/chain` only: whoever calls it gets the trouble as data. */
