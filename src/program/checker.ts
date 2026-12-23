@@ -28,13 +28,12 @@ export function createChecker(options: CheckerOptions = {}): Check {
   const { worker = new URL("worker.ts", import.meta.url), seconds = 15, megabytes = 512, answerMegabytes = 64 } = options;
   const reads = [...CODE, new URL(".", worker)].map((folder) => `--allow-fs-read=${fileURLToPath(folder)}`);
   const args = ["--permission", ...reads, `--max-old-space-size=${megabytes}`, fileURLToPath(worker)];
-  // Nothing of this user's environment. Node itself can't start on Windows without this one.
-  const { SystemRoot } = process.env;
-  const env = SystemRoot === undefined ? {} : { SystemRoot };
 
   return (file, signal) =>
     new Promise((resolve) => {
-      const child = spawn(process.execPath, args, { env, stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+      // Nothing of this user's environment, which can hold passwords. On Windows, Node adds the few names that no
+      // program runs without, such as SystemRoot, PATH and USERNAME.
+      const child = spawn(process.execPath, args, { env: {}, stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
       const parts: Buffer[] = [];
       let size = 0;
       let failure: RefusalWords | null = null;

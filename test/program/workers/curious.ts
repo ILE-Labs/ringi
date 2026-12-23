@@ -13,7 +13,7 @@ const TRIES: Record<string, () => unknown> = {
   "start a program": () => spawnSync(process.execPath, ["--version"]),
   "start a thread": () => new Worker("", { eval: true }),
 };
-const answers: Record<string, unknown> = { environment: Object.keys(process.env).filter((name) => /home|user|path/i.test(name)) };
+const answers: Record<string, unknown> = { environment: Object.keys(process.env) };
 for (const [name, attempt] of Object.entries(TRIES)) {
   try {
     attempt();

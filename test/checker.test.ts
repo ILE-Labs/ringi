@@ -38,10 +38,17 @@ test("of a mainnet payment nothing comes out except that it's one", async () => 
   }
 });
 
+/** What Node gives every program on Windows: https://github.com/libuv/libuv/blob/v1.52.1/src/win/process.c#L50-L62 */
+const ON_WINDOWS =
+  "HOMEDRIVE HOMEPATH LOGONSERVER PATH SYSTEMDRIVE SYSTEMROOT TEMP USERDOMAIN USERNAME USERPROFILE WINDIR".split(" ");
+
 test("the engine's process can read its own code, and do nothing else", async () => {
-  const answers = await answerOf(REAL, { worker: worker("curious") });
+  process.env.RINGI_TEST_PASSWORD = "secret";
+  const { environment, ...answers } = await answerOf(REAL, { worker: worker("curious") });
+  delete process.env.RINGI_TEST_PASSWORD;
+  const usual = process.platform === "win32" ? ON_WINDOWS : [];
+  assert.deepEqual(environment.filter((name: string) => !usual.includes(name.toUpperCase())), []);
   assert.deepEqual(answers, {
-    environment: [],
     "read its own code": "done",
     "read this user's files": "ERR_ACCESS_DENIED",
     "read the computer's files": "ERR_ACCESS_DENIED",
