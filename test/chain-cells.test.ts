@@ -1,9 +1,9 @@
-// The group's cells, as two nodes list them: the whole list, from one moment, and nothing in it that can't be.
+// The group's plain cells, as two nodes list them: the whole list, from one moment, and nothing in it that can't be.
 
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { cellsAt } from "../src/chain/cells.ts";
+import { plainCellsAt } from "../src/chain/cells.ts";
 import type { Said, Trouble } from "../src/chain/nodes.ts";
 import type { LiveCell, NodeCells } from "../src/engine/cells.ts";
 import { UNKNOWN_LOCK, repeat } from "./build.ts";
@@ -26,18 +26,17 @@ const amounts = (cells: readonly LiveCell[]) => cells.map(({ output }) => Number
 async function said(chain: Chain, make: (node: MockNode) => void): Promise<Trouble | NodeCells> {
   const { one, nodes } = await two(chain);
   make(one);
-  const [first, second] = await cellsAt(GROUP, { nodes, limits });
+  const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
   assert.equal(listIn(second).tip, BigInt(chain.height));
   return first.ok ? first.list : first.trouble;
 }
 
-test("both nodes' lists come whole, oldest cell first, with everything that a cell holds", async () => {
+test("both nodes' lists come whole, oldest cell first", async () => {
   const chain = new Chain().land(money([200, 210]), money([220]));
-  const token = { type: { code_hash: repeat("33", 32), hash_type: "data2", args: "0x07" } } as const;
-  chain.mine(2).land(money([230, 240, 250]), money([260], GROUP, token, "0x00ff"), money([270, 280, 290, 300]));
+  chain.mine(2).land(money([230, 240, 250]), money([260]), money([270, 280, 290, 300]));
   chain.land(pay([coin(chain.blocks[1]!.txs[0]!, 1)], 100));
   const { one, nodes } = await two(chain);
-  const [first, second] = await cellsAt(GROUP, { nodes, limits });
+  const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
   const { tip, cells } = listIn(first);
   assert.deepEqual(listIn(second), { tip, cells });
   assert.equal(tip, 5n);
@@ -45,25 +44,25 @@ test("both nodes' lists come whole, oldest cell first, with everything that a ce
   assert.deepEqual(cells.map(({ block, place }) => [block, place]).slice(0, 7), [[1n, 1], [1n, 2], [4n, 1], [4n, 1], [4n, 1], [4n, 2], [4n, 3]]);
   assert.deepEqual(cells[5], {
     out_point: { tx_hash: coin(chain.blocks[4]!.txs[1]!, 0).out_point.tx_hash, index: "0x0" },
-    output: { capacity: "0x60db88400", lock: GROUP, ...token },
-    data: "0x00ff",
+    output: { capacity: "0x60db88400", lock: GROUP, type: null },
+    data: "0x",
     block: 4n,
     place: 2,
   });
   assert.equal(one.came.length, 3, "11 cells are 3 pages of 4 or fewer");
 
   chain.land(money([310]));
-  const again = await cellsAt(GROUP, { nodes, limits });
+  const again = await plainCellsAt(GROUP, { nodes, limits });
   assert.equal(listIn(again[0]).cells.length, 12, "3 full pages, and then one with nothing on it");
   assert.equal(one.came.length, 7);
-  assert.equal((await cellsAt(GROUP, { nodes })).every((each) => each.ok && each.list.cells.length === 12), true);
+  assert.equal((await plainCellsAt(GROUP, { nodes })).every((each) => each.ok && each.list.cells.length === 12), true);
 });
 
 test("only this very lock counts, not one that starts the same", async () => {
   const chain = new Chain().land(money([200]), money([500], { ...GROUP, args: `${GROUP.args}0011223344556677` }), money([600], UNKNOWN_LOCK));
   const { nodes } = await two(chain);
-  assert.deepEqual((await cellsAt(GROUP, { nodes, limits })).map((each) => amounts(listIn(each).cells)), [[200], [200]]);
-  assert.deepEqual((await cellsAt({ ...GROUP, args: "0x" }, { nodes, limits })).map((each) => listIn(each)), [{ tip: 1n, cells: [] }, { tip: 1n, cells: [] }]);
+  assert.deepEqual((await plainCellsAt(GROUP, { nodes, limits })).map((each) => amounts(listIn(each).cells)), [[200], [200]]);
+  assert.deepEqual((await plainCellsAt({ ...GROUP, args: "0x" }, { nodes, limits })).map((each) => listIn(each)), [{ tip: 1n, cells: [] }, { tip: 1n, cells: [] }]);
   // A node that doesn't know the word "exact".
   const loose = await said(chain, (node) => {
     node.lie = (call, answer) => {
@@ -73,6 +72,29 @@ test("only this very lock counts, not one that starts the same", async () => {
     };
   });
   assert.equal(loose, "nonsense");
+});
+
+/** A type that nobody has a program for: the mock doesn't mind. */
+const TOKEN = { type: { code_hash: repeat("33", 32), hash_type: "data2", args: "0x07" } } as const;
+
+test("cells with a token or with data aren't asked for: strangers could send any number of large ones", async () => {
+  const chain = new Chain().land(money([200, 210]), money([500], GROUP, TOKEN), money([210]));
+  chain.land(money([60_000, 60_000, 60_000], GROUP, {}, repeat("ab", 60_000)), money([220, 230, 240]));
+  const { one, nodes } = await two(chain);
+  const [first] = await plainCellsAt(GROUP, { nodes, limits });
+  assert.deepEqual(amounts(listIn(first).cells), [200, 210, 210, 220, 230, 240]);
+  assert.equal(one.came.length, 2, "6 cells on 2 pages: the others never came");
+  // A node that doesn't know this filter.
+  for (const [more, data] of [[TOKEN, "0x"], [{}, "0x00"]] as const) {
+    const loose = await said(new Chain().land(money([200]), money([500], GROUP, more, data)), (node) => {
+      node.lie = (call, answer) => {
+        if (call.method !== "get_cells") return answer;
+        const { filter, ...search } = call.params[0] as Json;
+        return node.eyes.answer({ ...call, params: [search, ...call.params.slice(1)] });
+      };
+    });
+    assert.equal(loose, "nonsense");
+  }
 });
 
 test("a cell spent between two pages doesn't hide its neighbour", async () => {
@@ -85,7 +107,7 @@ test("a cell spent between two pages doesn't hide its neighbour", async () => {
     if (++pages === 1) setImmediate(() => chain.land(pay([coin(start, 3)], 100)));
     socket.end(`HTTP/1.1 200 OK\r\nContent-Length: ${right.length}\r\n\r\n${right}`);
   };
-  const [first, second] = await cellsAt(GROUP, { nodes, limits });
+  const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
   assert.deepEqual(amounts(listIn(first).cells), [200, 210, 220, 240, 250, 260, 129]);
   assert.equal(listIn(first).tip, 2n);
   assert.deepEqual(amounts(listIn(second).cells), [200, 210, 220, 230, 240, 250, 260]);
@@ -103,7 +125,7 @@ test("a chain that moves on each time is no list, and neither is one that moves 
         if (call.method === "get_indexer_tip" && ++tips % 2 === (moves === "just before a page" ? 1 : 0)) chain.mine();
         return answer;
       };
-      const [first, second] = await cellsAt(GROUP, { nodes, limits });
+      const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
       assert.equal(first.ok ? "" : first.trouble, "unsettled", `${cells.length} cells, ${moves}`);
       assert.equal(listIn(second).cells.length, cells.length);
       assert.ok(one.came.length <= 2 * limits.starts);
@@ -216,7 +238,7 @@ test("a node that's behind says so with its list", async () => {
   const chain = new Chain().land(money([200])).mine(4).land(money([210]));
   const { one, other, nodes } = await two(chain);
   [one.eyes.behind, other.eyes.listBehind] = [3, 1];
-  const [first, second] = await cellsAt(GROUP, { nodes, limits });
+  const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
   assert.deepEqual([listIn(first).tip, amounts(listIn(first).cells)], [3n, [200]]);
   assert.deepEqual([listIn(second).tip, amounts(listIn(second).cells)], [5n, [200]]);
 });

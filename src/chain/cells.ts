@@ -1,4 +1,4 @@
-// Everything that the two nodes list at one address: the group's money, and whatever strangers sent there.
+// The plain cells that the two nodes list at one address: CKB, and nothing else in them.
 
 import type { LiveCell, NodeCells } from "../engine/cells.ts";
 import type { CellOutput, Hex, OutPoint, Script } from "../engine/sheet.ts";
@@ -19,6 +19,12 @@ export const searchFor = ({ code_hash, hash_type, args }: Script, filter?: objec
   script_search_mode: "exact",
   ...(filter === undefined ? {} : { filter }),
 });
+
+/**
+ * No type and no data. A cell with either can't be spent by Ringi, and anybody can send large ones to a group: a list
+ * with all of them would take long, or be more than Ringi takes. So Ringi doesn't even ask for them.
+ */
+const PLAIN = { script_len_range: ["0x0", "0x1"], output_data_len_range: ["0x0", "0x1"] };
 
 /** One page of a list, from `get_cells` or `get_transactions`. The cursor names its last entry. */
 export interface Page<T> {
@@ -62,14 +68,15 @@ async function readList(talk: Talk, lock: Script): Promise<NodeCells | null> {
   const cells: LiveCell[] = [];
   const known = new Set<string>();
   while (cells.length < entries) {
-    const params = [searchFor(lock), "asc", `0x${size.toString(16)}`, ...after];
+    const params = [searchFor(lock, PLAIN), "asc", `0x${size.toString(16)}`, ...after];
     const page = await talk.askAtOnce(LISTS, [{ method: "get_cells", params }]);
     if (page === null || !sameBlock(page.tip, (start ??= page.tip))) return null;
     const { objects, last_cursor } = pageOf(listed, size)(page.results[0]);
     for (const { out_point, output, output_data: data, block_number: block, tx_index: place } of objects) {
       const cell: LiveCell = Object.freeze({ out_point, output, data, block, place });
       const last = cells.at(-1);
-      if (!sameScript(output.lock, lock) || block > start.number) throw nonsense();
+      if (!sameScript(output.lock, lock) || output.type !== null || data !== "0x") throw nonsense();
+      if (block > start.number) throw nonsense();
       if (last !== undefined && !isAfter(cell, last)) throw nonsense();
       if (known.has(pointKey(out_point))) throw nonsense();
       known.add(pointKey(out_point));
@@ -81,6 +88,6 @@ async function readList(talk: Talk, lock: Script): Promise<NodeCells | null> {
   throw new NodeTrouble("too-large");
 }
 
-/** The cells at an address, as each of the two nodes lists them. Whoever uses them compares the two lists. */
-export const cellsAt = (lock: Script, options: Options = {}): Promise<Both<{ list: NodeCells }>> =>
+/** The plain cells at an address, as each of the two nodes lists them. Whoever uses them compares the two lists. */
+export const plainCellsAt = (lock: Script, options: Options = {}): Promise<Both<{ list: NodeCells }>> =>
   both(options, async (talk) => ({ list: await talk.settle(() => readList(talk, lock)) }));
