@@ -9,7 +9,7 @@ import { transactionHash } from "../src/engine/hash.ts";
 import type { Hex, Transaction } from "../src/engine/sheet.ts";
 import { repeat, singleKey } from "./build.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
-import { LITTLE, closeAll } from "./chain/servers.ts";
+import { LITTLE, closeAll, say } from "./chain/servers.ts";
 import { GROUP, USELESS, coin, money, pay, to, two } from "./chain/story.ts";
 
 afterEach(closeAll);
@@ -89,6 +89,15 @@ test("many transactions, and large ones, still come", async () => {
   const large = money([600_000], GROUP, {}, repeat("ab", 511_000));
   const { nodes: real } = await two(new Chain().land(large));
   assert.equal((await transactionsOf([transactionHash(large)], { nodes: real, limits: LIMITS })).transactions.size, 1);
+});
+
+test("over a slow line, what doesn't come in time together comes one by one", async () => {
+  const some = Array.from({ length: 4 }, () => money([200], GROUP, {}, repeat("ab", 5000)));
+  const { one, other, nodes } = await two(new Chain().land(...some));
+  // 50 characters in a millisecond: about 0.2 seconds for one of them, and 0.8 for all four.
+  one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), right.length / 50);
+  const { transactions, missing } = await transactionsOf(some.map(transactionHash), { nodes, limits });
+  assert.deepEqual([transactions.size, missing], [4, []]);
 });
 
 for (const [what, { trouble, make }] of Object.entries(USELESS)) {

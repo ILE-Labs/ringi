@@ -43,8 +43,9 @@ export async function fetchTransactions(
         take(hash, transaction);
       }
     } catch (error) {
-      // Some transactions are large: one by one they still fit.
-      if (!(error instanceof NodeTrouble && error.trouble === "too-large" && some.length > 1)) throw error;
+      // Some transactions are large: one by one they still fit, and come in time.
+      const isMuch = error instanceof NodeTrouble && (error.trouble === "too-large" || error.trouble === "too-slow");
+      if (!isMuch || some.length === 1) throw error;
       for (const hash of some) await fetch([hash]);
     }
   };
