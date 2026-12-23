@@ -242,11 +242,16 @@ test("8. every answer forbids code, looks and frames from elsewhere", async () =
 });
 
 const options = { check: async () => new Uint8Array(), open: () => {}, owner: "me" };
+/** Not the whole answer: when a test fails, Node would compare a running server in every detail, in gigabytes. */
+const startAgain = async () => {
+  const { isNew, port } = await start(options);
+  return { isNew, port };
+};
 
 test("9. the port: always the same, the next one when another program has it, and any when all are taken", async () => {
   const first = await start(options);
   assert.deepEqual([first.isNew, first.port], [true, DEFAULT_PORT], "stop your own Ringi before the tests");
-  assert.deepEqual(await start(options), { isNew: false, port: DEFAULT_PORT }, "Ringi runs already");
+  assert.deepEqual(await startAgain(), { isNew: false, port: DEFAULT_PORT }, "Ringi runs already");
   await closeAll();
 
   // This one never answers.
@@ -258,6 +263,7 @@ test("9. the port: always the same, the next one when another program has it, an
   for (let i = 0; i <= 9; i++) await squatOn(DEFAULT_PORT + i, (_, response) => response.end("busy"));
   const third = await start(options);
   assert.ok(third.isNew && (third.port < DEFAULT_PORT || third.port > DEFAULT_PORT + 9));
+  assert.equal(await reach("127.0.0.1", third.port), "connected");
 });
 
 test("10. another program that answers on the port isn't taken for Ringi", async () => {
@@ -272,7 +278,7 @@ test("10. another program that answers on the port isn't taken for Ringi", async
 
 test("whoever starts Ringi a second time gets in again", async () => {
   const { ringi, opened } = await launch({ port: DEFAULT_PORT, owner: "me" });
-  assert.deepEqual(await start(options), { isNew: false, port: ringi.port });
+  assert.deepEqual(await startAgain(), { isNew: false, port: ringi.port });
   assert.equal(opened.length, 1);
   await enter(opened[0] ?? "");
   // A second click in the same moment doesn't open a second page, and doesn't start a second Ringi either.
