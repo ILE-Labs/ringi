@@ -3,10 +3,10 @@
 
 import { transactionHash } from "../engine/hash.ts";
 import type { Hex, RawTransaction } from "../engine/sheet.ts";
-import { ask, both, resultOf } from "./ask.ts";
-import type { Options } from "./cells.ts";
+import { resultOf } from "./ask.ts";
 import { nonsense, orNull, rawTransaction, record } from "./form.ts";
-import { LIMITS, NODES, NodeTrouble, type Both, type Limits } from "./nodes.ts";
+import { NodeTrouble, type Both } from "./nodes.ts";
+import { both, type Options, type Talk } from "./talk.ts";
 
 export interface Found {
   /**
@@ -24,46 +24,48 @@ const answer = record({ transaction: orNull(rawTransaction) });
 /** So many at a time that the answer fits in the limit, as long as they're of an ordinary size. */
 const AT_ONCE = 20;
 
-/** Asks one node for transactions, until it has said all that it knows, or both together have found them all. */
-async function fetchFrom(
-  node: string,
+/**
+ * Fetches whole transactions from one node, and hands over each one whose content fits its hash. Nothing is kept here:
+ * a node that lies can make up any number of transactions, each as large as an answer may be.
+ */
+export async function fetchTransactions(
+  talk: Talk,
   hashes: readonly Hex[],
-  limits: Limits,
-  found: Map<Hex, RawTransaction>,
-  all: AbortController,
-): Promise<object> {
-  const until = performance.now() + limits.secondsInAll * 1000;
+  take: (hash: Hex, transaction: RawTransaction) => void,
+): Promise<void> {
   const fetch = async (some: readonly Hex[]): Promise<void> => {
-    const seconds = Math.max(0, Math.min(limits.seconds, (until - performance.now()) / 1000));
-    const questions = some.map((hash) => ({ method: "get_transaction", params: [hash] }));
     try {
-      const replies = await ask(node, questions, { seconds, bytes: limits.bytes }, all.signal);
+      const replies = await talk.ask(some.map((hash) => ({ method: "get_transaction", params: [hash] })));
       for (const [i, hash] of some.entries()) {
         const { transaction } = answer(resultOf(replies[i]));
         if (transaction === null) continue;
         if (transactionHash(transaction) !== hash) throw nonsense();
-        found.set(hash, transaction);
+        take(hash, transaction);
       }
     } catch (error) {
-      if (all.signal.aborted) return;
       // Some transactions are large: one by one they still fit.
       if (!(error instanceof NodeTrouble && error.trouble === "too-large" && some.length > 1)) throw error;
       for (const hash of some) await fetch([hash]);
     }
   };
   for (let i = 0; i < hashes.length; i += AT_ONCE) await fetch(hashes.slice(i, i + AT_ONCE));
-  if (found.size === hashes.length) all.abort();
-  return {};
 }
 
 /** Fetches whole transactions. As soon as all are there, nobody waits for the slower node. */
-export async function transactionsOf(
-  hashes: readonly Hex[],
-  { nodes = NODES, limits = LIMITS }: Options = {},
-): Promise<Found> {
+export async function transactionsOf(hashes: readonly Hex[], options: Options = {}): Promise<Found> {
   const wanted = [...new Set(hashes)];
   const transactions = new Map<Hex, RawTransaction>();
   const all = new AbortController();
-  const said = await both(nodes, (node) => fetchFrom(node, wanted, limits, transactions, all));
-  return { transactions, missing: wanted.filter((hash) => !transactions.has(hash)), nodes: said };
+  const work = async (talk: Talk): Promise<object> => {
+    try {
+      await fetchTransactions(talk, wanted, (hash, transaction) => transactions.set(hash, transaction));
+    } catch (error) {
+      // It isn't this node's fault that Ringi hung up.
+      if (!all.signal.aborted) throw error;
+    }
+    if (transactions.size === wanted.length) all.abort();
+    return {};
+  };
+  const nodes = await both(options, work, all.signal);
+  return { transactions, missing: wanted.filter((hash) => !transactions.has(hash)), nodes };
 }

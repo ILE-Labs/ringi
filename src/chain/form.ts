@@ -87,14 +87,16 @@ export const rawTransaction = record<RawTransaction>({
   outputs_data: listOf(bytes()),
 });
 
-/** The newest block of a node's chain, from `get_tip_header`, or of its list of cells, from `get_indexer_tip`. */
-export interface Tip {
+/** Which block. The number alone doesn't say it: when a block is undone, another one gets its number. */
+export interface Block {
   readonly number: bigint;
   readonly hash: Hex;
 }
-export const tipHeader = record<Tip>({ number: big, hash });
+/** The newest block of a node's chain, from `get_tip_header`. */
+export const tipHeader = record<Block>({ number: big, hash });
 const indexerTip = record({ block_number: big, block_hash: hash });
-export const listTip: Form<Tip> = (value) => {
+/** The newest block of a node's lists, from `get_indexer_tip`. */
+export const listTip: Form<Block> = (value) => {
   const { block_number, block_hash } = indexerTip(value);
   return { number: block_number, hash: block_hash };
 };

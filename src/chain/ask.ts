@@ -7,7 +7,7 @@ import { request as plainRequest, type IncomingMessage } from "node:http";
 import { request as secureRequest } from "node:https";
 
 import { hash, listOf, nonsense } from "./form.ts";
-import { FIRST_BLOCK, NodeTrouble, type Both, type Limits, type Nodes, type Said, type Trouble } from "./nodes.ts";
+import { FIRST_BLOCK, NodeTrouble, type Limits, type Trouble } from "./nodes.ts";
 
 /** One question: a method of CKB's JSON-RPC interface (`rpc/README.md` in CKB's source), and what goes with it. */
 export interface Question {
@@ -19,7 +19,7 @@ export interface Question {
 export type Reply = { readonly result: unknown } | { readonly error: { readonly code: number; readonly text: string } };
 
 /** Only a node on this same computer may be asked without HTTPS. No node of Ringi's own is one: the tests' are. */
-function addressOf(node: string): URL {
+export function addressOf(node: string): URL {
   const url = new URL(node);
   if (url.protocol !== "https:" && !(url.protocol === "http:" && url.hostname === "127.0.0.1")) {
     throw new TypeError("a node is asked over HTTPS only");
@@ -76,8 +76,8 @@ function post(url: URL, body: Buffer, seconds: number, limit: number, signal?: A
       rejectUnauthorized: true,
     };
     const asked = (url.protocol === "https:" ? secureRequest : plainRequest)(url, options, read);
-    // The limit is for all of it, from the look at the name to the last byte. A limit for silence alone would let a node
-    // that sends a byte now and then keep Ringi waiting for ever.
+    // The limit is for all of it, from the look at the name to the last byte. A limit for silence alone would let a
+    // node that sends a byte now and then keep Ringi waiting for ever.
     const timer = setTimeout(() => fail("too-slow"), seconds * 1000);
     asked.on("error", broken);
     signal?.addEventListener("abort", stop);
@@ -145,18 +145,4 @@ export function resultOf(reply: Reply | undefined): unknown {
   if (reply === undefined) throw nonsense();
   if ("error" in reply) throw new NodeTrouble("error");
   return reply.result;
-}
-
-/** Does the same with both nodes, at the same time. Trouble with one never stops the other. */
-export async function both<T extends object>(nodes: Nodes, work: (node: string) => Promise<T>): Promise<Both<T>> {
-  for (const node of nodes) addressOf(node);
-  const say = async (node: string): Promise<Said<T>> => {
-    try {
-      return { ok: true, node, ...(await work(node)) };
-    } catch (error) {
-      // Anything else that an answer sets off in here is the answer's fault too.
-      return { ok: false, node, trouble: error instanceof NodeTrouble ? error.trouble : "nonsense" };
-    }
-  };
-  return Promise.all([say(nodes[0]), say(nodes[1])]);
 }

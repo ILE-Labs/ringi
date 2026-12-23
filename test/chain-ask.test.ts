@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
 
-import { ask, both, resultOf, type Question, type Reply } from "../src/chain/ask.ts";
+import { ask, resultOf, type Question, type Reply } from "../src/chain/ask.ts";
 import { NodeTrouble, type Trouble } from "../src/chain/nodes.ts";
+import { both } from "../src/chain/talk.ts";
 import { HOSTILE, LITTLE, MAINNET, answered, closeAll, say, stand, type Call } from "./chain/servers.ts";
 
 after(closeAll);
@@ -56,7 +57,7 @@ test("one request asks for the first block too, says nothing of whoever asks, an
 
   for (const wrong of ["http://testnet.ckb.dev/", "http://localhost/", "http://127.0.0.1.example/", "ftp://127.0.0.1/"]) {
     await assert.rejects(ask(wrong, QUESTIONS, LITTLE), TypeError, wrong);
-    await assert.rejects(both([node.url, wrong], async () => ({})), TypeError, wrong);
+    await assert.rejects(both({ nodes: [node.url, wrong] }, async () => ({})), TypeError, wrong);
   }
 });
 
@@ -66,8 +67,8 @@ for (const [what, { trouble, how }] of Object.entries(HOSTILE)) {
     const hostile = await stand((socket, { calls }) => how(socket, right(calls)));
     const good = await stand((socket, { calls }) => say(socket, right(calls)));
     const start = performance.now();
-    const [one, other] = await both([hostile.url, good.url], async (node) => ({
-      replies: await ask(node, QUESTIONS, LITTLE),
+    const [one, other] = await both({ nodes: [hostile.url, good.url], limits: LITTLE }, async (talk) => ({
+      replies: await talk.ask(QUESTIONS),
     }));
     const seconds = (performance.now() - start) / 1000;
     assert.deepEqual(one, { ok: false, node: hostile.url, trouble });
@@ -79,7 +80,8 @@ for (const [what, { trouble, how }] of Object.entries(HOSTILE)) {
 test("a node that isn't there, or that takes the call and never reads it, stops nothing", async () => {
   const gone = await stand(() => {});
   await gone.close();
-  assert.equal(await troubleOf(ask(gone.url, QUESTIONS, LITTLE)), "unreachable");
+  // Windows takes about two seconds to say that nobody is there.
+  assert.equal(await troubleOf(ask(gone.url, QUESTIONS, { ...LITTLE, seconds: 10 })), "unreachable");
   const deaf = await stand(() => {}, { greet: (socket) => void socket.pause() });
   assert.equal(await troubleOf(ask(deaf.url, QUESTIONS, LITTLE)), "too-slow");
 });
@@ -168,7 +170,9 @@ test("both nodes are asked at the same time, and whoever asks can stop", async (
     setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), 200),
   );
   const start = performance.now();
-  const answers = await both([slow.url, slow.url], async (node) => ({ replies: await ask(node, QUESTIONS, LITTLE) }));
+  const answers = await both({ nodes: [slow.url, slow.url], limits: LITTLE }, async (talk) => ({
+    replies: await talk.ask(QUESTIONS),
+  }));
   assert.ok(answers.every(({ ok }) => ok));
   assert.ok(performance.now() - start < 390, "one after the other would take 400 ms");
 

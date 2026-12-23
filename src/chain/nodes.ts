@@ -1,5 +1,5 @@
-// The two public nodes of CKB's test network that Ringi asks, how much it takes from them, and the names for what can go
-// wrong. Ringi believes neither node alone: each may be down, lag behind, or lie.
+// The two public nodes of CKB's test network that Ringi asks, how much it takes from them, and the names for what can
+// go wrong. Ringi believes neither node alone: each may be down, lag behind, or lie.
 
 import type { Hex } from "../engine/sheet.ts";
 
