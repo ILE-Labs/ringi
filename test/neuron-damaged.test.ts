@@ -1,4 +1,4 @@
-// A thousand damaged files. Every one gets an answer, and never a signature that its member didn't make for the payment.
+// A thousand damaged files. Every one gets an answer, and never a signature that nobody made for the payment.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -70,7 +70,8 @@ function spoiled(random: Random, value: Loose): void {
   else if (kind === 4 && typeof within[name] === "string") {
     const text = within[name];
     const at = random.int(0, text.length);
-    within[name] = `${text.slice(0, at)}${random.pick(["", "0", "f", "x", " ", "A"])}${text.slice(at + random.int(0, 2))}`;
+    const after = text.slice(at + random.int(0, 2));
+    within[name] = `${text.slice(0, at)}${random.pick(["", "0", "f", "x", " ", "A"])}${after}`;
   } else within[name] = structuredClone(random.pick(RUBBISH));
 }
 

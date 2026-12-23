@@ -8,9 +8,10 @@ import { ckbHash } from "../src/engine/hash.ts";
 import { encodeWitnessArgs } from "../src/engine/molecule.ts";
 import { readFromChain } from "../src/neuron/chain.ts";
 import { copyWith } from "../src/neuron/copy.ts";
+import { transactionIn } from "../src/neuron/forms.ts";
 import { MOST_BYTES } from "../src/neuron/limits.ts";
 import { readFromNeuron } from "../src/neuron/read.ts";
-import { REASONS, type Nothing, type Reason } from "../src/neuron/reasons.ts";
+import { REASONS, Stop, type Nothing, type Reason } from "../src/neuron/reasons.ts";
 import type { Signed } from "../src/neuron/signatures.ts";
 import { writeForNeuron } from "../src/neuron/write.ts";
 import { keyHash, sign, twin } from "./build.ts";
@@ -299,12 +300,23 @@ test("numbers are read as Neuron writes them and as this program does, and in no
   ]) {
     nothing(capacity(value), "file.foreign", String(value).slice(0, 30));
   }
-  // Computing a number with millions of digits takes seconds, so they're counted first.
-  const start = performance.now();
-  nothing(capacity("9".repeat(4_900_000)), "file.foreign");
-  assert.ok(performance.now() - start < 1500);
   nothing(changed((tx) => (tx.inputs[1].previousOutput.index = "4294967296")), "file.foreign");
   nothing(changed((tx) => (tx.version = "4294967296")), "file.foreign");
+});
+
+test("a number's digits are counted before anything is computed from them", () => {
+  const { transaction } = valueIn("v2-1-first/from-neuron.json");
+  const digits = "9".repeat(1_000_000);
+  transaction.outputs[0].capacity = digits;
+  const timeOf = (work: () => void): number => {
+    const start = performance.now();
+    work();
+    return performance.now() - start;
+  };
+  // Five million digits would keep the whole program busy for seconds.
+  const computing = timeOf(() => BigInt(digits));
+  const reading = timeOf(() => assert.throws(() => transactionIn(transaction), Stop));
+  assert.ok(reading < computing / 4, `${reading} ms of ${computing} ms`);
 });
 
 test("every part of the transaction has to be in Neuron's form", () => {

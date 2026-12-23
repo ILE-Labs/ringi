@@ -3,7 +3,19 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, truncate, utimes, writeFile } from "node:fs/promises";
+import {
+  chmod,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  stat,
+  symlink,
+  truncate,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -210,7 +222,7 @@ test('in "Sign here" Neuron\'s file is found under any name and of any age, what
   assert.deepEqual((await lookOnce(ours, usual)).notes, []);
 });
 
-test("in the usual folders only files count that are called as Neuron calls them, and are newer than ours", async (t) => {
+test("in the usual folders only files count that Neuron has named, and that are newer than ours", async (t) => {
   const { home, downloads, ours, usual } = await newHome(t);
   const names = [
     "transaction_178221234567.json",

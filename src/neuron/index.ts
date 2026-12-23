@@ -9,6 +9,9 @@
 //   readFromChain   the same for a transaction that Neuron sent by itself
 //   copyWith   the payment's own file with these signatures, for the engine's `join`
 //
+// In this order: write, place, look until something is found, copy and join, and remove our file. When it was the last
+// signature, Neuron may have sent the payment itself, so a caller asks a node for it as well as looking for a file.
+//
 // Only signatures that the engine has checked go into a file, and only signatures that a member made for this very
 // payment come out of one. Nothing here sends anything, or knows any key.
 

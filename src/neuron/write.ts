@@ -23,7 +23,7 @@ const camel = ({ code_hash, hash_type, args }: Script) => ({ codeHash: code_hash
 /** Neuron keeps capacities as decimal numbers. */
 const decimal = (number: Hex): string => BigInt(number).toString();
 
-interface Signed {
+interface Entry {
   readonly signer: Hex;
   readonly signature: Hex;
 }
@@ -33,14 +33,14 @@ interface Signed {
  * and the lock takes exactly M, those of the first R members among them. So of the other members' there are never more
  * than M - R. Throws `Stop` if the member's own has no place among them.
  */
-function signaturesBefore({ group, signed }: Signable, member: Hex): readonly Signed[] {
+function signaturesBefore({ group, signed }: Signable, member: Hex): readonly Entry[] {
   const { members, first, threshold } = group.rule;
   const position = members.get(member);
   if (position === undefined) throw new Stop("member.unknown");
   if (signed.has(member)) throw new Stop("member.signed");
   if (!isUsable(group, position)) throw new Stop("member.unusable");
-  const required: Signed[] = [];
-  const others: Signed[] = [];
+  const required: Entry[] = [];
+  const others: Entry[] = [];
   for (const [signer, at] of members) {
     const signature = signed.get(signer);
     if (signature === undefined || !isUsable(group, at)) continue;
@@ -52,7 +52,7 @@ function signaturesBefore({ group, signed }: Signable, member: Hex): readonly Si
 }
 
 /** The file as text, with the names that Neuron's own files have (models/chain/transaction.ts). */
-function textFor({ file, group }: Signable, signed: readonly Signed[]): string {
+function textFor({ file, group }: Signable, signed: readonly Entry[]): string {
   const { transaction: tx, context } = file.sheet;
   const lock = `${group.rule.script}${signed.map(({ signature }) => signature.slice(2)).join("")}`;
   return JSON.stringify({

@@ -71,7 +71,7 @@ async function filesIn(folder: string, fits: (name: string) => boolean): Promise
   return (await Promise.all(seen)).filter((each) => each !== null);
 }
 
-/** The first `size` bytes, and no more: the file may have grown since the system told its size. Exported for its test. */
+/** The first `size` bytes, and no more: the file may have grown since the system told its size. */
 export async function bytesIn({ path, size }: Seen): Promise<Uint8Array> {
   const handle = await open(path, "r");
   try {
