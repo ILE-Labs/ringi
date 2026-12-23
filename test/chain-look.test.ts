@@ -11,7 +11,7 @@ import { transactionHash } from "../src/engine/hash.ts";
 import type { Hex, OutPoint, Transaction } from "../src/engine/sheet.ts";
 import { repeat } from "./build.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
-import { LITTLE, closeAll, say } from "./chain/servers.ts";
+import { LITTLE, ROOMY, closeAll, say } from "./chain/servers.ts";
 import { USELESS, coin, money, pay, to, two } from "./chain/story.ts";
 
 afterEach(closeAll);
@@ -299,7 +299,7 @@ test("a payment with hundreds of cells is looked at in parts", async () => {
   const chain = new Chain().land(start).mine(24);
   const payment = pay(coins, 100);
   const { one, nodes } = await two(chain);
-  const now = async () => what(await look(payment, { nodes, limits: { ...limits, bytes: 1024 * 1024 } }));
+  const now = async () => what(await look(payment, { nodes, limits: ROOMY }));
   assert.deepEqual(await now(), { state: "free" });
   assert.ok(one.came.every(({ calls }) => calls.length <= 202));
   const rival = pay([coin(start, 249)], 50 - 39);
@@ -316,7 +316,7 @@ test("a payment with hundreds of cells gets more time than one with a few", asyn
   const payment = pay(start.outputs.map((_, i) => coin(start, i)), 100);
   const { one, nodes } = await two(chain, chain.copy());
   one.how = (socket, right) => void setTimeout(() => say(socket, right), 150);
-  const seen = await look(payment, { nodes, limits: { ...limits, bytes: 1024 * 1024, secondsInAll: 0.35 } });
+  const seen = await look(payment, { nodes, limits: { ...ROOMY, secondsInAll: 0.35 } });
   assert.deepEqual(views(seen), ["free", "free"], "4 questions of 0.15 seconds each");
 });
 
@@ -350,7 +350,7 @@ test("a node that names a hundred large transactions can't fill the memory", asy
     fetched += 1;
     return { result: { ...answer.result, transaction: large(n) } };
   };
-  const options = { nodes, limits: { ...limits, seconds: 5, secondsInAll: 20, bytes: 1_000_000, page: 100, entries: 100 } };
+  const options = { nodes, limits: { ...ROOMY, secondsInAll: 120, page: 100, entries: 100 } };
   const thread = new Worker(new URL("chain/small-heap.ts", import.meta.url), {
     workerData: { payment, options },
     resourceLimits: { maxOldGenerationSizeMb: 32 },

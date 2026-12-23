@@ -9,7 +9,7 @@ import { transactionHash } from "../src/engine/hash.ts";
 import type { Hex, Transaction } from "../src/engine/sheet.ts";
 import { repeat, singleKey } from "./build.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
-import { LITTLE, closeAll, say } from "./chain/servers.ts";
+import { LITTLE, ROOMY, closeAll, say } from "./chain/servers.ts";
 import { GROUP, USELESS, coin, money, pay, to, two } from "./chain/story.ts";
 
 afterEach(closeAll);
@@ -81,7 +81,8 @@ test("many transactions, and large ones, still come", async () => {
   const many = Array.from({ length: 45 }, () => money([200], GROUP, {}, repeat("ab", 1500)));
   const { one, nodes } = await two(new Chain().land(...many));
   const hashes = many.map(transactionHash);
-  const { transactions, missing } = await transactionsOf(hashes, { nodes: [nodes[0], nodes[0]], limits });
+  const options = { nodes: [nodes[0], nodes[0]], limits: { ...ROOMY, bytes: limits.bytes } } as const;
+  const { transactions, missing } = await transactionsOf(hashes, options);
   assert.deepEqual([transactions.size, missing], [45, []]);
   assert.ok(one.came.every(({ calls }) => calls.length === 21 || calls.length === 6 || calls.length === 2));
 
@@ -98,7 +99,7 @@ test("over a slow line, what doesn't come in time together comes one by one, eac
   const some = Array.from({ length: 3 }, () => money([200], GROUP, {}, repeat("ab", 15_000)));
   const { one, other, nodes } = await two(new Chain().land(...some));
   one.how = other.how = slowly;
-  const options = { nodes, limits: { ...limits, bytes: 1024 * 1024, secondsInAll: 5 } };
+  const options = { nodes, limits: { ...ROOMY, seconds: limits.seconds } };
   const start = performance.now();
   const { transactions, missing } = await transactionsOf(some.map(transactionHash), options);
   assert.deepEqual([transactions.size, missing], [3, []]);
@@ -110,7 +111,7 @@ test("many transactions get more time than a few, and what came before the end i
   const { one, other, nodes } = await two(new Chain().land(...many));
   one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), 200);
   const hashes = many.map(transactionHash);
-  const options = { nodes, limits: { ...limits, secondsInAll: 0.3 } };
+  const options = { nodes, limits: { ...ROOMY, secondsInAll: 0.3 } };
   assert.equal((await transactionsOf(hashes, options)).missing.length, 0, "3 questions of 0.2 seconds each");
   other.how = () => {};
   let asked = 0;

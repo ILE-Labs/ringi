@@ -10,7 +10,7 @@ import { transactionHash } from "../src/engine/hash.ts";
 import type { Transaction } from "../src/engine/sheet.ts";
 import { repeat } from "./build.ts";
 import { Chain } from "./chain/node.ts";
-import { LITTLE, closeAll, say } from "./chain/servers.ts";
+import { LITTLE, ROOMY, closeAll, say } from "./chain/servers.ts";
 import { USELESS, coin, money, pay, two } from "./chain/story.ts";
 
 afterEach(closeAll);
@@ -54,7 +54,7 @@ test("a payment with hundreds of cells gets more time than one with a few", asyn
   const payment = pay(start.outputs.map((_, i) => coin(start, i)), 100, 1n);
   const { one, other, nodes } = await two(chain);
   one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), 150);
-  const sent = await send(payment, { nodes, limits: { ...limits, bytes: 1024 * 1024, secondsInAll: 0.35 } });
+  const sent = await send(payment, { nodes, limits: { ...ROOMY, secondsInAll: 0.35 } });
   assert.deepEqual(words(sent), ["fee", "fee"], "6 questions of 0.15 seconds each, to know that its money is there");
 });
 
