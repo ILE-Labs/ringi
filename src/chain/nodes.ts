@@ -27,7 +27,10 @@ export interface Limits {
   readonly seconds: number;
   /** Seconds for everything that one node is asked in one go, such as all pages of a list. */
   readonly secondsInAll: number;
-  /** Bytes of one answer. The largest transaction that a node's pool takes, 512,000 bytes, is about a million. */
+  /**
+   * Bytes of one answer. The largest transaction that a node's pool takes, 512,000 bytes
+   * (`util/types/src/core/tx_pool.rs`), comes as about a million.
+   */
   readonly bytes: number;
   /**
    * Entries on one page of a list. CKB's own settings file recommends that a node gives out 400 at most
