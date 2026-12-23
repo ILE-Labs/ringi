@@ -90,6 +90,11 @@ input:focus-visible + label {
   outline-offset: 2px;
 }
 
+/* The result's heading has the focus so that a screen reader goes on from there. Nobody can press it. */
+h2:focus {
+  outline: none;
+}
+
 /* Opening a file. The input stays where a keyboard and a screen reader find it. */
 #drop {
   padding: 1.25rem;

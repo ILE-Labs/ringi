@@ -200,7 +200,7 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     const { method = "", headers, rawHeaders } = message;
     // Node keeps one of two Host headers, so they're counted in the raw list.
     const hosts = rawHeaders.filter((each, i) => i % 2 === 0 && each.toLowerCase() === "host").length;
-    if (hosts !== 1 || headers.host?.toLowerCase() !== `${ADDRESS}:${port}`) return deny(response, 421, "wrong host");
+    if (hosts !== 1 || headers.host !== `${ADDRESS}:${port}`) return deny(response, 421, "wrong host");
     const site = headers["sec-fetch-site"];
     if (site !== undefined && site !== "same-origin" && site !== "none") return deny(response, 403, "another site");
     if (method === "OPTIONS") return deny(response, 403, "no other origin may ask");

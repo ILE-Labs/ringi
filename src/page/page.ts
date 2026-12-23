@@ -34,9 +34,12 @@ function fill<Item>(parent: HTMLElement, items: readonly Item[], show: (item: It
   const until = from + 50;
   parent.append(...items.slice(from, until).map(show));
   if (items.length <= until) return parent;
-  const more = make("button", "more", `Show more: ${count(items.length - until)} are left`);
-  more.type = "button";
-  more.addEventListener("click", () => {
+  const button = make("button", "", `Show more: ${count(items.length - until)} are left`);
+  button.type = "button";
+  // A list holds only items, and a table only rows.
+  const isList = parent.localName === "ul";
+  const more = isList ? make("li", "", button) : parent.localName === "tbody" ? make("tr", "", make("td", "", button)) : button;
+  button.addEventListener("click", () => {
     const next = parent.childElementCount - 1;
     more.remove();
     fill(parent, items, show, until);
@@ -139,9 +142,11 @@ function paymentOf(words: PaymentWords): Node[] {
   all.push(section(money.title, tableOf(money), make("p", "small", money.remark ?? "")));
   all.push(
     fill(make("div", ""), signers, ({ title: who, state, members }) => {
-      const list = fill(make("ul", "members"), members, ({ name, signed, state: its, addresses }) =>
-        make("li", signed ? "signed" : "", make("p", "", make("span", "seal", signed ? "✓" : "–"), ` ${name}: ${its}`), ...addresses.map(addressOf)),
-      );
+      const list = fill(make("ul", "members"), members, ({ name, signed, state: its, addresses }) => {
+        const seal = make("span", "seal", signed ? "✓" : "–");
+        seal.ariaHidden = "true";
+        return make("li", signed ? "signed" : "", make("p", "", seal, ` ${name}: ${its}`), ...addresses.map(addressOf));
+      });
       return section(who, make("p", "", state), ...(members.length === 0 ? [] : [list]));
     }),
   );

@@ -89,8 +89,6 @@ test("4. a page whose name was turned to this computer (DNS rebinding) is refuse
     }
   }
   assert.equal(checked.length, 0);
-  // The right name in capitals is the right name.
-  assert.equal((await ask(port, { headers: headers({ Host: `127.0.0.1:${port}`.toUpperCase() }) })).status, 200);
 });
 
 test("4b. two Host headers, or none, are refused", async () => {
