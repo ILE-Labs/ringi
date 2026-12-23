@@ -315,9 +315,11 @@ export class Eyes {
     const { script, script_search_mode: mode = "prefix", filter = {} } = search;
     const fits = (lock: Script) =>
       mode === "exact" ? sameScript(lock, script) : sameScript({ ...lock, args: script.args }, script) && lock.args.startsWith(script.args);
-    const from = Number(filter.block_range?.[0] ?? 0);
-    const to = Number(filter.block_range?.[1] ?? Infinity);
-    const within = (block: number) => block >= from && block < to;
+    const isIn = (range: readonly [Hex, Hex] | undefined, n: number) =>
+      range === undefined || (n >= Number(range[0]) && n < Number(range[1]));
+    const within = (block: number) => isIn(filter.block_range, block);
+    // The bytes of the type's code hash, hash type and args. A cell without a type counts as 0.
+    const lengthOf = (type: Script | null) => (type === null ? 0 : 33 + (type.args.length - 2) / 2);
     const name = (first: string, lock: Script, ...rest: string[]) =>
       `0x${first}${lock.code_hash.slice(2)}${wide(HASH_TYPES[lock.hash_type], 2)}${lock.args.slice(2)}${rest.join("")}`;
 
@@ -326,6 +328,8 @@ export class Eyes {
       for (const [point, { output, data, at }] of made) {
         const [block, place, index] = at;
         if (spent.has(point) || !fits(output.lock) || !within(block)) continue;
+        if (!isIn(filter.script_len_range, lengthOf(output.type))) continue;
+        if (!isIn(filter.output_data_len_range, (data.length - 2) / 2)) continue;
         const out_point = { index: hex(index), tx_hash: point.split(":")[0] };
         found.push({
           cursor: name("40", output.lock, wide(block, 16), wide(place, 8), wide(index, 8)),

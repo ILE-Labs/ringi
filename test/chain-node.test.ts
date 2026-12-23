@@ -9,13 +9,14 @@ import type { Transaction } from "../src/engine/sheet.ts";
 import { Chain, Eyes } from "./chain/node.ts";
 
 type Json = any;
-const { payments, steps } = JSON.parse(readFileSync(new URL("chain/answers.json", import.meta.url), "utf8"));
+const { firm, ...main } = JSON.parse(readFileSync(new URL("chain/answers.json", import.meta.url), "utf8"));
 
 /** How much work a payment is and when it came: Ringi asks for none of it, and the mock doesn't know. */
 const UNASKED = new Set(["cycles", "fee", "min_replace_fee", "time_added_to_pool"]);
 
-test("the mock node answers as CKB's own program does", () => {
-  const eyes = new Eyes(new Chain());
+/** Plays a story to a chain, and compares every answer. Gives back how many there were. */
+function play({ payments, steps }: Json, chain: Chain): number {
+  const eyes = new Eyes(chain);
   // Blocks have other hashes here: each recorded one has to stand for the same block here every time.
   const [there, here] = [new Map<string, string>(), new Map<string, string>()];
   const sameBlock = (real: string, ours: string, where: string) => {
@@ -57,6 +58,16 @@ test("the mock node answers as CKB's own program does", () => {
       }
     } else assert.equal(step.do, "wait");
   }
-  assert.equal(answers, 148);
   assert.equal(Object.keys(payments).length, new Set(Object.values<Transaction>(payments).map(transactionHash)).size);
+  return answers;
+}
+
+test("the mock node answers as CKB's own program does", () => {
+  assert.equal(play(main, new Chain()), 152);
+});
+
+test("and as one that never lets a waiting payment be replaced", () => {
+  const chain = new Chain();
+  chain.replaces = false;
+  assert.equal(play(firm, chain), 12);
 });
