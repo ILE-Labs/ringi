@@ -29,13 +29,25 @@ export interface Limits {
   readonly secondsInAll: number;
   /** Bytes of one answer. The largest transaction that a node's pool takes, 512,000 bytes, is about a million. */
   readonly bytes: number;
-  /** Cells or transactions on one page of a list. */
+  /**
+   * Entries on one page of a list. CKB's own settings file recommends that a node gives out 400 at most
+   * (`resource/ckb.toml`, `request_limit`), and both nodes take a question for that many.
+   */
   readonly page: number;
-  /** Cells or transactions of one list. */
+  /** Entries of one list. */
   readonly entries: number;
+  /** How often a list is started when the chain moves on while it's read. */
+  readonly starts: number;
 }
 
-export const LIMITS: Limits = { seconds: 10, secondsInAll: 60, bytes: 4 * 1024 * 1024, page: 100, entries: 10_000 };
+export const LIMITS: Limits = {
+  seconds: 10,
+  secondsInAll: 60,
+  bytes: 4 * 1024 * 1024,
+  page: 400,
+  entries: 10_000,
+  starts: 5,
+};
 
 /** Why there's no usable answer from a node. */
 export type Trouble =

@@ -59,15 +59,13 @@ export const listOf =
     return Object.freeze(value.map((each: unknown) => item(each)));
   };
 
-/** An object with at least these fields. */
+/** An object with at least these fields. What isn't an object has none of them, and no form takes a missing value. */
 export const record =
   <T extends object>(fields: { readonly [K in keyof T]: Form<T[K]> }): Form<T> =>
   (value) => {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) throw nonsense();
+    const from = Object(value) as Readonly<Record<string, unknown>>;
     const read: Partial<T> = {};
-    for (const name of Object.keys(fields) as (keyof T & string)[]) {
-      read[name] = fields[name]((value as Readonly<Record<string, unknown>>)[name]);
-    }
+    for (const name of Object.keys(fields) as (keyof T & string)[]) read[name] = fields[name](from[name]);
     return Object.freeze(read) as T;
   };
 
