@@ -45,7 +45,10 @@ export function sinceOf(written: Hex): Since | null {
 }
 
 /** The since that a group's lock asks of every input, or null when it doesn't look at it. */
-export function requiredSince({ kind, lock }: Group): bigint | null {
+export function requiredSince({
+  kind,
+  lock,
+}: Pick<Group, "kind" | "lock">): bigint | null {
   if (kind === null || kind === "single-key") return null;
   if (sizeOf(lock.args) === 28) {
     const bytes = lock.args.slice(-16).match(/../g) ?? [];

@@ -17,16 +17,18 @@ export type SignedKind =
  */
 export type Kind = SignedKind | "multisig-slh-dsa";
 
+/** The lock of an ordinary address: one key, whose hash is its args. */
+export const SINGLE_KEY = {
+  code_hash:
+    "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+  hash_type: "type",
+} as const;
+
 type Known = readonly [Hex, Script["hash_type"], Kind, only: Network | null];
 
 /** Code hash, hash type, kind, and the network that alone has this program under this code hash. */
 const KINDS: readonly Known[] = [
-  [
-    "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
-    "type",
-    "single-key",
-    null,
-  ],
+  [SINGLE_KEY.code_hash, SINGLE_KEY.hash_type, "single-key", null],
   [
     "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
     "type",

@@ -22,17 +22,18 @@ interface Cell {
 const u64 = (bytes: Uint8Array, at: number): bigint =>
   new DataView(bytes.buffer, bytes.byteOffset).getBigUint64(at, true);
 
+export const isDao = (type: Script | null): boolean =>
+  type !== null &&
+  type.code_hash === DAO.code_hash &&
+  type.hash_type === DAO.hash_type &&
+  type.args === DAO.args;
+
 /** The deposit block number that a withdrawing cell holds, or null for any other cell. */
 export function withdrawingDepositNumber({
   output: { type },
   data,
 }: Cell): bigint | null {
-  const isDao =
-    type !== null &&
-    type.code_hash === DAO.code_hash &&
-    type.hash_type === DAO.hash_type &&
-    type.args === DAO.args;
-  if (!isDao || sizeOf(data) !== 8) return null;
+  if (!isDao(type) || sizeOf(data) !== 8) return null;
   const number = u64(toBytes(data), 0);
   return number > 0n ? number : null;
 }

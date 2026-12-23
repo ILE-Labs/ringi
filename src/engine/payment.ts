@@ -2,7 +2,7 @@
 // numbers in frozen objects, so nobody can change it. What else the engine knows of it stays in here.
 
 import { Refused } from "./checks.ts";
-import { chosenOf } from "./finish.ts";
+import { chosenOf, isUsable } from "./finish.ts";
 import { textOf } from "./json.ts";
 import { LIMITS } from "./limits.ts";
 import type { Chain, SignedKind } from "./locks.ts";
@@ -32,6 +32,8 @@ export interface KnownGroup {
   readonly threshold: number;
   /** The positions, among the members, of those whose signatures are here and right. */
   readonly signed: readonly number[];
+  /** Those of them that the group's lock would reject all the same, a fault of the genesis multisig (section 8.2). */
+  readonly rejected: readonly number[];
   /** Whether these signatures are enough. */
   readonly ready: boolean;
 }
@@ -101,6 +103,9 @@ function groupsOf({ file, signatures }: PaymentRecord): Payment["groups"] {
       required: first,
       threshold,
       signed: Object.freeze(signed),
+      rejected: Object.freeze(
+        signed.filter((position) => !isUsable(group, position)),
+      ),
       ready: chosenOf(group, signed) !== null,
     });
   }

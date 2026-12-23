@@ -10,7 +10,7 @@ import type { Hex, Transaction } from "./sheet.ts";
  * The genesis multisig's program rejects some sets of valid signatures: those with the member at position 10 when
  * M <= 10, and those with the member at position 18 when M = 1 (section 8.2). Neither is ever a required member.
  */
-const isUsable = ({ kind, rule }: SignedGroup, position: number): boolean =>
+export const isUsable = ({ kind, rule }: SignedGroup, position: number): boolean =>
   kind !== "multisig-genesis" ||
   !(
     (position === 10 && rule.threshold <= 10) ||

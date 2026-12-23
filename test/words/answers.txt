@@ -1,0 +1,2183 @@
+== a real payment
+This pays 100 CKB to one address, from the group's money.
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|vd5mtpxh5hvkv9gkfj9gmcrdg32fswrrc3cj4xs
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 500 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.00000593 CKB
+  $ The group has left: 399.99999407 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== S1-genesis-2of3
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== S2-2024-2of3
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the money of an address whose lock Ringi doesn't know. (pays)
+  note: Ringi can't tell who has to sign for the 1,000 CKB of the address with an unknown lock, or whether they have. (lock-unknown)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The address with an unknown lock had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The address with an unknown lock has left: 899.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The address with an unknown lock. Ringi doesn't know this lock, so it can't tell who has to sign, or who has.
+
+== S3-v2-2of3-two-inputs
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 2,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Not signed yet
+    Member 2: Signed
+    Member 3: Signed
+
+== S4-v2-first-R
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign, among them member 1. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Signed
+
+== S4N-v2-first-R-missing-required
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign, among them member 1. 2 have signed. 1 more signature is needed: member 1's.
+    Member 1: Not signed yet
+    Member 2: Signed
+    Member 3: Signed
+
+== S5-v2-since-in-args
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: Nobody can send this payment before block 20 of the network: the group's own address asks for that in every payment. (time-lock)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Signed
+
+== S6-two-multisig-groups
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: group 1 (1,000 CKB) and group 2 (1,000 CKB). (several-sources)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ Group 1 had: 1,000 CKB
+  $ Group 2 had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ Group 1 has left: 900 CKB
+  $ Group 2 has left: 999.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # Group 1: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+  # Group 2: 3 of 5 members have to sign. 3 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Signed
+    Member 4: Not signed yet
+    Member 5: Signed
+
+== S7-multisig-plus-single-key
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the single signer (1,000 CKB). (several-sources)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The single signer had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 900 CKB
+  $ The single signer has left: 999.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+  # The single signer has to sign. They have signed. That's enough.
+    The signer: Signed
+
+== S8-neuron-export
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Signed
+
+== S9-extra-witness
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Not signed yet
+    Member 2: Signed
+    Member 3: Signed
+
+== S10-same-script-two-deployments
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 1,999 CKB to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: group 1 (1,000 CKB) and group 2 (1,000 CKB). (several-sources)
+  * 1,999 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|duttp4q2sphy5e4wq6j9m6p7gh8z75qvqagj273, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|duttp4q2sphy5e4wq6j9m6p7gh8z75qvqn6e95f
+    Only the bold part differs between two addresses of this kind.
+  $ Group 1 had: 1,000 CKB
+  $ Group 2 had: 1,000 CKB
+  $ The payee gets: 1,999 CKB
+  $ The fee, for a miner: 1 CKB
+  $ Group 1 has left: 0 CKB
+  $ Group 2 has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # Group 1: 2 of 3 members have to sign. 3 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Signed
+  # Group 2: 2 of 3 members have to sign. 3 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Signed
+
+== S11-same-script-20-and-28-byte-args
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 1,999 CKB to one address, from the money of 2 addresses. (pays)
+  note: Nobody can send this payment before block 100 of the network: group 2's own address asks for that in every payment. (time-lock)
+  note: The money comes from 2 addresses: group 1 (1,000 CKB) and group 2 (1,000 CKB). (several-sources)
+  * 1,999 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|duttp4q2sphy5e4wq6j9m6p7gh8z75qvqagj273, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|duttp4q2sphy5e4wq6j9m6p7gh8z75qvqn6e95f
+    Only the bold part differs between two addresses of this kind.
+  $ Group 1 had: 1,000 CKB
+  $ Group 2 had: 1,000 CKB
+  $ The payee gets: 1,999 CKB
+  $ The fee, for a miner: 1 CKB
+  $ Group 1 has left: 0 CKB
+  $ Group 2 has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # Group 1: 2 of 3 members have to sign. 3 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Signed
+  # Group 2: 2 of 3 members have to sign. 3 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Signed
+
+== R1-35-first-member-required
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 999 CKB to one address, from the group's money. (pays)
+  * 999 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|duttp4q2sphy5e4wq6j9m6p7gh8z75qvqagj273, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|duttp4q2sphy5e4wq6j9m6p7gh8z75qvqn6e95f
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999 CKB
+  $ The fee, for a miner: 1 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 3 of 5 members have to sign, among them member 1. 5 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Signed
+    Member 4: Signed
+    Member 5: Signed
+
+== dao-two-deposits
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: Nobody can send this payment before epoch 6,434 of the network (an epoch is about 4 hours): the Nervos DAO pays out only then. (time-lock)
+  note: The Nervos DAO pays out 2 deposits: 5,007.12622788 CKB with the interest. (dao-withdraw)
+  $ The group had: 5,007.12622788 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 5,007.12522788 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== dao-two-deposits-no-proofs
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: Nobody can send this payment before epoch 6,434 of the network (an epoch is about 4 hours): the Nervos DAO always asks for such a wait, but this file doesn't show for how long. (time-lock)
+  note: The Nervos DAO pays out 2 deposits: at most 5,011.76123202 CKB with the interest. (dao-withdraw)
+  $ The group had: 5,000 CKB
+  $ The fee, for a miner: at most 4.63600414 CKB
+  $ The group has left: 5,007.12522788 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== dao-proof-block-changed
+Ringi refuses this file.
+  A proof that a transaction is in a block is wrong.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (inclusion-proofs.verify)
+
+== dao-cut-output
+Read this before you sign.
+  careful: The fee is 7.12722788 CKB, far more than a payment needs, and all of it would go to a miner: don't sign before you know why. (high-fee)
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: Nobody can send this payment before epoch 6,434 of the network (an epoch is about 4 hours): the Nervos DAO pays out only then. (time-lock)
+  note: The Nervos DAO pays out 2 deposits: 5,007.12622788 CKB with the interest. (dao-withdraw)
+  $ The group had: 5,007.12622788 CKB
+  $ The fee, for a miner: 7.12722788 CKB
+  $ The group has left: 4,999.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== creation-c1
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 299.999 CKB to one address, from the group's money. (pays)
+  * 299.999 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|vm62p9sgex26y93q2p3j448fzlru6xz4cppy8rg, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|vm62p9sgex26y93q2p3j448fzlru6xz4c0n0gfs
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 300 CKB
+  $ The payee gets: 299.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== unknown-lock-partial
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== unknown-lock-partial, on testnet
+What this payment does
+  note: It pays 1,499.999 CKB to the group's own address, from the money of 2 addresses. (pays)
+  note: The group itself gets 499.999 CKB more than it puts in. (group-gains)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the address with an unknown lock (500 CKB). (several-sources)
+  note: Ringi can't tell who has to sign for the 500 CKB of the address with an unknown lock, or whether they have. (lock-unknown)
+  * 1,499.999 CKB to the group's own address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|n6esdvadxznty605a02y8e0ylw5axztgqer6mud
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The address with an unknown lock had: 500 CKB
+  $ The group's own address gets: 1,499.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The address with an unknown lock has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The address with an unknown lock. Ringi doesn't know this lock, so it can't tell who has to sign, or who has.
+
+== omnilock-multisig-carried
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== omnilock-multisig-carried, on testnet
+What this payment does
+  note: It pays 1,299.999 CKB to the group's own address, from the money of 2 addresses. (pays)
+  note: The group itself gets 299.999 CKB more than it puts in. (group-gains)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the address with an unknown lock (300 CKB). (several-sources)
+  note: Ringi can't tell who has to sign for the 300 CKB of the address with an unknown lock, or whether they have. (lock-unknown)
+  * 1,299.999 CKB to the group's own address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|nsdu2mus2r6ekhmyfessmsey3wzmjw4hqegw7qq
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The address with an unknown lock had: 300 CKB
+  $ The group's own address gets: 1,299.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The address with an unknown lock has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The address with an unknown lock. Ringi doesn't know this lock, so it can't tell who has to sign, or who has.
+
+== genesis-n12-m2-skip-10
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== genesis-n12-m2-skip-10, on testnet
+What this payment does
+  note: It pays 999.999 CKB to one address, from the group's money. (pays)
+  note: The group has more than 10 members, and its old kind of address doesn't take every mix of their signatures: no money is at risk, and whoever sends the payment lets a CKB node check it first. (genesis-node-check)
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|vnuzhffra82jvzxapshfsnx879yydkjnq3tf34e
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 12 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Not signed yet
+    Member 12: Not signed yet
+
+== genesis-n12-m2-10-11-not-ready
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== genesis-n12-m2-10-11-not-ready, on testnet
+What this payment does
+  note: It pays 999.999 CKB to one address, from the group's money. (pays)
+  note: The group has more than 10 members, and its old kind of address doesn't take every mix of their signatures: no money is at risk, and whoever sends the payment lets a CKB node check it first. (genesis-node-check)
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|feu7h77w8nrzkye9ghwy2h3p5lnfxrl0qums4ty
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 12 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Not signed yet
+    Member 12: Not signed yet
+
+== genesis-n12-m11-r11
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== genesis-n12-m11-r11, on testnet
+What this payment does
+  note: It pays 999.999 CKB to one address, from the group's money. (pays)
+  note: The group has more than 10 members, and its old kind of address doesn't take every mix of their signatures: no money is at risk, and whoever sends the payment lets a CKB node check it first. (genesis-node-check)
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|v7typ2u7xv9p2lzv74xdhgtdlfc8hg6acu23nuz
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: members 1 to 11 have to sign. Nobody has signed yet. 11 signatures are needed: those of 11 members who always have to sign.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Not signed yet
+    Member 12: Not signed yet
+
+== genesis-n20-m1-18-not-ready
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== genesis-n20-m1-18-not-ready, on testnet
+What this payment does
+  note: It pays 999.999 CKB to one address, from the group's money. (pays)
+  note: The group has more than 10 members, and its old kind of address doesn't take every mix of their signatures: no money is at risk, and whoever sends the payment lets a CKB node check it first. (genesis-node-check)
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|t9yw4pd289r7xmsr9d83qwq64r9t2l78c7kjahl
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 1 of 20 members has to sign. Nobody has signed yet. 1 signature is needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Not signed yet
+    Member 12: Not signed yet
+    Member 13: Not signed yet
+    Member 14: Not signed yet
+    Member 15: Not signed yet
+    Member 16: Not signed yet
+    Member 17: Not signed yet
+    Member 18: Not signed yet
+    Member 19: Not signed yet
+    Member 20: Not signed yet
+
+== slh-dsa-2of3-testnet
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-every-set
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-every-set, on testnet
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-two-groups
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-first-R-missing-required
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== falsified-input-cell
+Ringi refuses this file.
+  An earlier transaction in the file was changed: it doesn't match its hash.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (context.hash)
+
+== swapped-transaction
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  careful: 2 signatures in this file aren't for this payment, so they don't count: the payment may have been changed after it was signed, so ask those members what they signed. (drop.mismatch)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|0wamhwamhwamhwamhwamhwamhwamhwamsuh5vzn, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|0wamhwamhwamhwamhwamhwamhwamhwamsj9lrgt
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed: the signature here isn't for this payment
+    Member 2: Not signed: the signature here isn't for this payment
+    Member 3: Not signed yet
+
+== altered-output
+Read this before you sign.
+  careful: The fee is 100.001 CKB, far more than a payment needs, and all of it would go to a miner: don't sign before you know why. (high-fee)
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  careful: 2 signatures in this file aren't for this payment, so they don't count: the payment may have been changed after it was signed, so ask those members what they signed. (drop.mismatch)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 100.001 CKB
+  $ The group has left: 799.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed: the signature here isn't for this payment
+    Member 2: Not signed: the signature here isn't for this payment
+    Member 3: Not signed yet
+
+== non-member-signature
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: 1 signature in this file is from somebody who doesn't have to sign, so it doesn't count. (drop.not-member)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== junk-signatures
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  careful: 1 signature in this file isn't for this payment, so it doesn't count: the payment may have been changed after it was signed, so ask that member what they signed. (drop.mismatch)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: 1 signature in this file is from somebody who doesn't have to sign, so it doesn't count. (drop.not-member)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed: the signature here isn't for this payment
+
+== many-junk-entries
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: 32 signatures in this file are from people who don't have to sign, so they don't count. (drop.not-member)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== swapped-config
+Ringi refuses this file.
+  A group's settings were changed: they don't match their hash.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (multisig-configs.hash)
+
+== display-field
+Ringi refuses this file.
+  The file doesn't have exactly the seven fields of a payment file.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (schema.fields)
+
+== changed-covered-witness
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  careful: 2 signatures in this file aren't for this payment, so they don't count: the payment may have been changed after it was signed, so ask those members what they signed. (drop.mismatch)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed: the signature here isn't for this payment
+    Member 2: Not signed: the signature here isn't for this payment
+    Member 3: Not signed yet
+
+== unused-context-entry
+Ringi refuses this file.
+  The file carries an earlier transaction that no input spends from.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (context.unused)
+
+== unused-config
+Ringi refuses this file.
+  The file carries settings of a group that no input belongs to.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (multisig-configs.unused)
+
+== template-fourth-field
+Ringi refuses this file.
+  A group's first witness isn't an unsigned one in the right form.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (template.form)
+
+== duplicate-out-point
+Ringi refuses this file.
+  The transaction spends the same cell twice.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (transaction.duplicate-input)
+
+== conflicting-carried-entry
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== conflicting-carried-entry, on testnet
+What this payment does
+  note: It pays 1,499.999 CKB to the group's own address, from the money of 2 addresses. (pays)
+  note: The group itself gets 499.999 CKB more than it puts in. (group-gains)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the address with an unknown lock (500 CKB). (several-sources)
+  note: Ringi can't tell who has to sign for the 500 CKB of the address with an unknown lock, or whether they have. (lock-unknown)
+  * 1,499.999 CKB to the group's own address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|n6esdvadxznty605a02y8e0ylw5axztgqer6mud
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The address with an unknown lock had: 500 CKB
+  $ The group's own address gets: 1,499.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The address with an unknown lock has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The address with an unknown lock. Ringi doesn't know this lock, so it can't tell who has to sign, or who has.
+
+== configs-for-no-input
+Ringi refuses this file.
+  The file carries settings of a group that no input belongs to.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (multisig-configs.unused)
+
+== configs-for-no-input, on testnet
+Ringi refuses this file.
+  The file carries settings of a group that no input belongs to.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (multisig-configs.unused)
+
+== single-key-args-32
+Ringi refuses this file.
+  An input has a single-key lock whose key hash has the wrong length.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (lock.single-key-args)
+
+== single-key-args-32, on testnet
+Ringi refuses this file.
+  An input has a single-key lock whose key hash has the wrong length.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (lock.single-key-args)
+
+== token-consumed
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== token-consumed, on testnet
+Read this before you sign.
+  careful: 1,000,000 units of a token will be destroyed, because this payment gives them to nobody: sign only if the group wants that. (type-leaves)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0x34fd2ab334a161b56db56e08a5478a8722cc4398c2f6572abe0fd80cd87b5133. (token)
+  $ The group had: 1,200 CKB and 1,000,000 units of a token
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,199.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== since-rejected-by-lock
+Don't sign this payment.
+  stop: This payment can never be sent, because the group's own address doesn't accept its waiting time: don't sign it, ask for a new one. (since-rejected)
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== payment-that-looks-like-change
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== payment-that-looks-like-change, on testnet
+Read this before you sign.
+  careful: The payee also puts money into this payment, so this may look like change, but it isn't: the payee gets 999,800 CKB more than they put in, so check that the group wants to pay that. (looks-like-change)
+  note: It pays 999,900 CKB to one address, from the money of 3 addresses. (pays)
+  note: The money comes from 3 addresses: the group (1,000,000 CKB), single signer 1 (100 CKB) and single signer 2 (500 CKB). (several-sources)
+  * 999,900 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|tvn33mxde8zen8w0kxqam53g59qwu6r5g2z3yun
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000,000 CKB
+  $ Single signer 1 had: 100 CKB
+  $ Single signer 2 had: 500 CKB
+  $ The payee gets: 999,900 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 200 CKB
+  $ Single signer 2 has left: 499.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # Single signer 1 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+  # Single signer 2 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== payment-locked-until-2031
+Read this before you sign.
+  careful: Ringi can't tell whether this payment is on testnet or on mainnet, where the money is real: don't sign it before you know. (network-unknown)
+  careful: Nobody can send this payment before 1 January 2031, 00:00 UTC, but then anyone who has the signed file can: sign only if the group wants to wait that long. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeq3xcnxq, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2qtmrtm8l624dt0uz9v8qmgp6vhpq9jeql5nuvc
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 2,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== payment-nobody-can-open
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
+
+== payment-nobody-can-open, on testnet
+Don't sign this payment.
+  stop: The 100 CKB for payee 1 would be lost for good, because the address for it is broken, and nobody is known who could open it: don't sign, ask for the right address. (lock-form)
+  stop: The 100 CKB for payee 2 would be lost for good, because the address for it is broken, and nobody is known who could open it: don't sign, ask for the right address. (lock-form)
+  stop: The 100 CKB for payee 3 would be lost for good, because the address for it works only on mainnet: don't sign, ask for the right address. (lock-form)
+  stop: The 100 CKB for payee 5 would be lost for good, because the address for it is broken, and nobody is known who could open it: don't sign, ask for the right address. (lock-form)
+  stop: The 100 CKB for payee 6 would be lost for good, because the address for it works only on mainnet: don't sign, ask for the right address. (lock-form)
+  note: It pays 6 addresses, 600 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 100 CKB. (payee)
+  note: Payee 2 gets 100 CKB. (payee)
+  note: Payee 3 gets 100 CKB. (payee)
+  note: Payee 4 gets 100 CKB. (payee)
+  note: There are 2 more like these. (payee)
+    more: Payee 5 gets 100 CKB.
+    more: Payee 6 gets 100 CKB.
+  * Payee 1: 100 CKB to this address: |ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqp37x7nc6ypzwkrz0ycdrh0u3e3djjmdqs28j9dl
+    Ringi doesn't know this kind of address, so every character of it counts.
+  * Payee 2: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|f37x7nc6ypzwkrz0ycdrh0u3e3djjmdqsqqqqqqqqqqqqqqqqqqqk0k0ll
+    Only the bold part differs between two addresses of this kind.
+  * Payee 3: 100 CKB to this address: ckt1qrg6n7rh4mfltcruh8zjkcdtjmgx7fg2u6yre3ls5fprmvyhdlyzzq|f37x7nc6ypzwkrz0ycdrh0u3e3djjmdqs626fxu
+    Only the bold part differs between two addresses of this kind.
+  * Payee 4: 100 CKB to this address: ckt1qq28aja4c5f8mxpwuymz6tptksn8sq7696cqd52saz90dj42pfl27p|p37x7nc6ypzwkrz0ycdrh0u3e3djjmdqsqqqqqqqqqqqqqqqqqqq2v0kv7
+    Only the bold part differs between two addresses of this kind.
+  * Payee 5: 100 CKB to this address: ckt1qqcz6dvc97r9a097mwdfxc8yq5cw6v4dhrsskshmhecdsvf07l8d7q|f37x7nc6ypzwkrz0ycdrh0u3e3djjmdqsfwpn6r
+    Only the bold part differs between two addresses of this kind.
+  * Payee 6: 100 CKB to this address: ckt1qqcz6dvc97r9a097mwdfxc8yq5cw6v4dhrsskshmhecdsvf07l8d7q|f37x7nc6ypzwkrz0ycdrh0u3e3djjmdqsqqqqqqqqqqqqqqqqqqqeaeja3
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The 6 payees get: 600 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 399.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== slh-dsa-wrong-signature-size
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-wrong-key-type
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-non-member-signature
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-misfiled-signature
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-altered-output
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-second-signature
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-member-twice
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-shared-key
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-under-data1
+Ringi can't check this file.
+  The group settings in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.multisig-configs)
+
+== slh-dsa-signature-in-a-carried-group
+Ringi can't check this file.
+  The signatures in the file aren't in a form that this program reads.
+  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
+  (schema.signatures)
+
+== slh-dsa-signature-in-a-carried-group, on testnet
+What this payment does
+  note: It pays 1,499.999 CKB to the group's own address, from the money of 2 addresses. (pays)
+  note: The group itself gets 499.999 CKB more than it puts in. (group-gains)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the address with an unknown lock (500 CKB). (several-sources)
+  note: Ringi can't tell who has to sign for the 500 CKB of the address with an unknown lock, or whether they have. (lock-unknown)
+  * 1,499.999 CKB to the group's own address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|n6esdvadxznty605a02y8e0ylw5axztgqer6mud
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The address with an unknown lock had: 500 CKB
+  $ The group's own address gets: 1,499.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The address with an unknown lock has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The address with an unknown lock. Ringi doesn't know this lock, so it can't tell who has to sign, or who has.
+
+== one payee
+This pays 100 CKB to one address, from the group's money.
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== one payee in two cells, and the last shannon
+This pays 200.00000001 CKB to one address, from the group's money.
+  * 200.00000001 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 200.00000001 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 799.99899999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== one payee that takes all
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== three payees
+What this payment does
+  note: It pays 3 addresses, 600 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 100 CKB. (payee)
+  note: Payee 2 gets 200 CKB. (payee)
+  note: Payee 3 gets 300 CKB. (payee)
+  * Payee 1: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 200 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|22wktdt0df7dyq0f0zgk0u3y7agjvy03qxj59k5
+    Only the bold part differs between two addresses of this kind.
+  * Payee 3: 300 CKB to this address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|sdzep4tc86dnzjmyd7h0n9t2dtp2kwnngjnta6f
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The 3 payees get: 600 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 399.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== seven payees
+What this payment does
+  note: It pays 7 addresses, 700 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 100 CKB. (payee)
+  note: Payee 2 gets 100 CKB. (payee)
+  note: Payee 3 gets 100 CKB. (payee)
+  note: Payee 4 gets 100 CKB. (payee)
+  note: There are 3 more like these. (payee)
+    more: Payee 5 gets 100 CKB.
+    more: Payee 6 gets 100 CKB.
+    more: Payee 7 gets 100 CKB.
+  * Payee 1: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|22wktdt0df7dyq0f0zgk0u3y7agjvy03qxj59k5
+    Only the bold part differs between two addresses of this kind.
+  * Payee 3: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|2wty6p7nmdtse5z23rymyt3t9l8cz86asjz03vm
+    Only the bold part differs between two addresses of this kind.
+  * Payee 4: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|ft2hc66qkpkkj465lezclrt98ugavr8rch7hh3w
+    Only the bold part differs between two addresses of this kind.
+  * Payee 5: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wr3pxa7hqwv6heh5r8z3lffpjpj9aflkg6w7fzm
+    Only the bold part differs between two addresses of this kind.
+  * Payee 6: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|djh42squtw45a3nlg0de2g6y23tzdqteg8x5as8
+    Only the bold part differs between two addresses of this kind.
+  * Payee 7: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|0y25vus3xe3qlwe0hd7yu42zvuay3cxmg0slday
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The 7 payees get: 700 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 299.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a payee with an address that Ringi doesn't know
+This pays 100 CKB to one address, from the group's money.
+  * 100 CKB to this address: |ckt1qpmhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwqspqgulduy4
+    Ringi doesn't know this kind of address, so every character of it counts.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a payee whose address waits
+What this payment does
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: Nobody can spend what the payee gets before 17 April 2027, 19:39:44 UTC: their address asks for that. (payee-waits)
+  * 100 CKB to this address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|sdzep4tc86dnzjmyd7h0n9t2dtp2kwnngqcrpkkqqqqpqq2fh9as
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a payee with a broken address, twice, and one with a good one
+Don't sign this payment.
+  stop: The 200 CKB for payee 1 would be lost for good, because the address for it is broken, and nobody is known who could open it: don't sign, ask for the right address. (lock-form)
+  note: It pays 2 addresses, 300 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 200 CKB. (payee)
+  note: Payee 2 gets 100 CKB. (payee)
+  * Payee 1: 200 CKB to this address: |ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqz56ppleprz8aaf7uurux3n93fy7r00dps7fu8m7
+    Ringi doesn't know this kind of address, so every character of it counts.
+  * Payee 2: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The 2 payees get: 300 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 699.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a payee with a mainnet address
+Don't sign this payment.
+  stop: 100 CKB would be lost for good, because the address for it works only on mainnet: don't sign, ask for the right address. (lock-form)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qrg6n7rh4mfltcruh8zjkcdtjmgx7fg2u6yre3ls5fprmvyhdlyzzq|wwz206hdtn36s4mn6c5uj2wmn9m4cs68scn8wsf
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== change to a broken address
+Don't sign this payment.
+  stop: The 899.999 CKB for payee 2 would be lost for good, because the address for it is broken, and nobody is known who could open it: don't sign, ask for the right address. (lock-form)
+  note: It pays 2 addresses, 999.999 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 100 CKB. (payee)
+  note: Payee 2 gets 899.999 CKB. (payee)
+  * Payee 1: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 899.999 CKB to this address: |ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjqwwz206hdtn36s4mn6c5uj2wmn9m4cs68stjyuvt
+    Ringi doesn't know this kind of address, so every character of it counts.
+  $ The group had: 1,000 CKB
+  $ The 2 payees get: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== one signer pays
+This pays 100 CKB to one address, from the money of one signer.
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The single signer had: 500 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The single signer has left: 399.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== somebody pays into the group
+What this payment does
+  note: It pays 1,200 CKB to the group's own address, from the money of 2 addresses. (pays)
+  note: The group itself gets 200 CKB more than it puts in. (group-gains)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the single signer (500 CKB). (several-sources)
+  * 1,200 CKB to the group's own address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|kwz206hdtn36s4mn6c5uj2wmn9m4cs68s4cfzs4
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The single signer had: 500 CKB
+  $ The group's own address gets: 1,200 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The single signer has left: 299.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== of two groups that pay, one gets more
+Read this before you sign.
+  careful: The payee also puts money into this payment, so this may look like change, but it isn't: the payee gets 200 CKB more than they put in, so check that the group wants to pay that. (looks-like-change)
+  note: It pays 1,200 CKB to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: group 1 (1,000 CKB) and group 2 (500 CKB). (several-sources)
+  * 1,200 CKB to this address: ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|kwz206hdtn36s4mn6c5uj2wmn9m4cs68s4cfzs4
+    Only the bold part differs between two addresses of this kind.
+  $ Group 1 had: 1,000 CKB
+  $ Group 2 had: 500 CKB
+  $ The payee gets: 1,200 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ Group 2 has left: 299.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # Group 1: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # Group 2: 2 of 3 members have to sign, among them member 1. Nobody has signed yet. 2 signatures are needed, among them member 1's.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== six addresses pay
+What this payment does
+  note: It pays 599.999 CKB to one address, from the money of 6 addresses. (pays)
+  note: The money comes from 6 addresses. (several-sources)
+  * 599.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ Single signer 1 had: 100 CKB
+  $ Single signer 2 had: 100 CKB
+  $ Single signer 3 had: 100 CKB
+  $ Single signer 4 had: 100 CKB
+  $ Single signer 5 had: 100 CKB
+  $ Single signer 6 had: 100 CKB
+  $ The payee gets: 599.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ Single signer 1 has left: 0 CKB
+  $ Single signer 2 has left: 0 CKB
+  $ Single signer 3 has left: 0 CKB
+  $ Single signer 4 has left: 0 CKB
+  $ Single signer 5 has left: 0 CKB
+  $ Single signer 6 has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # Single signer 1 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+  # Single signer 2 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+  # Single signer 3 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+  # Single signer 4 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+  # Single signer 5 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+  # Single signer 6 has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== nobody is paid, from two addresses
+What this payment does
+  note: It pays nobody: all the CKB goes back to where it came from, except the fee. (pays)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the single signer (500 CKB). (several-sources)
+  $ The group had: 1,000 CKB
+  $ The single signer had: 500 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,000 CKB
+  $ The single signer has left: 499.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== the money of an unknown lock
+What this payment does
+  note: It pays 499.999 CKB to one address, from the money of an address whose lock Ringi doesn't know. (pays)
+  note: Ringi can't tell who has to sign for the 500 CKB of the address with an unknown lock, or whether they have. (lock-unknown)
+  * 499.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The address with an unknown lock had: 500 CKB
+  $ The payee gets: 499.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The address with an unknown lock has left: 0 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The address with an unknown lock. Ringi doesn't know this lock, so it can't tell who has to sign, or who has.
+
+== a token for the payee
+What this payment does
+  note: It pays 100 CKB and 300 units of a token to one address, from the group's money. (pays)
+  note: The group gets 700 units of a token back. (token-back)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0xb3ae0ef557a209e4b914ed7c4a211e920ea386741b4cf914e4a9f30bd687fce1. (token)
+  * 100 CKB and 300 units of a token to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB and 1,000 units of a token
+  $ The payee gets: 100 CKB and 300 units of a token
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB and 700 units of a token
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a payee who gets one unit of a token
+What this payment does
+  note: It pays 100 CKB and 1 unit of a token to one address, from the group's money. (pays)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0xb3ae0ef557a209e4b914ed7c4a211e920ea386741b4cf914e4a9f30bd687fce1. (token)
+  * 100 CKB and 1 unit of a token to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB and 1 unit of a token
+  $ The payee gets: 100 CKB and 1 unit of a token
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== one token partly destroyed, one wholly, one made
+Read this before you sign.
+  careful: 1 unit of token A will be destroyed, because this payment gives it to nobody: sign only if the group wants that. (type-leaves)
+  careful: This payment makes 5 units of token B that didn't exist before: sign only if the group wants that. (token-made)
+  careful: 100 units of token C will be destroyed, because this payment gives them to nobody: sign only if the group wants that. (token-destroyed)
+  note: It pays 100 CKB and 300 units of token C to one address, from the group's money. (pays)
+  note: The group gets 5 units of token B back. (token-back)
+  note: The group gets 600 units of token C back. (token-back)
+  note: Ringi doesn't know the name or the decimals of token A, so it counts in the smallest unit. Its id is 0x504b43d372a47ee3fb775bea3b230876a649e39705a9fa55036ee221331e74b3. (token)
+  note: Ringi doesn't know the name or the decimals of token B, so it counts in the smallest unit. Its id is 0xaba2d112857b898c9ba807e7d40fc50c6cc6bbb0a8ccc7a9792767b2c7c2f604. (token)
+  note: Ringi doesn't know the name or the decimals of token C, so it counts in the smallest unit. Its id is 0xb3ae0ef557a209e4b914ed7c4a211e920ea386741b4cf914e4a9f30bd687fce1. (token)
+  * 100 CKB and 300 units of token C to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 2,000 CKB, 1 unit of token A and 1,000 units of token C
+  $ The payee gets: 100 CKB and 300 units of token C
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,899.999 CKB, 5 units of token B and 600 units of token C
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a token destroyed in two cells
+Read this before you sign.
+  careful: 11 units of a token will be destroyed, because this payment gives them to nobody: sign only if the group wants that. (type-leaves)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0xb3ae0ef557a209e4b914ed7c4a211e920ea386741b4cf914e4a9f30bd687fce1. (token)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 2,000 CKB and 11 units of a token
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a token whose amount can't be read destroyed
+Read this before you sign.
+  careful: Something that Ringi can't read, maybe a token or an NFT, will be destroyed, because this payment gives it to nobody: sign only if the group knows what it is and wants that. (type-leaves)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a token whose amount can't be read for the payee
+Read this before you sign.
+  careful: The payee also gets something that Ringi can't read, maybe a token or an NFT: ask what it is before you sign. (type-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: The group gets 5 units of a token back. (token-back)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0xb3ae0ef557a209e4b914ed7c4a211e920ea386741b4cf914e4a9f30bd687fce1. (token)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB and 5 units of a token
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB and 5 units of a token
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a payee who puts in CKB and gets a token
+Read this before you sign.
+  careful: The payee also puts money into this payment, so this may look like change, but it isn't: the payee gets 1,000 units of a token more than they put in, so check that the group wants to pay that. (looks-like-change)
+  note: It pays 200 CKB and 1,000 units of a token to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the single signer (500 CKB). (several-sources)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0xb3ae0ef557a209e4b914ed7c4a211e920ea386741b4cf914e4a9f30bd687fce1. (token)
+  * 200 CKB and 1,000 units of a token to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB and 1,000 units of a token
+  $ The single signer had: 500 CKB
+  $ The payee gets: 200 CKB and 1,000 units of a token
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,000 CKB
+  $ The single signer has left: 299.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== a token that goes back to whoever put it in
+What this payment does
+  note: It pays nobody: all the CKB goes back to where it came from, except the fee. (pays)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the single signer (500 CKB). (several-sources)
+  note: The single signer gets 1,000 units of a token back. (token-back)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0xb3ae0ef557a209e4b914ed7c4a211e920ea386741b4cf914e4a9f30bd687fce1. (token)
+  $ The group had: 1,000 CKB
+  $ The single signer had: 500 CKB and 1,000 units of a token
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 999.999 CKB
+  $ The single signer has left: 500 CKB and 1,000 units of a token
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== an unknown thing destroyed
+Read this before you sign.
+  careful: Something that Ringi can't read, maybe a token or an NFT, will be destroyed, because this payment gives it to nobody: sign only if the group knows what it is and wants that. (type-leaves)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== an unknown thing for the payee
+Read this before you sign.
+  careful: The payee also gets something that Ringi can't read, maybe a token or an NFT: ask what it is before you sign. (type-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a cell of the Nervos DAO that isn't one
+Read this before you sign.
+  careful: The payee also gets something that Ringi can't read, maybe a token or an NFT: ask what it is before you sign. (type-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== an unknown thing that comes back
+What this payment does
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: The group gets something that Ringi can't read, maybe a token or an NFT, back as it was. (type-unknown)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== an unknown thing that comes back changed
+Read this before you sign.
+  careful: The group gets 200 CKB back together with something that Ringi can't read, maybe a token or an NFT, and that may keep the money from ever being spent: ask what it is before you sign. (type-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== of two unknown things only one comes back
+Read this before you sign.
+  careful: The group gets 200 CKB back together with something that Ringi can't read, maybe a token or an NFT, and that may keep the money from ever being spent: ask what it is before you sign. (type-unknown)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 2,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== an unknown thing goes to one who also puts money in
+Read this before you sign.
+  careful: The payee also gets something that Ringi can't read, maybe a token or an NFT: ask what it is before you sign. (type-unknown)
+  note: It pays 200 CKB to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: the group (1,000 CKB) and the single signer (500 CKB). (several-sources)
+  * 200 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The single signer had: 500 CKB
+  $ The payee gets: 200 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,000 CKB
+  $ The single signer has left: 299.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== data destroyed
+Read this before you sign.
+  careful: 1,000 bytes of data that somebody keeps on the network will be gone after this payment: sign only if nobody needs them. (data-leaves)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== data for the payee
+What this payment does
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: The payee also gets 1 byte of data. (data)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== data that comes back
+What this payment does
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: The group gets 200 CKB back together with 32 bytes of data. (data)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a fee of 1 CKB
+This pays 999 CKB to one address, from the group's money.
+  * 999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999 CKB
+  $ The fee, for a miner: 1 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a fee of more than 1 CKB
+Read this before you sign.
+  careful: The fee is 1.00000001 CKB, far more than a payment needs, and all of it would go to a miner: don't sign before you know why. (high-fee)
+  note: It pays 998.99999999 CKB to one address, from the group's money. (pays)
+  * 998.99999999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 998.99999999 CKB
+  $ The fee, for a miner: 1.00000001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== too small a fee
+Read this before you sign.
+  careful: This payment would probably never arrive, because its fee of 0.00000001 CKB is less than the 0.00000484 CKB that the network asks for: ask for a new one before anyone signs. (low-fee)
+  note: It pays 999.99999999 CKB to one address, from the group's money. (pays)
+  * 999.99999999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.99999999 CKB
+  $ The fee, for a miner: 0.00000001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== more paid out than there is
+Don't sign this payment.
+  stop: This payment can never be sent, because it pays out 3 CKB more than it takes in: don't sign it, ask for a new one. (low-fee)
+  note: It pays 1,003 CKB to one address, from the group's money. (pays)
+  * 1,003 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 1,003 CKB
+  $ The fee, for a miner: none: more goes out than comes in
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== signs of both networks
+Don't sign this payment.
+  stop: This payment can never be sent, because one part of it belongs to testnet and another to mainnet: don't sign it, ask for a new one. (network-conflict)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: On testnet ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5, On mainnet ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps6atzzv
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for a block
+Read this before you sign.
+  careful: Nobody can send this payment before block 1,000,000 of the network, and Ringi can't tell when that is: ask whoever made it before you sign. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for an epoch
+Read this before you sign.
+  careful: Nobody can send this payment before epoch 14,000 of the network (an epoch is about 4 hours), and Ringi can't tell when that is: ask whoever made it before you sign. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for a moment to come
+Read this before you sign.
+  careful: Nobody can send this payment before 31 December 2027, 23:59:59 UTC, but then anyone who has the signed file can: sign only if the group wants to wait that long. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for a moment beyond every calendar
+Read this before you sign.
+  careful: Nobody can send this payment before about the year 2,283,416,224, but then anyone who has the signed file can: sign only if the group wants to wait that long. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for a moment that has passed
+What this payment does
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: Nobody could send this payment before 14 November 2023, 22:13:20 UTC, and that has passed. (time-lock)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for blocks after its cell
+Read this before you sign.
+  careful: Nobody can send this payment before its money has been where it is now for 1,000 blocks, but then anyone who has the signed file can: sign only if the group wants to wait that long. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for epochs after its cell
+Read this before you sign.
+  careful: Nobody can send this payment before its money has been where it is now for 180 epochs (an epoch is about 4 hours), but then anyone who has the signed file can: sign only if the group wants to wait that long. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for time after its cell
+Read this before you sign.
+  careful: Nobody can send this payment before its money has been where it is now for 1 day, 1 hour, 1 minute and 1 second, but then anyone who has the signed file can: sign only if the group wants to wait that long. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== waits for a form that no node knows
+Don't sign this payment.
+  stop: This payment can never be sent, because its waiting time isn't one that the network knows: don't sign it, ask for a new one. (time-lock)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== two inputs that wait for the same, and one for something else
+Read this before you sign.
+  careful: Nobody can send this payment before block 5 of the network, and Ringi can't tell when that is: ask whoever made it before you sign. (time-lock)
+  careful: Nobody can send this payment before block 6 of the network, and Ringi can't tell when that is: ask whoever made it before you sign. (time-lock)
+  note: It pays 2,999.999 CKB to one address, from the group's money. (pays)
+  * 2,999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 3,000 CKB
+  $ The payee gets: 2,999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the group's own address waits, and this payment waits longer
+Read this before you sign.
+  careful: Nobody can send this payment before block 101 of the network, and Ringi can't tell when that is: ask whoever made it before you sign. (time-lock)
+  note: It pays 999.999 CKB to one address, from the group's money. (pays)
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a deposit in the Nervos DAO
+What this payment does
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: The group puts 900 CKB into the Nervos DAO. (dao-deposit)
+  $ The group had: 1,000 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 999.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a deposit in the Nervos DAO for the payee
+What this payment does
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  note: The payee gets 100 CKB of this as a deposit in the Nervos DAO. (dao-deposit)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a deposit asked back
+What this payment does
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: The group asks the Nervos DAO for 900 CKB back: a second payment, up to 30 days later, takes it out with its interest. (dao-ask)
+  $ The group had: 1,000 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 999.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a deposit asked back for somebody else
+Read this before you sign.
+  careful: The payee gets a deposit of 900 CKB that's on its way out of the Nervos DAO, with all its interest: check that the group wants to give that away. (dao-ask)
+  note: It pays 900 CKB to one address, from the group's money. (pays)
+  * 900 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 900 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 99.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== a deposit asked back, and somebody else pays the fee
+What this payment does
+  note: It pays nobody: all the CKB goes back to where it came from, except the fee. (pays)
+  note: The group asks the Nervos DAO for 900 CKB back: a second payment, up to 30 days later, takes it out with its interest. (dao-ask)
+  note: The money comes from 2 addresses: the group (900 CKB) and the single signer (100 CKB). (several-sources)
+  $ The group had: 900 CKB
+  $ The single signer had: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 900 CKB
+  $ The single signer has left: 99.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== a deposit asked back by one who puts in other money
+Read this before you sign.
+  careful: The payee gets a deposit of 900 CKB that's on its way out of the Nervos DAO, with all its interest: check that the group wants to give that away. (dao-ask)
+  note: It pays 900 CKB to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: the group (900 CKB) and the single signer (900 CKB). (several-sources)
+  * 900 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 900 CKB
+  $ The single signer had: 900 CKB
+  $ The payee gets: 900 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+  # The single signer has to sign. They haven't signed yet.
+    The signer: Not signed yet
+
+== a deposit taken out without asking
+Don't sign this payment.
+  stop: This payment can never be sent, because it takes a deposit out of the Nervos DAO without asking for it back first: don't sign it, ask for a new one. (type-leaves)
+  note: It pays 899.999 CKB to one address, from the group's money. (pays)
+  * 899.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 900 CKB
+  $ The payee gets: 899.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO pays out
+What this payment does
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: Nobody can send this payment before epoch 370 of the network (an epoch is about 4 hours): the Nervos DAO pays out only then. (time-lock)
+  note: The Nervos DAO pays out 1 deposit: 1,089.8 CKB with the interest. (dao-withdraw)
+  $ The group had: 1,089.8 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,089.799 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO pays out, but not yet
+Don't sign this payment.
+  stop: This payment can never be sent, because it doesn't wait as long as the Nervos DAO asks for: don't sign it, ask for a new one. (dao-too-early)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: The Nervos DAO pays out 1 deposit: 1,089.8 CKB with the interest. (dao-withdraw)
+  $ The group had: 1,089.8 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,089.799 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO pays out, but this payment doesn't wait
+Don't sign this payment.
+  stop: This payment can never be sent, because it doesn't wait as long as the Nervos DAO asks for: don't sign it, ask for a new one. (dao-too-early)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: The Nervos DAO pays out 1 deposit: 1,089.8 CKB with the interest. (dao-withdraw)
+  $ The group had: 1,089.8 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,089.799 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO pays out later than it has to
+Read this before you sign.
+  careful: Nobody can send this payment before epoch 371 of the network (an epoch is about 4 hours), and Ringi can't tell when that is: ask whoever made it before you sign. (time-lock)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: The Nervos DAO pays out 1 deposit: 1,089.8 CKB with the interest. (dao-withdraw)
+  $ The group had: 1,089.8 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 1,089.799 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO pays out without a proof, and the payment waits for a block
+Don't sign this payment.
+  stop: This payment can never be sent, because it doesn't wait as long as the Nervos DAO asks for: don't sign it, ask for a new one. (dao-too-early)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: The Nervos DAO pays out 1 deposit: at most 1,089.8 CKB with the interest. (dao-withdraw)
+  $ The group had: 1,000 CKB
+  $ The fee, for a miner: at most 0.001 CKB
+  $ The group has left: 1,089.799 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO pays out without a proof, and the fee is small
+Read this before you sign.
+  careful: This payment would probably never arrive, because its fee of at most 0.00000001 CKB is less than the 0.0000056 CKB that the network asks for: ask for a new one before anyone signs. (low-fee)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: Nobody can send this payment before epoch 370 of the network (an epoch is about 4 hours): the Nervos DAO always asks for such a wait, but this file doesn't show for how long. (time-lock)
+  note: The Nervos DAO pays out 1 deposit: at most 1,089.8 CKB with the interest. (dao-withdraw)
+  $ The group had: 1,000 CKB
+  $ The fee, for a miner: at most 0.00000001 CKB
+  $ The group has left: 1,089.79999999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO pays out without a proof, and the fee is large
+Read this before you sign.
+  careful: The fee is at most 99.8 CKB, far more than a payment needs, and all of it would go to a miner: don't sign before you know why. (high-fee)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  note: Nobody can send this payment before epoch 370 of the network (an epoch is about 4 hours): the Nervos DAO always asks for such a wait, but this file doesn't show for how long. (time-lock)
+  note: The Nervos DAO pays out 1 deposit: at most 1,089.8 CKB with the interest. (dao-withdraw)
+  $ The group had: 1,000 CKB
+  $ The fee, for a miner: at most 99.8 CKB
+  $ The group has left: 990 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the Nervos DAO refuses
+Don't sign this payment.
+  stop: This payment can never be sent, because the Nervos DAO would refuse to pay out: don't sign it, ask for a new one. (dao-rejected)
+  note: It pays nobody: all the CKB stays the group's, except the fee. (pays)
+  $ The group had: 1,000 CKB
+  $ The fee, for a miner: Ringi can't tell
+  $ The group has left: 1,089.799 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== the first member has to sign
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign, among them member 1. 2 have signed. 1 more signature is needed: member 1's.
+    Member 1: Not signed yet
+    Member 2: Signed
+    Member 3: Signed
+
+== the first member has signed
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign, among them member 1. 1 has signed. 1 more signature is needed.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== only the first two members have to sign
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: members 1 and 2 have to sign. 2 have signed. 1 more signature is needed: member 2's.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Signed
+
+== everybody has to sign
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: all 3 members have to sign. Nobody has signed yet. 3 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== four members always have to sign
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 5 of 6 members have to sign, among them members 1 to 4. Nobody has signed yet. 5 signatures are needed, among them those of 4 members who always have to sign.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+
+== a group of one
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: its only member has to sign. Nobody has signed yet. 1 signature is needed.
+    Member 1: Not signed yet
+
+== one of two has to sign
+This pays 999.999 CKB to one address, from the group's money.
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 1 of 2 members has to sign. Nobody has signed yet. 1 signature is needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+
+== two have signed, and the old lock takes one of them
+What this payment does
+  note: It pays 999.999 CKB to one address, from the group's money. (pays)
+  note: The group has more than 10 members, and its old kind of address doesn't take every mix of their signatures: no money is at risk, and whoever sends the payment lets a CKB node check it first. (genesis-node-check)
+  * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 999.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 0 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 12 members have to sign. 2 have signed. 1 more signature is needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Signed, but the group's old kind of address doesn't take this member's signature here
+    Member 12: Signed
+
+== one of three has signed
+This pays 100 CKB to one address, from the group's money.
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 1 has signed. 1 more signature is needed.
+    Member 1: Not signed yet
+    Member 2: Signed
+    Member 3: Not signed yet
+
+== all three have signed
+This pays 100 CKB to one address, from the group's money.
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ The group has left: 899.999 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 3 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Signed
+    Member 3: Signed

@@ -36,6 +36,7 @@ import {
   fileOf,
   textFrom,
   valueOf,
+  vector,
   type Loose,
 } from "./vectors.ts";
 
@@ -110,6 +111,14 @@ test("who signed, and whether it's enough, is what the vectors expect", () => {
 /** A group of which only the choice of signatures is looked at. */
 const groupWith = (kind: string, first: number, threshold: number) =>
   ({ kind, rule: { first, threshold } }) as SignedGroup;
+
+test("a right signature that the genesis lock rejects all the same is named", () => {
+  const signatures = (id: string) =>
+    known(payment(fileOf(vector(id), "merged.json"))).map((group) => [group.signed, group.rejected]);
+  assert.deepEqual(signatures("genesis-n12-m2-10-11-not-ready"), [[[10, 11], [10]]]);
+  assert.deepEqual(signatures("genesis-n20-m1-18-not-ready"), [[[18], [18]]]);
+  assert.deepEqual(signatures("genesis-n12-m11-r11")[0]?.[1], []);
+});
 
 test("the first R members are taken, then the lowest others until there are M", () => {
   const choose = (r: number, m: number, signed: number[]) =>
