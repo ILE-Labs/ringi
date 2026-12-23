@@ -221,6 +221,9 @@ test("all of it to the payee, without change: only to the shannon", () => {
   assert.deepEqual(outcomeOf(pay(exact, node)), [100]);
   for (const amount of [exact - 1n, exact + 1n]) assert.deepEqual(outcomeOf(pay(amount, node)), [100, 200]);
   assert.deepEqual(outcomeOf(pay(400n * CKB - feeOf(2, false), node)), [100, 200]);
+  // The oldest and the largest hold just that much. With all three, too little would be left for a cell.
+  const three = ledgerWith([100, 1, 100], [200, 1, 61], [300, 1, 300]).at(1000);
+  assert.deepEqual(outcomeOf(pay(400n * CKB - feeOf(2, false), three)), [100, 300]);
 });
 
 test("what's left is too little for a cell, and there's no other one: the amounts that work", () => {
@@ -362,15 +365,113 @@ test("more small cells than one payment spends", () => {
   assert.deepEqual(named.cells.at(-1)?.out_point, first);
 });
 
-test("nobody waits for new money that would be a cell too many", () => {
-  const outcomeWith = (old: number) => {
-    const ledger = new Ledger();
-    ledger.add(100, 1, ...Array.from({ length: old }, () => money(100)));
-    ledger.add(990, 1, money(50_000));
-    return outcomeOf(pay(20_000n * CKB, ledger.at(1000)));
+/** So many cells of 100 CKB, in blocks of their own from 101 on. */
+const small = (count: number) => Array.from({ length: count }, (_, i) => [101 + i, 1, 100] as const);
+const blocksOf = (cells: ReturnType<typeof small>) => cells.map(([block]) => block);
+
+test("many small cells and a large one: once the oldest hundred aren't enough, the start and the largest", () => {
+  const node = ledgerWith(...small(150), [900, 1, 1_000_000]).at(1000);
+  const at = (amount: bigint) => outcomeOf(pay(amount, node));
+  // The oldest hundred hold 10,000 CKB, and as long as that's enough, they pay.
+  assert.deepEqual(at(9_939n * CKB - feeOf(100)), blocksOf(small(100)));
+  assert.deepEqual(at(9_939n * CKB - feeOf(100) + 1n), [101, 900]);
+  assert.deepEqual(at(50_000n * CKB), [101, 900]);
+  assert.deepEqual(at(1_000_039n * CKB - feeOf(2)), [101, 900]);
+  assert.deepEqual(at(1_000_039n * CKB - feeOf(2) + 1n), [101, 102, 900]);
+  // The large one and 99 small ones hold 1,009,900 CKB. No other hundred hold more.
+  const amounts = {
+    least: 61n * CKB,
+    has: 1_015_000n * CKB,
+    most: 1_009_839n * CKB - feeOf(100),
+    exactly: 1_009_900n * CKB - feeOf(100, false),
   };
-  assert.equal(outcomeWith(99), "money.too-new");
-  assert.equal(outcomeWith(100), "money.not-enough");
+  for (const amount of [amounts.most, amounts.exactly]) assert.deepEqual(at(amount), [...blocksOf(small(99)), 900]);
+  const reasonFor = (amount: bigint) => {
+    const result = pay(amount, node);
+    assert.ok(result.outcome === "can't");
+    assert.deepEqual(result.amounts, amounts);
+    return result.reason;
+  };
+  for (const amount of [amounts.most + 1n, amounts.exactly + 1n, 1_014_939n * CKB - feeOf(151)]) {
+    assert.equal(reasonFor(amount), "money.many-cells");
+  }
+  // For these, all 151 cells together wouldn't be enough.
+  assert.equal(reasonFor(1_014_939n * CKB - feeOf(151) + 1n), "money.left-over");
+  assert.equal(reasonFor(1_015_000n * CKB), "money.not-enough");
+});
+
+test("the largest first, of equal ones the oldest first, and all of them in the order of age", () => {
+  const cells = [...small(101), [300, 1, 5_000], [400, 1, 7_000], [500, 1, 5_000]] as const;
+  const { tip, cells: listed } = ledgerWith(...cells).at(1000);
+  const named = (block: number) => listed.find((cell) => Number(cell.block) === block)?.out_point ?? null;
+  for (const node of [{ tip, cells: listed }, { tip, cells: listed.toReversed() }]) {
+    const at = (ckb: bigint, first: PaymentRequest["first"] = null) => outcomeOf(pay(ckb * CKB, node, node, { first }));
+    assert.deepEqual(at(9_000n), blocksOf(small(91)));
+    assert.deepEqual(at(12_000n), [101, 300, 400]);
+    assert.deepEqual(at(17_000n), [101, 300, 400, 500]);
+    assert.deepEqual(at(17_100n), [101, 102, 300, 400, 500]);
+    // Whichever cell the request names, it's the start, and it's there only once.
+    assert.deepEqual(at(12_000n, named(150)), [150, 300, 400]);
+    assert.deepEqual(at(17_100n, named(150)), [101, 150, 300, 400, 500]);
+    assert.deepEqual(at(16_000n, named(400)), [...blocksOf(small(91)), 400]);
+    assert.deepEqual(at(16_900n, named(400)), [300, 400, 500]);
+    assert.deepEqual(at(17_000n, named(500)), [101, 300, 400, 500]);
+  }
+  // The largest one is left out if only one of the nodes lists it. If it's needed, the answer is to wait.
+  const node = { tip, cells: listed };
+  for (const [one, two] of [[node, without(node, 400)], [without(node, 400), node]] as const) {
+    assert.deepEqual(outcomeOf(pay(10_000n * CKB, one, two)), [101, 300, 500]);
+    assert.equal(outcomeOf(pay(20_000n * CKB, one, two)), "nodes.cells");
+  }
+});
+
+test("new money among many small cells: the first block with which it's enough, in either way", () => {
+  const answerTo = (ledger: Ledger, amount: bigint, tip: number, first: PaymentRequest["first"] = null) => {
+    const result = pay(amount, ledger.at(tip), ledger.at(tip), { first });
+    return result.outcome === "wait" ? [result.reason, result.block] : outcomeOf(result);
+  };
+  const many = ledgerWith(...small(150), [980, 1, 30_000], [985, 0, 40_000], [986, 1, 40_000], [986, 2, 100], [990, 1, 50_000]);
+  const cases = [
+    // The start, 98 other small ones and block 980's hold 39,900 CKB.
+    [39_800n, 1004, 100],
+    [39_850n, 1010, 2],
+    [70_000n, 1010, 3],
+    [100_000n, 1014, 4],
+    // Block 985's is a miner's reward. The four large ones, the start and 95 other small ones hold 169,600.
+    [150_000n, 8185, 5],
+    [169_500n, 8185, 100],
+  ] as const;
+  for (const [ckb, block, count] of cases) {
+    for (const tip of [990, 1003, block - 1]) {
+      if (tip < block) assert.deepEqual(answerTo(many, ckb * CKB, tip), ["money.too-new", BigInt(block)], `${ckb} at ${tip}`);
+    }
+    assert.equal(answerTo(many, ckb * CKB, block).length, count, `${ckb}`);
+  }
+  // All of its cells together hold 175,100 CKB, but no hundred of them do.
+  assert.equal(answerTo(many, 169_600n * CKB, 1003), "money.not-enough");
+  assert.equal(answerTo(many, 169_600n * CKB, 8185), "money.many-cells");
+  // The cell that the request names is new itself.
+  const [first] = many.at(1000).cells.filter(({ block }) => block === 986n).map(({ out_point }) => out_point) as [OutPoint];
+  assert.deepEqual(answerTo(many, 39_800n * CKB, 1003, first), ["money.too-new", 1010n]);
+  // Ninety cells and twenty new ones, all small: the fifth is enough, long before a large one comes.
+  const fresh = Array.from({ length: 20 }, (_, i) => [980 + i, 1, 100] as const);
+  const few = ledgerWith(...small(90), ...fresh, [999, 2, 50_000]);
+  assert.deepEqual(answerTo(few, 9_400n * CKB, 999), ["money.too-new", 1008n]);
+  assert.deepEqual(answerTo(few, 9_900n * CKB, 999), ["money.too-new", 1013n]);
+  assert.deepEqual(answerTo(few, 9_940n * CKB, 999), ["money.too-new", 1023n]);
+});
+
+test("nobody waits for new money that would be a cell too many", () => {
+  const outcomeWith = (old: number, fresh: Output) => {
+    const ledger = ledgerWith(...small(old));
+    ledger.add(990, 1, fresh);
+    return outcomeOf(pay(BigInt(old) * 100n * CKB, ledger.at(1000)));
+  };
+  assert.equal(outcomeWith(99, money(100)), "money.too-new");
+  assert.equal(outcomeWith(100, money(100)), "money.not-enough");
+  // It has to hold so much more than one of the others that a hundred with it are enough.
+  assert.equal(outcomeWith(100, money(161, feeOf(100))), "money.too-new");
+  assert.equal(outcomeWith(100, money(161, feeOf(100) - 1n)), "money.not-enough");
 });
 
 test("the fee and the change's least amount follow the group and the payee", () => {

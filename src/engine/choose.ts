@@ -6,7 +6,11 @@
 //      request from being paid twice, whatever anybody has or hasn't heard, and whatever else a node gets wrong.
 //   2. The rest. Then the oldest ones that both nodes list, until there's enough. A cell that only one of them lists is
 //      left out, and if it's needed, the answer is to wait.
-//   3. The order. The oldest cell is the one that could be spent before all others. That never changes, so whatever a
+//   3. Many small cells. One payment spends 100 at most. If the oldest ones up to there aren't enough, the largest come
+//      after the start instead, of equal ones the oldest first. That's only the second way because new money can change
+//      it: two looks at different times can come to different payments. They still share the start, so only one of them
+//      can land, and from the names of its cells everybody can make the same payment again.
+//   4. The order. The oldest cell is the one that could be spent before all others. That never changes, so whatever a
 //      later look adds comes last. By a cell's own age, a miner's reward would push in front of others on the day it
 //      can be spent, and two looks around that day would start with different cells.
 
@@ -79,6 +83,13 @@ function startingAt(first: OutPoint | null, cells: readonly LiveCell[]): readonl
   return named.length === 0 ? [] : [...named, ...cells.filter((cell) => !isAt(cell, first))];
 }
 
+/** The same cells, the start still first, and then the largest. Equal ones stay in the order of age. */
+function largestFirst(cells: readonly LiveCell[]): readonly LiveCell[] {
+  const others = cells.slice(1).map((cell) => ({ cell, shannons: BigInt(cell.output.capacity) }));
+  const sorted = others.toSorted((a, b) => compare(b.shannons, a.shannons));
+  return [...cells.slice(0, 1), ...sorted.map(({ cell }) => cell)];
+}
+
 /** How many cells it takes, from the first on, until the amount works. Null if it doesn't, even with all of them. */
 function enough(cells: readonly LiveCell[], budget: Budget): number | null {
   let shannons = 0n;
@@ -87,6 +98,30 @@ function enough(cells: readonly LiveCell[], budget: Budget): number | null {
     if (budget.changeFrom(i + 1, shannons) !== null) return i + 1;
   }
   return null;
+}
+
+/** What one payment spends out of these cells, which begin with its start. Null if it can't spend enough of them. */
+function toSpend(cells: readonly LiveCell[], budget: Budget): readonly LiveCell[] | null {
+  const upToEnough = (order: readonly LiveCell[]) => {
+    const count = enough(order.slice(0, budget.mostCells), budget);
+    return count === null ? null : order.slice(0, count);
+  };
+  return upToEnough(cells) ?? upToEnough(largestFirst(cells));
+}
+
+/**
+ * The first of these blocks, which are in rising order, with which there's enough money. Null if there isn't, even with
+ * the last. It doesn't try each of them, because more money is still enough. Only an amount that would use some cells
+ * up, to the shannon, can work with one block and not with a later one. Then it can be missed.
+ */
+function firstEnough(blocks: readonly bigint[], isEnough: (block: bigint) => boolean): bigint | null {
+  let [from, to] = [0, blocks.length];
+  while (from < to) {
+    const middle = (from + to) >> 1;
+    if (isEnough(blocks[middle] as bigint)) to = middle;
+    else from = middle + 1;
+  }
+  return blocks[from] ?? null;
 }
 
 /** One of the group's plain cells as it's handed out: a copy, which nobody can change. */
@@ -109,8 +144,9 @@ function shortage(
   cells: readonly LiveCell[],
 ): Stopped {
   const has = sumOf(cells);
-  const usable = cells.slice(0, budget.mostCells);
-  const amounts = { ...budget.amountsFrom(usable.length, sumOf(usable)), has };
+  // No other cells that one payment can spend hold more than these.
+  const largest = largestFirst(cells).slice(0, budget.mostCells);
+  const amounts = { ...budget.amountsFrom(largest.length, sumOf(largest)), has };
   if (enough(cells, budget) !== null) return new Stopped("money.many-cells", amounts);
   const { exactly } = budget.amountsFrom(cells.length, has);
   const isLeftOver = exactly !== null && amount < exactly;
@@ -142,15 +178,17 @@ export function chooseCells(
   const both = (old[0] ?? []).filter((cell) => texts[1]?.has(textOf(cell)));
   const usable = startingAt(first, both);
   const budget = new Budget(terms);
-  const count = enough(usable.slice(0, budget.mostCells), budget);
-  if (count !== null) {
-    const cells = inOrder(usable.slice(0, count)).map((cell) => copyOf(cell, lock));
+  const spent = toSpend(usable, budget);
+  if (spent !== null) {
+    const cells = inOrder(spent).map((cell) => copyOf(cell, lock));
     return Object.freeze({ outcome: "chosen", cells: Object.freeze(cells) });
   }
   if (texts.some(({ size }) => size > both.length)) return wait("nodes.cells");
   const fresh = inOrder(lists.flat().filter((cell) => !isOld(cell)));
-  const later = startingAt(first, [...both, ...fresh]).slice(0, budget.mostCells);
-  const [newest] = later.slice(0, enough(later, budget) ?? 0).toSorted(byAge).toReversed();
-  if (newest !== undefined) return wait("money.too-new", spendableFrom(newest));
+  const block = firstEnough(fresh.map(spendableFrom), (later) => {
+    const added = fresh.filter((cell) => spendableFrom(cell) <= later);
+    return toSpend(startingAt(first, [...both, ...added]), budget) !== null;
+  });
+  if (block !== null) return wait("money.too-new", block);
   throw shortage(terms, budget, usable);
 }
