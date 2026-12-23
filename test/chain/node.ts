@@ -42,7 +42,7 @@ const printed = ({ tx_hash, index }: OutPoint) =>
 
 const ids = new WeakMap<Transaction, Hex>();
 /** A transaction's hash, worked out once: the mock looks for it in every answer. */
-const idOf = (tx: Transaction): Hex => {
+export const idOf = (tx: Transaction): Hex => {
   const id = ids.get(tx) ?? transactionHash(tx);
   ids.set(tx, id);
   return id;
