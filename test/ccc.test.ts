@@ -1,6 +1,7 @@
 // A second opinion from other code: CCC computes the same hashes, addresses and messages from the same files.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ccc } from "@ckb-ccc/core";
@@ -9,7 +10,8 @@ import { JsonRpcTransformers } from "@ckb-ccc/core/advanced";
 import { encodeAddress } from "../src/engine/address.ts";
 import { finishedSize } from "../src/engine/finish.ts";
 import { textOf } from "../src/engine/json.ts";
-import { networksOf } from "../src/engine/networks.ts";
+import { kindOf, type SignedKind } from "../src/engine/locks.ts";
+import { depOf, networksOf } from "../src/engine/networks.ts";
 import { check, type Checked, type SignedGroup } from "../src/engine/reader.ts";
 import { readSheet, type Script } from "../src/engine/sheet.ts";
 import { tokenOf } from "../src/engine/tokens.ts";
@@ -187,6 +189,35 @@ test("CCC's tables have the same scripts on the same networks", async () => {
     }
   }
   assert.equal(deps, 16);
+});
+
+test("each lock's program is where CCC says", async () => {
+  const { KnownScript } = ccc;
+  const LOCKS = new Map<ccc.KnownScript, SignedKind>([
+    [KnownScript.Secp256k1Blake160, "single-key"],
+    [KnownScript.Secp256k1Multisig, "multisig-genesis"],
+    [KnownScript.Secp256k1MultisigV2Beta, "multisig-2024"],
+    [KnownScript.Secp256k1MultisigV2, "multisig-v2"],
+  ]);
+  for (const [network, Client] of [["mainnet", ccc.ClientPublicMainnet], ["testnet", ccc.ClientPublicTestnet]] as const) {
+    const client = new Client({ url: CLOSED_PORT });
+    for (const [name, kind] of LOCKS) {
+      const { codeHash, hashType, cellDeps } = await client.getKnownScript(name);
+      assert.equal(kindOf({ code_hash: codeHash, hash_type: hashType, args: "0x" }, {}), kind);
+      const { out_point, dep_type } = depOf(kind, network);
+      const dep = { outPoint: { txHash: out_point.tx_hash, index: out_point.index }, depType: dep_type === "code" ? "code" : "depGroup" };
+      assert.deepEqual(cellDeps.map(({ cellDep }) => cellDep), [ccc.CellDep.from(dep as ccc.CellDepLike)], `${network} ${kind}`);
+    }
+  }
+});
+
+test("a payment that has landed on testnet names the same program", () => {
+  // Its group's lock ran, so the cell it names holds the right program.
+  const file = check(readSheet(readFileSync(new URL("./payments/testnet.json", import.meta.url), "utf8").trimEnd()), {});
+  for (const { kind } of file.groups.values()) {
+    assert.ok(kind !== null);
+    assert.deepEqual(file.sheet.transaction.cell_deps, [depOf(kind, "testnet")]);
+  }
 });
 
 test("a finished transaction is as large as CCC counts it", () => {
