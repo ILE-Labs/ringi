@@ -242,12 +242,16 @@ test("more cells than a node takes in one transaction", () => {
   // `choose` stops before that: see its test for the number.
   const ledger = new Ledger();
   const cells = ledger.add(100, 1, ...Array.from({ length: 9836 }, () => money(61)));
-  const outcomeOf = (count: number) => {
+  const buildWith = (count: number) => {
     const request = requestOf({ amount: 61n * BigInt(count - 2) * CKB });
-    const result = build(request, cells.slice(0, count), ledger.transactions);
-    return result.outcome === "can't" ? result.reason : result.outcome;
+    return build(request, cells.slice(0, count), ledger.transactions);
   };
-  assert.deepEqual([outcomeOf(9835), outcomeOf(9836)], ["built", "cells.wrong"]);
+  const [most, more] = [buildWith(9835), buildWith(9836)];
+  assert.ok(most.outcome === "built" && more.outcome === "can't");
+  assert.equal(more.reason, "cells.wrong");
+  // The fee is worked out from one input's size and another's, and it's still right with so many.
+  const { fee, warnings } = show(most.payment);
+  assert.deepEqual([fee.shannons, warnings], ["511961", []]);
 });
 
 test("a file that's too large to read, and the amounts that work", () => {
