@@ -1,12 +1,14 @@
 // Which of the group's cells a payment spends. A cell can be spent once only. So two payments for one request, built by
 // programs that never spoke, can't both land if they share a cell, and that's what the rules here are for.
 //
-//   1. The order. Cells are taken by the block from which on they can be spent. That never changes, so whatever a later
-//      look adds comes last, and what comes first stays first until it's spent. By a cell's age alone, a miner's reward
-//      would push in front of others on the day it can be spent, and two looks around that day would share no cell.
-//   2. The start. Every payment spends the first cell, and both nodes have to name the same one.
-//   3. The rest. Then the next ones that both nodes list, until there's enough. A cell that only one of them lists is
+//   1. The start. The first look at a new request starts with the group's oldest cell, and both nodes have to name the
+//      same one. From then on the request names it, and every payment for the request spends it: that alone keeps a
+//      request from being paid twice, whatever anybody has or hasn't heard, and whatever else a node gets wrong.
+//   2. The rest. Then the oldest ones that both nodes list, until there's enough. A cell that only one of them lists is
 //      left out, and if it's needed, the answer is to wait.
+//   3. The order. The oldest cell is the one that can be spent since the longest time. That never changes, so whatever a
+//      later look adds comes last. By a cell's own age, a miner's reward would push in front of others on the day it can
+//      be spent, and two looks around that day would start with different cells.
 
 import type { LiveCell, NodeCells } from "./cells.ts";
 import { Stopped, wait, type Wait } from "./reasons.ts";
@@ -17,7 +19,7 @@ import { Budget } from "./transaction.ts";
 
 export interface Chosen {
   readonly outcome: "chosen";
-  /** The cells to spend, in order. The first is the one for a request to name. */
+  /** The cells to spend, the oldest first: that's the one for a new request to name. */
   readonly cells: readonly LiveCell[];
 }
 
@@ -47,6 +49,9 @@ const byAge = (a: LiveCell, b: LiveCell): number =>
 export const isSamePoint = (a: OutPoint, b: OutPoint): boolean =>
   a.tx_hash === b.tx_hash && a.index === b.index;
 
+export const isAt = ({ out_point }: LiveCell, point: OutPoint): boolean =>
+  isSamePoint(out_point, point);
+
 /** Whether a cell holds the group's money and nothing else. */
 export const isPlain = ({ output, data }: LiveCell, lock: Script): boolean =>
   isSameScript(output.lock, lock) && output.type === null && data === "0x";
@@ -63,6 +68,13 @@ export function inOrder(cells: readonly LiveCell[]): LiveCell[] {
 
 export const sumOf = (cells: readonly LiveCell[]): bigint =>
   cells.reduce((all, { output }) => all + BigInt(output.capacity), 0n);
+
+/** The same cells with the one that a request names before all others. Without that one, none of them is of any use. */
+function startingAt(first: OutPoint | null, cells: readonly LiveCell[]): readonly LiveCell[] {
+  if (first === null) return cells;
+  const named = cells.filter((cell) => isAt(cell, first));
+  return named.length === 0 ? [] : [...named, ...cells.filter((cell) => !isAt(cell, first))];
+}
 
 /** How many cells it takes, from the first on, until the amount works. Null if it doesn't, even with all of them. */
 function enough(cells: readonly LiveCell[], budget: Budget): number | null {
@@ -116,28 +128,26 @@ export function chooseCells(
   const isOld = (cell: LiveCell) => spendableFrom(cell) <= tip;
   const old = lists.map((list) => list.filter(isOld));
 
-  const [oldest, other] = old.map(([cell]) => cell);
-  if ((oldest && textOf(oldest)) !== (other && textOf(other))) {
-    return wait("nodes.oldest");
-  }
-  if (first !== null) {
-    const isNamed = ({ out_point }: LiveCell) => isSamePoint(out_point, first);
-    if (!lists.some((list) => list.some(isNamed))) throw new Stopped("request.spent");
-    if (oldest !== undefined && !isNamed(oldest)) throw new Stopped("request.not-oldest");
+  if (first === null) {
+    const [oldest, other] = old.map(([cell]) => cell);
+    if ((oldest && textOf(oldest)) !== (other && textOf(other))) return wait("nodes.oldest");
+  } else if (!lists.some((list) => list.some((cell) => isAt(cell, first)))) {
+    throw new Stopped("request.spent");
   }
 
   const texts = old.map((list) => new Set(list.map(textOf)));
   const both = (old[0] ?? []).filter((cell) => texts[1]?.has(textOf(cell)));
+  const usable = startingAt(first, both);
   const budget = new Budget(terms);
-  const count = enough(both.slice(0, budget.mostCells), budget);
+  const count = enough(usable.slice(0, budget.mostCells), budget);
   if (count !== null) {
-    const cells = both.slice(0, count).map((cell) => copyOf(cell, lock));
+    const cells = inOrder(usable.slice(0, count)).map((cell) => copyOf(cell, lock));
     return Object.freeze({ outcome: "chosen", cells: Object.freeze(cells) });
   }
   if (texts.some(({ size }) => size > both.length)) return wait("nodes.cells");
   const fresh = inOrder(lists.flat().filter((cell) => !isOld(cell)));
-  const later = [...both, ...fresh].slice(0, budget.mostCells);
-  const last = later[(enough(later, budget) ?? 0) - 1];
-  if (last !== undefined) return wait("money.too-new", spendableFrom(last));
-  throw shortage(terms, budget, both);
+  const later = startingAt(first, [...both, ...fresh]).slice(0, budget.mostCells);
+  const [newest] = later.slice(0, enough(later, budget) ?? 0).toSorted(byAge).toReversed();
+  if (newest !== undefined) return wait("money.too-new", spendableFrom(newest));
+  throw shortage(terms, budget, usable);
 }

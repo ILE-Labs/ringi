@@ -205,10 +205,9 @@ test("cells that don't fit the request", () => {
     ["too little money", [one], { amount: 150n * CKB }],
     ["too little left for a cell", [one], { amount: 100n * CKB }],
     ["without the cell that the request names", [two], { first: one.out_point }],
-    ["the cell that the request names isn't the oldest", [one, two], { first: two.out_point }],
   ];
   for (const [what, cells, changes] of wrong) assert.equal(attempt(cells, changes), "cells.wrong", what);
-  assert.equal(attempt([two, one], { first: one.out_point }), "built");
+  for (const { out_point: first } of [one, two]) assert.equal(attempt([two, one], { first }), "built");
 });
 
 test("more cells than a node takes in one transaction", () => {

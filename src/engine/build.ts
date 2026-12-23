@@ -2,7 +2,7 @@
 // goes into it unproven: a cell's amount and lock come from a transaction whose hash the cell's own name holds.
 
 import type { LiveCell } from "./cells.ts";
-import { inOrder, isPlain, isSamePoint, sumOf } from "./choose.ts";
+import { inOrder, isAt, isPlain, sumOf } from "./choose.ts";
 import { transactionHash } from "./hash.ts";
 import { bytesOf, canonicalText } from "./json.ts";
 import { LIMITS } from "./limits.ts";
@@ -69,14 +69,12 @@ export function buildFile(
   const budget = new Budget(terms);
   const cells = inOrder(given);
   const change = budget.changeFrom(cells.length, sumOf(cells));
-  const [oldest] = cells;
   if (
-    oldest === undefined ||
     change === null ||
     cells.length !== given.length ||
     cells.length > budget.mostCells ||
     !cells.every((cell) => isPlain(cell, lock)) ||
-    (first !== null && !isSamePoint(oldest.out_point, first))
+    (first !== null && !cells.some((cell) => isAt(cell, first)))
   ) {
     throw new Stopped("cells.wrong");
   }

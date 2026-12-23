@@ -25,9 +25,9 @@ export interface PaymentRequest {
   /** In shannons: 100,000,000 of them are 1 CKB. */
   readonly amount: bigint;
   /**
-   * The cell that every payment for this request spends: the group's oldest at the time it was asked for, the first of
-   * those that `choose` gave. A cell can be spent once only, so one request can't be paid twice, whoever builds a payment
-   * for it and whatever they have or haven't heard. Null for the first look, when nobody has asked yet.
+   * The cell that every payment for this request spends: the first of those that `choose` gave to whoever asked. A cell
+   * can be spent once only, so one request can't be paid twice, whoever builds a payment for it and whatever they have or
+   * haven't heard. Null for that first look, before anybody else knows of the request.
    */
   readonly first: OutPoint | null;
 }

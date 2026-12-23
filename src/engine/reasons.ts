@@ -52,9 +52,7 @@ export const REASONS = {
     "The two nodes don't list the same cells, and those that both list aren't enough: one of them may be behind.",
   // The request.
   "request.spent":
-    "The cell that this request names is spent: the group has paid something since, and it may have been this.",
-  "request.not-oldest":
-    "The cell that this request names isn't the group's oldest, so a second payment could land beside this one.",
+    "Neither node lists the cell that this request names, so it seems to be spent: the group may have paid this already.",
   "request.paid": "This request is paid already.",
   "request.open":
     "An earlier payment for this request can still land, and this one could land as well.",

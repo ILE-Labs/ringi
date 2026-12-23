@@ -250,22 +250,47 @@ test("money that's too new: the block with which it's enough", () => {
   assert.deepEqual(at(200n * CKB, 989, 1013), ["money.too-new", 1014n]);
 });
 
-test("a request names its first cell: no other payment for it is ever built", () => {
+test("a request names its first cell: every payment for it spends that cell", () => {
   const ledger = ledgerWith([100, 1, 200], [200, 1, 200], [300, 1, 200]);
   const node = ledger.at(1000);
-  const [oldest, second] = node.cells.map(({ out_point }) => out_point);
-  assert.ok(oldest && second);
-  const asking = (first: PaymentRequest["first"], one = node, two = one) => outcomeOf(pay(100n * CKB, one, two, { first }));
-  assert.deepEqual(asking(null), [100]);
-  assert.deepEqual(asking(oldest), [100]);
-  assert.equal(asking(second), "request.not-oldest");
-  assert.equal(asking({ ...oldest, index: "0x1" }), "request.spent");
-  // Once it's spent, by this request's payment or by another one, nothing else is taken in its place.
-  assert.equal(asking(oldest, without(node, 100)), "request.spent");
-  assert.equal(asking(oldest, { tip: 1000n, cells: [] }), "request.spent");
-  assert.equal(asking(oldest, node, without(node, 100)), "nodes.oldest");
-  // It's there, but these nodes are behind the ones that it was asked with.
-  assert.equal(asking(oldest, ledger.at(110)), "money.too-new");
+  const [oldest, second, third] = node.cells.map(({ out_point }) => out_point);
+  assert.ok(oldest && second && third);
+  const asking = (ckb: bigint, first: PaymentRequest["first"], one = node, two = one) => pay(ckb * CKB, one, two, { first });
+  assert.deepEqual(outcomeOf(asking(100n, oldest)), [100]);
+  assert.deepEqual(outcomeOf(asking(300n, oldest)), [100, 200]);
+  // An older cell that nobody listed when this was asked for: it's the last resort of this request, not its start.
+  assert.deepEqual(outcomeOf(asking(100n, second)), [200]);
+  assert.deepEqual(outcomeOf(asking(300n, third)), [100, 300]);
+  assert.deepEqual(outcomeOf(asking(500n, second)), [100, 200, 300]);
+  // Once it's spent, by this request's payment or by another one, nothing is taken in its place.
+  for (const gone of [without(node, 100), { tip: 1000n, cells: [] }]) {
+    assert.equal(outcomeOf(asking(100n, oldest, gone)), "request.spent");
+    // At one of the nodes only: it may be behind, or ahead of the other.
+    for (const result of [asking(100n, oldest, node, gone), asking(100n, oldest, gone, node)]) {
+      assert.deepEqual([result.outcome, outcomeOf(result)], ["wait", "nodes.cells"]);
+    }
+  }
+  assert.equal(outcomeOf(asking(100n, { ...oldest, index: "0x1" })), "request.spent");
+  // Two nodes that don't agree on the oldest cell do no harm: it isn't the one that has to be the same.
+  assert.deepEqual(outcomeOf(asking(100n, second, node, without(node, 100))), [200]);
+  assert.deepEqual(outcomeOf(asking(300n, second, node, without(node, 100))), [200, 300]);
+});
+
+test("the cell that a request names is too new for these nodes", () => {
+  const ledger = ledgerWith([100, 1, 200], [900, 1, 200], [950, 1, 200]);
+  const [, named] = ledger.at(1000).cells.map(({ out_point }) => out_point);
+  assert.ok(named);
+  const at = (ckb: bigint, one: number, two = one) => {
+    const result = pay(ckb * CKB, ledger.at(one), ledger.at(two), { first: named });
+    return result.outcome === "wait" ? [result.reason, result.block] : outcomeOf(result);
+  };
+  assert.deepEqual(at(100n, 923), ["money.too-new", 924n]);
+  assert.deepEqual(at(100n, 924), [900]);
+  assert.deepEqual(at(300n, 923), ["money.too-new", 924n]);
+  assert.deepEqual(at(500n, 960), ["money.too-new", 974n]);
+  // One node hasn't seen it at all yet.
+  assert.deepEqual(at(100n, 960, 899), ["money.too-new", 924n]);
+  assert.equal(at(5000n, 923), "money.not-enough");
 });
 
 test("what a node says later doesn't change what was chosen", () => {
