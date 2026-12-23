@@ -10,7 +10,7 @@ import { SIGNATURE_SIZE } from "./message.ts";
 import { open, type Payment } from "./payment.ts";
 import { Stopped } from "./reasons.ts";
 import { termsOf, type PaymentRequest, type Terms } from "./request.ts";
-import type { Hex, RawTransaction, Transaction } from "./sheet.ts";
+import { readEarlier, type Hex, type RawTransaction, type Transaction } from "./sheet.ts";
 import { Recovered } from "./signatures.ts";
 import { Budget, transactionFor } from "./transaction.ts";
 
@@ -26,6 +26,29 @@ const rawOf = (tx: RawTransaction): RawTransaction => {
   const { version, cell_deps, header_deps, inputs, outputs, outputs_data } = tx;
   return { version, cell_deps, header_deps, inputs, outputs, outputs_data };
 };
+
+/** Null for what isn't in a transaction's form at all. */
+function readOrNull(tx: RawTransaction): RawTransaction | null {
+  try {
+    return readEarlier(rawOf(tx));
+  } catch {
+    return null;
+  }
+}
+
+/** Finds an earlier transaction by its hash, and hands out none that wasn't read and hashed first. */
+function provenFrom(earlier: ReadonlyMap<Hex, RawTransaction>) {
+  const proven = new Map<Hex, RawTransaction>();
+  return (hash: Hex): RawTransaction => {
+    const known = proven.get(hash);
+    if (known !== undefined) return known;
+    const tx = earlier.get(hash);
+    const made = tx === undefined ? null : readOrNull(tx);
+    if (made === null || transactionHash(made) !== hash) throw new Stopped("earlier.missing");
+    proven.set(hash, made);
+    return made;
+  };
+}
 
 /**
  * Whether this is a transaction that pays a block's miner. Its one input spends nothing:
@@ -92,14 +115,11 @@ export function buildFile(
       signatures: {},
     });
   let left = roomFor(terms) - textWith({ inputs: [], witnesses: [] }).length;
+  const madeBy = provenFrom(earlier);
   for (const [i, cell] of cells.entries()) {
     const { tx_hash } = cell.out_point;
-    let made = context.get(tx_hash);
-    if (made === undefined) {
-      const tx = earlier.get(tx_hash);
-      if (tx === undefined) throw new Stopped("earlier.missing");
-      made = rawOf(tx);
-      if (transactionHash(made) !== tx_hash) throw new Stopped("earlier.missing");
+    const made = madeBy(tx_hash);
+    if (!context.has(tx_hash)) {
       left -= canonicalText({ [tx_hash]: made }).length;
       context.set(tx_hash, made);
     }

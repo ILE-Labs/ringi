@@ -152,7 +152,8 @@ test("an earlier transaction that's missing, or was changed", () => {
 test("an earlier transaction with its own hash, but written in another way", () => {
   // Two members would get different files from it. There's one way to write each number.
   const ledger = new Ledger();
-  ledger.add(100, 1, money(1000), money(200));
+  // The last byte of the second amount is 0x2a, for the last case below.
+  ledger.add(100, 1, money(1000), { lock, shannons: 200n * CKB + 0x2an });
   const { request, cells } = pay(ledger);
   const [[hash, tx]] = [...ledger.transactions] as [[Hex, RawTransaction]];
   const [input] = tx.inputs;
@@ -166,12 +167,38 @@ test("an earlier transaction with its own hash, but written in another way", () 
     ["an index", { ...tx, inputs: [{ ...input, previous_output: { ...point, index: longer(point.index) } }] }],
     ["an amount", { ...tx, outputs: [output, { ...other, capacity: longer(other.capacity) }] }],
     ["something more", { ...tx, outputs: [output, { ...other, more: "0x" } as CellOutput] }],
+    // What works the hash out takes small letters for granted. With this large one it gets the same bytes, and the
+    // amount says 0x4a, which is more.
+    ["another amount", { ...tx, outputs: [output, { ...other, capacity: `${other.capacity.slice(0, -2)}4A` as Hex }] }],
   ];
   for (const [what, instead] of written) {
     assert.equal(transactionHash(instead), hash, what);
     const result = build(request, cells, new Map([[hash, instead]]));
     assert.ok(result.outcome === "can't", what);
-    assert.equal(result.reason, "schema.context", what);
+    assert.equal(result.reason, "earlier.missing", what);
+  }
+});
+
+test("something that isn't a transaction at all", () => {
+  const ledger = new Ledger();
+  ledger.add(100, 1, money(1000));
+  const { request, cells } = pay(ledger);
+  const [[hash, tx]] = [...ledger.transactions] as [[Hex, RawTransaction]];
+  const { outputs, ...less } = tx;
+  const others: [string, unknown][] = [
+    ["nothing", null],
+    ["a text", hash],
+    ["a list", outputs],
+    ["an empty object", {}],
+    ["a transaction without outputs", less],
+    ["null for its outputs", { ...tx, outputs: null }],
+    ["null for one output", { ...tx, outputs: [null] }],
+    ["a number that JSON doesn't have", { ...tx, version: 0n }],
+  ];
+  for (const [what, instead] of others) {
+    const result = build(request, cells, new Map([[hash, instead as RawTransaction]]));
+    assert.ok(result.outcome === "can't", what);
+    assert.equal(result.reason, "earlier.missing", what);
   }
 });
 

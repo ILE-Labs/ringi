@@ -270,6 +270,13 @@ const FIELDS: readonly (keyof Sheet)[] = [
   "signatures",
 ];
 
+/**
+ * Reads an earlier transaction on its own, in the forms that it has in a file. Before that, its hash proves nothing:
+ * what works it out takes the forms for granted, and a number that's written in another way can come to the same hash.
+ */
+export const readEarlier = (tx: RawTransaction): RawTransaction =>
+  rawTransaction(readCanonical(canonicalText(tx)), "schema.context");
+
 /** Checks 1 to 10, on a file's text. */
 export function readSheet(text: string): Sheet {
   const file = readCanonical(text);
