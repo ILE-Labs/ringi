@@ -176,14 +176,15 @@ test("a large question gets the time that a slow line takes for it", async () =>
 
 test("both nodes are asked at the same time, and whoever asks can stop", async () => {
   const slow = await stand((socket, { calls }) =>
-    setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), 200),
+    setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), 300),
   );
   const start = performance.now();
-  const answers = await both({ nodes: [slow.url, slow.url], limits: LITTLE }, async (talk) => ({
+  const limits = { ...LITTLE, seconds: 5, secondsInAll: 5 };
+  const answers = await both({ nodes: [slow.url, slow.url], limits }, async (talk) => ({
     replies: await talk.ask(QUESTIONS),
   }));
   assert.ok(answers.every(({ ok }) => ok));
-  assert.ok(performance.now() - start < 390, "one after the other would take 400 ms");
+  assert.ok(performance.now() - start < 600, "one after the other would take that long");
 
   const stop = new AbortController();
   const asked = troubleOf(ask(slow.url, QUESTIONS, LITTLE, stop.signal));

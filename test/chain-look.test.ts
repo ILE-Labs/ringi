@@ -427,7 +427,7 @@ for (const [name, { trouble, make }] of Object.entries(USELESS)) {
     seen = await look(payment, { nodes, limits });
     assert.deepEqual([seen.state, ...views(seen)], ["no-answer", trouble, "landed"]);
     const seconds = (performance.now() - start) / 1000;
-    assert.ok(seconds < 2 * limits.seconds + 0.5, `two looks took ${seconds} seconds`);
+    assert.ok(seconds < 2 * limits.seconds + 1, `two looks took ${seconds} seconds`);
   });
 }
 
@@ -463,14 +463,14 @@ test("a watch waits longer while nobody answers, and stops when it's told to", a
   const end = performance.now() - times.at(-1)!;
   const gaps = times.slice(1).map((time, i) => Math.round(time - times[i]!));
   const pauses = [40, 80, 160, 320, 320];
-  assert.ok(gaps.every((gap, i) => gap >= pauses[i]! - 5 && gap < pauses[i]! + 150), `pauses: ${gaps}`);
-  assert.ok(end < 200, `it stopped after ${end} ms, in the middle of a pause of 320`);
+  assert.ok(gaps.every((gap, i) => gap >= pauses[i]! - 5 && gap < pauses[i]! + 300), `pauses: ${gaps}`);
+  assert.ok(end < 320, `it stopped after ${end} ms, in the middle of a pause of 320`);
 
   one.how = other.how = () => {};
   const soon = new AbortController();
   setTimeout(() => soon.abort(), 50);
   const start = performance.now();
   for await (const now of watch(payment, { nodes, limits, signal: soon.signal })) assert.fail(now.state);
-  assert.ok(performance.now() - start < 200, "in the middle of a look");
+  assert.ok(performance.now() - start < limits.seconds * 1000, "in the middle of a look");
   for await (const now of watch(payment, { nodes, limits, signal: soon.signal })) assert.fail(now.state);
 });

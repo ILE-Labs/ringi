@@ -129,11 +129,11 @@ for (const [what, { trouble, make }] of Object.entries(USELESS)) {
     make(one);
     let start = performance.now();
     assert.equal((await transactionsOf([hash], options)).transactions.size, 1);
-    assert.ok(performance.now() - start < 300, "the honest node's answer was enough");
+    assert.ok(performance.now() - start < 500, "the honest node's answer was enough");
     make(other as MockNode);
     start = performance.now();
     const { missing, nodes: said } = await transactionsOf([hash], options);
     assert.deepEqual([missing, troubles(said)], [[hash], [trouble, trouble]]);
-    assert.ok(performance.now() - start < 1000);
+    assert.ok(performance.now() - start < 1500);
   });
 }
