@@ -4,11 +4,9 @@
 import {
   read,
   show,
-  type CheckId,
   type Hex,
   type KnownGroup,
   type Payment,
-  type Refusal,
   type Script,
   type Shown,
   type ShownCell,
@@ -33,9 +31,10 @@ import {
   type Parts,
   type Source,
 } from "./parts.ts";
+import { MAINNET, refusalWords, type RefusalWords } from "./refusals.ts";
 import { beforeWhat } from "./waits.ts";
 
-export type { Address, Line };
+export type { Address, Line, RefusalWords };
 
 export type Row = readonly [label: string, value: string];
 
@@ -78,15 +77,6 @@ export interface PaymentWords {
   readonly money: Table;
   readonly signers: readonly SignersWords[];
   readonly details: readonly Table[];
-}
-
-export interface RefusalWords {
-  readonly outcome: "refused";
-  readonly title: string;
-  readonly text: string;
-  readonly advice: string;
-  /** The check that the file failed, for whoever reports a problem. */
-  readonly id: string;
 }
 
 function titleOf(lines: readonly Line[], parts: Parts): string {
@@ -320,41 +310,6 @@ function wordsOf(payment: Payment, shown: Shown, now: bigint): PaymentWords {
     details: detailsOf(payment, parts),
   };
 }
-
-/** Files that may well be right, and that this version can't read. */
-const UNREAD: ReadonlySet<CheckId> = new Set([
-  "schema.version",
-  "schema.multisig-configs",
-  "schema.signatures",
-  "multisig-configs.missing",
-  "signatures.carried-limit",
-  "limit.file-size",
-  "limit.messages",
-  "limit.signatures",
-  "reader.failed",
-]);
-
-export function refusalWords({ check, sentence }: Refusal): RefusalWords {
-  const isUnread = UNREAD.has(check);
-  return {
-    outcome: "refused",
-    title: isUnread ? "Ringi can't check this file." : "Ringi refuses this file.",
-    text: sentence,
-    advice: isUnread
-      ? "So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file."
-      : "So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.",
-    id: check,
-  };
-}
-
-/** Not a setting: this version has no way to show a mainnet payment, or anything of it. */
-const MAINNET: RefusalWords = Object.freeze({
-  outcome: "refused",
-  title: "Ringi refuses this file.",
-  text: "This payment is for mainnet. This version of Ringi works on testnet only.",
-  advice: "",
-  id: "network.mainnet",
-});
 
 /** All that Ringi says about a file. `now` is in seconds since 1970. */
 export function wordsFor(file: Uint8Array, now: number): PaymentWords | RefusalWords {

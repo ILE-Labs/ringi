@@ -1,0 +1,321 @@
+/* Sizes are in rem and nothing has a fixed height, so the page works at 200% zoom and on a narrow screen. Every state
+   that has a colour also has a word. */
+
+:root {
+  --paper: #f5f1e8;
+  --ink: #1d1c19;
+  --soft: #5c584f;
+  --line: #d8d2c4;
+  --seal: #a92d1e;
+  --care: #7a4a00;
+  color-scheme: light;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.5 system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem max(1rem, 50vw - 25rem);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+header p {
+  margin: 0;
+  color: var(--soft);
+}
+
+header .name {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+main,
+footer {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  margin: 0.75rem 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+p {
+  margin: 0 0 0.6rem;
+}
+
+ul {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+small,
+.small,
+.label,
+#about {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+:focus-visible,
+input:focus-visible + label {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+
+/* Opening a file. The input stays where a keyboard and a screen reader find it. */
+#drop {
+  padding: 1.25rem;
+  background: #fff;
+  border: 2px dashed #8f897b;
+  border-radius: 0.6rem;
+}
+
+#drop.over {
+  border: 2px solid var(--ink);
+}
+
+#drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#drop label,
+button {
+  display: inline-block;
+  padding: 0.65rem 1.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button {
+  padding: 0.35rem 1rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+#about {
+  margin: 0.75rem 0 0;
+}
+
+#status:not(:empty) {
+  margin: 1rem 0;
+  font-weight: 700;
+}
+
+/* What Ringi says. */
+.card {
+  margin: 1rem 0;
+  padding: 1.1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.first {
+  border: 2px solid var(--ink);
+}
+
+.first h2 {
+  font-size: 1.45rem;
+}
+
+.first.stop {
+  border: 4px solid var(--seal);
+}
+
+.first.careful {
+  border: 4px double var(--care);
+}
+
+.lines li {
+  margin: 0 0 0.6rem;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line);
+}
+
+.lines .stop {
+  border-color: var(--seal);
+}
+
+.lines .careful {
+  border-color: var(--care);
+}
+
+.tag {
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.3rem;
+  background: var(--care);
+  color: #fff;
+}
+
+.stop > .tag {
+  background: var(--seal);
+}
+
+.address {
+  color: var(--soft);
+  font: 1.05rem/1.7 ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+.address span {
+  display: inline-block;
+  margin-right: 1ch;
+}
+
+.address b {
+  color: var(--ink);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin: 0.25rem 0 0.6rem;
+  padding: 0.6rem;
+  border: 2px solid #6d685d;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--ink);
+  font: 1rem/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+.answer:not(:empty) {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.4rem;
+  font-weight: 700;
+}
+
+.answer.different {
+  border: 4px solid var(--seal);
+}
+
+table {
+  width: 100%;
+  margin: 0 0 0.6rem;
+  border-collapse: collapse;
+}
+
+caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.details caption {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0.75rem 0 0.25rem;
+  clip-path: none;
+  font-weight: 700;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  width: 45%;
+  padding-right: 1rem;
+}
+
+td {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.details th {
+  width: 25%;
+}
+
+.details td {
+  font-weight: 400;
+}
+
+.members li {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.members p {
+  margin: 0;
+}
+
+.members .address {
+  font-size: 0.9rem;
+}
+
+.seal {
+  display: inline-block;
+  width: 1.7em;
+  height: 1.7em;
+  border: 2px dashed #8f897b;
+  border-radius: 50%;
+  line-height: 1.45em;
+  text-align: center;
+}
+
+.signed .seal {
+  border: 2px solid var(--seal);
+  background: var(--seal);
+  color: #fff;
+}
+
+summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+footer {
+  padding-bottom: 3rem;
+  color: var(--soft);
+}

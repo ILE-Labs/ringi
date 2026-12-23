@@ -1,0 +1,479 @@
+// Attacks on Ringi's own server: from a web page, from the network, and from other programs on this computer. Those
+// with a number are the twelve that its prototype had to pass.
+
+import assert from "node:assert/strict";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
+import { connect } from "node:net";
+import { networkInterfaces } from "node:os";
+import { after, afterEach, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { DEFAULT_PORT } from "../src/program/server.ts";
+import { FILE, ask, closeAll, enter, launch, squatOn, start } from "./program/browser.ts";
+import type { Loose } from "./vectors.ts";
+import { REAL } from "./words/files.ts";
+
+afterEach(closeAll);
+
+const CHECK = "/api/check";
+const post = (headers: Record<string, string>, body = "{}") => ({ method: "POST", path: CHECK, headers, body });
+
+/** How a connection to an address ends. */
+const reach = (host: string, port: number): Promise<string> =>
+  new Promise((resolve) => {
+    const socket = connect({ host, port, timeout: 1500 });
+    const end = (how: string) => {
+      socket.destroy();
+      resolve(how);
+    };
+    socket.on("connect", () => end("connected"));
+    socket.on("timeout", () => end("timeout"));
+    socket.on("error", (error: NodeJS.ErrnoException) => end(error.code ?? "error"));
+  });
+
+test("0. the page that Ringi opened can check a file", async () => {
+  const { ringi, headers, checked } = await launch();
+  const answer = await ask(ringi.port, post(headers({ ...FILE, Origin: ringi.origin }), "a file"));
+  assert.deepEqual([answer.status, answer.body], [200, '{"ok":true}']);
+  assert.deepEqual(checked.map((file) => Buffer.from(file).toString()), ["a file"]);
+});
+
+test("1. it listens on 127.0.0.1 only", async () => {
+  const { ringi } = await launch();
+  const address = ringi.server.address();
+  assert.ok(typeof address === "object" && address !== null);
+  assert.deepEqual([address.address, address.family], ["127.0.0.1", "IPv4"]);
+});
+
+test("2. no other address of this computer reaches it", async (t) => {
+  const { ringi } = await launch();
+  const others = Object.values(networkInterfaces())
+    .flatMap((each) => each ?? [])
+    .filter(({ internal, family }) => !internal && family === "IPv4")
+    .map(({ address }) => address);
+  for (const address of [...others, "::1"]) assert.notEqual(await reach(address, ringi.port), "connected", address);
+  t.diagnostic(`${others.length} other addresses`);
+});
+
+test("3. the operating system sees one listener, on 127.0.0.1", async (t) => {
+  const { ringi } = await launch();
+  const isWindows = process.platform === "win32";
+  let list: string;
+  try {
+    list = isWindows
+      ? execFileSync("netstat", ["-ano", "-p", "tcp"], { encoding: "utf8" })
+      : execFileSync("ss", ["-ltn"], { encoding: "utf8" });
+  } catch {
+    return t.skip("no netstat or ss here");
+  }
+  const listeners = list
+    .split(/\r?\n/)
+    .filter((line) => line.includes(`:${ringi.port} `) && /LISTEN/i.test(line))
+    .map((line) => line.trim().split(/\s+/)[isWindows ? 1 : 3]);
+  assert.deepEqual([...new Set(listeners)], [`127.0.0.1:${ringi.port}`]);
+});
+
+test("4. a page whose name was turned to this computer (DNS rebinding) is refused, even with cookie and token", async () => {
+  const { ringi, headers, checked } = await launch();
+  const { port, origin } = ringi;
+  const names = [
+    ...[`attacker.example:${port}`, "attacker.example", `127.0.0.1.attacker.example:${port}`, `localhost:${port}`],
+    ...[`LOCALHOST:${port}`, `127.0.0.1:${port + 1}`, "127.0.0.1", `127.0.0.1.:${port}`, `[::1]:${port}`],
+    ...[`0.0.0.0:${port}`, `127.0.0.1:${port}@attacker.example`, `attacker.example#127.0.0.1:${port}`],
+    ...[`127.0.0.1:${port}, attacker.example`, ""],
+  ];
+  for (const Host of names) {
+    for (const asked of [{ headers: headers({ Host }) }, post(headers({ ...FILE, Origin: origin, Host }))]) {
+      assert.equal((await ask(port, asked)).status, 421, `Host: ${Host}`);
+    }
+  }
+  assert.equal(checked.length, 0);
+  // The right name in capitals is the right name.
+  assert.equal((await ask(port, { headers: headers({ Host: `127.0.0.1:${port}`.toUpperCase() }) })).status, 200);
+});
+
+test("4b. two Host headers, or none, are refused", async () => {
+  const { ringi, cookie } = await launch();
+  const { port } = ringi;
+  const raw = (text: string): Promise<string> =>
+    new Promise((resolve) => {
+      const socket = connect(port, "127.0.0.1");
+      let answer = "";
+      socket.on("data", (part) => (answer += part));
+      socket.on("close", () => resolve(answer.split("\r\n")[0] ?? ""));
+      socket.on("error", () => {});
+      socket.write(text);
+      setTimeout(() => socket.destroy(), 500);
+    });
+  const host = `Host: 127.0.0.1:${port}\r\n`;
+  const rest = `Cookie: ${cookie}\r\nConnection: close\r\n\r\n`;
+  assert.match(await raw(`GET / HTTP/1.1\r\n${host}${rest}`), / 200 /);
+  assert.doesNotMatch(await raw(`GET / HTTP/1.1\r\n${host}Host: attacker.example\r\n${rest}`), / [23]\d\d /);
+  assert.doesNotMatch(await raw(`GET / HTTP/1.1\r\nHost: attacker.example\r\n${host}${rest}`), / [23]\d\d /);
+  assert.doesNotMatch(await raw(`GET / HTTP/1.0\r\n${rest}`), / [23]\d\d /);
+});
+
+test("5. a page from anywhere else can't ask for anything", async () => {
+  const { ringi, headers, checked } = await launch();
+  const { port, origin } = ringi;
+  const evil = "https://evil.example";
+  const others = [
+    ...[evil, "null", `http://127.0.0.1:${port}.evil.example`, `http://localhost:${port}`, `https://127.0.0.1:${port}`],
+    ...[`http://127.0.0.1:${port + 1}`, `${origin}/`],
+  ];
+  for (const Origin of others) {
+    const answer = await ask(port, post(headers({ ...FILE, Origin })));
+    assert.equal(answer.status, 403, Origin);
+  }
+  assert.equal((await ask(port, post(headers(FILE)))).status, 403, "no Origin at all");
+  for (const site of ["cross-site", "same-site"]) {
+    const asked = [
+      { headers: headers({ "Sec-Fetch-Site": site }) },
+      post(headers({ ...FILE, Origin: origin, "Sec-Fetch-Site": site })),
+    ];
+    for (const each of asked) assert.equal((await ask(port, each)).status, 403, site);
+  }
+  const preflight = await ask(port, {
+    method: "OPTIONS",
+    path: CHECK,
+    headers: { Host: `127.0.0.1:${port}`, Origin: evil, "Access-Control-Request-Method": "POST" },
+  });
+  assert.equal(preflight.status, 403);
+  const plain = await ask(port, { path: CHECK, headers: { Host: `127.0.0.1:${port}`, Origin: evil } });
+  assert.equal(plain.status, 401, "a request without the cookie");
+  const right = await ask(port, post(headers({ ...FILE, Origin: origin })));
+  assert.equal(right.status, 200);
+  for (const answer of [preflight, plain, right]) {
+    assert.deepEqual(Object.keys(answer.headers).filter((name) => name.startsWith("access-control-")), []);
+  }
+  assert.equal(checked.length, 1);
+});
+
+test("6. a form on another page can't send a file", async () => {
+  const { ringi, cookie, headers, checked } = await launch();
+  const { port, origin } = ringi;
+  const types = ["application/x-www-form-urlencoded", "multipart/form-data; boundary=x", "text/plain", "application/json"];
+  for (const type of types) {
+    const form = { Host: `127.0.0.1:${port}`, Cookie: cookie, "Content-Type": type };
+    assert.equal((await ask(port, post({ ...form, Origin: "https://evil.example" }))).status, 403, type);
+    assert.equal((await ask(port, post({ ...form, Origin: origin }))).status, 401, `${type}, without the token`);
+    assert.equal((await ask(port, post(headers({ "Content-Type": type, Origin: origin })))).status, 415, type);
+  }
+  assert.equal((await ask(port, post(headers({ Origin: origin })))).status, 415, "no type");
+  assert.equal(checked.length, 0);
+});
+
+test("7. the link works once, for a minute; the token is new each time; and neither is ever written down", async (t) => {
+  const [a, b] = [await launch(), await launch()];
+  const { port, origin } = a.ringi;
+  assert.notEqual(a.token, b.token);
+  const nearly = a.token.slice(0, -1) + (a.token.endsWith("0") ? "1" : "0");
+  for (const token of ["", "x", nearly, b.token]) {
+    const answer = await ask(port, post(a.headers({ ...FILE, Origin: origin, "X-Ringi-Token": token })));
+    assert.equal(answer.status, 401, `token ${token.slice(0, 6)}`);
+  }
+  const Host = `127.0.0.1:${port}`;
+  const open = (link: string) => ask(port, { path: link.slice(origin.length), headers: { Host } });
+  const link = a.ringi.launchLink();
+  const [first, second] = [await open(link), await open(link)];
+  assert.deepEqual([first.status, second.status], [302, 401]);
+  assert.match(first.headers["set-cookie"]?.[0] ?? "", /; HttpOnly; SameSite=Strict; Path=\/$/);
+  assert.equal(second.headers["set-cookie"], undefined);
+  for (const wrong of [`${origin}/launch`, `${origin}/launch?code=`, `${origin}/launch?code=00`]) {
+    assert.equal((await open(wrong)).status, 401, wrong);
+  }
+  const [early, late] = [a.ringi.launchLink(), a.ringi.launchLink()];
+  const now = Date.now();
+  t.mock.method(Date, "now", () => now + 59_000);
+  assert.equal((await open(early)).status, 302);
+  t.mock.method(Date, "now", () => now + 61_000);
+  assert.equal((await open(late)).status, 401);
+  t.mock.restoreAll();
+
+  const code = new URL(link).searchParams.get("code") ?? "-";
+  for (const line of [...a.logged, ...b.logged]) {
+    for (const secret of [a.token, b.token, a.cookie.split("=")[1] ?? "-", code]) assert.ok(!line.includes(secret));
+  }
+  assert.ok(a.logged.length > 5);
+});
+
+test("7b. nothing opens without the cookie, and the page says how to get in", async () => {
+  const { ringi, cookie, token } = await launch();
+  const [name = "", value = ""] = cookie.split("=");
+  const Host = `127.0.0.1:${ringi.port}`;
+  for (const Cookie of ["", `${name}=`, `${name}=00`, `ringi_1=${value}`, `x${cookie}`]) {
+    const headers = { Host, "X-Ringi-Token": token, Cookie };
+    const page = await ask(ringi.port, { headers });
+    assert.equal(page.status, 401);
+    assert.match(page.body, /Start Ringi again/);
+    assert.ok(!page.body.includes(token));
+    assert.equal((await ask(ringi.port, { path: "/page/page.ts", headers })).status, 401);
+    assert.equal((await ask(ringi.port, post({ ...headers, ...FILE, Origin: ringi.origin }))).status, 401);
+  }
+  const among = await ask(ringi.port, { headers: { Host, Cookie: `other=1; ${cookie}; more=2` } });
+  assert.equal(among.status, 200);
+});
+
+test("8. every answer forbids code, looks and frames from elsewhere", async () => {
+  const { ringi, headers, cookie } = await launch();
+  const { port, origin } = ringi;
+  const host = { Host: `127.0.0.1:${port}` };
+  const answers = await Promise.all([
+    ask(port, { headers: { ...host, Cookie: cookie } }),
+    ask(port, { path: "/page/page.ts", headers: headers() }),
+    ask(port, post(headers({ ...FILE, Origin: origin }))),
+    ask(port, { headers: host }),
+    ask(port, { path: "/nothing", headers: headers() }),
+    ask(port, { headers: { Host: "localhost" } }),
+  ]);
+  assert.deepEqual(answers.map(({ status }) => status), [200, 200, 200, 401, 404, 421]);
+  for (const { headers: all } of answers) {
+    assert.equal(
+      all["content-security-policy"],
+      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'",
+    );
+    assert.equal(all["x-frame-options"], "DENY");
+    assert.equal(all["cache-control"], "no-store");
+    assert.equal(all["x-content-type-options"], "nosniff");
+    assert.equal(all["referrer-policy"], "no-referrer");
+    assert.equal(all["cross-origin-resource-policy"], "same-origin");
+    assert.equal(all["cross-origin-opener-policy"], "same-origin");
+  }
+});
+
+const options = { check: async () => new Uint8Array(), open: () => {}, owner: "me" };
+
+test("9. the port: always the same, the next one when another program has it, and any when all are taken", async () => {
+  const first = await start(options);
+  assert.deepEqual([first.isNew, first.port], [true, DEFAULT_PORT], "stop your own Ringi before the tests");
+  assert.deepEqual(await start(options), { isNew: false, port: DEFAULT_PORT }, "Ringi runs already");
+  await closeAll();
+
+  // This one never answers.
+  await squatOn(DEFAULT_PORT);
+  const second = await start(options);
+  assert.deepEqual([second.isNew, second.port], [true, DEFAULT_PORT + 1]);
+  await closeAll();
+
+  for (let i = 0; i <= 9; i++) await squatOn(DEFAULT_PORT + i, (_, response) => response.end("busy"));
+  const third = await start(options);
+  assert.ok(third.isNew && (third.port < DEFAULT_PORT || third.port > DEFAULT_PORT + 9));
+});
+
+test("10. another program that answers on the port isn't taken for Ringi", async () => {
+  const answers = ["<html>not ringi</html>", "", "null", '{"app":"ringi"}', '{"app":"ringi","instance":"1","owner":"00"}'];
+  for (const text of answers) {
+    await squatOn(DEFAULT_PORT, (_, response) => response.end(text));
+    const ringi = await start(options);
+    assert.deepEqual([ringi.isNew, ringi.port], [true, DEFAULT_PORT + 1], text);
+    await closeAll();
+  }
+});
+
+test("whoever starts Ringi a second time gets in again", async () => {
+  const { ringi, opened } = await launch({ port: DEFAULT_PORT, owner: "me" });
+  assert.deepEqual(await start(options), { isNew: false, port: ringi.port });
+  assert.equal(opened.length, 1);
+  await enter(opened[0] ?? "");
+  // A second click in the same moment doesn't open a second page, and doesn't start a second Ringi either.
+  assert.equal((await start(options)).isNew, false);
+  assert.equal(opened.length, 1);
+});
+
+test("someone else on this computer gets a Ringi of their own", async () => {
+  const { opened } = await launch({ port: DEFAULT_PORT, owner: "me" });
+  const theirs = await start({ ...options, owner: "you" });
+  assert.deepEqual([theirs.isNew, theirs.port], [true, DEFAULT_PORT + 1]);
+  assert.equal(opened.length, 0);
+});
+
+test("no web page can make Ringi open its page, and nobody gets the link that way", async () => {
+  const { ringi, opened, headers } = await launch();
+  const { port, origin } = ringi;
+  const Host = `127.0.0.1:${port}`;
+  const again = { method: "POST", path: "/.well-known/ringi/again" };
+  const wrong = [
+    { Host },
+    { Host, "X-Ringi-Again": "1", Origin: "https://evil.example" },
+    { Host, "X-Ringi-Again": "1", Origin: "null" },
+    { Host, "X-Ringi-Again": "1", "Sec-Fetch-Site": "cross-site" },
+    { Host: `localhost:${port}`, "X-Ringi-Again": "1" },
+    headers({ Origin: origin }),
+  ];
+  for (const each of wrong) assert.notEqual((await ask(port, { ...again, headers: each })).status, 204);
+  assert.notEqual((await ask(port, { ...again, method: "GET", headers: { Host, "X-Ringi-Again": "1" } })).status, 204);
+  assert.deepEqual(opened, []);
+  const right = await ask(port, { ...again, headers: { Host, "X-Ringi-Again": "1" } });
+  assert.deepEqual([right.status, right.body, right.headers["set-cookie"]], [204, "", undefined]);
+  assert.equal(opened.length, 1);
+});
+
+test("a file arrives byte for byte, also when a letter is split between two packets", async () => {
+  const { ringi, headers, checked } = await launch();
+  const file = Buffer.from('{"name":"会計 é 🖋"}');
+  const at = file.indexOf("計") + 1;
+  for (const cuts of [[at], [at, at + 1], Array.from({ length: file.length - 1 }, (_, i) => i + 1)]) {
+    const body = [0, ...cuts].map((from, i) => file.subarray(from, cuts[i]));
+    const answer = await ask(ringi.port, {
+      method: "POST",
+      path: CHECK,
+      headers: headers({ ...FILE, Origin: ringi.origin, "Transfer-Encoding": "chunked" }),
+      body,
+    });
+    assert.equal(answer.status, 200);
+    assert.deepEqual(Buffer.from(checked.at(-1) ?? []), file);
+  }
+});
+
+test("a file of 5 MB is checked, and one byte more is refused before it's kept", async () => {
+  const { ringi, headers, checked } = await launch();
+  const most = new Uint8Array(5 * 1024 * 1024);
+  const send = (body: readonly Uint8Array[], more: Record<string, string>) =>
+    ask(ringi.port, { method: "POST", path: CHECK, headers: headers({ ...FILE, Origin: ringi.origin, ...more }), body });
+  assert.equal((await send([most], { "Content-Length": `${most.length}` })).status, 200);
+  const chunked = { "Transfer-Encoding": "chunked" };
+  for (const [body, more] of [
+    [[], { "Content-Length": `${most.length + 1}` }],
+    [[most, new Uint8Array(1)], chunked],
+  ] as const) {
+    const answer = await send(body, more).catch((error: NodeJS.ErrnoException) => ({ status: error.code, body: "" }));
+    // The connection may close before all of the file is sent.
+    assert.ok([413, "ECONNRESET", "EPIPE"].includes(answer.status ?? ""), String(answer.status));
+    if (answer.status === 413) assert.match(answer.body, /larger than 5 MB/);
+  }
+  assert.deepEqual(checked.map(({ length }) => length), [most.length]);
+});
+
+test("two files at a time are checked, a third is told to wait, and the page answers meanwhile", async () => {
+  const done: (() => void)[] = [];
+  const { ringi, headers } = await launch({
+    check: () => new Promise((resolve) => done.push(() => resolve(new TextEncoder().encode("{}")))),
+  });
+  const send = () => ask(ringi.port, post(headers({ ...FILE, Origin: ringi.origin })));
+  const both = [send(), send()];
+  while (done.length < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+  const third = await send();
+  assert.equal(third.status, 503);
+  assert.match(third.body, /still checking/);
+  assert.equal((await ask(ringi.port, { headers: headers() })).status, 200);
+  for (const each of done) each();
+  assert.deepEqual((await Promise.all(both)).map(({ status }) => status), [200, 200]);
+  const last = send();
+  while (done.length < 3) await new Promise((resolve) => setTimeout(resolve, 5));
+  done[2]?.();
+  assert.equal((await last).status, 200, "there's room again");
+});
+
+test("when the page is closed, its check stops", async () => {
+  const signals: AbortSignal[] = [];
+  const { ringi, headers } = await launch({
+    check: (_, signal) => {
+      signals.push(signal);
+      return new Promise(() => {});
+    },
+  });
+  const socket = connect(ringi.port, "127.0.0.1");
+  const all = Object.entries(headers({ ...FILE, Origin: ringi.origin, "Content-Length": "2" }));
+  socket.write(`POST ${CHECK} HTTP/1.1\r\n${all.map(([name, value]) => `${name}: ${value}\r\n`).join("")}\r\n{}`);
+  while (signals.length === 0) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(signals[0]?.aborted, false);
+  socket.destroy();
+  for (let i = 0; i < 200 && signals[0]?.aborted === false; i++) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(signals[0]?.aborted, true);
+});
+
+test("a failure inside stays inside", async () => {
+  const { ringi, headers, logged } = await launch({ check: () => Promise.reject(new Error("a secret detail")) });
+  const answer = await ask(ringi.port, post(headers({ ...FILE, Origin: ringi.origin })));
+  assert.equal(answer.status, 500);
+  assert.doesNotMatch(answer.body, /secret/);
+  assert.match(logged.at(-1) ?? "", /500|failed/);
+  assert.equal((await ask(ringi.port, { path: "//", headers: headers() })).status < 600, true);
+  assert.equal((await ask(ringi.port, { headers: headers() })).status, 200, "it goes on");
+});
+
+// Ringi as someone starts it, from the terminal to a checked file.
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const started: ChildProcess[] = [];
+after(() => {
+  for (const each of started) each.kill("SIGKILL");
+});
+
+/** Runs Ringi, and gives what it writes until a text is there. */
+function run(...flags: string[]) {
+  const ringi = spawn(process.execPath, [...flags, "src/program/main.ts", "--link"], { cwd: ROOT });
+  started.push(ringi);
+  let written = "";
+  for (const stream of [ringi.stdout, ringi.stderr]) stream.on("data", (part) => (written += part));
+  return async (wanted: RegExp): Promise<string> => {
+    for (let i = 0; i < 1000; i++) {
+      const found = wanted.exec(written);
+      if (found !== null) {
+        written = written.slice(found.index + found[0].length);
+        return found[0];
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error(`Ringi wrote: ${written}`);
+  };
+}
+
+const LINK = /http:\/\/127\.0\.0\.1:\d+\/launch\?code=[0-9a-f]+/;
+
+test("one command, one link, one file, and a second start gets in again", async () => {
+  // Node itself holds Ringi to what it says it does: it reads its own folder, and writes nothing.
+  const written = run("--permission", "--allow-net", "--allow-child-process", `--allow-fs-read=${ROOT}`);
+  const link = await written(LINK);
+  const { origin, port } = new URL(link);
+  const { headers } = await enter(link);
+  const answer = await ask(Number(port), {
+    method: "POST",
+    path: "/api/check",
+    headers: headers({ ...FILE, Origin: origin }),
+    body: REAL,
+  });
+  const words: Loose = JSON.parse(answer.body);
+  assert.equal(words.title, "This pays 100 CKB to one address, from the group's money.");
+
+  const again = run();
+  await again(/Ringi is already running/);
+  const second = await written(LINK);
+  assert.equal(new URL(second).origin, origin);
+  await enter(second);
+});
+
+test("the program asks nobody on the network, and reads and writes no other file", () => {
+  // Every use of the disk, the network or another program, in all of Ringi's code.
+  const found: string[] = [];
+  const folder = new URL("../src/", import.meta.url);
+  for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
+    if (!file.endsWith(".ts")) continue;
+    const text = readFileSync(new URL(file.replaceAll("\\", "/"), folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    for (const [use] of text.matchAll(/\b(?:readFileSync|spawn|request|fetch|connect|createServer)\([^,)]*/g)) {
+      found.push(`${file.replaceAll("\\", "/")}: ${use}`);
+    }
+    for (const [, name] of text.matchAll(/from "((?:node:)?[^."][^"]*)"/g)) {
+      if (!name?.startsWith("@noble/") && !name?.startsWith("@scure/")) found.push(`${file.replaceAll("\\", "/")}: ${name}`);
+    }
+  }
+  assert.deepEqual(found.sort(), [
+    'page/page.ts: fetch("/api/check"',
+    "program/browser.ts: node:child_process",
+    "program/browser.ts: spawn(command",
+    "program/checker.ts: node:child_process",
+    "program/checker.ts: node:url",
+    "program/checker.ts: spawn(process.execPath",
+    "program/page.ts: node:fs",
+    "program/page.ts: node:module",
+    "program/page.ts: readFileSync(new URL(`..${path}`",
+    "program/server.ts: createServer((message",
+    "program/server.ts: node:crypto",
+    "program/server.ts: node:http",
+    "program/server.ts: node:net",
+    "program/server.ts: node:os",
+    "program/server.ts: request({ host: ADDRESS",
+  ]);
+});

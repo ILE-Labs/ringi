@@ -1,0 +1,66 @@
+// Checks each payment file in a new process of its own. Whatever a file does to it, Ringi goes on: the process gets a
+// limit of memory and of time, and Node lets it read Ringi's own code but nothing else on this computer. It can't write
+// a file, start a program or use the network.
+
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+import { FAILED, TOO_SLOW, type RefusalWords } from "../words/refusals.ts";
+
+export interface CheckerOptions {
+  readonly worker?: URL;
+  /** The largest honest files take 3 seconds on a slow computer. */
+  readonly seconds?: number;
+  /** Of memory for the process, and of its answer. */
+  readonly megabytes?: number;
+  readonly answerMegabytes?: number;
+}
+
+/** A file's words, as the JSON text for the page. */
+export type Check = (file: Uint8Array, signal: AbortSignal) => Promise<Uint8Array>;
+
+const CODE = [new URL("..", import.meta.url), new URL("../../node_modules/", import.meta.url)];
+
+const jsonOf = (words: RefusalWords): Uint8Array => new TextEncoder().encode(JSON.stringify(words));
+
+export function createChecker(options: CheckerOptions = {}): Check {
+  // Of all files that the engine reads, the words of the worst come to 25 MB.
+  const { worker = new URL("worker.ts", import.meta.url), seconds = 15, megabytes = 512, answerMegabytes = 64 } = options;
+  const reads = [...CODE, new URL(".", worker)].map((folder) => `--allow-fs-read=${fileURLToPath(folder)}`);
+  const args = ["--permission", ...reads, `--max-old-space-size=${megabytes}`, fileURLToPath(worker)];
+  // Nothing of this user's environment. Node itself can't start on Windows without this one.
+  const { SystemRoot } = process.env;
+  const env = SystemRoot === undefined ? {} : { SystemRoot };
+
+  return (file, signal) =>
+    new Promise((resolve) => {
+      const child = spawn(process.execPath, args, { env, stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+      const parts: Buffer[] = [];
+      let size = 0;
+      let failure: RefusalWords | null = null;
+      const stop = (why: RefusalWords) => {
+        failure ??= why;
+        child.kill("SIGKILL");
+      };
+      const timer = setTimeout(stop, seconds * 1000, TOO_SLOW);
+      const abandon = () => stop(FAILED);
+      signal.addEventListener("abort", abandon);
+      if (signal.aborted) abandon();
+
+      const finish = (isWhole: boolean) => {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", abandon);
+        resolve(isWhole && failure === null ? Buffer.concat(parts) : jsonOf(failure ?? FAILED));
+      };
+      child.on("error", () => finish(false));
+      child.on("close", (code) => finish(code === 0 && size > 0));
+      child.stdout.on("data", (part: Buffer) => {
+        parts.push(part);
+        size += part.length;
+        if (size > answerMegabytes * 1024 * 1024) stop(FAILED);
+      });
+      // A process that's stopped doesn't read on.
+      child.stdin.on("error", () => {});
+      child.stdin.end(file);
+    });
+}

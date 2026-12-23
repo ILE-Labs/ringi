@@ -59,7 +59,6 @@ export function waitsOf({ shown, sources }: Parts, now: bigint): Line[] {
 
   const deposits = new Map(shown.fee.dao_inputs.map((each) => [each.input, each.minimal_since]));
   const early = [...deposits].filter(([input, least]) => {
-    if (refused.has(input)) return false;
     const raw = written.get(input) ?? "0x0";
     // Without the proofs nobody can tell how long, but the Nervos DAO takes nothing except an epoch of the network.
     if (least === null) return BigInt(raw) >> 56n !== 0x20n;
