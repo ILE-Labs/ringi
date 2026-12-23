@@ -3,16 +3,20 @@
 import { encodeAddress } from "../src/engine/address.ts";
 import { transactionHash } from "../src/engine/hash.ts";
 import type {
+  Earlier,
   GroupSettings,
   Hex,
   LiveCell,
   NodeCells,
+  OutPoint,
   PaymentRequest,
   RawTransaction,
   Script,
 } from "../src/engine/index.ts";
+import { DEPTH } from "../src/engine/rules.ts";
 import {
   GENESIS_CODE_HASH,
+  UNKNOWN_LOCK,
   V2_CODE_HASH,
   config,
   configKey,
@@ -20,6 +24,7 @@ import {
   repeat,
   singleKey,
 } from "./build.ts";
+import type { Random } from "./random.ts";
 
 export const CKB = 100_000_000n;
 export const hexOf = (value: bigint | number): Hex => `0x${value.toString(16)}`;
@@ -72,7 +77,7 @@ const NOTHING = { tx_hash: repeat("00", 32), index: "0xffffffff" } as const;
 export class Ledger {
   /** Every transaction there ever was, by its hash. */
   readonly transactions = new Map<Hex, RawTransaction>();
-  readonly #cells: { readonly cell: LiveCell; spent: bigint | null }[] = [];
+  #cells: { readonly cell: LiveCell; spent: bigint | null }[] = [];
 
   #record(tx: RawTransaction, block: bigint, place: number): LiveCell[] {
     const tx_hash = transactionHash(tx);
@@ -118,9 +123,62 @@ export class Ledger {
     return true;
   }
 
+  /** The chain drops every block after this one. What was in them can land again, or not. */
+  undo(block: bigint): void {
+    this.#cells = this.#cells.filter(({ cell }) => cell.block <= block);
+    for (const each of this.#cells) if (each.spent !== null && each.spent > block) each.spent = null;
+  }
+
+  /** The block in which a cell was spent, as far as this block shows it. Null if it wasn't. */
+  spentIn({ tx_hash, index }: OutPoint, tip: bigint): bigint | null {
+    const at = this.#cells.find(({ cell: { out_point } }) => out_point.tx_hash === tx_hash && out_point.index === index);
+    return at === undefined || at.spent === null || at.spent > tip ? null : at.spent;
+  }
+
+  /** What can be said of a payment by somebody who has seen every block up to this one. */
+  fateOf(tx_hash: Hex, { inputs }: RawTransaction, tip: bigint): Earlier["fate"] {
+    if (this.#cells.some(({ cell }) => cell.out_point.tx_hash === tx_hash && cell.block <= tip)) return "landed";
+    const spent = inputs.map(({ previous_output }) => this.spentIn(previous_output, tip));
+    return spent.some((block) => block !== null && block + DEPTH <= tip) ? "dead" : "open";
+  }
+
   /** What an honest node lists whose newest block is this one. */
   at(tip: number | bigint): NodeCells {
     const cells = this.#cells.filter(({ cell, spent }) => cell.block <= tip && (spent === null || spent > tip));
     return { tip: BigInt(tip), cells: cells.map(({ cell }) => cell) };
   }
+}
+
+const KEYS = Array.from({ length: 60 }, (_, i) => i + 1);
+
+/** A group of any kind that this program can pay for. */
+export function randomGroup(random: Random): GroupSettings {
+  const n = random.chance(0.1) ? random.int(6, 20) : random.int(1, 5);
+  const m = random.int(1, n);
+  return groupOf(random.pick(KINDS), random.int(0, m), m, random.shuffled(KEYS).slice(0, n));
+}
+
+/** Somebody to pay, with any lock. */
+export function randomPayee(random: Random): string {
+  const strange = { ...UNKNOWN_LOCK, args: random.bytes(random.int(0, 60)) };
+  const known = random.chance(0.5) ? singleKey(random.int(61, 254)) : randomGroup(random).lock;
+  return addressOf(random.chance(0.2) ? strange : known);
+}
+
+const randomShannons = (random: Random): bigint =>
+  BigInt(random.int(61, random.pick([62, 200, 5000]))) * CKB + BigInt(random.pick([0, random.int(0, 99_999_999)]));
+
+/** Money for the lock in this block, among whatever else a transaction can hold. */
+export function addMoney(random: Random, ledger: Ledger, lock: Script, block: number, place: number): void {
+  const one = () => ({ lock, shannons: randomShannons(random) });
+  // A miner is paid with one plain cell.
+  if (place === 0) return void ledger.add(block, place, one());
+  const other = (): Output => ({
+    lock: random.chance(0.5) ? lock : UNKNOWN_LOCK,
+    shannons: randomShannons(random),
+    type: random.pick([null, UNKNOWN_LOCK]),
+    data: random.bytes(random.int(1, 40)),
+  });
+  const count = random.chance(0.1) ? random.int(4, 20) : random.int(1, 3);
+  ledger.add(block, place, ...Array.from({ length: count }, () => (random.chance(0.8) ? one() : other())));
 }
