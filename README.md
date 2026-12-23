@@ -25,7 +25,7 @@ The design is tested on testnet: payments signed with ckb-cli, Neuron and UTXO G
 **The app is being built.** So far it checks a payment and shows what it does. It can't sign or send one yet.
 
 To try it, with Node.js 26:
-1. Run `npm ci`, then `npm start`. Ringi's page opens in your browser.
+1. Run `npm ci --omit=dev`, then `npm start`. Ringi's page opens in your browser.
 2. Open a payment file, such as this [real testnet payment](test/payments/testnet.json).
 
 What works:
@@ -38,7 +38,7 @@ What doesn't:
 - **CKB's quantum-resistant lock:** Ringi refuses its files for now, as the specification allows.
 - **Real money:** nobody outside the project has reviewed Ringi yet, so use it on testnet only.
 
-To run the tests: `npm test`. Those of the page need Chrome or Chromium, and are left out without it.
+To run the tests: `npm ci`, then `npm test`. Those of the page need Chrome or Chromium, and are left out without it.
 
 Deliverables and milestones will be published here once they are settled.
 
