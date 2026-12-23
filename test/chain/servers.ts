@@ -134,7 +134,17 @@ export const HOSTILE: Readonly<Record<string, { trouble: Trouble; how: (socket: 
     trouble: "too-slow",
     how: (socket, right) => void socket.write(HEAD(right.length) + right.slice(0, right.length / 2)),
   },
-  "sends one byte at a time": { trouble: "too-slow", how: (socket, right) => drip(socket, HEAD(right.length) + right) },
+  "sends its headers one byte at a time": {
+    trouble: "too-slow",
+    how: (socket, right) => drip(socket, HEAD(right.length) + right),
+  },
+  "sends its answer one byte at a time": {
+    trouble: "too-slow",
+    how: (socket, right) => {
+      socket.write(HEAD(right.length));
+      drip(socket, right);
+    },
+  },
   "sends headers for ever": {
     trouble: "nonsense",
     how: (socket) => void socket.write(`HTTP/1.1 200 OK\r\n${"X-More: more and more\r\n".repeat(1000)}`),

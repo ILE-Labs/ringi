@@ -91,13 +91,33 @@ test("many transactions, and large ones, still come", async () => {
   assert.equal((await transactionsOf([transactionHash(large)], { nodes: real, limits: LIMITS })).transactions.size, 1);
 });
 
-test("over a slow line, what doesn't come in time together comes one by one", async () => {
-  const some = Array.from({ length: 4 }, () => money([200], GROUP, {}, repeat("ab", 5000)));
+/** Answers over a line that takes 50 characters in a millisecond. */
+const slowly: MockNode["how"] = (socket, right) => void setTimeout(() => say(socket, right), right.length / 50);
+
+test("over a slow line, what doesn't come in time together comes one by one, each as long as it takes", async () => {
+  const some = Array.from({ length: 3 }, () => money([200], GROUP, {}, repeat("ab", 15_000)));
   const { one, other, nodes } = await two(new Chain().land(...some));
-  // 50 characters in a millisecond: about 0.2 seconds for one of them, and 0.8 for all four.
-  one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), right.length / 50);
-  const { transactions, missing } = await transactionsOf(some.map(transactionHash), { nodes, limits });
-  assert.deepEqual([transactions.size, missing], [4, []]);
+  one.how = other.how = slowly;
+  const options = { nodes, limits: { ...limits, bytes: 1024 * 1024, secondsInAll: 5 } };
+  const start = performance.now();
+  const { transactions, missing } = await transactionsOf(some.map(transactionHash), options);
+  assert.deepEqual([transactions.size, missing], [3, []]);
+  assert.ok(performance.now() - start > 1800, "0.6 seconds each, and only 0.4 for a question about several");
+});
+
+test("many transactions get more time than a few, and what came before the end is there", async () => {
+  const many = Array.from({ length: 60 }, () => money([200], GROUP, {}, repeat("ab", 300)));
+  const { one, other, nodes } = await two(new Chain().land(...many));
+  one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), 200);
+  const hashes = many.map(transactionHash);
+  const options = { nodes, limits: { ...limits, secondsInAll: 0.3 } };
+  assert.equal((await transactionsOf(hashes, options)).missing.length, 0, "3 questions of 0.2 seconds each");
+  other.how = () => {};
+  let asked = 0;
+  one.how = (socket, right) => (++asked === 2 ? socket.destroy() : say(socket, right));
+  const { transactions, missing, nodes: said } = await transactionsOf(hashes, { nodes, limits });
+  assert.deepEqual([transactions.size, missing.length], [20, 40]);
+  assert.deepEqual([missing, troubles(said)], [hashes.slice(20), ["unreachable", "too-slow"]]);
 });
 
 for (const [what, { trouble, make }] of Object.entries(USELESS)) {
@@ -105,14 +125,15 @@ for (const [what, { trouble, make }] of Object.entries(USELESS)) {
     const tx = money([200]);
     const hash = transactionHash(tx);
     const { one, other, nodes } = await two(new Chain().land(tx));
+    const options = { nodes, limits: { ...limits, secondsInAll: 0.5 } };
     make(one);
     let start = performance.now();
-    assert.equal((await transactionsOf([hash], { nodes, limits })).transactions.size, 1);
-    assert.ok(performance.now() - start < 0.75 * limits.seconds * 1000, "the honest node's answer was enough");
+    assert.equal((await transactionsOf([hash], options)).transactions.size, 1);
+    assert.ok(performance.now() - start < 300, "the honest node's answer was enough");
     make(other as MockNode);
     start = performance.now();
-    const { missing, nodes: said } = await transactionsOf([hash], { nodes, limits });
+    const { missing, nodes: said } = await transactionsOf([hash], options);
     assert.deepEqual([missing, troubles(said)], [[hash], [trouble, trouble]]);
-    assert.ok(performance.now() - start < limits.seconds * 1000 + 500);
+    assert.ok(performance.now() - start < 1000);
   });
 }

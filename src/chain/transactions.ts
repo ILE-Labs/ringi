@@ -6,7 +6,7 @@ import type { Hex, RawTransaction } from "../engine/sheet.ts";
 import { resultOf } from "./ask.ts";
 import { nonsense, orNull, rawTransaction, record } from "./form.ts";
 import { NodeTrouble, type Both } from "./nodes.ts";
-import { both, type Options, type Talk } from "./talk.ts";
+import { both, withTimeFor, type Options, type Talk } from "./talk.ts";
 
 export interface Found {
   /**
@@ -35,7 +35,9 @@ export async function fetchTransactions(
 ): Promise<void> {
   const fetch = async (some: readonly Hex[]): Promise<void> => {
     try {
-      const replies = await talk.ask(some.map((hash) => ({ method: "get_transaction", params: [hash] })));
+      // One alone gets all the time that's left: the largest are more than a million bytes, and some lines are slow.
+      const seconds = some.length === 1 ? Infinity : talk.limits.seconds;
+      const replies = await talk.ask(some.map((hash) => ({ method: "get_transaction", params: [hash] })), seconds);
       for (const [i, hash] of some.entries()) {
         const { transaction } = answer(resultOf(replies[i]));
         if (transaction === null) continue;
@@ -67,6 +69,6 @@ export async function transactionsOf(hashes: readonly Hex[], options: Options = 
     if (transactions.size === wanted.length) all.abort();
     return {};
   };
-  const nodes = await both(options, work, all.signal);
+  const nodes = await both(withTimeFor(wanted.length, options), work, all.signal);
   return { transactions, missing: wanted.filter((hash) => !transactions.has(hash)), nodes };
 }

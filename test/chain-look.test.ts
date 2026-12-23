@@ -11,7 +11,7 @@ import { transactionHash } from "../src/engine/hash.ts";
 import type { Hex, OutPoint, Transaction } from "../src/engine/sheet.ts";
 import { repeat } from "./build.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
-import { LITTLE, closeAll } from "./chain/servers.ts";
+import { LITTLE, closeAll, say } from "./chain/servers.ts";
 import { USELESS, coin, money, pay, to, two } from "./chain/story.ts";
 
 afterEach(closeAll);
@@ -308,6 +308,16 @@ test("a payment with hundreds of cells is looked at in parts", async () => {
   chain.mine(3);
   const block = at(chain, 28);
   assert.deepEqual(await now(), { state: "spent", by: transactionHash(rival), block, depth: 0n, settled: false });
+});
+
+test("a payment with hundreds of cells gets more time than one with a few", async () => {
+  const start = money(Array.from({ length: 250 }, () => 100));
+  const chain = new Chain().land(start).mine(24);
+  const payment = pay(start.outputs.map((_, i) => coin(start, i)), 100);
+  const { one, nodes } = await two(chain, chain.copy());
+  one.how = (socket, right) => void setTimeout(() => say(socket, right), 150);
+  const seen = await look(payment, { nodes, limits: { ...limits, bytes: 1024 * 1024, secondsInAll: 0.35 } });
+  assert.deepEqual(views(seen), ["free", "free"], "4 questions of 0.15 seconds each");
 });
 
 test("whoever spent the money is found behind strangers' small cells, up to the limit", async () => {

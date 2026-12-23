@@ -10,6 +10,12 @@ export interface Options {
   readonly limits?: Limits;
 }
 
+/** More time for a question about many cells or transactions. The two nodes take up to 40 ms for one of them. */
+export const withTimeFor = (many: number, { limits = LIMITS, ...rest }: Options): Options => ({
+  ...rest,
+  limits: { ...limits, secondsInAll: limits.secondsInAll + many / 25 },
+});
+
 const NEWEST: Question = { method: "get_tip_header", params: [] };
 
 export const sameBlock = (a: Block, b: Block): boolean => a.number === b.number && a.hash === b.hash;
@@ -27,9 +33,10 @@ export class Talk {
     this.#signal = signal;
   }
 
-  ask(questions: readonly Question[]): Promise<readonly Reply[]> {
-    const seconds = Math.max(0, Math.min(this.limits.seconds, (this.#until - performance.now()) / 1000));
-    return ask(this.#node, questions, { seconds, bytes: this.limits.bytes }, this.#signal);
+  /** Never takes longer than what's left of the time for everything. */
+  ask(questions: readonly Question[], seconds = this.limits.seconds): Promise<readonly Reply[]> {
+    const left = Math.max(0, (this.#until - performance.now()) / 1000);
+    return ask(this.#node, questions, { seconds: Math.min(seconds, left), bytes: this.limits.bytes }, this.#signal);
   }
 
   /** Answers from one moment: the chain's newest block is the same before and after them. Null when it isn't. */

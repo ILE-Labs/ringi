@@ -10,7 +10,7 @@ import { resultOf, type Question } from "./ask.ts";
 import { pageOf, pointKey, searchFor } from "./cells.ts";
 import { big, hash, nonsense, oneOf, orNull, record, type Block } from "./form.ts";
 import { SETTLED, type Both } from "./nodes.ts";
-import { both, sameBlock, type Options, type Talk } from "./talk.ts";
+import { both, sameBlock, withTimeFor, type Options, type Talk } from "./talk.ts";
 import { fetchTransactions } from "./transactions.ts";
 
 /** What one node says. */
@@ -198,7 +198,7 @@ async function lookFor(
   options: Options,
   signal?: AbortSignal,
 ): Promise<Look> {
-  const nodes = await both(options, (talk) => viewOf(talk, id, cells), signal);
+  const nodes = await both(withTimeFor(cells.length, options), (talk) => viewOf(talk, id, cells), signal);
   return { ...judge(nodes), nodes };
 }
 

@@ -27,6 +27,9 @@ export function addressOf(node: string): URL {
   return url;
 }
 
+/** Bytes a second that a slow line still takes. The largest payment is about a million and a half. */
+const SLOW_LINE = 50_000;
+
 /**
  * Sends one request, and gives back the bytes of the answer. Node's own client follows no redirect and keeps no cookie.
  * Each request has a connection of its own: nothing is remembered from one to the next.
@@ -78,7 +81,7 @@ function post(url: URL, body: Buffer, seconds: number, limit: number, signal?: A
     const asked = (url.protocol === "https:" ? secureRequest : plainRequest)(url, options, read);
     // The limit is for all of it, from the look at the name to the last byte. A limit for silence alone would let a
     // node that sends a byte now and then keep Ringi waiting for ever.
-    const timer = setTimeout(() => fail("too-slow"), seconds * 1000);
+    const timer = setTimeout(() => fail("too-slow"), (seconds + body.length / SLOW_LINE) * 1000);
     asked.on("error", broken);
     signal?.addEventListener("abort", stop);
     if (signal?.aborted === true) return stop();

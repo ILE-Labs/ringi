@@ -165,6 +165,15 @@ test("a node's reason for not answering is kept, and is trouble where any node c
   assert.equal(await troubleOf((async () => resultOf(reply))()), "error");
 });
 
+test("a large question gets the time that a slow line takes for it", async () => {
+  const slow = await stand((socket, { calls }) =>
+    setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), LITTLE.seconds * 1000 + 200),
+  );
+  const large: Question = { method: "send_transaction", params: ["0x".padEnd(50_000, "ab")] };
+  assert.equal(await troubleOf(ask(slow.url, QUESTIONS, LITTLE)), "too-slow");
+  assert.equal(await troubleOf(ask(slow.url, [large], LITTLE)), "none", "a second more for 50,000 bytes");
+});
+
 test("both nodes are asked at the same time, and whoever asks can stop", async () => {
   const slow = await stand((socket, { calls }) =>
     setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), 200),

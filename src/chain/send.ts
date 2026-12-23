@@ -7,7 +7,7 @@ import type { Hex, Transaction } from "../engine/sheet.ts";
 import { hash, nonsense } from "./form.ts";
 import { cellsOf, viewOf, type View } from "./look.ts";
 import type { Both } from "./nodes.ts";
-import { both, type Options, type Talk } from "./talk.ts";
+import { both, withTimeFor, type Options, type Talk } from "./talk.ts";
 
 /** Why a node doesn't take a payment now. The first of two reasons that differ says more. */
 const REFUSALS = [
@@ -79,7 +79,7 @@ async function sendTo(talk: Talk, payment: Transaction, id: Hex): Promise<SentTo
 /** Sends a finished payment to both nodes, the first time or again: a second time does no harm. */
 export async function send(payment: Transaction, options: Options = {}): Promise<Sent> {
   const id = transactionHash(payment);
-  const nodes = await both(options, (talk) => sendTo(talk, payment, id));
+  const nodes = await both(withTimeFor(payment.inputs.length, options), (talk) => sendTo(talk, payment, id));
   const answers = nodes.filter((said) => said.ok);
   if (answers.some(({ has }) => has)) return { state: "sent", nodes };
   if (answers.length < 2) return { state: "no-answer", nodes };

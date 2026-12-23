@@ -48,6 +48,16 @@ test("both nodes get the payment, and sending it again does no harm: not while i
   assert.deepEqual(codes, [null, -1107, -1107, -301], "the last is also what a node says when the money is gone");
 });
 
+test("a payment with hundreds of cells gets more time than one with a few", async () => {
+  const start = money(Array.from({ length: 250 }, () => 100));
+  const chain = new Chain().land(start).mine(24);
+  const payment = pay(start.outputs.map((_, i) => coin(start, i)), 100, 1n);
+  const { one, other, nodes } = await two(chain);
+  one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), 150);
+  const sent = await send(payment, { nodes, limits: { ...limits, bytes: 1024 * 1024, secondsInAll: 0.35 } });
+  assert.deepEqual(words(sent), ["fee", "fee"], "6 questions of 0.15 seconds each, to know that its money is there");
+});
+
 test("every refusal that CKB gave becomes one of a few plain words", async () => {
   const { chain, payment } = story();
   const { nodes } = await two(chain);
