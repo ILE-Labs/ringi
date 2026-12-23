@@ -13,10 +13,9 @@ import {
   type NodeCells,
   type PaymentRequest,
   type RawTransaction,
-  type Script,
   type Wait,
 } from "../src/engine/index.ts";
-import { CKB, Ledger, addMoney, randomGroup, randomPayee } from "./chain.ts";
+import { CKB, Ledger, addRandomMoney, randomGroup, randomPayee } from "./chain.ts";
 import { Random } from "./random.ts";
 
 const TRIALS = Number(process.env["RINGI_TRIALS"] ?? 1000);
@@ -45,19 +44,6 @@ class Counts {
   toString(): string {
     const all = [...this.#counts].toSorted(([, a], [, b]) => b - a);
     return all.map(([what, count]) => `${what}: ${count}`).join("; ");
-  }
-}
-
-/** The group's money that came in with these blocks. Several transactions can share a block, and none shares a place. */
-function addRandomMoney(random: Random, ledger: Ledger, lock: Script, from: number, to: number, count: number): void {
-  const taken = new Set<string>();
-  const blocks = Array.from({ length: 4 }, () => random.int(from, to));
-  for (let i = 0; i < count; i++) {
-    const block = random.chance(0.4) ? random.pick(blocks) : random.int(from, to);
-    const place = random.chance(0.15) ? 0 : random.int(1, 9);
-    if (taken.has(`${block} ${place}`)) continue;
-    taken.add(`${block} ${place}`);
-    addMoney(random, ledger, lock, block, place);
   }
 }
 

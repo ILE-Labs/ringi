@@ -150,6 +150,8 @@ export class Ledger {
 }
 
 const KEYS = Array.from({ length: 60 }, (_, i) => i + 1);
+/** The key that a member of a random group signs with. */
+export const keyOf = (member: Hex): number => KEYS.find((key) => keyHash(key) === member) ?? 0;
 
 /** A group of any kind that this program can pay for. */
 export function randomGroup(random: Random): GroupSettings {
@@ -181,4 +183,17 @@ export function addMoney(random: Random, ledger: Ledger, lock: Script, block: nu
   });
   const count = random.chance(0.1) ? random.int(4, 20) : random.int(1, 3);
   ledger.add(block, place, ...Array.from({ length: count }, () => (random.chance(0.8) ? one() : other())));
+}
+
+/** The group's money that came in with these blocks. Several transactions can share a block, and none shares a place. */
+export function addRandomMoney(random: Random, ledger: Ledger, lock: Script, from: number, to: number, count: number): void {
+  const taken = new Set<string>();
+  const blocks = Array.from({ length: 4 }, () => random.int(from, to));
+  for (let i = 0; i < count; i++) {
+    const block = random.chance(0.4) ? random.pick(blocks) : random.int(from, to);
+    const place = random.chance(0.15) ? 0 : random.int(1, 9);
+    if (taken.has(`${block} ${place}`)) continue;
+    taken.add(`${block} ${place}`);
+    addMoney(random, ledger, lock, block, place);
+  }
 }
