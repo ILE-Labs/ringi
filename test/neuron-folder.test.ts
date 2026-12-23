@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import {
   chmod,
   mkdir,
@@ -443,4 +444,37 @@ test("the usual folders are those of the system", async (t) => {
     assert.deepEqual(await usualFolders({ platform, home: nobody, env: {} }), folders);
   }
   assert.ok((await usualFolders()).length >= 4);
+});
+
+test("three files of this part use the disk, one of them writes, and nothing uses the network", () => {
+  const folder = new URL("../src/neuron/", import.meta.url);
+  const found: string[] = [];
+  for (const file of readdirSync(folder)) {
+    if (!file.endsWith(".ts")) continue;
+    const text = readFileSync(new URL(file, folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    for (const [, names, from] of text.matchAll(/^import ([^;]*?) from "([^."][^"]*)";$/gm)) {
+      found.push(`${file}: ${names} from ${from}`);
+    }
+    // Ways to the outside that need no import, or a hidden one.
+    for (const [use] of text.matchAll(/\b(?:fetch|WebSocket|EventSource|import|require|eval|Function)\s*\(/g)) {
+      found.push(`${file}: ${use}`);
+    }
+    for (const [use] of text.matchAll(/\b(?:process|globalThis)\b[.\w]*/g)) found.push(`${file}: ${use}`);
+  }
+  assert.deepEqual(found.sort(), [
+    "find.ts: { dirname, join } from node:path",
+    "find.ts: { lstat, open, readdir } from node:fs/promises",
+    "find.ts: { setTimeout } from node:timers/promises",
+    "folder.ts: { createHash } from node:crypto",
+    "folder.ts: { lstat, mkdir, open, readFile, unlink } from node:fs/promises",
+    "folder.ts: { resolve } from node:path",
+    "usual.ts: process.env",
+    "usual.ts: process.platform",
+    "usual.ts: { homedir } from node:os",
+    "usual.ts: { isAbsolute, join, resolve } from node:path",
+    "usual.ts: { readFile, readdir } from node:fs/promises",
+  ]);
+  // The search opens files for reading only.
+  const search = readFileSync(new URL("find.ts", folder), "utf8");
+  assert.deepEqual(search.match(/\bopen\([^)]*\)/g), ['open(path, "r")']);
 });
