@@ -1,0 +1,109 @@
+{
+  "about": "One group pays another.",
+  "request": {
+    "group": {
+      "lock": {
+        "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+        "hash_type": "type",
+        "args": "0x276f90aa24b0cfaa07df17ff76584ab63299c4a0"
+      },
+      "config": {
+        "public_key_hashes": [
+          "0x4b0a67feb00837239d83583558e4cc7a96006473"
+        ],
+        "require_first_n": 1,
+        "threshold": 1
+      }
+    },
+    "payee": "ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjqke0jzwf8fwyrtu05vle95pte3tyqysyeq968r5k",
+    "amount": "123456789012n",
+    "first": null
+  },
+  "nodes": [
+    {
+      "tip": "20000n",
+      "cells": [
+        {
+          "out_point": {
+            "tx_hash": "0x549a9d7dd480ba512e9ee648865cbe9bf98a8c21faf7fc2dc53d3dda97b51fda",
+            "index": "0x0"
+          },
+          "output": {
+            "capacity": "0x746a528800",
+            "lock": {
+              "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+              "hash_type": "type",
+              "args": "0x276f90aa24b0cfaa07df17ff76584ab63299c4a0"
+            },
+            "type": null
+          },
+          "data": "0x",
+          "block": "100n",
+          "place": 1
+        }
+      ]
+    },
+    {
+      "tip": "20000n",
+      "cells": [
+        {
+          "out_point": {
+            "tx_hash": "0x549a9d7dd480ba512e9ee648865cbe9bf98a8c21faf7fc2dc53d3dda97b51fda",
+            "index": "0x0"
+          },
+          "output": {
+            "capacity": "0x746a528800",
+            "lock": {
+              "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+              "hash_type": "type",
+              "args": "0x276f90aa24b0cfaa07df17ff76584ab63299c4a0"
+            },
+            "type": null
+          },
+          "data": "0x",
+          "block": "100n",
+          "place": 1
+        }
+      ]
+    }
+  ],
+  "earlier": {
+    "0x549a9d7dd480ba512e9ee648865cbe9bf98a8c21faf7fc2dc53d3dda97b51fda": {
+      "version": "0x0",
+      "cell_deps": [],
+      "header_deps": [],
+      "inputs": [
+        {
+          "since": "0x0",
+          "previous_output": {
+            "tx_hash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "index": "0x1"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "capacity": "0x746a528800",
+          "lock": {
+            "code_hash": "0x5c5069eb0857efc65e1bca0c07df34c31663b3622fd3876c876320fc9634e2a8",
+            "hash_type": "type",
+            "args": "0x276f90aa24b0cfaa07df17ff76584ab63299c4a0"
+          },
+          "type": null
+        }
+      ],
+      "outputs_data": [
+        "0x"
+      ]
+    }
+  },
+  "answer": {
+    "outcome": "built",
+    "cells": [
+      {
+        "tx_hash": "0x549a9d7dd480ba512e9ee648865cbe9bf98a8c21faf7fc2dc53d3dda97b51fda",
+        "index": "0x0"
+      }
+    ]
+  }
+}
