@@ -96,8 +96,8 @@ const json = (words: unknown) => new TextEncoder().encode(JSON.stringify(words))
 /** The same words as from a process of its own, sooner. */
 const quick: Check = async (file) => json(wordsFor(file, NOW));
 
-async function enter(check: Check = quick): Promise<Tab> {
-  const ringi = await start({ check, open: () => {}, port: 0 });
+async function enter(check: Check = quick, port = 0): Promise<Tab> {
+  const ringi = await start({ check, open: () => {}, port });
   assert.ok(ringi.isNew);
   return chrome.open(ringi.launchLink());
 }
@@ -230,6 +230,7 @@ test("only the file opened last is on the screen", CHROME, async () => {
   const words = (title: string) => ({ ...FAILED, title });
   const tab = await enter((file, signal) => {
     const name = Buffer.from(file).toString();
+    if (name === "broken") throw new Error(name);
     return new Promise((resolve) => waiting.set(name, { answer: () => resolve(json(words(name))), signal }));
   });
   const arrives = async (name: string) => {
@@ -263,11 +264,21 @@ test("only the file opened last is on the screen", CHROME, async () => {
   await tab.until(SHOWN);
   assert.equal(await text(tab), expected(TOO_LARGE));
   assert.equal(waiting.size, 3, "it isn't even sent");
+  assert.equal(await tab.run('document.getElementById("file").files.length'), 0, "the same file can be opened again");
 
+  await open("broken");
+  await tab.until(SHOWN);
+  assert.equal(await text(tab), expected(FAILED));
+
+  const port = Number(await tab.run("location.port"));
   await closeAll();
   await open("fourth");
   await tab.until(SHOWN);
   assert.equal(await text(tab), expected(GONE), "Ringi was stopped");
+  await start({ check: quick, open: () => {}, port });
+  await open("fifth");
+  await tab.until(SHOWN);
+  assert.equal(await text(tab), expected(GONE), "and started again: that one has a page of its own");
 });
 
 test("the keyboard alone reaches everything, and each thing has a name to be read aloud", CHROME, async () => {
@@ -294,6 +305,7 @@ test("the keyboard alone reaches everything, and each thing has a name to be rea
   assert.equal(named("heading")[1], real.title);
   assert.deepEqual(named("region"), named("heading").slice(1));
   assert.ok(named("rowheader").includes("The fee, for a miner"));
+  assert.equal(named("status").length, 2, "what Ringi is doing, and what it found when it compared");
   for (const role of ["button", "table", "region", "heading", "rowheader", "DisclosureTriangle"]) {
     for (const name of named(role)) assert.notEqual(name, "", role);
   }
@@ -302,13 +314,19 @@ test("the keyboard alone reaches everything, and each thing has a name to be rea
 test("it fits a narrow screen, as at 400% zoom, whatever a file holds", CHROME, async () => {
   const tab = await enter();
   const all = new Map(files());
-  for (const [width, name] of [[320, "a real payment"], [320, "seven payees"], [500, "a real payment"], [500, "swapped-config"], [320, "swapped-config"]] as const) {
+  for (const [width, name] of [[320, "a real payment"], [320, "payment-that-looks-like-change, on testnet"], [320, "seven payees"], [500, "a real payment"], [500, "swapped-config"], [320, "swapped-config"]] as const) {
     await tab.send("Emulation.setDeviceMetricsOverride", { width, height: 600, deviceScaleFactor: 1, mobile: false });
     await choose(tab, all.get(name) ?? REAL);
     await tab.until(SHOWN);
     await tab.run('document.querySelectorAll("summary").forEach((each) => each.click())');
     await tab.run("new Promise((resolve) => setTimeout(resolve, 50))");
     assert.ok((await tab.run("document.documentElement.scrollWidth")) <= width, `${name} at ${width}`);
+    const broken = await tab.run(`[...document.querySelectorAll("#result > section td")].filter((each) => {
+      const all = document.createRange();
+      all.selectNodeContents(each);
+      return new Set([...all.getClientRects()].map(({ top }) => top)).size > 1;
+    }).map((each) => each.textContent)`);
+    assert.deepEqual(broken, [], "no amount is broken in two");
   }
 });
 
