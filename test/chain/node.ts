@@ -40,6 +40,14 @@ const sameScript = (a: Script, b: Script) =>
 const printed = ({ tx_hash, index }: OutPoint) =>
   `OutPoint(${tx_hash}${wide(Number(index), 8).match(/../g)!.reverse().join("")})`;
 
+const ids = new WeakMap<Transaction, Hex>();
+/** A transaction's hash, worked out once: the mock looks for it in every answer. */
+const idOf = (tx: Transaction): Hex => {
+  const id = ids.get(tx) ?? transactionHash(tx);
+  ids.set(tx, id);
+  return id;
+};
+
 /** What a node counts as a transaction's size: its bytes in a block, with the 4 that say where it starts. */
 const sizeOf = (tx: Transaction) => {
   const to = new Writer();
@@ -95,7 +103,7 @@ export class Chain {
   /** A block with these payments in it. What waits and spends the same money is dropped. */
   land(...txs: Transaction[]): this {
     this.blocks.push(newBlock(txs));
-    for (const tx of txs) this.pool.delete(transactionHash(tx));
+    for (const tx of txs) this.pool.delete(idOf(tx));
     const spent = new Set(txs.flatMap((tx) => tx.inputs.map((input) => key(input.previous_output))));
     for (const [hash, { tx }] of [...this.pool]) {
       const gone = tx.inputs.find((input) => spent.has(key(input.previous_output)));
@@ -110,9 +118,9 @@ export class Chain {
   undo(above: number, blocks: readonly (readonly Transaction[])[]): this {
     const undone = this.blocks.splice(above + 1).flatMap(({ txs }) => txs);
     for (const txs of blocks) this.land(...txs);
-    const landed = new Set(this.blocks.flatMap(({ txs }) => txs.map(transactionHash)));
+    const landed = new Set(this.blocks.flatMap(({ txs }) => txs.map(idOf)));
     for (const tx of undone) {
-      const hash = transactionHash(tx);
+      const hash = idOf(tx);
       const { made, spent } = this.cells();
       const can = tx.inputs.every(({ previous_output: from }) => made.has(key(from)) && !spent.has(key(from)));
       if (can && !landed.has(hash)) this.pool.set(hash, { tx, age: 0 });
@@ -127,7 +135,7 @@ export class Chain {
     const seen = new Map<Hex, Seen>();
     this.blocks.slice(0, height + 1).forEach(({ txs }, block) =>
       txs.forEach((tx, i) => {
-        const [hash, place] = [transactionHash(tx), i + 1];
+        const [hash, place] = [idOf(tx), i + 1];
         seen.set(hash, { tx, block, place });
         for (const input of tx.inputs) spent.set(key(input.previous_output), hash);
         tx.outputs.forEach((output, index) =>
@@ -139,7 +147,7 @@ export class Chain {
   }
 
   send(tx: Transaction): Answer {
-    const hash = transactionHash(tx);
+    const hash = idOf(tx);
     if (this.pool.has(hash)) {
       return no(-1107, `PoolRejectedDuplicatedTransaction: Transaction(Byte32(${hash})) already exists in transaction_pool`);
     }
@@ -147,7 +155,7 @@ export class Chain {
     const waiting = [...this.pool.values()].map((entry) => entry.tx);
     const from = tx.inputs.map(({ previous_output: point }) => {
       const cell = spent.has(key(point)) ? undefined : made.get(key(point))?.output;
-      return cell ?? waiting.find((other) => transactionHash(other) === point.tx_hash)?.outputs[Number(point.index)];
+      return cell ?? waiting.find((other) => idOf(other) === point.tx_hash)?.outputs[Number(point.index)];
     });
     const unknown = from.indexOf(undefined);
     if (unknown >= 0) return this.#unresolved(hash, "Unknown", tx.inputs[unknown]!.previous_output);
@@ -186,8 +194,8 @@ export class Chain {
         return no(-1111, `PoolRejectedRBF: RBF rejected: ${why}`);
       }
       for (const rival of rivals) {
-        this.pool.delete(transactionHash(rival));
-        this.#refuse(transactionHash(rival), "RBFRejected", `RBF rejected: replaced by tx Byte32(${hash})`);
+        this.pool.delete(idOf(rival));
+        this.#refuse(idOf(rival), "RBFRejected", `RBF rejected: replaced by tx Byte32(${hash})`);
       }
     }
     const free = new Set(rivals.flatMap((rival) => rival.inputs.map((input) => key(input.previous_output))));
@@ -201,7 +209,7 @@ export class Chain {
         this.send(kept);
       }
     }
-    for (const rival of rivals) this.aside.set(transactionHash(rival), rival);
+    for (const rival of rivals) this.aside.set(idOf(rival), rival);
     return { result: hash };
   }
 
@@ -259,7 +267,7 @@ export class Eyes {
   /** The payments that wait here: also those in blocks that this node hasn't seen. */
   #waiting(height: number): Map<Hex, { tx: Transaction; age: number }> {
     const later = this.chain.blocks.slice(height + 1).flatMap(({ txs }) => txs);
-    return new Map([...later.map((tx) => [transactionHash(tx), { tx, age: 2 }] as const), ...this.chain.pool]);
+    return new Map([...later.map((tx) => [idOf(tx), { tx, age: 2 }] as const), ...this.chain.pool]);
   }
 
   #transaction(hash: Hex, whole: boolean, height: number): Json {
@@ -294,7 +302,7 @@ export class Eyes {
     if (cell !== undefined) {
       return { block_hash: this.chain.blocks[cell.at[0]]!.hash, cell: { data: null, output: cell.output }, status: "live" };
     }
-    const maker = waiting.find((tx) => transactionHash(tx) === point.tx_hash);
+    const maker = waiting.find((tx) => idOf(tx) === point.tx_hash);
     const output = maker?.outputs[Number(point.index)];
     if (maker === undefined || output === undefined) return none;
     const data = { content: maker.outputs_data[Number(point.index)], hash: `0x${"00".repeat(32)}` };
