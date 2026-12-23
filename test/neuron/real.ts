@@ -1,0 +1,40 @@
+// Files that the real Neuron v0.210.0 read and wrote on testnet on 23 December 2026. Every payment in them has landed.
+//
+//   payment.json      the payment in Sigsheet's format, as it was before Neuron signed
+//   for-neuron.json   the file that Neuron opened
+//   from-neuron.json  the file that Neuron saved
+//   sent.json         the transaction that Neuron sent to the node by itself, where it saved no file
+
+import { readFileSync } from "node:fs";
+
+import { read, type Hex, type Payment } from "../../src/engine/index.ts";
+import type { Loose } from "../vectors.ts";
+
+const ROOT = new URL("./real/", import.meta.url);
+
+/** The member whose key is in Neuron. The other two are 0x0e90… and 0x2321…, and two of the three have to sign. */
+export const NEURON: Hex = "0x678234d67a3d6f21a2d9c126fc8fa4bb5bf49cf4";
+export const OTHER: Hex = "0x0e90385218af0394f374f2da9803a08c471a6e08";
+
+/** By lock, number of cells, and what Neuron did. */
+export const SAVED = [
+  "v2-1-first",
+  "v2-2-first",
+  "genesis-2-first",
+  // The file for Neuron had fields of our own in it. Neuron left them out of its file.
+  "v2-1-extra-fields",
+  // Neuron was closed after signing, started again, and exported the signed file once more: the same bytes.
+  "v2-1-restarted",
+  // The other member had signed before, and the file holds both signatures.
+  "v2-1-last",
+] as const;
+export const SENT = ["v2-5-last-sent", "genesis-5-last-sent"] as const;
+
+export const bytesIn = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(name, ROOT)));
+export const valueIn = (name: string): Loose => JSON.parse(readFileSync(new URL(name, ROOT), "utf8"));
+
+export function paymentIn(name: string): Payment {
+  const answer = read(bytesIn(`${name}/payment.json`));
+  if (answer.outcome !== "accepted") throw new Error(`${name}: ${answer.sentence}`);
+  return answer.payment;
+}
