@@ -16,8 +16,8 @@ export function beforeWhat({ unit, relative, value }: Since): string | null {
   const whole = value.split(" ")[0] ?? value;
   if (relative) {
     const time = {
-      block: () => `${grouped(value)} blocks`,
-      epoch: () => `${grouped(whole)} epochs ${EPOCH}`,
+      block: () => `${grouped(value)} ${value === "1" ? "block" : "blocks"}`,
+      epoch: () => `${grouped(whole)} ${whole === "1" ? "epoch" : "epochs"} ${EPOCH}`,
       time: () => duration(BigInt(value)),
     }[unit]();
     return `before its money has been where it is now for ${time}`;

@@ -253,17 +253,20 @@ test("only the file opened last is on the screen", CHROME, async () => {
   // Dropped on the page this time, anywhere.
   const drop = `new DragEvent("drop", { dataTransfer: ${FILES(new TextEncoder().encode("third"))}, bubbles: true, cancelable: true })`;
   assert.equal(await tab.run(`document.querySelector("footer").dispatchEvent(${drop})`), false, "the browser doesn't open it itself");
-  (await arrives("third")).answer();
+  const third = await arrives("third");
+  assert.deepEqual([await text(tab), await text(tab, "#status")], ["", "Ringi is checking the file…"], "nor anything of the second");
+  third.answer();
   await tab.until(SHOWN);
   second.answer();
   for (let i = 0; i < 100 && !second.signal.aborted; i++) await new Promise((resolve) => setTimeout(resolve, 10));
   assert.ok(second.signal.aborted, "nobody waits for the second");
   assert.equal(await text(tab, "#result h2"), "third");
 
+  const asked = tab.requests.length;
   await choose(tab, new Uint8Array(5 * 1024 * 1024 + 1));
   await tab.until(SHOWN);
   assert.equal(await text(tab), expected(TOO_LARGE));
-  assert.equal(waiting.size, 3, "it isn't even sent");
+  assert.equal(tab.requests.length, asked, "it isn't even sent");
   assert.equal(await tab.run('document.getElementById("file").files.length'), 0, "the same file can be opened again");
 
   await open("broken");

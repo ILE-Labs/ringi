@@ -54,7 +54,7 @@ export const MAINNET: RefusalWords = Object.freeze({
 });
 
 // The program's own.
-export const TOO_LARGE = unread("program.size", "It's larger than 5 MB, and a payment file never is.");
+export const TOO_LARGE = unread("program.size", "It's larger than 5 MB, more than Ringi reads.");
 export const TOO_SLOW = unread("program.time", "Checking it took too long, so Ringi stopped.");
 export const FAILED = unread("program.failed", "Something went wrong while Ringi checked it.");
 export const BUSY = unread("program.busy", "Ringi is still checking other files. Wait a moment, then open this one again.");

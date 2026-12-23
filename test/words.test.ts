@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { read, show, type Payment, type Shown } from "../src/engine/index.ts";
 import { wordsFor, type PaymentWords } from "../src/words/index.ts";
 import { ckb, count, dateOf, duration, grouped, listed } from "../src/words/numbers.ts";
+import { beforeWhat } from "../src/words/waits.ts";
 import { shownFile } from "./shown/files.ts";
 import { REAL, files } from "./words/files.ts";
 import { NOW, allText } from "./words/text.ts";
@@ -27,6 +28,13 @@ test("amounts and moments are never rounded", () => {
   assert.equal(duration(0n), "0 seconds");
   assert.equal(duration(2_592_000n), "30 days");
   assert.equal(duration(176_461n), "2 days, 1 hour, 1 minute and 1 second");
+
+  const HERE = "before its money has been where it is now for";
+  const after = (unit: "block" | "epoch", value: string) => beforeWhat({ unit, relative: true, value });
+  assert.equal(after("block", "1"), `${HERE} 1 block`);
+  assert.equal(after("block", "1000"), `${HERE} 1,000 blocks`);
+  assert.equal(after("epoch", "1 0/1"), `${HERE} 1 epoch (an epoch is about 4 hours)`);
+  assert.equal(after("epoch", "180 1/2"), `${HERE} 180 epochs (an epoch is about 4 hours)`);
 });
 
 test("every sentence is exactly the one that was read and approved", () => {
