@@ -6,9 +6,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { build, choose, mayFollow, type Built, type LiveCell, type NodeCells, type PaymentRequest, type RawTransaction } from "../src/engine/index.ts";
-import { CKB, Ledger, addMoney, addressOf, groupOf } from "./chain.ts";
 import { DEPTH } from "../src/engine/rules.ts";
 import { UNKNOWN_LOCK } from "./build.ts";
+import { CKB, Ledger, addMoney, addressOf, groupOf } from "./chain.ts";
 import { Random } from "./random.ts";
 
 const LIVES = Number(process.env["RINGI_LIVES"] ?? 20);
@@ -175,7 +175,9 @@ class Life {
     return this.#requests.map((each) => {
       const count = this.#countOf(each);
       if (count > 0) return count > 1 ? "PAID TWICE" : "paid once";
-      const chosen = choose(each.request, this.#nodes());
+      // Where the named cell is gone for good, what counts is the answer to whoever asks anew.
+      const request = this.#isOver(each) ? { ...each.request, first: null } : each.request;
+      const chosen = choose(request, this.#nodes());
       return chosen.outcome === "can't" && chosen.reason.startsWith("money.") ? "short of money" : "STUCK";
     });
   }
