@@ -81,6 +81,28 @@ test("the same cells in another order: the same answer, and the same bytes", (t)
   assert.ok(counts.of("built") > TRIALS / 2);
 });
 
+test("whatever comes in later: a request's payment stays the same until one of its cells is spent", () => {
+  let built = 0;
+  for (let seed = 1; seed <= TRIALS; seed++) {
+    const random = new Random(seed);
+    const group = randomGroup(random);
+    const ledger = new Ledger();
+    const head = random.int(8_000, 12_000);
+    addRandomMoney(random, ledger, group.lock, 0, head, random.int(1, 25));
+    const node = ledger.at(head);
+    const request = randomRequest(random, group, node);
+    const chosen = choose(request, [node, node]);
+    if (chosen.outcome !== "chosen") continue;
+    built += 1;
+    // Rewards that lay there already can be spent one day, and new money comes in.
+    const later = head + random.pick([1, random.int(1, 30), random.int(1, 8_000)]);
+    addRandomMoney(random, ledger, group.lock, head + 1, later + 1, random.int(0, 10));
+    const [one, two] = [ledger.at(later), ledger.at(random.int(head, later))];
+    assert.deepEqual(choose(request, [one, two]), chosen, `seed ${seed}`);
+  }
+  assert.ok(built > TRIALS / 2);
+});
+
 /** One node: some blocks behind, and if it's faulty, without some of the cells. */
 function nodeAt(random: Random, ledger: Ledger, head: number, isFaulty: boolean): NodeCells {
   const lag = random.pick([0, 0, 0, 1, 2, random.int(0, 40)]);

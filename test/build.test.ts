@@ -9,12 +9,14 @@ import {
   finish,
   read,
   show,
+  type CellOutput,
   type Hex,
   type LiveCell,
   type PaymentRequest,
   type RawTransaction,
   type Script,
 } from "../src/engine/index.ts";
+import { transactionHash } from "../src/engine/hash.ts";
 import { LIMITS } from "../src/engine/limits.ts";
 import { keyHash, repeat, sign, singleKey } from "./build.ts";
 import { CKB, KINDS, Ledger, PAYEE, groupOf, requestOf, type Output } from "./chain.ts";
@@ -144,6 +146,32 @@ test("an earlier transaction that's missing, or was changed", () => {
     const result = build(request, cells, earlier);
     assert.ok(result.outcome === "can't", what);
     assert.equal(result.reason, "earlier.missing", what);
+  }
+});
+
+test("an earlier transaction with its own hash, but written in another way", () => {
+  // Two members would get different files from it. There's one way to write each number.
+  const ledger = new Ledger();
+  ledger.add(100, 1, money(1000), money(200));
+  const { request, cells } = pay(ledger);
+  const [[hash, tx]] = [...ledger.transactions] as [[Hex, RawTransaction]];
+  const [input] = tx.inputs;
+  const [output, other] = tx.outputs;
+  assert.ok(input && output && other);
+  const longer = (value: Hex): Hex => `0x0${value.slice(2)}`;
+  const { previous_output: point } = input;
+  const written: [string, RawTransaction][] = [
+    ["the version", { ...tx, version: "0x00" }],
+    ["a waiting time", { ...tx, inputs: [{ ...input, since: "0x00" }] }],
+    ["an index", { ...tx, inputs: [{ ...input, previous_output: { ...point, index: longer(point.index) } }] }],
+    ["an amount", { ...tx, outputs: [output, { ...other, capacity: longer(other.capacity) }] }],
+    ["something more", { ...tx, outputs: [output, { ...other, more: "0x" } as CellOutput] }],
+  ];
+  for (const [what, instead] of written) {
+    assert.equal(transactionHash(instead), hash, what);
+    const result = build(request, cells, new Map([[hash, instead]]));
+    assert.ok(result.outcome === "can't", what);
+    assert.equal(result.reason, "schema.context", what);
   }
 });
 
