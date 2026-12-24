@@ -12,7 +12,7 @@ export type Call = keyof Disk | keyof File;
 /** How a call fails. */
 export interface Fault {
   readonly error: Error;
-  /** How much of a write is done all the same, from 0 to 1. At 1, any other call is done as well. */
+  /** How much of a write or of a flush is done all the same, from 0 to 1. At 1, any other call is done as well. */
   readonly part?: number;
 }
 
@@ -24,16 +24,16 @@ export function between(disk: Disk, ask: (call: Call, path: string) => Fault | n
     const fault = ask(call, path);
     if (fault === null) return work(1);
     const { error, part = 0 } = fault;
-    // A file is closed even if that's said to fail, and what a failed flush didn't write is given up.
+    // A file is closed even if that's said to fail. A failed flush writes a part, and gives up the rest.
     if (part === 1 || ["write", "close", "sync"].includes(call)) await work(part);
     throw error;
   };
-  const inFront = (path: string, file: File & { giveUp?: () => void }): File => ({
+  const inFront = (path: string, file: File & { giveUp?: (part: number) => void }): File => ({
     read: (into, offset, length, at) => through("read", path, () => file.read(into, offset, length, at)),
     write: (from, offset, length, at) =>
       through("write", path, (part) => file.write(from, offset, Math.floor(part * length), at)),
     truncate: (size) => through("truncate", path, () => file.truncate(size)),
-    sync: () => through("sync", path, async (part) => (part === 1 ? file.sync() : file.giveUp?.())),
+    sync: () => through("sync", path, async (part) => (part === 1 ? file.sync() : file.giveUp?.(part))),
     close: () => through("close", path, () => file.close()),
   });
   return {
@@ -77,30 +77,37 @@ class FileNode {
     this.#changes = [];
   }
 
-  /** After a flush that failed, Linux doesn't try again: only what's written from then on goes to the disk. */
-  giveUp(): void {
-    this.#changes = [];
-  }
-
-  afterPowerCut(random: Random): FileNode {
-    const node = new FileNode();
-    node.#safe = this.#safe;
-    const chance = random.pick([0, 0.5, 0.9, 1]);
+  /** What's on the disk when each change since the last flush has got there with this chance. */
+  #partly(random: Random, chance: number): Buffer {
+    let left = this.#safe;
     for (const change of this.#changes) {
       if ("size" in change) {
-        if (random.chance(chance)) node.#safe = changed(node.#safe, change);
+        if (random.chance(chance)) left = changed(left, change);
         continue;
       }
       // The file has got its new length, or a part of it. What's missing in between is read as zeros.
       const { at, bytes } = change;
       const length = random.chance(chance) ? bytes.length : random.int(0, bytes.length);
-      node.#safe = changed(node.#safe, { size: Math.max(node.#safe.length, at + length) });
+      left = changed(left, { size: Math.max(left.length, at + length) });
       for (let from = 0; from < length; from += PIECE) {
-        const piece = bytes.subarray(from, Math.min(from + PIECE, length));
-        if (random.chance(chance)) node.#safe = changed(node.#safe, { at: at + from, bytes: piece });
+        if (random.chance(chance)) bytes.copy(left, at + from, from, Math.min(from + PIECE, length));
       }
     }
-    node.now = node.#safe;
+    return left;
+  }
+
+  /**
+   * A flush that failed: a part of it is on the disk. Linux doesn't try the rest again, though its memory still shows
+   * it. Only what's written from then on goes to the disk.
+   */
+  giveUp(random: Random, chance: number): void {
+    this.#safe = this.#partly(random, chance);
+    this.#changes = [];
+  }
+
+  afterPowerCut(random: Random): FileNode {
+    const node = new FileNode();
+    node.now = node.#safe = this.#partly(random, random.pick([0, 0.5, 0.9, 1]));
     return node;
   }
 }
@@ -142,22 +149,24 @@ class FolderNode {
 const partsOf = (path: string): string[] => path.split(/[\\/]/).filter((part) => part !== "");
 
 export class MemoryDisk implements Disk {
+  readonly #random: Random;
   readonly #root: FolderNode;
   readonly #numbers = new Map<object, bigint>();
   readonly #locks = new Set<object>();
 
-  constructor(root = new FolderNode()) {
+  constructor(random: Random, root = new FolderNode()) {
+    this.#random = random;
     this.#root = root;
   }
 
   /** The disk as the next program finds it, after this one was killed: what was written is still in memory. */
   afterKill(): MemoryDisk {
-    return new MemoryDisk(this.#root);
+    return new MemoryDisk(this.#random, this.#root);
   }
 
   /** What wasn't flushed is lost, or some of it. */
-  afterPowerCut(random: Random): MemoryDisk {
-    return new MemoryDisk(this.#root.afterPowerCut(random));
+  afterPowerCut(): MemoryDisk {
+    return new MemoryDisk(this.#random, this.#root.afterPowerCut(this.#random));
   }
 
   #find(path: string): FileNode | FolderNode {
@@ -242,7 +251,7 @@ export class MemoryDisk implements Disk {
     return this.#open(node);
   }
 
-  #open(node: FileNode | FolderNode): File & { giveUp: () => void } {
+  #open(node: FileNode | FolderNode): File & { giveUp: (part: number) => void } {
     const file = (): FileNode => {
       if (node instanceof FileNode) return node;
       throw failure("EISDIR");
@@ -255,14 +264,18 @@ export class MemoryDisk implements Disk {
       },
       truncate: async (size) => file().change({ size }),
       sync: async () => {
+        if (process.platform === "win32") {
+          // Windows flushes no folder. But its file system has one log for everything, so with a file go all the names
+          // from before.
+          if (node instanceof FolderNode) throw failure("EPERM");
+          this.#root.syncAll();
+        }
         node.sync();
-        // Windows' file system writes one log for everything, so with a file go all the names from before.
-        if (process.platform === "win32") this.#root.syncAll();
       },
       close: async () => {},
       // Names are another matter: a file system that can't write them stops altogether.
-      giveUp: () => {
-        if (node instanceof FileNode) node.giveUp();
+      giveUp: (part) => {
+        if (node instanceof FileNode) node.giveUp(this.#random, part);
       },
     };
   }

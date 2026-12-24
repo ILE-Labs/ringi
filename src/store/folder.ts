@@ -27,18 +27,25 @@ export async function groupsAt(disk: Disk, data: string): Promise<string[]> {
 }
 
 /**
- * Whether it belongs to this user, and nobody else gets in. Windows has no such numbers: there the rights of the home
- * folder hold for all that's in it, and those let in the user, the system and the computer's administrators.
+ * Makes sure that something belongs to this user, and that nobody else gets in. Otherwise it says how to put that right
+ * for the whole folder: a copy that comes from a stick is often open to all. Windows has no such numbers: there the
+ * rights of the home folder hold for all that's in it, and those let in the user, the system and the administrators.
  */
-const isPrivate = ({ uid, mode }: BigIntStats): boolean =>
-  process.getuid === undefined || (uid === BigInt(process.getuid()) && (mode & 0o077n) === 0n);
+function checkPrivate({ uid, mode }: BigIntStats, reason: "folder.open" | "file.open", folder: string): void {
+  if (process.getuid === undefined) return;
+  const isOurs = uid === BigInt(process.getuid());
+  if (isOurs && (mode & 0o077n) === 0n) return;
+  const path = `'${folder.replaceAll("'", `'\\''`)}'`;
+  const own = isOurs ? "" : `sudo chown -R "$(id -u)" ${path} && `;
+  throw new Stop(reason, { repair: `${own}chmod -R u+rwX,go-rwx ${path}` });
+}
 
 export async function lookAtFolder(disk: Disk, path: string): Promise<BigIntStats> {
   const stats = await disk.lstat(path).catch((error: unknown) => {
     throw codeOf(error) === "ENOENT" ? new Stop("folder.missing") : error;
   });
   if (!stats.isDirectory()) throw new Stop("folder.foreign");
-  if (!isPrivate(stats)) throw new Stop("folder.open");
+  checkPrivate(stats, "folder.open", path);
   return stats;
 }
 
@@ -46,9 +53,14 @@ export async function lookAtFolder(disk: Disk, path: string): Promise<BigIntStat
 export async function sizeOf(disk: Disk, path: string): Promise<number> {
   const stats = await disk.lstat(path);
   if (!stats.isFile()) throw new Stop("file.foreign");
-  if (!isPrivate(stats)) throw new Stop("file.open");
+  checkPrivate(stats, "file.open", dirname(path));
   return Number(stats.size);
 }
+
+/** Some drives can't flush a folder at all, above all those on a network. */
+const CANT_FLUSH: ReadonlySet<string | null> = new Set(["EINVAL", "ENOTSUP"]);
+/** This user may not look into a folder, or nobody can write there. So it isn't one in which Ringi has made something. */
+const NOT_OURS: ReadonlySet<string | null> = new Set(["EACCES", "EPERM", "EROFS"]);
 
 /** Comes back when the names in this folder are on the disk itself: a new file can lose its name with the power. */
 export async function flushFolder(disk: Disk, path: string): Promise<void> {
@@ -58,8 +70,7 @@ export async function flushFolder(disk: Disk, path: string): Promise<void> {
   try {
     await folder.sync();
   } catch (error) {
-    // Some network drives can't do it either.
-    if (codeOf(error) !== "EINVAL") throw error;
+    if (!CANT_FLUSH.has(codeOf(error))) throw error;
   } finally {
     await close(folder);
   }
@@ -71,8 +82,7 @@ export async function flushAllNames(disk: Disk, folder: string): Promise<void> {
   for (let each = folder; dirname(each) !== each; each = dirname(each)) above.push(dirname(each));
   const flushAbove = (path: string) =>
     flushFolder(disk, path).catch((error: unknown) => {
-      // One that this user may not even look into isn't one that Ringi has made.
-      if (!["EACCES", "EPERM"].includes(codeOf(error) ?? "")) throw error;
+      if (!NOT_OURS.has(codeOf(error))) throw error;
     });
   await Promise.all([flushFolder(disk, folder), ...above.map(flushAbove)]);
 }

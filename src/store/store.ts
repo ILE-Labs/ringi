@@ -39,13 +39,17 @@ export interface Store {
   readonly items: Items;
   /** The newest note of each name. */
   readonly notes: ReadonlyMap<string, Json>;
-  /** What wasn't in order at the start. */
+  /**
+   * What wasn't in order at the start. Bad lines stay where they are, so they're told at every start, always with the
+   * same numbers. A caller that shows them to a person saves that in a note, and next time shows only what's new.
+   */
   readonly damage: readonly Damage[];
   /**
    * Saves items, and notes that belong to them.
    *
-   * "saved": all of it is on the disk. An item that's there already isn't written again. "can't": nothing of it is known
-   * here, but if the program ends now, some of it may be found at the next start.
+   * "saved": all of it is on the disk, and nothing is left there of what had failed before. An item that's there already
+   * isn't written again. "can't": nothing of it is known here. But if everything ends before the next "saved", the next
+   * start may find some of it.
    *
    * These are two files, and no disk writes two at the same moment. So the notes go first, and the items are written
    * once the notes are on the disk. When everything ends in between, the next start finds a note without its item, but
@@ -115,7 +119,7 @@ async function readItems(disk: Disk, folder: string, idOf: Reader) {
     if (fresh.size > 0) await file.append([...fresh.values()]);
     for (const [id, text] of fresh) texts.set(id, Buffer.from(text));
   };
-  return { items, damage, add };
+  return { items, damage, add, clean: () => file.clean() };
 }
 
 const isSame = (a: Json, b: Json): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -134,7 +138,7 @@ async function readNotes(disk: Disk, folder: string) {
     const lines = [...notes].map(([name, value]) => lineOf({ name, value }));
     if (4 * Buffer.byteLength(lines.join("\n")) < file.size) await file.rewrite(lines);
   }
-  /** Adds notes, then does what comes after them. If that fails, they're taken away again. */
+  /** Adds notes, then does what comes after them. If that fails, they don't count either. */
   const add = async (all: readonly Note[], next: () => Promise<void>): Promise<void> => {
     const newest = new Map(all.map((note) => [note.name, note]));
     const changed = [...newest.values()].filter(({ name, value }) => !isSame(value, notes.get(name) ?? null));
@@ -144,12 +148,12 @@ async function readNotes(disk: Disk, folder: string) {
     try {
       await next();
     } catch (error) {
-      await file.cutBack(size);
+      file.takeBack(size);
       throw error;
     }
     changed.forEach(keep);
   };
-  return { notes, damage, add };
+  return { notes, damage, add, clean: () => file.clean() };
 }
 
 /**
@@ -215,19 +219,34 @@ function storeOf(
   ofNotes: Awaited<ReturnType<typeof readNotes>>,
   unlock: Unlock,
 ): Store {
-  const save = together((all: readonly { items: readonly Item[]; notes: readonly Note[] }[]) =>
-    ofNotes.add(
-      all.flatMap(({ notes }) => notes),
-      () => ofItems.add(all.flatMap(({ items }) => items)),
-    ),
-  );
+  /**
+   * What a failed saving has left goes away: first the items, and their notes only when those are gone from the disk.
+   * Until both are done nothing is saved, not even what changes nothing: a power cut could still bring it all back.
+   */
+  const clean = async (): Promise<void> => {
+    await ofItems.clean();
+    await ofNotes.clean();
+  };
+  const save = together(async (all: readonly { items: readonly Item[]; notes: readonly Note[] }[]) => {
+    await clean();
+    try {
+      await ofNotes.add(
+        all.flatMap(({ notes }) => notes),
+        () => ofItems.add(all.flatMap(({ items }) => items)),
+      );
+    } catch (error) {
+      // At once, so that little is left if everything ends now. If it can't be done, the next saving begins with it.
+      await clean().catch(() => {});
+      throw error;
+    }
+  });
   let closing: Promise<void> | null = null;
   const add: Store["add"] = async (items, some = []) => {
     try {
       if (closing !== null) throw new Stop("store.closed");
-      if (!items.every(({ text }) => fits(text))) throw new Stop("line.unfit", "items");
+      if (!items.every(({ text }) => fits(text))) throw new Stop("line.unfit", { file: "items" });
       const notes = some.map(asKept);
-      if (!notes.every((note) => note !== null)) throw new Stop("line.unfit", "notes");
+      if (!notes.every((note) => note !== null)) throw new Stop("line.unfit", { file: "notes" });
       await save({ items, notes });
       return SAVED;
     } catch (error) {

@@ -6,6 +6,7 @@ import { mkdtemp, open, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { openStore } from "../src/store/index.ts";
 import { item, read } from "./store/items.ts";
@@ -22,7 +23,7 @@ async function cost(t: TestContext, pieces: Iterable<string | Buffer>) {
   const file = await open(join(data, GROUP, "items"), "a");
   for (const piece of pieces) await file.appendFile(piece);
   await file.close();
-  const program = new URL("./store/reader.ts", import.meta.url).pathname;
+  const program = fileURLToPath(new URL("./store/reader.ts", import.meta.url));
   const { stdout, stderr } = spawnSync(process.execPath, [program, data, GROUP], { encoding: "utf8" });
   assert.equal(stderr, "");
   const { items, damage, ms, cpu, own, most } = JSON.parse(stdout);

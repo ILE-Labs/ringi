@@ -39,6 +39,11 @@ export interface Cannot {
   readonly file: FileName | null;
   /** The system's own word for it, such as "ENOSPC", for whoever reports a problem. */
   readonly code: string | null;
+  /**
+   * The one command that puts it right, for a terminal on this computer, if there's one. It holds the folder's path, and
+   * often this person's name with it. So it's for their eyes, and not for a report.
+   */
+  readonly repair: string | null;
 }
 
 /** What this folder's own code throws when there's no way on. It never leaves the folder. */
@@ -46,12 +51,14 @@ export class Stop extends Error {
   readonly reason: Reason;
   readonly file: FileName | null;
   readonly code: string | null;
+  readonly repair: string | null;
 
-  constructor(reason: Reason, file: FileName | null = null, code: string | null = null) {
+  constructor(reason: Reason, more: Partial<Pick<Cannot, "file" | "code" | "repair">> = {}) {
     super(reason);
     this.reason = reason;
-    this.file = file;
-    this.code = code;
+    this.file = more.file ?? null;
+    this.code = more.code ?? null;
+    this.repair = more.repair ?? null;
   }
 }
 
@@ -79,9 +86,9 @@ const CODES: Readonly<Record<string, Reason>> = {
 
 /** Whatever went wrong has a reason. */
 function stopFor(error: unknown, file: FileName | null): Stop {
-  if (error instanceof Stop) return new Stop(error.reason, error.file ?? file, error.code);
+  if (error instanceof Stop) return error.file === null ? new Stop(error.reason, { ...error, file }) : error;
   const code = codeOf(error);
-  return new Stop(CODES[code ?? ""] ?? "disk.failed", file, code);
+  return new Stop(CODES[code ?? ""] ?? "disk.failed", { file, code });
 }
 
 /** Does something with a file, and names that file if it goes wrong. */
@@ -94,6 +101,6 @@ export async function about<T>(file: FileName, work: () => Promise<T>): Promise<
 }
 
 export function cannot(error: unknown): Cannot {
-  const { reason, file, code } = stopFor(error, null);
-  return Object.freeze({ outcome: "can't", reason, sentence: REASONS[reason], file, code });
+  const { reason, file, code, repair } = stopFor(error, null);
+  return Object.freeze({ outcome: "can't", reason, sentence: REASONS[reason], file, code, repair });
 }

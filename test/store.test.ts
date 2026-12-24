@@ -7,6 +7,7 @@ import { appendFile, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, s
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 
 import {
@@ -166,6 +167,7 @@ test("nobody else gets into the folder or can read its files", NEEDS_RIGHTS, asy
     };
     const answer = await openStore(data, GROUP, read, { disk: { ...DISK, lstat } });
     assert.equal(whyNot(answer), name === "" ? "folder.open" : `file.open, ${name}`);
+    assert.match(("repair" in answer && answer.repair) || "", /^sudo chown -R "\$\(id -u\)" '.*' && chmod -R /);
   }
   await (await open(data)).close();
 });
@@ -395,14 +397,24 @@ test("the key is never shown: not by printing the store, not in a reason", async
 
 test("a copy of the folder is as good as the folder, once it's closed to others", async (t) => {
   const { data, folder } = await newGroup(t);
-  const other = join(data, "..", "copy");
+  // Whatever the folder's name is, for example that of somebody's home.
+  const other = join(data, "..", "Lin's $HOME; `echo` \"copy\"");
   await cp(folder, join(other, GROUP), { recursive: true });
-  if (isStopped) {
-    // As it comes from a stick, or from a network drive.
-    await chmod(join(other, GROUP), 0o755);
-    assert.equal(whyNot(await openStore(other, GROUP, read)), "folder.open");
+  if (isWindows) {
+    await chmod(join(other, GROUP), 0o700);
+  } else {
+    // As it comes from a stick, or as others gave it away. The command that's shown puts all of it right.
+    for (const [name, mode] of [["", 0o755], ["items", 0o644], ["key", 0o444]] as const) {
+      await chmod(join(other, GROUP, name), mode);
+      const answer = await openStore(other, GROUP, read);
+      assert.equal(whyNot(answer), name === "" ? "folder.open" : `file.open, ${name}`);
+      assert.ok(answer.outcome === "can't" && answer.repair !== null);
+      assert.ok(!answer.repair.includes("sudo"));
+      for (const each of ["items", "notes"]) await chmod(join(other, GROUP, each), 0o444);
+      assert.equal(spawnSync("sh", ["-c", answer.repair]).status, 0);
+      await (await open(other)).close();
+    }
   }
-  await chmod(join(other, GROUP), 0o700);
   const [first, second] = [await open(data), await open(other)];
   assert.deepEqual([textsIn(second), [...second.notes], second.key()], [textsIn(first), [...first.notes], first.key()]);
   // Two folders are two groups to this part: it can't know that somebody uses a copy.
@@ -464,7 +476,7 @@ test("a full disk: it's said, what was there stays, and there's room again after
   const { data, folder } = await newPlace(t);
   // So many blocks of 512 or 1,024 bytes may a file of this process have, and then writing fails.
   const script = 'ulimit -S -f 64; exec "$0" "$@"';
-  const program = new URL("./store/full.ts", import.meta.url).pathname;
+  const program = fileURLToPath(new URL("./store/full.ts", import.meta.url));
   const { stdout, stderr } = spawnSync("sh", ["-c", script, process.execPath, program, data, GROUP], { encoding: "utf8" });
   assert.equal(stderr, "");
   const { saved, full, roomy, after } = JSON.parse(stdout);

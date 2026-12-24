@@ -35,7 +35,7 @@ function checkReason({ reason, code, file }: Cannot, codes = CODES): void {
 async function live(seed: number): Promise<void> {
   const random = new Random(seed);
   const told = new Told();
-  let disk = new MemoryDisk();
+  let disk = new MemoryDisk(random);
   let numbers = 0;
   const someItems = (): Item[] => {
     // Now and then some that were there before, or that were tried before.
@@ -55,9 +55,11 @@ async function live(seed: number): Promise<void> {
     // The last one has no trouble.
     let left = life === 0 ? Infinity : random.int(1, 90);
     const chance = life === 0 ? 0 : random.pick([0, 0.03, 0.2]);
+    // Anything can fail, or only what's done with one of the files.
+    const aim = random.pick(["", "items", "notes"]);
     let hasEnded = false;
     let isOpen = false;
-    const ask = (call: Call): Fault | null => {
+    const ask = (call: Call, path: string): Fault | null => {
       if (hasEnded) throw failure("ENDED");
       left -= 1;
       if (left <= 0) {
@@ -65,8 +67,11 @@ async function live(seed: number): Promise<void> {
         if (random.chance(0.5)) throw failure("ENDED");
         return { error: failure("ENDED"), part: call === "write" ? random.next() : 1 };
       }
-      if (!random.chance(chance)) return null;
-      const error = failure(random.pick(CODES));
+      if (!path.endsWith(aim) || !random.chance(chance)) return null;
+      // Often the end is near then.
+      if (random.chance(0.3)) left = Math.min(left, random.int(1, 15));
+      // A folder further up in which Ringi has just made something isn't closed or read-only.
+      const error = failure(path.startsWith(join(DATA, GROUP)) ? random.pick(CODES) : "EIO");
       // Nothing is done at all; or it's done, and only said to have failed; or a flush gives up what it hasn't written.
       if (!isOpen || call === "lock" || random.chance(0.5)) throw error;
       return { error, part: random.pick([0, random.next(), 1]) };
@@ -86,13 +91,12 @@ async function live(seed: number): Promise<void> {
         const answers = Array.from({ length: random.int(1, 4) }, async () => {
           const some = random.chance(0.7) ? someItems() : [];
           const notes = [...notesOf(some), ...(some.length === 0 || random.chance(0.2) ? someNotes() : [])];
-          told.tries(some);
-          told.triesNotes(notes);
+          const asked = told.asks(some, notes);
           const answer = await (some.length === 0 ? store.note(notes) : store.add(some, notes));
           // Nobody hears an answer that comes after the end.
           if (hasEnded) return;
+          told.hears(asked, answer, store);
           if (answer.outcome === "can't") return checkReason(answer);
-          told.hears(store);
           for (const { id, text } of some) assert.equal(store.items.get(id), text);
           for (const { name } of notesOf(some)) assert.ok(store.notes.has(name));
         });
@@ -106,7 +110,7 @@ async function live(seed: number): Promise<void> {
     if (random.chance(0.5)) {
       disk = disk.afterKill();
     } else {
-      disk = disk.afterPowerCut(random);
+      disk = disk.afterPowerCut();
       told.hasPieces = true;
     }
   }
@@ -143,15 +147,12 @@ async function story(data: string, disk: Disk, told: Told, checkFailure: (cannot
     const store = await twice<Store>(() => openStore(data, GROUP, read, { create: true, disk }));
     told.check(store);
     for (const some of [items(from, 3), items(from + 3, 1, 5000), items(from, 6)]) {
-      told.tries(some);
-      told.triesNotes(notesOf(some));
-      await twice(() => store.add(some, notesOf(some)));
-      told.hears(store);
+      const asked = told.asks(some, notesOf(some));
+      told.hears(asked, await twice(() => store.add(some, notesOf(some))), store);
     }
     const notes = [{ name: "relay", value: from }, { name: "x".repeat(300), value: from }];
-    told.triesNotes(notes);
-    await twice(() => store.note(notes));
-    told.hears(store);
+    const asked = told.asks([], notes);
+    told.hears(asked, await twice(() => store.note(notes)), store);
     await store.close();
   }
 }
@@ -200,8 +201,8 @@ test("each call to the disk fails once: it's said why, nothing is lost or double
   const random = new Random(7);
   const { calls, failed } = await eachCallFails(
     async () => {
-      const disk = new MemoryDisk();
-      return { data: DATA, disk, after: () => disk.afterPowerCut(random) };
+      const disk = new MemoryDisk(random);
+      return { data: DATA, disk, after: () => disk.afterPowerCut() };
     },
     (call) =>
       ["ENOSPC", "EIO"].flatMap((code) =>
@@ -260,7 +261,7 @@ test("a write breaks off in the middle, and cutting that off fails too: the next
 });
 
 test("a disk that takes only a few bytes at a time gets all of them, and one that takes none is said to fail", async () => {
-  const disk = new MemoryDisk();
+  const disk = new MemoryDisk(new Random(1));
   let most = 7;
   const slow: Disk = {
     ...between(disk, () => null),
@@ -280,25 +281,70 @@ test("a disk that takes only a few bytes at a time gets all of them, and one tha
   await again.close();
 });
 
+/**
+ * A group in which adding an item with a note fails: the note's line is on the disk, and then this call for the items
+ * fails. Afterwards the caller does something, and then the power goes. That's played often, each time differently.
+ */
+async function afterFailure(call: Call, then: (store: Store) => Promise<void>, check: (store: Store) => void): Promise<void> {
+  const random = new Random(11);
+  for (let round = 0; round < 100; round += 1) {
+    const disk = new MemoryDisk(random);
+    let fault: Fault | null = null;
+    const front = between(disk, (each, path) => (each === call && path.endsWith("items") ? fault : null));
+    const store = await open(DATA, front);
+    assert.equal((await store.add([item(1)], [{ name: "n", value: "first" }])).outcome, "saved");
+    fault = { error: failure("ENOSPC"), part: random.pick([0, 0.5, 1]) };
+    const answer = await store.add([item(2)], [{ name: "n", value: "failed" }, { name: "about 2", value: true }]);
+    assert.ok(answer.outcome === "can't" && answer.reason === "disk.full");
+    fault = null;
+    await then(store);
+    const again = await open(DATA, disk.afterPowerCut());
+    check(again);
+    await again.close();
+  }
+}
+
+test("a note whose items failed is gone for good once something else is saved, also when nothing had to be written", async () => {
+  for (const call of ["open", "write", "sync"] as const) {
+    await afterFailure(
+      call,
+      // For the store this changes nothing: that's what the note was before.
+      async (store) => assert.deepEqual(await store.note([{ name: "n", value: "first" }]), { outcome: "saved" }),
+      (store) => assert.deepEqual([textsIn(store), [...store.notes]], [[item(1).text], [["n", "first"]]]),
+    );
+  }
+});
+
+test("an item that failed is never found without its notes", async () => {
+  for (const call of ["write", "sync"] as const) {
+    await afterFailure(call, async () => {}, (store) => {
+      if (store.items.has(item(2).id)) assert.deepEqual([...store.notes], [["n", "failed"], ["about 2", true]]);
+    });
+  }
+});
+
 const FLUSHES_FOLDERS = { skip: process.platform === "win32" ? "there no program can flush a folder" : false };
 
 test("a folder further up may be closed to this user, but the group's own must be flushed", FLUSHES_FOLDERS, async () => {
   const folder = join(DATA, GROUP);
   const tryWith = (call: Call, path: string, code: string) => {
-    const disk = between(new MemoryDisk(), (each, at) => (each === call && at === path ? { error: failure(code) } : null));
+    const disk = between(new MemoryDisk(new Random(1)), (each, at) => (each === call && at === path ? { error: failure(code) } : null));
     return openStore(DATA, GROUP, read, { create: true, disk });
   };
   const above = dirname(dirname(dirname(DATA)));
   for (const [call, path, code, outcome] of [
     ["open", above, "EACCES", "opened"],
     ["open", above, "EPERM", "opened"],
+    ["sync", above, "EROFS", "opened"],
     ["open", above, "EIO", "disk.failed"],
     ["sync", above, "EIO", "disk.failed"],
     ["open", folder, "EACCES", "disk.closed"],
     ["sync", folder, "EACCES", "disk.closed"],
     ["sync", folder, "EIO", "disk.failed"],
+    ["sync", folder, "EROFS", "disk.closed"],
     // Some network drives can't do it at all.
     ["sync", folder, "EINVAL", "opened"],
+    ["sync", folder, "ENOTSUP", "opened"],
   ] as const) {
     const answer = await tryWith(call, path, code);
     assert.equal(answer.outcome === "opened" ? answer.outcome : answer.reason, outcome, `${call} ${path} ${code}`);
@@ -307,18 +353,18 @@ test("a folder further up may be closed to this user, but the group's own must b
 
 test("notes are written anew, and at every call it can fail or end: none is lost, and the store opens", async (t) => {
   const random = new Random(3);
-  const first = new MemoryDisk();
+  const first = new MemoryDisk(random);
   const told = new Told();
   const store = await open(DATA, first);
   for (let round = 0; round < 12; round += 1) {
     await store.note([{ name: "large", value: `${round} ${"x".repeat(30_000)}` }, { name: `small ${round}`, value: round }]);
   }
   await store.note([{ name: "large", value: "small now" }, { name: "small 3", value: null }]);
-  told.hears(store);
   await store.close();
   // Everything is flushed, so after a power cut it's all there: that way each run gets a disk of its own.
-  const newDisk = (): MemoryDisk => first.afterPowerCut(random);
+  const newDisk = (): MemoryDisk => first.afterPowerCut();
   const path = join(DATA, GROUP, "notes");
+  told.asks([], [...store.notes].map(([name, value]) => ({ name, value }))).answer = "saved";
 
   /** Opens the folder once more. The notes must be right, now and after the next one. */
   const checkAll = async (disk: Disk): Promise<void> => {
@@ -348,7 +394,7 @@ test("notes are written anew, and at every call it can fail or end: none is lost
         assert.deepEqual((await disk.readdir(join(DATA, GROUP))).toSorted(), ["items", "key", "notes"]);
         assert.equal((await answer.note([{ name: "after", value: at }])).outcome, "saved", `${call}, number ${at}`);
         await answer.close();
-        const after = await open(DATA, disk.afterPowerCut(random));
+        const after = await open(DATA, disk.afterPowerCut());
         assert.equal(after.notes.get("after"), at, `${call}, number ${at}`);
         assert.equal(after.notes.size, told.notes.size + 1);
       } else {
@@ -366,7 +412,7 @@ test("notes are written anew, and at every call it can fail or end: none is lost
           return null;
         });
         await openStore(DATA, GROUP, read, { disk: ending });
-        for (let i = 0; i < 2; i += 1) await checkAll(isPower ? last.afterPowerCut(random) : last.afterKill());
+        for (let i = 0; i < 2; i += 1) await checkAll(isPower ? last.afterPowerCut() : last.afterKill());
       }
     }
   }
@@ -383,13 +429,13 @@ test("a new group is made, and at every call it can fail or end: it's there with
     return { store, key };
   };
   const calls: Call[] = [];
-  const first = await make(between(new MemoryDisk(), (call) => (calls.push(call), null)));
+  const first = await make(between(new MemoryDisk(random), (call) => (calls.push(call), null)));
   assert.equal(first.store.outcome, "opened");
   const seen = { opened: 0, "can't": 0, "nothing there": 0, "no item yet": 0, whole: 0 };
   for (const [at, call] of calls.entries()) {
     for (const part of call === "write" ? [0, 0.4, 1] : call === "lock" ? [0] : [0, 1]) {
       for (const isEnd of [false, true]) {
-        const disk = new MemoryDisk();
+        const disk = new MemoryDisk(random);
         let left = at + 1;
         const front = between(disk, () => {
           left -= 1;
@@ -400,8 +446,14 @@ test("a new group is made, and at every call it can fail or end: it's there with
         const { store, key } = await make(front);
         const isOpened = !isEnd && store.outcome === "opened";
         if (!isEnd) seen[store.outcome] += 1;
-        if (!isEnd && store.outcome === "can't") checkReason(store, ["ENOSPC"]);
-        const next = await openStore(DATA, item(1).id, read, { disk: disk.afterPowerCut(random) });
+        if (!isEnd && store.outcome === "can't") {
+          checkReason(store, ["ENOSPC"]);
+          // The next program gets in, or finds nothing.
+          const other = await openStore(DATA, item(1).id, read, { disk });
+          if (other.outcome === "opened") await other.close();
+          else assert.equal(other.reason, "folder.missing");
+        }
+        const next = await openStore(DATA, item(1).id, read, { disk: disk.afterPowerCut() });
         if (next.outcome === "opened") {
           assert.deepEqual([next.key(), next.damage.filter(({ bad }) => bad > 0)], [key, []]);
           if (next.items.size === 0) seen["no item yet"] += 1;

@@ -1,5 +1,5 @@
 // A file with one text on each line. It's read back once, at the start, and from then on only added to. What was added
-// is on the disk itself before anybody hears of it, and a writing that failed leaves nothing behind.
+// is on the disk itself before anybody hears of it, and what a failed writing has left is cut off there too.
 
 import { isUtf8 } from "node:buffer";
 import { constants } from "node:fs";
@@ -54,7 +54,13 @@ interface End {
   readonly used: number;
 }
 
-/** Hands out each line, null for one that's too long. However large the file is, no more than a part of it is held. */
+/**
+ * Hands out each line, null for one that's too long. However large the file is, no more than a part of it is held.
+ *
+ * It also writes each part back to its place. A flush that has failed isn't tried again by the system, though its memory
+ * goes on showing what it should have written. So what a program reads there may not be on the disk, and no flush says
+ * so. Once it's written again, the next flush tells the truth. The caller does that one.
+ */
 export async function eachLine(file: File, take: (line: Buffer | null) => void): Promise<End> {
   const room = Buffer.allocUnsafe(LINE_BYTES + PART_BYTES);
   // The beginning of a line lies at the start of the room until its end has come.
@@ -66,6 +72,8 @@ export async function eachLine(file: File, take: (line: Buffer | null) => void):
   for (;;) {
     const { bytesRead } = await file.read(room, held, PART_BYTES, size);
     if (bytesRead === 0) return { whole, size, rest: isTooLong ? null : room.subarray(0, held), used };
+    // Where even that can't be done, because the disk is full, nothing new can be saved either.
+    await writeAll(file, room.subarray(held, held + bytesRead), size).catch(() => {});
     size += bytesRead;
     const part = room.subarray(0, held + bytesRead);
     let last = part.length;
@@ -91,7 +99,7 @@ export class LineFile {
   readonly #name: Damage["file"];
   /** Where the lines end that are on the disk. */
   #size = 0;
-  /** Whether something of a writing that failed may lie behind them. */
+  /** Whether something that doesn't count may lie behind them, here or only on the disk itself. */
   #hasRest = false;
 
   constructor(disk: Disk, path: string, name: Damage["file"]) {
@@ -127,7 +135,6 @@ export class LineFile {
           const isWhole = isGood(rest);
           if (!isWhole && used - whole <= LINE_BYTES) {
             cut = size - whole;
-            await file.truncate(whole);
           } else {
             // Only the line's end is missing, as some editors leave it. Or it's more than a crash can leave of a line:
             // then it's something else, and it stays where it is.
@@ -136,8 +143,9 @@ export class LineFile {
             if (!isWhole) judge(null);
           }
         }
-        // A program that was killed may have written lines that aren't on the disk yet. Whoever gets them back here
-        // takes them for saved.
+        // Also where nothing is cut off here: the program before may have done it, and it isn't on the disk yet. The
+        // same goes for lines that it has written. Whoever gets them back here takes them for saved.
+        await file.truncate(this.#size);
         await file.sync();
         return cut + bad === 0 ? null : Object.freeze({ file: this.#name, cut, bad, lines: Object.freeze(lines) });
       } finally {
@@ -146,46 +154,48 @@ export class LineFile {
     });
   }
 
-  /** Adds these lines, and comes back when they're on the disk. If that fails, everything is as it was. */
+  /** Adds these lines, and comes back when they're on the disk. If that fails, `clean` comes before anything else. */
   append(texts: readonly string[]): Promise<void> {
     return about(this.#name, async () => {
-      const size = await sizeOf(this.#disk, this.#path);
-      // Only what a failed writing of ours has left may be there. This also finds a program that the lock doesn't see.
-      if (size !== this.#size && !(this.#hasRest && size > this.#size)) throw new Stop("file.changed");
+      // This also finds a program that the lock doesn't see.
+      if ((await sizeOf(this.#disk, this.#path)) !== this.#size) throw new Stop("file.changed");
       const file = await this.#disk.open(this.#path, CHANGE);
       try {
-        if (this.#hasRest) await this.#cutRest(file);
         const bytes = Buffer.from(texts.map((text) => `${text}\n`).join(""));
         this.#hasRest = true;
         await writeAll(file, bytes, this.#size);
         await file.sync();
         this.#hasRest = false;
         this.#size += bytes.length;
-      } catch (error) {
-        // If this fails as well, it's done before the next writing.
-        if (this.#hasRest) await this.#cutRest(file).catch(() => {});
-        throw error;
       } finally {
         await close(file);
       }
     });
   }
 
-  async #cutRest(file: File): Promise<void> {
-    await file.truncate(this.#size);
-    this.#hasRest = false;
-  }
-
-  /** Takes the last lines away again, back to this size. If that fails, it's done before the next writing. */
-  async cutBack(size: number): Promise<void> {
+  /** From now on the lines behind this place don't count, though they're on the disk until `clean` is done. */
+  takeBack(size: number): void {
     this.#size = size;
     this.#hasRest = true;
-    try {
+  }
+
+  /**
+   * Cuts off what doesn't count, and comes back when that's on the disk too. Before, a power cut could bring it back,
+   * whole lines among it.
+   */
+  clean(): Promise<void> {
+    return about(this.#name, async () => {
+      if (!this.#hasRest) return;
+      if ((await sizeOf(this.#disk, this.#path)) < this.#size) throw new Stop("file.changed");
       const file = await this.#disk.open(this.#path, CHANGE);
-      await this.#cutRest(file).finally(() => close(file));
-    } catch {
-      // `#hasRest` stays.
-    }
+      try {
+        await file.truncate(this.#size);
+        await file.sync();
+      } finally {
+        await close(file);
+      }
+      this.#hasRest = false;
+    });
   }
 
   /**

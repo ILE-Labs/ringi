@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { test, type TestContext } from "node:test";
 import { setTimeout } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 
 import { openStore } from "../src/store/index.ts";
 import { numbered, read } from "./store/items.ts";
@@ -32,7 +33,7 @@ async function newFolder(t: TestContext): Promise<string> {
 }
 
 function run(program: string, ...args: string[]): ChildProcess {
-  return spawn(process.execPath, [new URL(`./store/${program}`, import.meta.url).pathname, ...args], {
+  return spawn(process.execPath, [fileURLToPath(new URL(`./store/${program}`, import.meta.url)), ...args], {
     stdio: ["pipe", "pipe", "inherit"],
   });
 }

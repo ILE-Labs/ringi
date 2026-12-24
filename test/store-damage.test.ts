@@ -20,7 +20,7 @@ const pathOf = (name: Name): string => join(DATA, GROUP, name);
 
 /** A group with ten items, and as many notes. */
 async function newGroup(): Promise<{ disk: MemoryDisk; files: Record<Name, Buffer> }> {
-  const disk = new MemoryDisk();
+  const disk = new MemoryDisk(new Random(1));
   const store = await openStore(DATA, GROUP, read, { create: true, disk });
   assert.ok(store.outcome === "opened");
   for (const some of [items(1, 4, 110), items(5, 6, 110)]) {

@@ -60,11 +60,6 @@ async function makeFiles(disk: Disk, folder: string, key: Buffer): Promise<Buffe
       await writeAll(file, Buffer.from(`${lineOf({ name: NAME, value: key.toString("hex") })}\n`), 0);
       await file.sync();
       return key;
-    } catch (error) {
-      // The system doesn't try a failed flush again, but its memory still shows the file as whole. So the next start
-      // would take a key that isn't on the disk.
-      await file.truncate(0).catch(() => {});
-      throw error;
     } finally {
       await close(file);
     }
@@ -85,11 +80,11 @@ export async function keyOf(disk: Disk, folder: string, fresh: Buffer | null): P
   }
   const key = sizes.has("key") ? await about("key", () => readKey(disk, join(folder, "key"))) : null;
   if (key !== null) {
-    for (const name of ["items", "notes"] as const) if (!sizes.has(name)) throw new Stop("file.missing", name);
+    for (const name of ["items", "notes"] as const) if (!sizes.has(name)) throw new Stop("file.missing", { file: name });
     return key;
   }
   // If anything was ever saved, there was a key. A new one would hide that it's lost.
-  if (sizes.get("items") || sizes.get("notes")) throw new Stop(sizes.has("key") ? "key.damaged" : "file.missing", "key");
+  if (sizes.get("items") || sizes.get("notes")) throw new Stop(sizes.has("key") ? "key.damaged" : "file.missing", { file: "key" });
   if (fresh === null) throw new Stop("folder.missing");
   return makeFiles(disk, folder, fresh);
 }
