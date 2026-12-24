@@ -42,12 +42,16 @@ test("of a mainnet payment nothing comes out except that it's one", async () => 
 const ON_WINDOWS =
   "HOMEDRIVE HOMEPATH LOGONSERVER PATH SYSTEMDRIVE SYSTEMROOT TEMP USERDOMAIN USERNAME USERPROFILE WINDIR".split(" ");
 
+/** What macOS gives every program: this user's number, their text encoding and their region. */
+const ON_MACOS = "__CF_USER_TEXT_ENCODING";
+
 test("the engine's process can read its own code, and do nothing else", async () => {
   process.env.RINGI_TEST_PASSWORD = "secret";
   const { environment, ...answers } = await answerOf(REAL, { worker: worker("curious") });
   delete process.env.RINGI_TEST_PASSWORD;
-  const usual = process.platform === "win32" ? ON_WINDOWS : [];
+  const usual = process.platform === "win32" ? ON_WINDOWS : process.platform === "darwin" ? [ON_MACOS] : [];
   assert.deepEqual(environment.filter((name: string) => !usual.includes(name.toUpperCase())), []);
+  if (process.platform === "darwin") assert.match(process.env[ON_MACOS] ?? "", /^0x[0-9A-F]+(:(0x)?[0-9A-F]+){2}$/i);
   assert.deepEqual(answers, {
     "read its own code": "done",
     "read this user's files": "ERR_ACCESS_DENIED",

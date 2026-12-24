@@ -32,7 +32,7 @@ export function createChecker(options: CheckerOptions = {}): Check {
   return (file, signal) =>
     new Promise((resolve) => {
       // Nothing of this user's environment, which can hold passwords. On Windows, Node adds the few names that no
-      // program runs without, such as SystemRoot, PATH and USERNAME.
+      // program runs without, such as SystemRoot, PATH and USERNAME. macOS adds the user's number and text encoding.
       const child = spawn(process.execPath, args, { env: {}, stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
       const parts: Buffer[] = [];
       let size = 0;
