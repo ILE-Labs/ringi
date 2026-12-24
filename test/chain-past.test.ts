@@ -585,6 +585,73 @@ test("a node that's silent for a while goes on where it was, and so does a first
   assert.equal(fetched.length, 50, "only what's still missing comes whole");
 });
 
+test("what can't have come in since the last look isn't believed either", async () => {
+  const its = story();
+  const { chain, start, more } = its;
+  const { one, nodes } = await two(chain);
+  const options = { nodes, limits: { ...limits, page: 20 } };
+  const first = await historyAt(GROUP, undefined, options);
+  const [, , , , last] = (one.eyes.answer({
+    method: "get_transactions",
+    params: [{ script: GROUP, script_type: "lock", script_search_mode: "exact", group_by_transaction: true }, "asc", "0x14"],
+  }) as Json).result.objects;
+  const money = { ...last, tx_hash: repeat("01", 32), cells: [["output", "0x0"]] };
+  const lies: Record<string, readonly [Trouble, Json[]]> = {
+    "a line that Ringi has already": ["nonsense", [last]],
+    "money in the very block where the last look ended": ["nonsense", [{ ...money, block_number: hex(chain.height) }]],
+    "money in a block of long ago": ["nonsense", [{ ...money, block_number: "0x1" }]],
+    "money in a block that isn't there yet": ["unsettled", [{ ...money, block_number: hex(chain.height + 1) }]],
+  };
+  for (const [what, [trouble, objects]] of Object.entries(lies)) {
+    one.lie = to("get_transactions", (page, { params }) =>
+      (params[0] as Json).group_by_transaction === true ? { last_cursor: "0x00", objects } : page);
+    assert.deepEqual(troubles(await historyAt(GROUP, first, options)), [trouble, ""], what);
+  }
+  assert.equal(start.outputs.length + more.outputs.length, 3);
+});
+
+test("the marks inside a line may come in any order: another kind of list has none", async () => {
+  const its = story();
+  const { one, nodes } = await two(its.chain);
+  lines((all) => all.map((each) => ({ ...each, cells: each.cells.reverse() })))(one, its);
+  const said = await historyAt(GROUP, undefined, { nodes, limits: { ...limits, page: 20 } });
+  assert.deepEqual(said.map(historyIn), [right(its.chain), right(its.chain)]);
+});
+
+test("a node that once named a lot of junk isn't refused for it later", async () => {
+  const its = story();
+  const { chain, theirs } = its;
+  // Somebody else's payments, 15 of them with 5,000 bytes each. They're real, but none has to do with this address.
+  const junk = Array.from({ length: 15 }, (_, i) => ({
+    ...pay([coin(theirs, 0)], 100 + i),
+    outputs_data: [repeat("cd", 5_000), "0x"] as Hex[],
+  }));
+  const { one, nodes } = await two(chain);
+  // Each 5 of them take 50,000 bytes, and Ringi keeps 64 times 1,024 for an address.
+  const options = { nodes, limits: { ...limits, page: 20 } };
+  let said = await historyAt(GROUP, undefined, options);
+  for (const part of [junk.slice(0, 5), junk.slice(5, 10), junk.slice(10)]) {
+    chain.land(money([210]));
+    lines((all) => [
+      ...all,
+      ...part.map((tx, i) => ({ tx_hash: idOf(tx), block_number: hex(chain.height), tx_index: hex(7 + i), cells: [["input", "0x0"]] })),
+    ])(one, its);
+    const listed = one.lie;
+    one.lie = (call, answer) => {
+      const i = part.findIndex((tx) => call.method === "get_transaction" && call.params[0] === idOf(tx));
+      if (i < 0) return listed(call, answer);
+      const { witnesses, ...transaction } = part[i]!;
+      const status = { status: "committed", block_number: hex(chain.height), block_hash: chain.blocks[chain.height]!.hash };
+      return { result: { transaction: { ...transaction, witnesses: [] }, tx_status: { ...status, tx_index: hex(7 + i) } } };
+    };
+    said = await historyAt(GROUP, said, options);
+    assert.deepEqual(troubles(said), ["nonsense", ""]);
+  }
+  one.lie = (_, answer) => answer;
+  said = await historyAt(GROUP, said, options);
+  assert.deepEqual(said.map(historyIn), [right(chain), right(chain)]);
+});
+
 test("a wrong answer doesn't stay for ever", async () => {
   const { chain } = story();
   const { one, nodes } = await two(chain);
