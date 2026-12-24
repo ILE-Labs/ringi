@@ -82,18 +82,18 @@ class Facts {
   readonly payments = new Map<Hex, { readonly transaction: RawTransaction; readonly size: number }>();
   /** Which outputs of a transaction have the lock. */
   readonly made = new Map<Hex, readonly number[]>();
-  readonly blocks = new Map<Hex, DatedBlock>();
+  /** By their number: of two blocks with the same one, only one is in the chain. */
+  readonly blocks = new Map<bigint, DatedBlock>();
 
-  /** Only what these lines name: a node that lies can't fill the memory with ever new payments. */
+  /** Only what these lines name: a node that lies can't fill the memory with ever new payments and blocks. */
   among(lines: readonly Line[]): Facts {
     const facts = new Facts();
-    const numbers = new Set(lines.map(({ block }) => block));
-    for (const { hash: id } of lines) {
-      const [payment, made] = [this.payments.get(id), this.made.get(id)];
+    for (const { hash: id, block: number } of lines) {
+      const [payment, made, block] = [this.payments.get(id), this.made.get(id), this.blocks.get(number)];
       if (payment !== undefined) facts.payments.set(id, payment);
       if (made !== undefined) facts.made.set(id, made);
+      if (block !== undefined) facts.blocks.set(number, block);
     }
-    for (const [id, block] of this.blocks) if (numbers.has(block.number)) facts.blocks.set(id, block);
     return facts;
   }
 
@@ -115,7 +115,11 @@ interface Last {
   /** How many looks in a row have built on an earlier one. */
   readonly looks: number;
 }
-const NOTHING: Last = { history: { tip: 0n, cells: [], there: [], past: [] }, lines: [], bases: [], looks: -1 };
+const NONE = Object.freeze([]);
+const NOTHING: Last = {
+  history: { tip: 0n, cells: NONE, there: NONE, past: NONE },
+  ...{ lines: NONE, bases: NONE, looks: -1 },
+};
 /** Every chain has this one, and whatever happened came after it. */
 const BEFORE_ALL: Block = { number: -1n, hash: FIRST_BLOCK };
 
@@ -227,15 +231,15 @@ const blockHeader = record<Header>({
 /** The last moment that JavaScript has a date for. */
 const LAST_TIME = 8.64e15;
 
-const datedBlock = (id: Hex, take: (block: DatedBlock) => void): Errand => ({
+const datedBlock = (id: Hex, number: bigint, take: (block: DatedBlock) => void): Errand => ({
   question: { method: "get_header", params: [id] },
   take: (result) => {
     const header = orNull(blockHeader)(result);
     // A node only gives headers of blocks that are in its chain.
     if (header === null) throw changed();
     const time = Number(header.timestamp);
-    if (headerHash(header) !== id || time > LAST_TIME) throw nonsense();
-    take(Object.freeze({ number: big(header.number), hash: id, time }));
+    if (headerHash(header) !== id || big(header.number) !== number || time > LAST_TIME) throw nonsense();
+    take(Object.freeze({ number, hash: id, time }));
   },
 });
 
@@ -251,15 +255,16 @@ async function fetchProofs(
   lock: Script,
   tip: Block,
 ): Promise<void> {
-  const makers = new Set<Hex>();
-  for (const { hash: id, spends } of payments) {
+  const [headers, makers] = [new Map<Hex, bigint>(), new Set<Hex>()];
+  for (const { hash: id, block: number, spends } of payments) {
+    const block = blocks.get(id);
+    if (block !== undefined && facts.blocks.get(number)?.hash !== block) headers.set(block, number);
     const inputs = facts.payments.get(id)?.transaction.inputs ?? [];
     const from = spends.flatMap((position) => inputs[position]?.previous_output.tx_hash ?? []);
     if (from[0] !== undefined && !from.some((maker) => facts.made.has(maker) || makers.has(maker))) makers.add(from[0]);
   }
-  const headers = new Set([...blocks.values()].filter((id) => !facts.blocks.has(id)));
   const errands = [
-    ...[...headers].map((id) => datedBlock(id, (block) => facts.blocks.set(id, block))),
+    ...[...headers].map(([id, number]) => datedBlock(id, number, (block) => facts.blocks.set(number, block))),
     ...[...makers].map((id) => fetching(id, (transaction) => facts.made.set(id, withLock(transaction, lock)))),
   ];
   await talk.run(errands, tip);
@@ -311,7 +316,7 @@ async function lookOnce(talk: Talk, lock: Script, memory: Memory): Promise<Histo
       return history;
     }
     const cells = await readCells(talk, lock, tip);
-    const facts = memory.facts.among([...last.lines, ...lines]);
+    const facts = memory.facts.among([...memory.last.lines, ...lines]);
     memory.facts = facts;
     const payments = lines.slice(kept).filter(({ spends }) => spends.length > 0);
     const blocks = await blocksOf(talk, payments, facts, lock, tip);
@@ -321,8 +326,9 @@ async function lookOnce(talk: Talk, lock: Script, memory: Memory): Promise<Histo
     const past = [
       ...last.history.past.filter(({ block }) => block.number <= base.number),
       ...payments.map(({ hash: id, block: number, place }): Past => {
-        const [payment, block] = [facts.payments.get(id), facts.blocks.get(blocks.get(id) ?? "0x")];
-        if (payment === undefined || block?.number !== number) throw nonsense();
+        const [payment, block] = [facts.payments.get(id), facts.blocks.get(number)];
+        // Payments of the same height are in the same block.
+        if (payment === undefined || block === undefined || block.hash !== blocks.get(id)) throw nonsense();
         return Object.freeze({ hash: id, transaction: payment.transaction, block, place });
       }),
     ];
@@ -342,7 +348,7 @@ async function lookOnce(talk: Talk, lock: Script, memory: Memory): Promise<Histo
 /**
  * What has happened at an address, as each of the two nodes tells it. With the last answer for the same address, only
  * what's new is asked for, usually with one small request. The answer itself has to be handed in, not a copy: what
- * Ringi remembers with it isn't in it.
+ * Ringi remembers with it isn't in it. One with trouble in it counts too: the next look goes on where that one ended.
  */
 export async function historyAt(
   lock: Script,

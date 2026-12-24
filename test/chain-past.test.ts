@@ -394,21 +394,27 @@ for (const [what, [trouble, make]] of Object.entries(IMPOSSIBLE)) {
   });
 }
 
+/** Makes the node name, for one payment, a block that it has made up. The hash fits, so the header alone can't show it. */
+function inventBlock(node: MockNode, payment: Transaction, change: (header: Json) => Json): Hex {
+  const { block } = node.eyes.chain.cells().seen.get(idOf(payment))!;
+  const { hash: _, ...real } = (node.eyes.answer({ method: "get_header", params: [node.eyes.chain.blocks[block]!.hash] }) as Json).result;
+  const made = { ...real, ...change(real) };
+  const its = headerHash(made);
+  const before = node.lie;
+  node.lie = (call, answer) => {
+    if (call.method === "get_transaction" && call.params[0] === idOf(payment)) {
+      return { result: { ...answer.result, tx_status: { ...answer.result.tx_status, block_hash: its } } };
+    }
+    return call.method === "get_header" && call.params[0] === its ? { result: { ...made, hash: its } } : before(call, answer);
+  };
+  return its;
+}
+
 test("a block's time is taken only when it's a time", async () => {
-  // The node makes up a header with a fitting hash. Only its number and its time could give it away.
   for (const [timestamp, trouble] of [["0x1eb208c2dc0000", ""], ["0x1eb208c2dc0001", "nonsense"], ["0xffffffffffffffff", "nonsense"]] as const) {
     const { chain, first } = story();
     const { one, nodes } = await two(chain);
-    const { hash: _, ...real } = one.eyes.answer({ method: "get_header", params: [chain.blocks[4]!.hash] }) as Json;
-    const made = { ...real.result, timestamp };
-    delete made.hash;
-    const its = headerHash(made);
-    one.lie = (call, answer) => {
-      if (call.method === "get_transaction" && call.params[0] === idOf(first)) {
-        return { result: { ...answer.result, tx_status: { ...answer.result.tx_status, block_hash: its } } };
-      }
-      return call.method === "get_header" && call.params[0] === its ? { result: { ...made, hash: its } } : answer;
-    };
+    inventBlock(one, first, () => ({ timestamp }));
     const said = await historyAt(GROUP, undefined, { nodes, limits });
     assert.deepEqual(troubles(said), [trouble, ""], timestamp);
     if (said[0].ok) {
@@ -416,6 +422,27 @@ test("a block's time is taken only when it's a time", async () => {
       assert.notEqual(said[0].past[0]!.block.hash, historyIn(said[1]).past[0]!.block.hash, "the two nodes don't name the same block");
     }
   }
+});
+
+test("payments of one height are in one block, and a block has the height that the list says", async () => {
+  const { chain, second, third } = story();
+  const { one, nodes } = await two(chain);
+  const its = inventBlock(one, third, () => ({ nonce: "0x99" }));
+  assert.deepEqual(troubles(await historyAt(GROUP, undefined, { nodes, limits })), ["nonsense", ""], "the second and the third share a block");
+  const { one: other, nodes: these } = await two(chain);
+  for (const payment of [second, third]) assert.equal(inventBlock(other, payment, () => ({ nonce: "0x99" })), its);
+  const [said] = await historyAt(GROUP, undefined, { nodes: these, limits });
+  assert.deepEqual(historyIn(said).past.map(({ block: { hash } }) => hash === its), [false, true, true], "one node alone can invent a block");
+  const { one: last, nodes: those } = await two(chain);
+  inventBlock(last, third, ({ number }) => ({ number: hex(Number(number) + 1) }));
+  assert.deepEqual(troubles(await historyAt(GROUP, undefined, { nodes: those, limits })), ["nonsense", ""]);
+});
+
+test("nobody can change what Ringi remembers, also when there's nothing", async () => {
+  const { nodes } = await two(new Chain().mine(3));
+  const [none] = await historyAt(GROUP, undefined, { nodes, limits });
+  assert.deepEqual(historyIn(none), { tip: 3n, cells: [], there: [], past: [] });
+  for (const part of Object.values(historyIn(none)).slice(1)) assert.ok(Object.isFrozen(part));
 });
 
 test("a lie that can't be proved shows, because the other node says something else", async () => {
