@@ -55,7 +55,7 @@ test("one request asks for the first block too, says nothing of whoever asks, an
   const ids = [...first.calls, ...second.calls].map(({ id }) => id);
   assert.equal(new Set(ids).size, 6, "no id is used twice");
 
-  for (const wrong of ["http://testnet.ckb.dev/", "http://localhost/", "http://127.0.0.1.example/", "ftp://127.0.0.1/"]) {
+  for (const wrong of ["http://node.example/", "http://localhost/", "http://127.0.0.1.example/", "ftp://127.0.0.1/"]) {
     await assert.rejects(ask(wrong, QUESTIONS, LITTLE), TypeError, wrong);
     await assert.rejects(both({ nodes: [node.url, wrong] }, async () => ({})), TypeError, wrong);
   }
