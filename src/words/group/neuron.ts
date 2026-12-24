@@ -1,7 +1,8 @@
 // Signing in Neuron, in the words that stand on Neuron's own buttons (v0.210).
 
-import type { AtNeuron, Say } from "../../program/calls.ts";
+import type { AtNeuron, NeuronStep, Say } from "../../program/calls.ts";
 import type { AtNeuron as Placed } from "../../program/group.ts";
+import type { PlainWords } from "../plain.ts";
 import type { Scene } from "./scene.ts";
 import { say, theirs } from "./text.ts";
 
@@ -28,19 +29,39 @@ export const fileWords = (file: string, reason: string, sentence?: string) => {
   return known === undefined ? [sentence ?? "Ringi found no signature in that file."] : say`The file ${theirs(file, NAME)} ${known}`;
 };
 
-/** What to press, one line each. Neuron shows a group by the two ends of its address. */
-function stepsOf({ file, folder, isLast }: Placed, address: string): string[] {
+const step = (text: string): NeuronStep => ({ text, shows: [], otherwise: "" });
+
+/** Neuron's tab "Concise data" shows no more of an address than its two ends, no fee, and doesn't say what's change. */
+function lookAt({ outputs }: PlainWords): NeuronStep {
+  const nothingBack = outputs.some(({ isBack }) => isBack) ? "" : "Nothing goes back to your group, so there's no other line. ";
+  return {
+    text: "Press the tab “Concise data” and go down to “Outputs”. It has to say exactly this:",
+    shows: outputs.map(({ address, amount, isBack }) => ({
+      address: `${address.slice(0, 6)}...${address.slice(-6)}`,
+      amount,
+      what: isBack ? "goes back to your group" : "to the payee",
+    })),
+    otherwise: `${nothingBack}If it says anything else, press “Cancel” and tell the others.`,
+  };
+}
+
+/** What to press, one line each. In Neuron's list, a group has the two ends of its address for a name. */
+function stepsOf({ file, folder, isLast }: Placed, address: string, payment: PlainWords): NeuronStep[] {
   return [
-    "Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.",
-    `Find the line with your group's address, which ends in ${address.slice(-5)}. There, press “More”, then “Approve”.`,
-    `Choose the file ${theirs(file, NAME).theirs} in the folder “${theirs(folder, NAME).theirs}”.`,
+    step("Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”."),
+    step(`Find the line with your group's address, which ends in ${address.slice(-5)}. There, press “More”, then “Approve”.`),
+    step(`Choose the file ${theirs(file, NAME).theirs} in the folder “${theirs(folder, NAME).theirs}”.`),
+    lookAt(payment),
     ...(isLast
-      ? ["Press “Sign & Broadcast”, type your password, and press “Confirm”. Neuron sends the payment."]
-      : ["Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.", "Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file."]),
+      ? [step("Press “Sign & Broadcast”, type your password, and press “Confirm”. Neuron sends the payment.")]
+      : [
+          step("Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature."),
+          step("Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file."),
+        ]),
   ];
 }
 
-export function neuronWords(placed: Placed, { answer }: Scene): AtNeuron {
+export function neuronWords(placed: Placed, payment: PlainWords, { answer }: Scene): AtNeuron {
   const { file, folder, isLast, notes } = placed;
   const waits: Say = {
     tone: "note",
@@ -49,7 +70,7 @@ export function neuronWords(placed: Placed, { answer }: Scene): AtNeuron {
   return {
     file,
     folder,
-    steps: stepsOf(placed, answer.group.address),
+    steps: stepsOf(placed, answer.group.address, payment),
     says: [...notes.slice(0, 5).map((note): Say => ({ tone: "careful", text: fileWords(note.file, note.reason) })), waits],
   };
 }

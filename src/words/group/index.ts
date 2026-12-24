@@ -14,7 +14,7 @@ import { whenOf } from "./when.ts";
 
 export { beforeWords, lookWords, mistakeOf, readForm, readWhy, sameWords, shannonsIn, type Typed } from "./asking.ts";
 export * from "./noes.ts";
-export { NOT_OFFERED, canOf, openedOf, type Offered } from "./opened.ts";
+export { NOT_OFFERED, canOf, openedOf, signable, type Offered } from "./opened.ts";
 export type { Scene } from "./scene.ts";
 export { whenOf } from "./when.ts";
 
@@ -28,14 +28,16 @@ export const sceneOf = (
 
 export function viewOf(scene: Scene, opened: Opened | null): View {
   const { answer, facts } = scene;
-  const troubles = facts.troubles.slice(0, 5).map(({ sentence }): Say => ({ tone: "careful", text: [sentence] }));
+  // That a node is silent stands on top of the page already, beside the time.
+  const troubles = facts.troubles.filter(({ about }) => about !== "nodes" || answer.nodes.answered === 2);
+  const says = troubles.slice(0, 5).map(({ sentence }): Say => ({ tone: "careful", text: [sentence] }));
   return {
     outcome: "view",
     group: [theirs(answer.group.name, LIMITS.name)],
     rule: ruleOf(scene),
     me: meText(scene),
     fresh: freshOf(scene),
-    says: [...noticesOf(scene), ...troubles],
+    says: [...noticesOf(scene), ...says],
     alarms: alarmsOf(scene),
     blocks: blocksOf(scene),
     balance: answer.balance === null ? "Ringi can't say yet how much is in the wallet" : `In the wallet: ${ckb(answer.balance)}`,

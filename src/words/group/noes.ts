@@ -13,7 +13,7 @@ export const no = (text: Words): No => ({ outcome: "no", text });
 
 // The whole group.
 
-export const STARTING = no(["Ringi has just started, and looks where everything stands. That takes a few seconds."]);
+export const STARTING = no(["Ringi has just started and is still looking. That takes a few seconds."]);
 
 export const noAnswer = ({ reason, sentence }: Reasoned): No =>
   no([

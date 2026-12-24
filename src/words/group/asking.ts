@@ -149,7 +149,7 @@ export function sameWords({ same, oneMore }: CanAsk, scene: Scene): Same {
   const { answer } = scene;
   return {
     outcome: "same",
-    text: ["The same address and the same amount are here already. One payment would end both, so Ringi has to know: is it the same, or one more?"],
+    text: ["The same address and the same amount are here already. One payment would be for both, so Ringi has to know: is it the same, or one more?"],
     others: same.map((each) => {
       if ("payment" in each) return { request: null, text: ["A payment that's in a block already"] };
       const other = answer.requests.find(({ id }) => id === each.request);

@@ -14,8 +14,9 @@ import { peopleOf } from "../src/words/group/people.ts";
 import { cantAsk, lookWords, mistakeOf, notLoaded, readForm, sceneOf, shannonsIn, viewOf, whenOf } from "../src/words/group/index.ts";
 import { plain, theirs } from "../src/words/group/text.ts";
 import { waitText } from "../src/words/group/waits.ts";
+import { ckb } from "../src/words/numbers.ts";
 import { FACTS, KAI, LIN, NOW, RUI, answerFor, at, fileFor, hashOf, members, no, paid, request } from "./screens/answers.ts";
-import { SCENES, lantern } from "./screens/scenes.ts";
+import { SCENES, lantern, type SceneOf } from "./screens/scenes.ts";
 import { sentencesIn } from "./screens/sentences.ts";
 import { allText, viewFor } from "./screens/text.ts";
 import { CKB, PAYEE, addressOf } from "./chain.ts";
@@ -170,6 +171,29 @@ test("signed, sent and landed are said only when the rules say so", () => {
     assert.ok(!opened.can.sign || it.offer?.do === "sign" || it.offer?.do === "build", name);
   }
   assert.ok(count > 60);
+});
+
+test("what Neuron has to show is taken from the payment, and written as Neuron writes it", () => {
+  for (const name of ["Lin, now in Neuron", "Lin, now in Neuron, as the last one"]) {
+    const { opened } = viewFor(SCENES[name] as SceneOf);
+    const words = opened?.payment?.words;
+    assert.ok(opened?.neuron != null && words?.outcome === "shown" && words.plain !== undefined);
+    const { outputs } = words.plain;
+    const [look, ...others] = opened.neuron.steps.filter(({ shows }) => shows.length > 0);
+    assert.equal(others.length, 0);
+    // The request in this scene says 500,000 CKB.
+    assert.deepEqual(look?.shows.map(({ address, amount }) => [address, amount]), [["ckt1qz...d07fjl", "100 CKB"], ["ckt1qq...4cfzs4", "99.99999407 CKB"]]);
+    assert.deepEqual(look?.shows.map(({ address }) => address.split("...")), outputs.map(({ address }) => [address.slice(0, 6), address.slice(-6)]));
+    // It comes after the file and before the password.
+    const order = opened.neuron.steps.map(({ text }) => /Choose the file|Concise data|password/.exec(text)?.[0]).filter((each) => each !== undefined);
+    assert.deepEqual(order, ["Choose the file", "Concise data", "password"]);
+  }
+  // Neuron's own way (`shannonToCKBFormatter`, v0.210).
+  const neuron = new Intl.NumberFormat("en-US", { useGrouping: true, signDisplay: "auto", maximumFractionDigits: 8 });
+  for (const shannons of [1n, 6_100_000_000n, 9_999_999_407n, 1_189_999_999_999_407n, 50_000_000_000_000n, 123_456_789_012_345_678n]) {
+    const text = `${shannons / CKB}.${`${shannons % CKB}`.padStart(8, "0")}` as `${number}`;
+    assert.equal(`${neuron.format(text)} CKB`, ckb(shannons));
+  }
 });
 
 test("an address is called new only when nobody says that it was paid before", () => {

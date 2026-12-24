@@ -108,7 +108,7 @@ export interface Alarm {
   readonly title: string;
   readonly text: readonly Words[];
   readonly paid: readonly { readonly amount: string; readonly address: Address }[];
-  /** The two ways out. */
+  /** The ways out, the likeliest first. */
   readonly ways: readonly { readonly title: string; readonly text: Words }[];
 }
 
@@ -163,10 +163,22 @@ export interface Payment {
 export interface AtNeuron {
   readonly file: string;
   readonly folder: string;
-  /** What to press in Neuron, in its own words, one line each. The last signer presses something else. */
-  readonly steps: readonly string[];
+  /** One line each. The last signer presses something else than the others. */
+  readonly steps: readonly NeuronStep[];
   /** That Ringi waits, and what was wrong with a file that Neuron has saved. */
   readonly says: readonly Say[];
+}
+
+/** What to press in Neuron, in the words that stand on its buttons. */
+export interface NeuronStep {
+  readonly text: string;
+  /**
+   * What Neuron has to show at this step, written as Neuron writes it, and taken from the payment itself. It's the last
+   * place where somebody can notice that this isn't the payment that they've checked.
+   */
+  readonly shows: readonly { readonly address: string; readonly amount: string; readonly what: string }[];
+  /** What to do if it shows something else. Empty when there's nothing to look at. */
+  readonly otherwise: string;
 }
 
 /** One line of a payment's story. */

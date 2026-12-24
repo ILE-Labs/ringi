@@ -125,6 +125,9 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
       answerFor(LIN, three, { ignored: [{ id: idOf(6), ...why("counts.newer") }] }),
     ),
   ),
+  "Lin, the items of two are full": scene(
+    ((answer) => ({ ...answer, group: { ...answer.group, full: [messageKey(KAI + 1), messageKey(LIN + 1)] } }))(answerFor(LIN, [lantern])),
+  ),
   "Lin, one node is silent": scene(
     answerFor(LIN, [{ ...lantern, offer: waiting("wait.one-node") }], { nodes: { answered: 1, tip: 23_500_000n } }),
     null,

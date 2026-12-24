@@ -171,6 +171,8 @@ In the wallet: 12,400,000 CKB
     Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
   * Somebody may have paid it outside Ringi
     Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+  * None of you made it?
+    Then somebody else may have 2 of your keys. Make a new group with new keys, and move the rest of the money there now.
 # Your turn
   Nothing waits for you.
 # Waiting for others
@@ -196,6 +198,8 @@ In the wallet: 12,400,000 CKB
     Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
   * Somebody may have paid it outside Ringi
     Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+  * None of you made it?
+    Then somebody else may have 2 of your keys. Make a new group with new keys, and move the rest of the money there now.
 # Your turn
   Nothing waits for you.
 # Waiting for others
@@ -216,6 +220,8 @@ In the wallet: 12,400,000 CKB
     Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
   * Somebody may have paid it outside Ringi
     Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+  * None of you made it?
+    Then somebody else may have 2 of your keys. Make a new group with new keys, and move the rest of the money there now.
 ! Somebody has to look at this payment
   On 11 Dec, 16:40 money left the group, and no request here explains it.
   ‹Sam› signed it in Ringi, for a request that doesn't count here.
@@ -225,6 +231,8 @@ In the wallet: 12,400,000 CKB
     Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
   * Somebody may have paid it outside Ringi
     Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+  * None of you made it?
+    Then somebody else may have 2 of your keys. Make a new group with new keys, and move the rest of the money there now.
 # Your turn
   Nothing waits for you.
 # Waiting for others
@@ -296,7 +304,7 @@ In the wallet: 12,400,000 CKB
 
 === Lin, Kai's items are full, and somebody has a newer Ringi
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
-CAREFUL Ringi takes nothing new from ‹Kai›: 2,000 messages from one member are the most. What's missing here can be there on another screen.
+CAREFUL ‹Kai›'s Ringi has written 2,000 messages, and nobody's Ringi takes more from one. So others may see things from ‹Kai› that aren't shown here. Whoever set up the group can let that Ringi in once more.
 CAREFUL Somebody in the group has a newer Ringi, and this one doesn't understand all that it says. Get the newest one too.
 # Your turn
   ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
@@ -315,9 +323,19 @@ CAREFUL Somebody in the group has a newer Ringi, and this one doesn't understand
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
+=== Lin, the items of two are full
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+CAREFUL The Ringis of ‹Kai› and you have written 2,000 messages, and nobody's Ringi takes more from one. So others may see things from ‹Kai› and you that aren't shown here. Whoever set up the group can let them in once more.
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Your turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
 === Lin, one node is silent
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:50. Only one of the two public nodes answers. | [Ask for a payment]
-CAREFUL The public node testnet.example doesn't answer.
 # Your turn
   Nothing that Ringi knows of waits for you.
 # Waiting for others
@@ -487,8 +505,12 @@ First payment to this address (new)
 1. Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.
 2. Find the line with your group's address, which ends in cfzs4. There, press “More”, then “Approve”.
 3. Choose the file payment-1a2b3c4d.json in the folder “Ringi, Sign here”.
-4. Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.
-5. Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file.
+4. Press the tab “Concise data” and go down to “Outputs”. It has to say exactly this:
+     ckt1qz...d07fjl  100 CKB  (to the payee)
+     ckt1qq...4cfzs4  99.99999407 CKB  (goes back to your group)
+   If it says anything else, press “Cancel” and tell the others.
+5. Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.
+6. Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file.
 Ringi is waiting for your signature, and says so as soon as it finds it.
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 9 Dec, 10:02
@@ -510,7 +532,11 @@ First payment to this address (new)
 1. Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.
 2. Find the line with your group's address, which ends in cfzs4. There, press “More”, then “Approve”.
 3. Choose the file payment-1a2b3c4d.json in the folder “Ringi, Sign here”.
-4. Press “Sign & Broadcast”, type your password, and press “Confirm”. Neuron sends the payment.
+4. Press the tab “Concise data” and go down to “Outputs”. It has to say exactly this:
+     ckt1qz...d07fjl  100 CKB  (to the payee)
+     ckt1qq...4cfzs4  99.99999407 CKB  (goes back to your group)
+   If it says anything else, press “Cancel” and tell the others.
+5. Press “Sign & Broadcast”, type your password, and press “Confirm”. Neuron sends the payment.
 Ringi is waiting for the payment, and says so as soon as it sees it.
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 9 Dec, 10:02
@@ -532,8 +558,12 @@ First payment to this address (new)
 1. Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.
 2. Find the line with your group's address, which ends in cfzs4. There, press “More”, then “Approve”.
 3. Choose the file payment-1a2b3c4d.json in the folder “Ringi, Sign here”.
-4. Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.
-5. Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file.
+4. Press the tab “Concise data” and go down to “Outputs”. It has to say exactly this:
+     ckt1qz...d07fjl  100 CKB  (to the payee)
+     ckt1qq...4cfzs4  99.99999407 CKB  (goes back to your group)
+   If it says anything else, press “Cancel” and tell the others.
+5. Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.
+6. Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file.
 CAREFUL The file ‹transaction_1733900000001.json› has no signature in it. In Neuron, press “Sign & export” and not “Export Tx”.
 CAREFUL The file ‹transaction_1733900000002.json› is for another payment. Choose this one's file in Neuron, and sign that.
 CAREFUL The file ‹notes.json› isn't a payment that Neuron has saved.
@@ -553,7 +583,7 @@ link https://talk.example/t/lantern-wallet/42
 
 === Lin, another payment got a signature meanwhile
 == Check before you sign
-STOP This has changed since you put the file into “Sign here”. Don't sign ‹payment-1a2b3c4d.json› in Neuron any more: look at the payment here once more.
+STOP This has changed since the file was put into “Sign here”. Don't sign ‹payment-1a2b3c4d.json› in Neuron any more: look at the payment here once more.
 Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
 First payment to this address (new)
 -- Written by ‹Rui›, not checked
@@ -713,7 +743,7 @@ link https://talk.example/t/lantern-wallet/42
 === Lin, in a block at one node, and another payment is signed
 == In a block, 3 of 24
 It counts as landed when 24 more blocks lie on top of its own. That takes a few minutes, and nobody has to do anything.
-CAREFUL Only one of the two public nodes says so until now.
+CAREFUL So far only one of the two public nodes says so.
 No signature for it is here: it was signed outside Ringi, or the news of it hasn't come yet.
 There are signatures on another payment for the same request. Ringi doesn't send that one.
 -- Written by ‹Rui›, not checked
@@ -752,7 +782,7 @@ link https://talk.example/t/lantern-wallet/42
 === Lin, landed together with Rui's
 == Landed
 The money has arrived. Nothing is left to do.
-CAREFUL One payment ended this and ‹Rui›'s request “‹Lantern wallet, milestone 2›” together. Whoever still needs the other one asks for it again.
+CAREFUL One payment was for both: this request and ‹Rui›'s “‹Lantern wallet, milestone 2›”. If the second one is still needed, ask for it again.
 -- What you wrote
 Asked by you, 9 Dec, 10:02
 Amount: 500,000 CKB
@@ -1223,6 +1253,67 @@ link https://talk.example/t/lantern-wallet/42
 > Asked by ‹Rui›, 9 Dec, 10:02
 [Don't sign, say why]
 
+=== Lin, in Neuron, when nothing goes back
+== Now sign it in Neuron
+First payment to this address (new)
+1. Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.
+2. Find the line with your group's address, which ends in cfzs4. There, press “More”, then “Approve”.
+3. Choose the file payment-1a2b3c4d.json in the folder “Ringi, Sign here”.
+4. Press the tab “Concise data” and go down to “Outputs”. It has to say exactly this:
+     ckt1qz...d07fjl  100 CKB  (to the payee)
+   Nothing goes back to your group, so there's no other line. If it says anything else, press “Cancel” and tell the others.
+5. Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.
+6. Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file.
+Ringi is waiting for your signature, and says so as soon as it finds it.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, in Neuron, while the payment is put together again
+== Now sign it in Neuron
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Don't sign, say why]
+
+=== Lin, in Neuron, when it can't be put together any more
+== Nothing can be signed right now
+STOP Don't sign ‹payment-1a2b3c4d.json› in Neuron for now. This page says when you can.
+CAREFUL Ringi can't put this payment together now. The program's own sentence for earlier.missing.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Don't sign, say why]
+
 === Lin, Neuron doesn't know this kind of group
 == Neuron can't sign this
 CAREFUL This group has CKB's multisig lock of 2024, and Neuron doesn't know that one.
@@ -1379,14 +1470,14 @@ Everybody in the group sees it here.
 ‹Kai› and you are asked to check it and sign. ‹Sam› is the backup. Nothing moves until everybody who can sign has done so.
 
 === Asking: the same, or one more?
-The same address and the same amount are here already. One payment would end both, so Ringi has to know: is it the same, or one more?
+The same address and the same amount are here already. One payment would be for both, so Ringi has to know: is it the same, or one more?
 * “‹Lantern wallet, milestone 2›”, asked by you on 9 Dec, still open
 * A payment that's in a block already
 * Another request
 One more asks for 100.00000001 CKB: a tiny bit more, so that the two can be told apart and both get paid.
 
 === It doesn't work
-Ringi has just started, and looks where everything stands. That takes a few seconds.
+Ringi has just started and is still looking. That takes a few seconds.
 Ringi doesn't know yet what this group is. Leave it open, and ask whoever set up the group to open theirs.
 Ringi can't say where everything stands. This program failed to work this out. Nothing was sent or changed.
 The group has no money yet, and a request has to start from some of it. Ask once some has come in. Nothing was sent.

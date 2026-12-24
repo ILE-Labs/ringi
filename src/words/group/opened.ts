@@ -3,8 +3,9 @@
 import type { Request } from "../../group/answer.ts";
 import { LIMITS } from "../../group/limits.ts";
 import type { Asked, Can, Form, Opened, Payment, Say, Seal, Step, Words } from "../../program/calls.ts";
-import type { AtNeuron, Cannot } from "../../program/group.ts";
+import type { Cannot } from "../../program/group.ts";
 import { ckb } from "../numbers.ts";
+import type { PlainWords } from "../plain.ts";
 import { addressOf } from "./address.ts";
 import { neuronWords } from "./neuron.ts";
 import { backupText, blockText, isOffered, isStopped, neuronFor, purposeOf, sealsOf, type Scene } from "./scene.ts";
@@ -62,14 +63,14 @@ function onChain(request: Request, paid: NonNullable<Request["paid"]>, scene: Sc
     const other = answer.requests.find((each) => each.id === id);
     if (other === undefined || other.story === request.story) continue;
     const whose = people.isMe(other.seat) ? (["your"] as const) : say`${people.name(other.seat)}'s`;
-    says.push(careful(say`One payment ended this and ${whose} request “${purposeOf(other)}” together. Whoever still needs the other one asks for it again.`));
+    says.push(careful(say`One payment was for both: this request and ${whose} “${purposeOf(other)}”. If the second one is still needed, ask for it again.`));
   }
   if (request.state === "taken back" || request.takenBack !== null) {
     says.push(careful(say`${people.Who(request.seat)} took it back, but enough had signed it already.`));
   }
   if (paid.signed.length === 0) says.push(note(["No signature for it is here: it was signed outside Ringi, or the news of it hasn't come yet."]));
   if (paid.isSettled) return { heading: ["Landed"], says: [note(["The money has arrived. Nothing is left to do."]), ...says] };
-  if (!paid.byBoth) says.unshift(careful(["Only one of the two public nodes says so until now."]));
+  if (!paid.byBoth) says.unshift(careful(["So far only one of the two public nodes says so."]));
   if (request.signing?.heldBy != null) says.push(note(["There are signatures on another payment for the same request. Ringi doesn't send that one."]));
   return {
     heading: [blockText(paid.depth)],
@@ -83,16 +84,22 @@ const askerCan = ({ seat }: Request, { people }: Scene, what: string): Words => 
 /** Whether it was this very program that asked: only that one can correct it. */
 const isOwn = ({ id }: Request, { facts }: Scene): boolean => facts.own.has(id);
 
+/** The payment that this member can sign in Neuron now, if it passed every check and is the one that was asked for. */
+export const signable = (request: Request, { payment, isAsked, neuronCannot }: Offered): PlainWords | null =>
+  isOffered(request) && request.paid === null && payment?.words.outcome === "shown" && isAsked && neuronCannot === null ? (payment.words.plain ?? null) : null;
+
 /** What Neuron's file is worth when this request isn't to be signed any more, or not right now. */
-function fileSays(request: Request, scene: Scene): Say[] {
+function fileSays(request: Request, offered: Offered, scene: Scene): Say[] {
   const { file, isRight } = neuronFor(request, scene);
   // Once there are enough signatures, or it's on the chain, no file does any harm.
-  if (file === null || isRight || request.paid !== null || request.signing?.isComplete === true) return [];
+  if (file === null || request.paid !== null || request.signing?.isComplete === true) return [];
+  const isWaiting = isStopped(request) || (isRight && signable(request, offered) === null);
+  if (isRight && (!isWaiting || offered.isMaking)) return [];
   const name = theirs(file.file, 100);
-  if (isOffered(request)) {
-    return [stop(say`This has changed since you put the file into “Sign here”. Don't sign ${name} in Neuron any more: look at the payment here once more.`)];
+  if (isOffered(request) && !isRight) {
+    return [stop(say`This has changed since the file was put into “Sign here”. Don't sign ${name} in Neuron any more: look at the payment here once more.`)];
   }
-  return isStopped(request)
+  return isWaiting
     ? [stop(say`Don't sign ${name} in Neuron for now. This page says when you can.`)]
     : [stop(say`Don't sign ${name} in Neuron any more.`)];
 }
@@ -161,8 +168,9 @@ function openStanding(request: Request, offered: Offered, scene: Scene): Standin
   }
   if (offered.payment !== null && offered.isLast) says.push(note(["Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment."]));
   says.push(...noesOf({ ...request, refusals: request.refusals.filter(({ seat }) => !people.isMe(seat)) }, scene));
-  const heading = offered.cannot !== null ? "Nothing can be signed right now" : offered.neuronCannot !== null ? "Neuron can't sign this" : null;
-  return { heading: [heading ?? (neuronFor(request, scene).isRight ? "Now sign it in Neuron" : "Check before you sign")], says };
+  const cannot = offered.cannot !== null ? "Nothing can be signed right now" : offered.neuronCannot !== null ? "Neuron can't sign this" : null;
+  const isAtNeuron = neuronFor(request, scene).isRight && (offered.isMaking || signable(request, offered) !== null);
+  return { heading: [cannot ?? (isAtNeuron ? "Now sign it in Neuron" : "Check before you sign")], says };
 }
 
 function standingOf(request: Request, offered: Offered, scene: Scene): Standing {
@@ -296,7 +304,7 @@ export function canOf(request: Request, offered: Offered, scene: Scene): Can {
           : null;
   return {
     sign:
-      isOpen && isOffered(request) && offered.payment?.words.outcome === "shown" && offered.isAsked && offered.neuronCannot === null,
+      isOpen && signable(request, offered) !== null,
     refuse: state === "open" && paid === null && !isMine && me.canSign && !me.isRemoved && !hasSigned && !hasRefused && signing?.isComplete !== true,
     takeBack: isMine && paid === null && (isOpen || state === "over"),
     change,
@@ -333,12 +341,13 @@ function reminderOf(request: Request, { answer, people }: Scene): string | null 
 export function openedOf(request: Request, offered: Offered, scene: Scene): Opened {
   const { heading, says } = standingOf(request, offered, scene);
   const { file, isRight } = neuronFor(request, scene);
+  const toSign = signable(request, offered);
   const isHere = scene.facts.onlyHere.has(request.id);
   return {
     request: request.id,
     heading,
     says: [
-      ...fileSays(request, scene),
+      ...fileSays(request, offered, scene),
       ...(isHere ? [careful(["The others don't have your part of this yet: no relay has given it back. Leave Ringi open, and it goes on trying."])] : []),
       ...says,
     ],
@@ -346,7 +355,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
     asked: askedOf(request, offered.payment !== null, scene),
     payment: offered.payment,
     isMaking: offered.isMaking,
-    neuron: file !== null && isRight ? neuronWords(file as AtNeuron, scene) : null,
+    neuron: file !== null && isRight && toSign !== null ? neuronWords(file, toSign, scene) : null,
     seals: [...sealsOf(request, scene), ...(request.paid === null ? backupsOf(request, scene) : [])],
     story: storyOf(request, scene),
     reminder: reminderOf(request, scene),

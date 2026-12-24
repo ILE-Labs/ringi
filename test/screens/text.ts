@@ -5,7 +5,7 @@ import type { Alarm, Block, Look, No, Opened, Say, Seal, View, Words } from "../
 import * as words from "../../src/words/group/index.ts";
 import { fileWords } from "../../src/words/group/neuron.ts";
 import { waitText, waitWords, hindranceText } from "../../src/words/group/waits.ts";
-import { wordsFor } from "../../src/words/index.ts";
+import { wordsFor, type PaymentWords } from "../../src/words/index.ts";
 import type { CanAsk } from "../../src/group/answer.ts";
 import { REASONS as NEURON } from "../../src/neuron/reasons.ts";
 import { CKB, PAYEE, addressOf } from "../chain.ts";
@@ -51,7 +51,11 @@ export const openedText = ({ heading, says, instead, asked, payment, neuron, sea
   ...says.map(saidIn),
   ...(instead === null ? [] : [`[${instead.button}]`]),
   ...(payment === null ? [] : [`${payment.before}${payment.isNew ? " (new)" : ""}`]),
-  ...(neuron === null ? [] : [...neuron.steps.map((step, i) => `${i + 1}. ${step}`), ...neuron.says.map(saidIn)]),
+  ...(neuron === null ? [] : [...neuron.steps.flatMap(({ text, shows, otherwise }, i) => [
+    `${i + 1}. ${text}`,
+    ...shows.map(({ address, amount, what }) => `     ${address}  ${amount}  (${what})`),
+    ...(otherwise === "" ? [] : [`   ${otherwise}`]),
+  ]), ...neuron.says.map(saidIn)]),
   `-- ${flat(asked.title)}`,
   flat(asked.by),
   ...asked.rows.map(({ name, text }) => `${name}: ${flat(text)}`),
@@ -64,7 +68,7 @@ export const openedText = ({ heading, says, instead, asked, payment, neuron, sea
 ];
 
 const PAID = { payment: hashOf(4), block: { number: 1n, hash: hashOf(5), time: at(3, "09:12") }, depth: 100n, byBoth: true, amount: 45_000n * CKB };
-const shown = wordsFor(encoded(paymentOf(SETTINGS).sheet), NOW / 1000);
+const shown = wordsFor(encoded(paymentOf(SETTINGS).sheet), NOW / 1000) as PaymentWords;
 const offered = (changes: Partial<words.Offered> = {}): words.Offered => ({
   ...words.NOT_OFFERED,
   payment: { shown: "ab", words: shown, before: words.beforeWords([], words.whenOf(NOW, "UTC")).text, isNew: true },
@@ -121,10 +125,14 @@ export function allText(): string {
     const view = viewFor(each);
     parts.push([name, view.opened === null ? homeText(view) : openedText(view.opened)]);
   }
-  const check = SCENES["Lin, nobody has signed"] as SceneOf;
-  const more = (name: string, changes: Partial<words.Offered>) => parts.push([name, openedText(viewFor(check, offered(changes)).opened as Opened)]);
+  const more = (name: string, changes: Partial<words.Offered>, from = "Lin, nobody has signed") =>
+    parts.push([name, openedText(viewFor(SCENES[from] as SceneOf, offered(changes)).opened as Opened)]);
   more("Lin, the payment isn't the one that was asked for", { isAsked: false });
   more("Lin, the payment can't be put together", { payment: null, cannot: cannot("earlier.missing") });
+  const all = { ...shown, plain: { ...shown.plain, outputs: shown.plain?.outputs.slice(0, 1) } } as PaymentWords;
+  more("Lin, in Neuron, when nothing goes back", { payment: { shown: "ab", words: all, before: "First payment to this address", isNew: true } }, "Lin, now in Neuron");
+  more("Lin, in Neuron, while the payment is put together again", { payment: null, isMaking: true }, "Lin, now in Neuron");
+  more("Lin, in Neuron, when it can't be put together any more", { payment: null, cannot: cannot("earlier.missing") }, "Lin, now in Neuron");
   more("Lin, Neuron doesn't know this kind of group", { neuronCannot: { outcome: "can't", reason: "group.2024", sentence: NEURON["group.2024"] } });
 
   const full = homeText(viewFor(SCENES["Sam, more than one page can show"] as SceneOf));

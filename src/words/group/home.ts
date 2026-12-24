@@ -150,7 +150,10 @@ export function noticesOf({ answer: { me, group, ignored }, people }: Scene): Sa
   }
   const full = group.members.filter(({ keys }) => keys.some((key) => group.full.includes(key))).map(({ seat }) => seat);
   if (full.length > 0) {
-    careful(say`Ringi takes nothing new from ${people.all(full)}: ${grouped(LIMITS.itemsOfKey)} messages from one member are the most. What's missing here can be there on another screen.`);
+    const [first = -1] = full;
+    const whose = full.length === 1 ? say`${people.Whose(first)} Ringi has written` : say`The Ringis of ${people.all(full)} have written`;
+    const from = people.all(full);
+    careful(say`${whose} ${grouped(LIMITS.itemsOfKey)} messages, and nobody's Ringi takes more from one. So others may see things from ${from} that aren't shown here. Whoever set up the group can let ${full.length === 1 ? "that Ringi" : "them"} in once more.`);
   }
   if (ignored.some(({ reason }) => reason === "counts.newer")) {
     careful(["Somebody in the group has a newer Ringi, and this one doesn't understand all that it says. Get the newest one too."]);
@@ -165,6 +168,7 @@ const NAMED: Readonly<Record<string, string>> = {
 
 export function alarmsOf(scene: Scene): Alarm[] {
   const { answer, people, when } = scene;
+  const needed = answer.group.config.threshold;
   return answer.unexplained.map(({ payment, block, paid, named, stops, depth }): Alarm => {
     const signed = named.map(({ reason, signed: by }) =>
       say`${people.Who(by[0]?.seat ?? -1)}${by.length < 2 ? "" : say` and ${people.all(by.slice(1).map(({ seat }) => seat))}`} signed it in Ringi, ${NAMED[reason] ?? "for a request that doesn't count here"}.`,
@@ -189,6 +193,10 @@ export function alarmsOf(scene: Scene): Alarm[] {
         {
           title: "Somebody may have paid it outside Ringi",
           text: ["Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi."],
+        },
+        {
+          title: "None of you made it?",
+          text: [`Then somebody else may have ${needed === 1 ? "one" : needed} of your keys. Make a new group with new keys, and move the rest of the money there now.`],
         },
       ],
     };
