@@ -11,7 +11,7 @@ import { wordsFor } from "../../src/words/index.ts";
 import { sign } from "../build.ts";
 import { CKB, Ledger, PAYEE, addressOf } from "../chain.ts";
 import { idOf, secretOf } from "../group/items.ts";
-import { FACTS, KEYS, NOW, SETTINGS, TIP, answerFor, no, request, signed, turn, type Changes } from "./answers.ts";
+import { FACTS, KAI, KEYS, LIN, NOW, SAM, SETTINGS, TIP, answerFor, no, request, signed, turn, type Changes } from "./answers.ts";
 
 export const ACTIONS = ["before", "paidBefore", "tryOut", "write", "add", "byHand", "make", "place", "load"] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -54,6 +54,8 @@ export class Stage implements GroupProgram {
   change: (made: Made) => Made | Cannot = (made) => made;
   /** Before an action comes back, something else can happen that it doesn't know of. */
   meanwhile: (action: Action) => void = () => {};
+  /** How long an action takes, in milliseconds. */
+  wait = 0;
 
   constructor(seat: number) {
     this.seat = seat;
@@ -111,7 +113,9 @@ export class Stage implements GroupProgram {
       },
       missing: Math.max(0, 2 - by.length),
     };
-    const asked: Request = { ...plain, ...signing, ...("signing" in changes ? { signing: changes.signing ?? null } : {}) };
+    const rest = [KAI, LIN, SAM].filter((seat) => !by.some(([signer]) => signer === seat));
+    const asks = by.length === 0 || changes.turn !== undefined ? {} : { turn: turn(rest.slice(0, 2 - by.length).map((seat) => [seat, plain.time]), rest.slice(2 - by.length)) };
+    const asked: Request = { ...plain, ...asks, ...signing, ...("signing" in changes ? { signing: changes.signing ?? null } : {}) };
     this.requests = [...this.requests.filter(({ id }) => id !== asked.id), asked];
     return asked;
   }
@@ -143,7 +147,7 @@ export class Stage implements GroupProgram {
   async #slowly<T>(action: Action, run: () => T): Promise<T | Cannot> {
     const failure = this.#begin(action);
     if (this.fails.get(action) === "never") return new Promise(() => {});
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setTimeout(resolve, this.wait));
     if (failure !== null) return failure;
     const done = run();
     this.meanwhile(action);
@@ -195,7 +199,10 @@ export class Stage implements GroupProgram {
     this.#slowly("add", () => {
       const { item } = written;
       if (!this.added.some(({ text }) => text === written.text)) this.added.push(written);
-      if (item.type === "request" && !this.requests.some(({ id }) => id === item.id)) this.requests = [...this.requests, this.#requestOf(item)];
+      if (item.type === "request" && !this.requests.some(({ id }) => id === item.id)) {
+        this.requests = [...this.requests, this.#requestOf(item)];
+        this.so = { ...this.so, own: new Set([...(this.so.own ?? []), item.id]) };
+      }
       if (item.type === "refused") {
         const { request: id, why = null } = item.content;
         const { seat = -1, refusals = [] } = this.requests.find((each) => each.id === id) ?? {};

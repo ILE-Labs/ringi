@@ -45,22 +45,23 @@ export function button(text: string, kind: "" | "main" | "back", press: () => un
   return element;
 }
 
-/** A button's own words, and then what it's about: many buttons say "Open". */
-export function about(element: HTMLButtonElement, subject: HTMLElement): HTMLButtonElement {
-  element.setAttribute("aria-labelledby", `${named(element)} ${named(subject)}`);
+/** A button's own words, and then what it's about: many buttons say "Open", and two payments can be for the same thing. */
+export function about(element: HTMLButtonElement, ...subjects: HTMLElement[]): HTMLButtonElement {
+  element.setAttribute("aria-labelledby", [element, ...subjects].map(named).join(" "));
   return element;
 }
 
 export interface Told {
   readonly element: HTMLElement;
   readonly say: (words: Words) => void;
+  readonly isEmpty: () => boolean;
 }
 
 /** The place where the page says what came of a press. A screen reader reads it out at once. */
 export function told(): Told {
   const element = make("p", "told");
   element.setAttribute("role", "status");
-  return { element, say: (words) => element.replaceChildren(...said(words)) };
+  return { element, say: (words) => element.replaceChildren(...said(words)), isEmpty: () => element.childNodes.length === 0 };
 }
 
 const isTrouble = (answer: { readonly outcome: string }): answer is Silent | No => answer.outcome === "silent" || answer.outcome === "no";

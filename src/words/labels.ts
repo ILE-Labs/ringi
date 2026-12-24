@@ -5,7 +5,6 @@ export const LABELS = {
   // The first page.
   payments: "Payments",
   ask: "Ask for a payment",
-  unexplained: "A payment that nothing here explains",
   byHand: "That was by hand",
   byHandSure: "Then Ringi doesn't warn about this payment any more, and others can be signed again. Did somebody in the group tell you that they made it?",
   byHandYes: "Yes, they told me",

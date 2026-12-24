@@ -9,7 +9,7 @@ import { entry } from "./ask.ts";
 import { compare } from "./compare.ts";
 import { addressOf, fill, folded, goTo, lineOf, make, named, said, section, tableOf, toned } from "./dom.ts";
 import { sealOf } from "./home.ts";
-import { button, presses, told, type Host, type Page } from "./press.ts";
+import { button, presses, told, type Host, type Page, type Told } from "./press.ts";
 import { part, type Part } from "./renew.ts";
 import { ask } from "./talk.ts";
 
@@ -107,11 +107,10 @@ function linkOf(link: string): HTMLElement[] {
 }
 
 /** What to press in Neuron, one step after the other. */
-const stepsOf = (host: Host, act: ReturnType<typeof presses>, sign: () => Promise<void>, request: string): Part<{ neuron: AtNeuron; ends: string } | null> =>
+const stepsOf = (host: Host, act: ReturnType<typeof presses>, sign: () => Promise<void>, request: string, place: Told): Part<{ neuron: AtNeuron; ends: string } | null> =>
   part("div", "", (data) => {
     if (data === null) return [];
     const { neuron, ends } = data;
-    const place = told();
     const file = make("input", "unseen");
     file.type = "file";
     file.id = "neuron-file";
@@ -148,7 +147,6 @@ const stepsOf = (host: Host, act: ReturnType<typeof presses>, sign: () => Promis
         make("ul", "lines", ...neuron.says.map(({ tone, text }) => toned(tone, ...said(text)))),
         make("p", "buttons", button(LABELS.again, "", sign, "again"), make("span", "soft", LABELS.againAbout)),
         ...(neuron.isLast ? [] : [make("p", "buttons", file, label, make("span", "soft", LABELS.loadAbout))]),
-        place.element,
       ),
     ];
   });
@@ -195,7 +193,7 @@ function reasoning(host: Host, act: ReturnType<typeof presses>, request: string)
         if (!can[call]) form.hidden = true;
       }
     },
-    clear: () => place.say([]),
+    place,
   };
 }
 
@@ -248,7 +246,8 @@ export function paymentPage(request: string, host: Host): Page<View> {
     if (first.hidden) sure.hidden = true;
     never.hidden = !opened.can.sign;
     const { sign: _, change: what, ...others } = opened.can;
-    actions.hidden = first.hidden && what === null && !Object.values(others).some(Boolean) && place.element.childElementCount === 0;
+    // What came of a press stays there, also when nothing can be pressed any more.
+    actions.hidden = first.hidden && what === null && !Object.values(others).some(Boolean) && place.isEmpty() && reasons.place.isEmpty();
   };
 
   const changed = make(
@@ -295,7 +294,8 @@ export function paymentPage(request: string, host: Host): Page<View> {
   sure.hidden = true;
   const never = make("p", "soft", LABELS.never);
   const reasons = reasoning(host, act, request);
-  const steps = stepsOf(host, act, sign, request);
+  const loaded = told();
+  const steps = stepsOf(host, act, sign, request, loaded);
 
   const asked = part<Opened["asked"]>("div", "", ({ title: what, by, rows, address: wanted, link }) => [
     section(
@@ -331,7 +331,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
   const all = make(
     "div",
     "",
-    ...[says.element, instead.element, changed, steps.element, making, words.element, address.element, paid.element],
+    ...[says.element, instead.element, changed, steps.element, loaded.element, making, words.element, address.element, paid.element],
     make("div", "pair", asked.element, signers.element, actions, story.element),
     reminder.element,
   );
@@ -343,8 +343,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
       last = null;
       all.hidden = true;
       heading.show([LABELS.busy]);
-      place.say([]);
-      reasons.clear();
+      for (const each of [place, loaded, reasons.place]) each.say([]);
     },
     show(view) {
       const { opened } = view;

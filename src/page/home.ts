@@ -17,22 +17,24 @@ export function sealOf({ kind, letter, text }: Seal): HTMLElement {
   return make("li", kind, ...(letter === "" ? [] : [mark]), make("span", "", ...said(text)));
 }
 
-const cardOf = (host: Host): Part<Card> =>
+const cardOf = (host: Host, kind: Block["kind"]): Part<Card> =>
   part("li", "card", ({ request, title, amount, to, tags, seals, notes, button: text }) => {
-    const heading = make("h3", "", ...said(title));
+    const [heading, sum] = [make("h3", "", ...said(title)), make("p", "amount", amount)];
     const isMain = text !== "Open";
     const open = button(text, isMain ? "main" : "", () => host.go({ page: "payment", request }), `open-${request}`);
+    const more = make("ul", "notes", ...notes.map((note) => make("li", "", ...said(note))));
     return [
-      make("div", "what", heading, make("p", "amount", amount)),
+      make("div", "what", heading, sum),
       make("p", "to", ...(to.length === 0 ? [] : [make("span", "", ...said(to))]), ...tags.map((tag) => make("span", "label-tag", tag))),
       make("ul", "seals", ...seals.map(sealOf)),
-      make("div", "foot", make("ul", "notes", ...notes.map((note) => make("li", "", ...said(note)))), about(open, heading)),
+      // What's paid every month differs only by its day, and what won't be paid by the reason.
+      make("div", "foot", more, about(open, heading, sum, ...(kind === "landed" || kind === "ended" ? [more] : []))),
     ];
   });
 
 function blockOf(kind: Block["kind"], host: Host): Part<Block> {
   const heading = make("h2", "");
-  const cards = parts<Card>("ul", "cards", ({ request }) => request, () => cardOf(host));
+  const cards = parts<Card>("ul", "cards", ({ request }) => request, () => cardOf(host, kind));
   const note = make("p", "soft");
   const element = make("section", kind, heading, cards.element, note);
   element.setAttribute("aria-labelledby", named(heading));
@@ -48,30 +50,31 @@ function blockOf(kind: Block["kind"], host: Host): Part<Block> {
 
 /** A payment that nothing explains. Saying that it was made by hand takes two presses: afterwards nobody is warned. */
 function alarmOf({ payment }: Alarm, host: Host): Part<Alarm> {
-  const text = part<Alarm>("div", "", ({ title, text: all, paid, ways }) => [
-    make("h2", "", title),
-    ...all.map((each) => make("p", "", ...said(each))),
-    ...paid.map(({ amount, address }) => make("div", "", make("p", "amount", amount), addressOf(address))),
-    ...ways.flatMap((way) => [make("h3", "", way.title), make("p", "", ...said(way.text)), ...(way.isByHand ? [hand] : [])]),
-  ]);
+  const text = part<Alarm>("div", "", ({ title, text: all, paid, ways }) => {
+    const heading = make("h2", "", title);
+    const lines = all.map((each) => make("p", "", ...said(each)));
+    const sums = paid.map(({ amount }) => make("p", "amount", amount));
+    // There can be two of these, and each button has to say which payment it's about.
+    const which = [...lines.slice(0, 1), ...sums];
+    for (const each of [first, yes, cancel]) about(each, ...which);
+    element.setAttribute("aria-labelledby", [heading, ...which].map(named).join(" "));
+    return [
+      heading,
+      ...lines,
+      ...paid.map(({ address }, i) => make("div", "", ...sums.slice(i, i + 1), addressOf(address))),
+      ...ways.flatMap((way) => [make("h3", "", way.title), make("p", "", ...said(way.text)), ...(way.isByHand ? [hand] : [])]),
+    ];
+  });
   const place = told();
   const press = presses(host);
-  const sure = make(
-    "div",
-    "sure",
-    make("p", "", LABELS.byHandSure),
-    make(
-      "p",
-      "buttons",
-      button(LABELS.byHandYes, "main", async () => {
-        if ((await press(place, () => ask("byHand", { payment }))) !== null) await host.refresh();
-      }),
-      button(LABELS.cancel, "", () => {
-        sure.hidden = true;
-        goTo(first);
-      }),
-    ),
-  );
+  const yes = button(LABELS.byHandYes, "main", async () => {
+    if ((await press(place, () => ask("byHand", { payment }))) !== null) await host.refresh();
+  });
+  const cancel = button(LABELS.cancel, "", () => {
+    sure.hidden = true;
+    goTo(first);
+  });
+  const sure = make("div", "sure", make("p", "", LABELS.byHandSure), make("p", "buttons", yes, cancel));
   sure.hidden = true;
   const first = button(LABELS.byHand, "", () => {
     sure.hidden = false;
@@ -79,7 +82,6 @@ function alarmOf({ payment }: Alarm, host: Host): Part<Alarm> {
   });
   const hand = make("div", "", make("p", "buttons", first), sure, place.element);
   const element = make("section", "card first stop", text.element);
-  element.setAttribute("aria-label", LABELS.unexplained);
   return { element, show: text.show };
 }
 

@@ -1647,7 +1647,6 @@ There's a line break or a character in it that nobody sees. Write it in one line
 === On the page, always the same
 Payments
 Ask for a payment
-A payment that nothing here explains
 That was by hand
 Then Ringi doesn't warn about this payment any more, and others can be signed again. Did somebody in the group tell you that they made it?
 Yes, they told me
