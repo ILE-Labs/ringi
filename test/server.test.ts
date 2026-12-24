@@ -472,8 +472,8 @@ test("the disk, the network and other programs are used in these places only", (
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith(".ts")) continue;
     const text = readFileSync(new URL(file.replaceAll("\\", "/"), folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
-    if (!/^(?:chain|neuron|store)/.test(file) && !RUNS_A_GROUP.test(file)) {
-      assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron|store)\//, file);
+    if (!/^(?:chain|neuron|post|store)/.test(file) && !RUNS_A_GROUP.test(file)) {
+      assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron|post|store)\//, file);
       if (file.startsWith("program")) assert.doesNotMatch(text, /from "\.\/run\.ts"/, file);
     }
     for (const [use] of text.matchAll(/\b(?:readFileSync|spawn|request|fetch|connect|createServer)\([^,)]*/g)) {
@@ -499,6 +499,8 @@ test("the disk, the network and other programs are used in these places only", (
     "neuron/usual.ts: node:path",
     'page/page.ts: fetch("/api/check"',
     "page/talk.ts: fetch(`/api/${name}${search}`",
+    "post/nip44.ts: node:crypto",
+    "post/wrap.ts: node:crypto",
     "program/browser.ts: node:child_process",
     "program/browser.ts: spawn(command",
     "program/checker.ts: node:child_process",

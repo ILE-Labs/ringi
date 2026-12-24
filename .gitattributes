@@ -2,3 +2,4 @@
 test/vectors/** -text
 test/requests/** -text
 test/neuron/real/** -text
+test/post/nip44.vectors.json -text
