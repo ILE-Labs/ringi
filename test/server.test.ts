@@ -470,8 +470,6 @@ test("the disk, the network and other programs are used in these places only", (
     "chain/ask.ts: node:http",
     "chain/ask.ts: node:https",
     "chain/look.ts: node:timers/promises",
-    "chain/transactions.ts: fetch([hash]",
-    "chain/transactions.ts: fetch(hashes.slice(i",
     "neuron/find.ts: node:fs/promises",
     "neuron/find.ts: node:path",
     "neuron/find.ts: node:timers/promises",

@@ -30,6 +30,14 @@ interface Seen {
   readonly place: number;
 }
 
+interface History {
+  readonly made: ReadonlyMap<string, Made>;
+  readonly spent: ReadonlyMap<string, Hex>;
+  readonly seen: ReadonlyMap<Hex, Seen>;
+}
+/** By a chain's newest block: what's below a block never changes. */
+const HISTORIES = new WeakMap<Block, History>();
+
 export const hex = (n: number | bigint): Hex => `0x${n.toString(16)}`;
 const wide = (n: number, digits: number) => n.toString(16).padStart(digits, "0");
 const key = ({ tx_hash, index }: OutPoint) => `${tx_hash}:${Number(index)}`;
@@ -129,7 +137,10 @@ export class Chain {
   }
 
   /** Every cell that the blocks up to a height made, and who spent it. */
-  cells(height = this.height): { made: Map<string, Made>; spent: Map<string, Hex>; seen: Map<Hex, Seen> } {
+  cells(height = this.height): History {
+    const newest = this.blocks[height]!;
+    const known = HISTORIES.get(newest);
+    if (known !== undefined) return known;
     const made = new Map<string, Made>();
     const spent = new Map<string, Hex>();
     const seen = new Map<Hex, Seen>();
@@ -143,7 +154,9 @@ export class Chain {
         );
       }),
     );
-    return { made, spent, seen };
+    const history = { made, spent, seen };
+    HISTORIES.set(newest, history);
+    return history;
   }
 
   send(tx: Transaction): Answer {

@@ -1,7 +1,7 @@
 // All that Ringi asks one node in one go, within one limit of time, and the same talk with both nodes side by side.
 
 import { addressOf, ask, resultOf, type Question, type Reply } from "./ask.ts";
-import { tipHeader, type Block } from "./form.ts";
+import { changed, hexOf, tipHeader, type Block } from "./form.ts";
 import { LIMITS, NODES, NodeTrouble, type Both, type Limits, type Nodes, type Said } from "./nodes.ts";
 
 export interface Options {
@@ -20,15 +20,29 @@ const NEWEST: Question = { method: "get_tip_header", params: [] };
 
 export const sameBlock = (a: Block, b: Block): boolean => a.number === b.number && a.hash === b.hash;
 
+/** Which block a node's chain has at this height. */
+export const hashAt = (height: bigint): Question => ({ method: "get_block_hash", params: [hexOf(height)] });
+
+/** A question, and what becomes of its answer. */
+export interface Errand {
+  readonly question: Question;
+  readonly take: (result: unknown) => void;
+}
+/**
+ * So many at a time that the answers fit in the limit, as long as they're of an ordinary size. On 24 December 2026 both
+ * nodes gave 100 whole transactions, 3.6 million bytes, in about three seconds.
+ */
+const AT_ONCE = 100;
+
 export class Talk {
+  readonly node: string;
   readonly limits: Limits;
-  readonly #node: string;
   readonly #until: number;
   readonly #signal: AbortSignal | undefined;
 
   constructor(node: string, limits: Limits, signal?: AbortSignal) {
+    this.node = node;
     this.limits = limits;
-    this.#node = node;
     this.#until = performance.now() + limits.secondsInAll * 1000;
     this.#signal = signal;
   }
@@ -36,7 +50,7 @@ export class Talk {
   /** Never takes longer than what's left of the time for everything. */
   ask(questions: readonly Question[], seconds = this.limits.seconds): Promise<readonly Reply[]> {
     const left = Math.max(0, (this.#until - performance.now()) / 1000);
-    return ask(this.#node, questions, { seconds: Math.min(seconds, left), bytes: this.limits.bytes }, this.#signal);
+    return ask(this.node, questions, { seconds: Math.min(seconds, left), bytes: this.limits.bytes }, this.#signal);
   }
 
   /** Answers from one moment: the chain's newest block is the same before and after them. Null when it isn't. */
@@ -46,13 +60,41 @@ export class Talk {
     return sameBlock(tip, then) ? { tip, results } : null;
   }
 
-  /** Does something again for as long as something changes meanwhile. */
+  /**
+   * Asks any number of things, and hands over each answer. Some answers are large, and some lines are slow: what's too
+   * much together is asked for in halves, and one thing alone gets all the time that's left. With a block, only a
+   * machine whose chain has it may answer.
+   */
+  async run(errands: readonly Errand[], above?: Block): Promise<void> {
+    const some = async (part: readonly Errand[]): Promise<void> => {
+      const [isAlone, half] = [part.length === 1, Math.ceil(part.length / 2)];
+      const questions = part.map(({ question }) => question);
+      let replies: readonly Reply[];
+      try {
+        const all = above === undefined ? questions : [...questions, hashAt(above.number)];
+        replies = await this.ask(all, isAlone ? Infinity : this.limits.seconds);
+      } catch (error) {
+        const isMuch = error instanceof NodeTrouble && (error.trouble === "too-large" || error.trouble === "too-slow");
+        if (!isMuch || isAlone) throw error;
+        await some(part.slice(0, half));
+        return some(part.slice(half));
+      }
+      if (above !== undefined && resultOf(replies.at(-1)) !== above.hash) throw changed();
+      for (const [i, { take }] of part.entries()) take(resultOf(replies[i]));
+    };
+    for (let i = 0; i < errands.length; i += AT_ONCE) await some(errands.slice(i, i + AT_ONCE));
+  }
+
+  /** Does something again for as long as something changes meanwhile: then it gives null, or throws `changed`. */
   async settle<T>(work: () => Promise<T | null>): Promise<T> {
     for (let start = 0; start < this.limits.starts; start++) {
-      const done = await work();
+      const done = await work().catch((error: unknown) => {
+        if (error instanceof NodeTrouble && error.trouble === "unsettled") return null;
+        throw error;
+      });
       if (done !== null) return done;
     }
-    throw new NodeTrouble("unsettled");
+    throw changed();
   }
 }
 

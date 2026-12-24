@@ -8,7 +8,7 @@ import { transactionHash } from "../engine/hash.ts";
 import type { Hex, OutPoint, RawTransaction, Script } from "../engine/sheet.ts";
 import { resultOf, type Question } from "./ask.ts";
 import { pageOf, pointKey, searchFor } from "./cells.ts";
-import { big, hash, nonsense, oneOf, orNull, record, type Block } from "./form.ts";
+import { big, hash, hexOf, nonsense, oneOf, orNull, record, type Block } from "./form.ts";
 import { SETTLED, type Both } from "./nodes.ts";
 import { both, sameBlock, withTimeFor, type Options, type Talk } from "./talk.ts";
 import { fetchTransactions } from "./transactions.ts";
@@ -113,7 +113,7 @@ async function spenderOf(talk: Talk, cell: OutPoint): Promise<Hex | null> {
   let after: readonly Hex[] = [];
   let by: Hex | null = null;
   for (let seen = 0; seen < entries; seen += size) {
-    const params = [searchFor(lock), "desc", `0x${size.toString(16)}`, ...after];
+    const params = [searchFor(lock), "desc", hexOf(size), ...after];
     const [reply] = await talk.ask([{ method: "get_transactions", params }]);
     const { objects, last_cursor } = pageOf(listedTransaction, size)(resultOf(reply));
     const spending = objects.filter(({ io_type }) => io_type === "input").map(({ tx_hash }) => tx_hash);

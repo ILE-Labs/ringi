@@ -7,6 +7,11 @@ import { NodeTrouble } from "./nodes.ts";
 export type Form<T> = (value: unknown) => T;
 
 export const nonsense = (): NodeTrouble => new NodeTrouble("nonsense");
+/** Something changed while Ringi asked, so that the answers don't fit together: start again (`settle` in `talk.ts`). */
+export const changed = (): NodeTrouble => new NodeTrouble("unsettled");
+
+/** A whole number as CKB takes it. */
+export const hexOf = (n: bigint | number): Hex => `0x${n.toString(16)}`;
 
 /** Bytes as CKB writes them: 0x and two small hexadecimal digits for each. */
 export const bytes =

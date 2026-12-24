@@ -3,10 +3,9 @@
 
 import { transactionHash } from "../engine/hash.ts";
 import type { Hex, RawTransaction } from "../engine/sheet.ts";
-import { resultOf } from "./ask.ts";
 import { nonsense, orNull, rawTransaction, record } from "./form.ts";
-import { NodeTrouble, type Both } from "./nodes.ts";
-import { both, withTimeFor, type Options, type Talk } from "./talk.ts";
+import type { Both } from "./nodes.ts";
+import { both, withTimeFor, type Errand, type Options, type Talk } from "./talk.ts";
 
 export interface Found {
   /**
@@ -21,38 +20,26 @@ export interface Found {
 
 const answer = record({ transaction: orNull(rawTransaction) });
 
-/** So many at a time that the answer fits in the limit, as long as they're of an ordinary size. */
-const AT_ONCE = 20;
+/** Fetches a whole transaction, and hands it over if its content fits its hash. */
+export const fetching = (hash: Hex, take: (transaction: RawTransaction) => void): Errand => ({
+  question: { method: "get_transaction", params: [hash] },
+  take: (result) => {
+    const { transaction } = answer(result);
+    if (transaction === null) return;
+    if (transactionHash(transaction) !== hash) throw nonsense();
+    take(transaction);
+  },
+});
 
 /**
- * Fetches whole transactions from one node, and hands over each one whose content fits its hash. Nothing is kept here:
- * a node that lies can make up any number of transactions, each as large as an answer may be.
+ * Fetches whole transactions from one node. Nothing is kept here: a node that lies can make up any number of
+ * transactions, each as large as an answer may be.
  */
-export async function fetchTransactions(
+export const fetchTransactions = (
   talk: Talk,
   hashes: readonly Hex[],
   take: (hash: Hex, transaction: RawTransaction) => void,
-): Promise<void> {
-  const fetch = async (some: readonly Hex[]): Promise<void> => {
-    try {
-      // One alone gets all the time that's left: the largest are more than a million bytes, and some lines are slow.
-      const seconds = some.length === 1 ? Infinity : talk.limits.seconds;
-      const replies = await talk.ask(some.map((hash) => ({ method: "get_transaction", params: [hash] })), seconds);
-      for (const [i, hash] of some.entries()) {
-        const { transaction } = answer(resultOf(replies[i]));
-        if (transaction === null) continue;
-        if (transactionHash(transaction) !== hash) throw nonsense();
-        take(hash, transaction);
-      }
-    } catch (error) {
-      // Some transactions are large: one by one they still fit, and come in time.
-      const isMuch = error instanceof NodeTrouble && (error.trouble === "too-large" || error.trouble === "too-slow");
-      if (!isMuch || some.length === 1) throw error;
-      for (const hash of some) await fetch([hash]);
-    }
-  };
-  for (let i = 0; i < hashes.length; i += AT_ONCE) await fetch(hashes.slice(i, i + AT_ONCE));
-}
+): Promise<void> => talk.run(hashes.map((hash) => fetching(hash, (transaction) => take(hash, transaction))));
 
 /** Fetches whole transactions. As soon as all are there, nobody waits for the slower node. */
 export async function transactionsOf(hashes: readonly Hex[], options: Options = {}): Promise<Found> {

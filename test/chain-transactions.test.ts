@@ -78,13 +78,20 @@ test("a content that was changed anywhere is refused, and the honest node's is t
 });
 
 test("many transactions, and large ones, still come", async () => {
+  // 45 at a time are more than an answer may have, and so are 23. Every request also asks for the first block.
   const many = Array.from({ length: 45 }, () => money([200], GROUP, {}, repeat("ab", 1500)));
   const { one, nodes } = await two(new Chain().land(...many));
-  const hashes = many.map(transactionHash);
   const options = { nodes: [nodes[0], nodes[0]], limits: { ...ROOMY, bytes: limits.bytes } } as const;
-  const { transactions, missing } = await transactionsOf(hashes, options);
+  const { transactions, missing } = await transactionsOf(many.map(transactionHash), options);
   assert.deepEqual([transactions.size, missing], [45, []]);
-  assert.ok(one.came.every(({ calls }) => calls.length === 21 || calls.length === 6 || calls.length === 2));
+  assert.deepEqual([...new Set(one.came.map(({ calls }) => calls.length - 1))], [45, 23, 12, 11, 22]);
+
+  // One large one among many small ones: the others still come together.
+  const some = [...Array.from({ length: 63 }, () => money([200])), money([60_000], GROUP, {}, repeat("ab", 30_000))];
+  const { one: another, nodes: these } = await two(new Chain().land(...some));
+  const both = { nodes: [these[0], these[0]], limits: options.limits } as const;
+  assert.equal((await transactionsOf(some.map(transactionHash), both)).missing.length, 0);
+  assert.ok(another.came.length <= 2 * 13, `${another.came.length} requests`);
 
   // As large as a node's pool takes: 512,000 bytes (`util/types/src/core/tx_pool.rs`), with the real limits.
   const large = money([600_000], GROUP, {}, repeat("ab", 511_000));
@@ -95,7 +102,7 @@ test("many transactions, and large ones, still come", async () => {
 /** Answers over a line that takes 50 characters in a millisecond. */
 const slowly: MockNode["how"] = (socket, right) => void setTimeout(() => say(socket, right), right.length / 50);
 
-test("over a slow line, what doesn't come in time together comes one by one, each as long as it takes", async () => {
+test("over a slow line, what doesn't come in time together comes in parts, each one as long as it takes", async () => {
   const some = Array.from({ length: 3 }, () => money([200], GROUP, {}, repeat("ab", 15_000)));
   const { one, other, nodes } = await two(new Chain().land(...some));
   one.how = other.how = slowly;
@@ -107,18 +114,19 @@ test("over a slow line, what doesn't come in time together comes one by one, eac
 });
 
 test("many transactions get more time than a few, and what came before the end is there", async () => {
-  const many = Array.from({ length: 60 }, () => money([200], GROUP, {}, repeat("ab", 300)));
+  const many = Array.from({ length: 250 }, () => money([200]));
   const { one, other, nodes } = await two(new Chain().land(...many));
   one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), 200);
   const hashes = many.map(transactionHash);
   const options = { nodes, limits: { ...ROOMY, secondsInAll: 0.3 } };
-  assert.equal((await transactionsOf(hashes, options)).missing.length, 0, "3 questions of 0.2 seconds each");
+  assert.equal((await transactionsOf(hashes, options)).missing.length, 0, "3 requests of 0.2 seconds each");
   other.how = () => {};
   let asked = 0;
   one.how = (socket, right) => (++asked === 2 ? socket.destroy() : say(socket, right));
-  const { transactions, missing, nodes: said } = await transactionsOf(hashes, { nodes, limits });
-  assert.deepEqual([transactions.size, missing.length], [20, 40]);
-  assert.deepEqual([missing, troubles(said)], [hashes.slice(20), ["unreachable", "too-slow"]]);
+  const some = { nodes, limits: { ...limits, bytes: ROOMY.bytes } };
+  const { transactions, missing, nodes: said } = await transactionsOf(hashes, some);
+  assert.deepEqual([transactions.size, missing.length], [100, 150]);
+  assert.deepEqual([missing, troubles(said)], [hashes.slice(100), ["unreachable", "too-slow"]]);
 });
 
 for (const [what, { trouble, make }] of Object.entries(USELESS)) {

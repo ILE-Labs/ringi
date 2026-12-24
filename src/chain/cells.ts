@@ -3,9 +3,23 @@
 import type { LiveCell, NodeCells } from "../engine/cells.ts";
 import type { CellOutput, Hex, OutPoint, Script } from "../engine/sheet.ts";
 import { resultOf, type Question } from "./ask.ts";
-import { big, bytes, cellOutput, listOf, listTip, nonsense, outPoint, record, small, type Form } from "./form.ts";
+import {
+  big,
+  bytes,
+  cellOutput,
+  changed,
+  hexOf,
+  listOf,
+  listTip,
+  nonsense,
+  outPoint,
+  record,
+  small,
+  type Block,
+  type Form,
+} from "./form.ts";
 import { NodeTrouble, type Both } from "./nodes.ts";
-import { both, type Options, type Talk } from "./talk.ts";
+import { both, hashAt, type Options, type Talk } from "./talk.ts";
 
 /** What a cell is known by: its transaction and its position there, whatever way the position is written. */
 export const pointKey = ({ tx_hash, index }: OutPoint): string => `${tx_hash}:${BigInt(index)}`;
@@ -58,36 +72,34 @@ const isAfter = (a: LiveCell, b: LiveCell): boolean => {
 };
 
 /** The newest block that a node's lists know of. They follow the chain, up to a few blocks behind. */
-const LIST_TIP: Question = { method: "get_indexer_tip", params: [] };
+export const LIST_TIP: Question = { method: "get_indexer_tip", params: [] };
 /** A line of the list of all transactions that spent or made a cell with the lock. */
 const happened = record({ block_number: big });
 
 /**
- * One node's whole list for one lock, oldest cell first, or null when something happened at the lock meanwhile. Then
- * the pages don't fit together: each starts after the last cell of the page before, and when that one has just been
- * spent, an honest node leaves the next one out (`util/indexer/src/service.rs`, `skip(1)`). A new block alone is no
- * reason to start again. One comes about every ten seconds, and a page takes up to three.
+ * One node's whole list for one lock, oldest cell first, from the moment when this block was its newest. When something
+ * has happened at the lock since, the pages don't fit together: each starts after the last cell of the page before, and
+ * when that one has just been spent, an honest node leaves the next one out (`util/indexer/src/service.rs`, `skip(1)`).
+ * A new block alone is no reason to start again. One comes about every ten seconds, and a page takes up to three.
  */
-async function readList(talk: Talk, lock: Script): Promise<NodeCells | null> {
+export async function readCells(talk: Talk, lock: Script, tip: Block): Promise<readonly LiveCell[]> {
   const { page: size, entries } = talk.limits;
-  const [newest] = await talk.ask([LIST_TIP]);
-  const tip = listTip(resultOf(newest));
   // Asked right after each page: the newest that happened at the lock, and whether the block that the list started from
   // is still in the chain.
   const checks: Question[] = [
     { method: "get_transactions", params: [searchFor(lock), "desc", "0x1"] },
-    { method: "get_block_hash", params: [`0x${tip.number.toString(16)}`] },
+    hashAt(tip.number),
   ];
   let after: readonly Hex[] = [];
   const cells: LiveCell[] = [];
   const known = new Set<string>();
   while (cells.length < entries) {
-    const params = [searchFor(lock, PLAIN), "asc", `0x${size.toString(16)}`, ...after];
+    const params = [searchFor(lock, PLAIN), "asc", hexOf(size), ...after];
     const replies = await talk.ask([LIST_TIP, { method: "get_cells", params }, ...checks]);
     const [listed, page, news, still] = replies.map(resultOf);
     // One name can stand for several machines, some of them behind.
-    if (listTip(listed).number < tip.number || still !== tip.hash) return null;
-    if (pageOf(happened, 1)(news).objects.some(({ block_number }) => block_number > tip.number)) return null;
+    if (listTip(listed).number < tip.number || still !== tip.hash) throw changed();
+    if (pageOf(happened, 1)(news).objects.some(({ block_number }) => block_number > tip.number)) throw changed();
     const { objects, last_cursor } = pageOf(listedCell, size)(page);
     for (const { out_point, output, output_data: data, block_number: block, tx_index: place } of objects) {
       const cell: LiveCell = Object.freeze({ out_point, output, data, block, place });
@@ -99,10 +111,16 @@ async function readList(talk: Talk, lock: Script): Promise<NodeCells | null> {
       known.add(pointKey(out_point));
       cells.push(cell);
     }
-    if (objects.length < size) return Object.freeze({ tip: tip.number, cells: Object.freeze(cells) });
+    if (objects.length < size) return Object.freeze(cells);
     after = [last_cursor];
   }
   throw new NodeTrouble("too-large");
+}
+
+async function readList(talk: Talk, lock: Script): Promise<NodeCells> {
+  const [newest] = await talk.ask([LIST_TIP]);
+  const tip = listTip(resultOf(newest));
+  return Object.freeze({ tip: tip.number, cells: await readCells(talk, lock, tip) });
 }
 
 /** The plain cells at an address, as each of the two nodes lists them. Whoever uses them compares the two lists. */
