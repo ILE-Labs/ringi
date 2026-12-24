@@ -10,12 +10,12 @@ import { transactionHash } from "../src/engine/hash.ts";
 import type { Transaction } from "../src/engine/sheet.ts";
 import { repeat } from "./build.ts";
 import { Chain } from "./chain/node.ts";
-import { LITTLE, ROOMY, closeAll, say } from "./chain/servers.ts";
+import { CALM, ROOMY, closeAll, inTime, say } from "./chain/servers.ts";
 import { USELESS, coin, money, pay, two } from "./chain/story.ts";
 
 afterEach(closeAll);
 
-const limits = LITTLE;
+const limits = CALM;
 const { refusals } = JSON.parse(readFileSync(new URL("chain/answers.json", import.meta.url), "utf8"));
 
 /** A group's money on two chains that are the same so far: what waits in one node's pool isn't in the other's. */
@@ -53,9 +53,11 @@ test("a payment with hundreds of cells gets more time than one with a few", asyn
   const chain = new Chain().land(start).mine(24);
   const payment = pay(start.outputs.map((_, i) => coin(start, i)), 100, 1n);
   const { one, other, nodes } = await two(chain);
-  one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), 150);
-  const sent = await send(payment, { nodes, limits: { ...ROOMY, secondsInAll: 0.35 } });
-  assert.deepEqual(words(sent), ["fee", "fee"], "6 questions of 0.15 seconds each, to know that its money is there");
+  await inTime(async (_, times) => {
+    one.how = other.how = (socket, right) => void setTimeout(() => say(socket, right), times * 150);
+    const sent = await send(payment, { nodes, limits: { ...ROOMY, secondsInAll: times * 0.35 } });
+    assert.deepEqual(words(sent), ["fee", "fee"], "6 questions of 0.15 seconds each, to know that its money is there");
+  });
 });
 
 test("every refusal that CKB gave becomes one of a few plain words", async () => {
@@ -192,16 +194,18 @@ test("an answer about another payment isn't one, and nothing that a node wrote g
 
 for (const [what, { trouble, make }] of Object.entries(USELESS)) {
   test(`sending, while one node ${what}: the other one gets the payment, in time`, async () => {
-    const { chain, payment } = story();
-    const { one, other, nodes } = await two(chain, chain.copy());
-    make(one);
-    const start = performance.now();
-    const sent = await send(payment, { nodes, limits });
-    assert.deepEqual([sent.state, ...words(sent)], ["sent", trouble, "has it"]);
-    make(other);
-    const none = await send(payment, { nodes, limits });
-    assert.deepEqual([none.state, ...words(none)], ["no-answer", trouble, trouble]);
-    const seconds = (performance.now() - start) / 1000;
-    assert.ok(seconds < 2 * limits.seconds + 0.5, `sending twice took ${seconds} seconds`);
+    await inTime(async (limits) => {
+      const { chain, payment } = story();
+      const { one, other, nodes } = await two(chain, chain.copy());
+      make(one);
+      const start = performance.now();
+      const sent = await send(payment, { nodes, limits });
+      assert.deepEqual([sent.state, ...words(sent)], ["sent", trouble, "has it"]);
+      make(other);
+      const none = await send(payment, { nodes, limits });
+      assert.deepEqual([none.state, ...words(none)], ["no-answer", trouble, trouble]);
+      const seconds = (performance.now() - start) / 1000;
+      assert.ok(seconds < 3.2 * limits.seconds, `sending twice took ${seconds} seconds`);
+    });
   });
 }

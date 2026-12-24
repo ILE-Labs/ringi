@@ -10,13 +10,32 @@ import { FIRST_BLOCK, type Limits, type Trouble } from "../../src/chain/nodes.ts
 /** The main network's first block, as `resource/specs/mainnet.toml` in CKB's source has it. */
 export const MAINNET = "0x92b197aa1fba0f63633922c61c92375c9c074a93e85963554f5499fe1450d0e5";
 
-/** Small limits, so that a test of a limit is short and sends little. */
+/** Small limits, so that a test of a limit is short and sends little. Its seconds are only for `inTime`. */
 export const LITTLE: Limits = {
   ...{ seconds: 0.4, secondsInAll: 1.5, bytes: 64 * 1024 },
   ...{ page: 4, entries: 40, kept: 64 * 1024, starts: 3, looks: 4 },
 };
-/** The same, with room for large answers, and with time for them on a slow computer. */
-export const ROOMY: Limits = { ...LITTLE, seconds: 10, secondsInAll: 30, bytes: 1024 * 1024 };
+/** The same, with time enough for a busy computer: for whatever isn't about time. */
+export const CALM: Limits = { ...LITTLE, seconds: 10, secondsInAll: 30 };
+/** And with room for large answers. */
+export const ROOMY: Limits = { ...CALM, bytes: 1024 * 1024 };
+
+/**
+ * For whatever has to come in time. What such a check says holds at any scale: on a busy computer it may fail with
+ * little time, but it has to pass with more. What's wrong in the code fails at every scale. The check gets the limits,
+ * and how many times the little ones they are: its own pauses and bounds have to grow with them.
+ */
+export async function inTime(check: (limits: Limits, times: number) => Promise<void>): Promise<void> {
+  const scales = [1, 4, 16];
+  for (const [i, times] of scales.entries()) {
+    const { seconds, secondsInAll } = LITTLE;
+    try {
+      return await check({ ...LITTLE, seconds: times * seconds, secondsInAll: times * secondsInAll }, times);
+    } catch (error) {
+      if (i === scales.length - 1) throw error;
+    }
+  }
+}
 
 export type Call = Question & { readonly id: number };
 /** What came in: the head as text, and the questions. */

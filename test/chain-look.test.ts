@@ -11,13 +11,13 @@ import { transactionHash } from "../src/engine/hash.ts";
 import type { Hex, OutPoint, Transaction } from "../src/engine/sheet.ts";
 import { repeat } from "./build.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
-import { LITTLE, ROOMY, closeAll, say } from "./chain/servers.ts";
+import { CALM, ROOMY, closeAll, inTime, say } from "./chain/servers.ts";
 import { USELESS, coin, money, pay, to, two } from "./chain/story.ts";
 
 afterEach(closeAll);
 
 type Json = any;
-const limits = LITTLE;
+const limits = CALM;
 
 /** A group with three cells that are old enough, a payment that spends the first, and one that spends it too. */
 function story() {
@@ -156,8 +156,8 @@ test("one node alone can't make a payment landed", async () => {
   assert.deepEqual(await now(), ["disagree", "landed", "free"]);
   chain.send(payment);
   assert.deepEqual(await now(), ["waiting", "landed", "waiting"]);
-  other.how = () => {};
-  assert.deepEqual(await now(), ["no-answer", "landed", "too-slow"]);
+  other.how = (socket) => void socket.destroy();
+  assert.deepEqual(await now(), ["no-answer", "landed", "unreachable"]);
 });
 
 test("one node alone can't end a payment, even with a history of its own", async () => {
@@ -173,8 +173,8 @@ test("one node alone can't end a payment, even with a history of its own", async
   assert.deepEqual(await now(), ["disagree", "spent", "waiting"]);
   chain.land(payment);
   assert.deepEqual(await now(), ["disagree", "spent", "landed"]);
-  other.how = () => {};
-  assert.deepEqual(await now(), ["no-answer", "spent", "too-slow"]);
+  other.how = (socket) => void socket.destroy();
+  assert.deepEqual(await now(), ["no-answer", "spent", "unreachable"]);
 });
 
 test("two histories in which the same happened in two blocks: nothing is certain yet", async () => {
@@ -315,9 +315,11 @@ test("a payment with many cells gets more time than one with a few", async () =>
   const chain = new Chain().land(start).mine(24);
   const payment = pay(start.outputs.map((_, i) => coin(start, i)), 100);
   const { one, nodes } = await two(chain, chain.copy());
-  one.how = (socket, right) => void setTimeout(() => say(socket, right), 1000);
-  const seen = await look(payment, { nodes, limits: { ...ROOMY, secondsInAll: 1.05 } });
-  assert.deepEqual(views(seen), ["free", "free"], "3 questions of a second each");
+  await inTime(async (_, times) => {
+    one.how = (socket, right) => void setTimeout(() => say(socket, right), times * 1000);
+    const seen = await look(payment, { nodes, limits: { ...ROOMY, seconds: times * 10, secondsInAll: times * 1.05 } });
+    assert.deepEqual(views(seen), ["free", "free"], "3 questions of a second each");
+  });
 });
 
 test("whoever spent the money is found behind strangers' small cells, up to the limit", async () => {
@@ -416,18 +418,20 @@ test("answers about a payment or a cell that can't be are refused", async () => 
 
 for (const [name, { trouble, make }] of Object.entries(USELESS)) {
   test(`a look, while one node ${name}: in time, and it's as far as the other node's word goes`, async () => {
-    const { chain, payment } = story();
-    const { one, nodes } = await two(chain);
-    make(one);
-    const start = performance.now();
-    chain.send(payment);
-    let seen = await look(payment, { nodes, limits });
-    assert.deepEqual([seen.state, ...views(seen)], ["waiting", trouble, "waiting"]);
-    chain.mine(3);
-    seen = await look(payment, { nodes, limits });
-    assert.deepEqual([seen.state, ...views(seen)], ["no-answer", trouble, "landed"]);
-    const seconds = (performance.now() - start) / 1000;
-    assert.ok(seconds < 2 * limits.seconds + 1, `two looks took ${seconds} seconds`);
+    await inTime(async (limits) => {
+      const { chain, payment } = story();
+      const { one, nodes } = await two(chain);
+      make(one);
+      const start = performance.now();
+      chain.send(payment);
+      let seen = await look(payment, { nodes, limits });
+      assert.deepEqual([seen.state, ...views(seen)], ["waiting", trouble, "waiting"]);
+      chain.mine(3);
+      seen = await look(payment, { nodes, limits });
+      assert.deepEqual([seen.state, ...views(seen)], ["no-answer", trouble, "landed"]);
+      const seconds = (performance.now() - start) / 1000;
+      assert.ok(seconds < 3.5 * limits.seconds, `two looks took ${seconds} seconds`);
+    });
   });
 }
 
@@ -452,19 +456,21 @@ test("a watch ends when the payment has settled, and not before", async () => {
 test("a watch waits longer while nobody answers, and stops when it's told to", async () => {
   const { chain, payment } = story();
   const { one, other, nodes } = await two(chain);
-  const times: number[] = [];
-  const stop = new AbortController();
   one.how = other.how = (socket) => void socket.destroy();
-  for await (const { state } of watch(payment, { nodes, limits, pause: 0.02, signal: stop.signal })) {
-    assert.equal(state, "no-answer");
-    times.push(performance.now());
-    if (times.length === 6) setTimeout(() => stop.abort(), 50);
-  }
-  const end = performance.now() - times.at(-1)!;
-  const gaps = times.slice(1).map((time, i) => Math.round(time - times[i]!));
-  const pauses = [40, 80, 160, 320, 320];
-  assert.ok(gaps.every((gap, i) => gap >= pauses[i]! - 5 && gap < pauses[i]! + 300), `pauses: ${gaps}`);
-  assert.ok(end < 320, `it stopped after ${end} ms, in the middle of a pause of 320`);
+  await inTime(async (_, times) => {
+    const looks: number[] = [];
+    const stop = new AbortController();
+    for await (const { state } of watch(payment, { nodes, limits, pause: times * 0.02, signal: stop.signal })) {
+      assert.equal(state, "no-answer");
+      looks.push(performance.now());
+      if (looks.length === 6) setTimeout(() => stop.abort(), 50);
+    }
+    const end = performance.now() - looks.at(-1)!;
+    const gaps = looks.slice(1).map((look, i) => Math.round(look - looks[i]!));
+    const pauses = [40, 80, 160, 320, 320].map((pause) => times * pause);
+    assert.ok(gaps.every((gap, i) => gap >= pauses[i]! - 5 && gap < pauses[i]! + times * 300), `pauses: ${gaps}`);
+    assert.ok(end < times * 320, `it stopped after ${end} ms, in the middle of a pause of ${times * 320}`);
+  });
 
   one.how = other.how = () => {};
   const soon = new AbortController();

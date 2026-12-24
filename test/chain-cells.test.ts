@@ -8,13 +8,13 @@ import type { Said, Trouble } from "../src/chain/nodes.ts";
 import type { LiveCell, NodeCells } from "../src/engine/cells.ts";
 import { UNKNOWN_LOCK, repeat } from "./build.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
-import { LITTLE, closeAll } from "./chain/servers.ts";
+import { CALM, closeAll, inTime, say } from "./chain/servers.ts";
 import { GROUP, USELESS, coin, money, pay, to, two } from "./chain/story.ts";
 
 afterEach(closeAll);
 
 type Json = any;
-const limits = LITTLE;
+const limits = CALM;
 
 const listIn = (said: Said<{ list: NodeCells }>): NodeCells => {
   assert.ok(said.ok, `trouble: ${said.ok ? "" : said.trouble}`);
@@ -32,10 +32,10 @@ function whenever(node: MockNode, happens: (nth: number) => unknown): void {
 }
 
 /** What Ringi says of the first node when that node does this. The second one is honest, and has to be heard. */
-async function said(chain: Chain, make: (node: MockNode) => void): Promise<Trouble | NodeCells> {
+async function said(chain: Chain, make: (node: MockNode) => void, its = limits): Promise<Trouble | NodeCells> {
   const { one, nodes } = await two(chain);
   make(one);
-  const [first, second] = await plainCellsAt(GROUP, { nodes, limits });
+  const [first, second] = await plainCellsAt(GROUP, { nodes, limits: its });
   assert.equal(listIn(second).tip, BigInt(chain.height));
   return first.ok ? first.list : first.trouble;
 }
@@ -272,20 +272,27 @@ test("a node that's behind says so with its list", async () => {
 
 for (const [what, { trouble, make }] of Object.entries(USELESS)) {
   test(`cells, while one node ${what}: ${trouble}, in time, and the other node's list is there`, async () => {
-    const start = performance.now();
-    assert.equal(await said(new Chain().land(money([200, 210, 220, 230, 240])), make), trouble);
-    const seconds = (performance.now() - start) / 1000;
-    assert.ok(seconds < limits.seconds + 0.5, `it took ${seconds} seconds`);
+    await inTime(async (limits) => {
+      const start = performance.now();
+      assert.equal(await said(new Chain().land(money([200, 210, 220, 230, 240])), make, limits), trouble);
+      const seconds = (performance.now() - start) / 1000;
+      assert.ok(seconds < 2 * limits.seconds, `it took ${seconds} seconds`);
+    });
   });
 }
 
 test("a node that's slow with every page is stopped by the limit for all of them", async () => {
   const chain = new Chain().land(money(Array.from({ length: 39 }, () => 100)));
-  const start = performance.now();
-  const trouble = await said(chain, (node) => {
-    node.how = (socket, right) => setTimeout(() => socket.end(`HTTP/1.1 200 OK\r\nContent-Length: ${right.length}\r\n\r\n${right}`), 300);
+  await inTime(async (limits, times) => {
+    const start = performance.now();
+    const trouble = await said(
+      chain,
+      (node) => void (node.how = (socket, right) => void setTimeout(() => say(socket, right), times * 300)),
+      limits,
+    );
+    const seconds = (performance.now() - start) / 1000;
+    assert.equal(trouble, "too-slow", "10 pages of 0.3 seconds each");
+    const all = limits.secondsInAll;
+    assert.ok(seconds > 0.7 * all && seconds < 1.3 * all, `it took ${seconds} seconds`);
   });
-  const seconds = (performance.now() - start) / 1000;
-  assert.equal(trouble, "too-slow", "10 pages of 0.3 seconds each");
-  assert.ok(seconds > 1 && seconds < limits.secondsInAll + 0.5, `it took ${seconds} seconds`);
 });

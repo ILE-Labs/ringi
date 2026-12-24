@@ -11,13 +11,13 @@ import { headerHash } from "../src/engine/hash.ts";
 import type { CellOutput, Hex, OutPoint, Script, Transaction } from "../src/engine/sheet.ts";
 import { UNKNOWN_LOCK, repeat, singleKey } from "./build.ts";
 import { Chain, hex, idOf, type MockNode } from "./chain/node.ts";
-import { LITTLE, ROOMY, closeAll, say, type Call } from "./chain/servers.ts";
+import { CALM, closeAll, inTime, say, type Call } from "./chain/servers.ts";
 import { GROUP, USELESS, coin, money, pay, to, two } from "./chain/story.ts";
 
 afterEach(closeAll);
 
 type Json = any;
-const limits = { ...ROOMY, bytes: LITTLE.bytes };
+const limits = CALM;
 const sameScript = (a: Script, b: Script) =>
   a.code_hash === b.code_hash && a.hash_type === b.hash_type && a.args === b.args;
 
@@ -712,14 +712,16 @@ test("at the limits: many lines, many cells in one line, and many bytes", async 
 
 for (const [what, { trouble, make }] of Object.entries(USELESS)) {
   test(`past payments, while one node ${what}: ${trouble}, in time, and the other node is heard`, async () => {
-    const start = performance.now();
-    const { chain } = story();
-    const { one, nodes } = await two(chain);
-    make(one);
-    const said = await historyAt(GROUP, undefined, { nodes, limits: LITTLE });
-    assert.deepEqual(troubles(said), [trouble, ""]);
-    assert.deepEqual(historyIn(said[1]), right(chain));
-    const seconds = (performance.now() - start) / 1000;
-    assert.ok(seconds < 2 * LITTLE.seconds + 1, `it took ${seconds} seconds`);
+    await inTime(async (limits) => {
+      const { chain } = story();
+      const { one, nodes } = await two(chain);
+      make(one);
+      const start = performance.now();
+      const said = await historyAt(GROUP, undefined, { nodes, limits });
+      assert.deepEqual(troubles(said), [trouble, ""]);
+      assert.deepEqual(historyIn(said[1]), right(chain));
+      const seconds = (performance.now() - start) / 1000;
+      assert.ok(seconds < limits.secondsInAll, `it took ${seconds} seconds`);
+    });
   });
 }

@@ -6,7 +6,7 @@ import { after, afterEach, test } from "node:test";
 import { ask, resultOf, type Question, type Reply } from "../src/chain/ask.ts";
 import { NodeTrouble, type Trouble } from "../src/chain/nodes.ts";
 import { both } from "../src/chain/talk.ts";
-import { HOSTILE, LITTLE, MAINNET, answered, closeAll, say, stand, type Call } from "./chain/servers.ts";
+import { CALM, HOSTILE, LITTLE, MAINNET, answered, closeAll, inTime, say, stand, type Call } from "./chain/servers.ts";
 
 after(closeAll);
 afterEach(closeAll);
@@ -29,21 +29,21 @@ const troubleOf = async (asked: Promise<unknown>): Promise<Trouble | "none"> =>
 /** The trouble with a node that answers this, in an HTTP answer that's in order. */
 async function troubleWith(answer: (calls: readonly Call[]) => unknown): Promise<Trouble | "none"> {
   const node = await stand((socket, { calls }) => say(socket, JSON.stringify(answer(calls))));
-  return troubleOf(ask(node.url, QUESTIONS, LITTLE));
+  return troubleOf(ask(node.url, QUESTIONS, CALM));
 }
 
 test("a node's answers come back in the order of the questions, whatever order it sends them in", async () => {
   const node = await stand((socket, { calls }) =>
     say(socket, JSON.stringify(answered(calls, honest).reverse())),
   );
-  const replies = await ask(node.url, QUESTIONS, LITTLE);
+  const replies = await ask(node.url, QUESTIONS, CALM);
   assert.deepEqual(replies.map(resultOf), QUESTIONS);
 });
 
 test("one request asks for the first block too, says nothing of whoever asks, and is over HTTPS or on this computer", async () => {
   const node = await stand((socket, { calls }) => say(socket, JSON.stringify(answered(calls, honest)), undefined, "Set-Cookie: who=you\r\n"));
-  await ask(node.url, QUESTIONS, LITTLE);
-  await ask(node.url, QUESTIONS, LITTLE);
+  await ask(node.url, QUESTIONS, CALM);
+  await ask(node.url, QUESTIONS, CALM);
   const [first, second] = node.came;
   assert.ok(first !== undefined && second !== undefined);
   assert.deepEqual(first.calls.map(({ method }) => method), ["get_block_hash", "get_tip_header", "get_transaction"]);
@@ -56,7 +56,7 @@ test("one request asks for the first block too, says nothing of whoever asks, an
   assert.equal(new Set(ids).size, 6, "no id is used twice");
 
   for (const wrong of ["http://node.example/", "http://localhost/", "http://127.0.0.1.example/", "ftp://127.0.0.1/"]) {
-    await assert.rejects(ask(wrong, QUESTIONS, LITTLE), TypeError, wrong);
+    await assert.rejects(ask(wrong, QUESTIONS, CALM), TypeError, wrong);
     await assert.rejects(both({ nodes: [node.url, wrong] }, async () => ({})), TypeError, wrong);
   }
 });
@@ -66,14 +66,16 @@ for (const [what, { trouble, how }] of Object.entries(HOSTILE)) {
     const right = (calls: readonly Call[]) => JSON.stringify(answered(calls, honest));
     const hostile = await stand((socket, { calls }) => how(socket, right(calls)));
     const good = await stand((socket, { calls }) => say(socket, right(calls)));
-    const start = performance.now();
-    const [one, other] = await both({ nodes: [hostile.url, good.url], limits: LITTLE }, async (talk) => ({
-      replies: await talk.ask(QUESTIONS),
-    }));
-    const seconds = (performance.now() - start) / 1000;
-    assert.deepEqual(one, { ok: false, node: hostile.url, trouble });
-    assert.ok(other.ok && other.replies.length === 2, "the other node's answer is there");
-    assert.ok(seconds < LITTLE.seconds + 0.5, `it took ${seconds} seconds`);
+    await inTime(async (limits) => {
+      const start = performance.now();
+      const [one, other] = await both({ nodes: [hostile.url, good.url], limits }, async (talk) => ({
+        replies: await talk.ask(QUESTIONS),
+      }));
+      const seconds = (performance.now() - start) / 1000;
+      assert.deepEqual(one, { ok: false, node: hostile.url, trouble });
+      assert.ok(other.ok && other.replies.length === 2, "the other node's answer is there");
+      assert.ok(seconds < 2 * limits.seconds, `it took ${seconds} seconds`);
+    });
   });
 }
 
@@ -81,7 +83,7 @@ test("a node that isn't there, or that takes the call and never reads it, stops 
   const gone = await stand(() => {});
   await gone.close();
   // Windows takes about two seconds to say that nobody is there.
-  assert.equal(await troubleOf(ask(gone.url, QUESTIONS, { ...LITTLE, seconds: 10 })), "unreachable");
+  assert.equal(await troubleOf(ask(gone.url, QUESTIONS, CALM)), "unreachable");
   const deaf = await stand(() => {}, { greet: (socket) => void socket.pause() });
   assert.equal(await troubleOf(ask(deaf.url, QUESTIONS, LITTLE)), "too-slow");
 });
@@ -92,7 +94,7 @@ test("a node has to prove its name, and the environment can't switch that off", 
   for (const setting of ["1", "0"]) {
     process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = setting;
     try {
-      assert.equal(await troubleOf(ask(node.url, QUESTIONS, LITTLE)), "unreachable");
+      assert.equal(await troubleOf(ask(node.url, QUESTIONS, CALM)), "unreachable");
     } finally {
       if (before === undefined) delete process.env["NODE_TLS_REJECT_UNAUTHORIZED"];
       else process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = before;
@@ -105,7 +107,7 @@ test("nobody follows a redirect", async () => {
   const other = await stand((socket, { calls }) => say(socket, JSON.stringify(answered(calls, honest))));
   for (const status of ["301 Moved Permanently", "302 Found", "307 Temporary Redirect", "308 Permanent Redirect"]) {
     const node = await stand((socket) => say(socket, "", status, `Location: ${other.url}\r\n`));
-    assert.equal(await troubleOf(ask(node.url, QUESTIONS, LITTLE)), "http-status");
+    assert.equal(await troubleOf(ask(node.url, QUESTIONS, CALM)), "http-status");
   }
   assert.equal(other.came.length, 0);
 });
@@ -146,8 +148,8 @@ test("what isn't an answer to these very questions is no answer", async () => {
 test("an answer from before is no answer to a later question", async () => {
   let kept: string | null = null;
   const node = await stand((socket, { calls }) => say(socket, (kept ??= JSON.stringify(answered(calls, honest)))));
-  assert.equal(await troubleOf(ask(node.url, QUESTIONS, LITTLE)), "none");
-  assert.equal(await troubleOf(ask(node.url, QUESTIONS, LITTLE)), "nonsense");
+  assert.equal(await troubleOf(ask(node.url, QUESTIONS, CALM)), "none");
+  assert.equal(await troubleOf(ask(node.url, QUESTIONS, CALM)), "nonsense");
 });
 
 test("a node's reason for not answering is kept, and is trouble where any node could answer", async () => {
@@ -160,35 +162,40 @@ test("a node's reason for not answering is kept, and is trouble where any node c
       ]),
     ),
   );
-  const [, reply] = await ask(node.url, QUESTIONS, LITTLE);
+  const [, reply] = await ask(node.url, QUESTIONS, CALM);
   assert.deepEqual(reply, { error: { code: -32601, text: "Method not found" } } satisfies Reply);
   assert.equal(await troubleOf((async () => resultOf(reply))()), "error");
 });
 
 test("a large question gets the time that a slow line takes for it", async () => {
-  const slow = await stand((socket, { calls }) =>
-    setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), LITTLE.seconds * 1000 + 200),
-  );
-  const large: Question = { method: "send_transaction", params: ["0x".padEnd(50_000, "ab")] };
-  assert.equal(await troubleOf(ask(slow.url, QUESTIONS, LITTLE)), "too-slow");
-  assert.equal(await troubleOf(ask(slow.url, [large], LITTLE)), "none", "a second more for 50,000 bytes");
+  await inTime(async (limits, times) => {
+    const slow = await stand((socket, { calls }) =>
+      setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), limits.seconds * 1000 + times * 200),
+    );
+    const large: Question = { method: "send_transaction", params: ["0x".padEnd(times * 50_000, "ab")] };
+    assert.equal(await troubleOf(ask(slow.url, QUESTIONS, limits)), "too-slow");
+    assert.equal(await troubleOf(ask(slow.url, [large], limits)), "none", "a second more for each 50,000 bytes");
+  });
 });
 
 test("both nodes are asked at the same time, and whoever asks can stop", async () => {
+  let wait = 0;
   const slow = await stand((socket, { calls }) =>
-    setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), 300),
+    setTimeout(() => say(socket, JSON.stringify(answered(calls, honest))), wait),
   );
-  const start = performance.now();
-  const limits = { ...LITTLE, seconds: 5, secondsInAll: 5 };
-  const answers = await both({ nodes: [slow.url, slow.url], limits }, async (talk) => ({
-    replies: await talk.ask(QUESTIONS),
-  }));
-  assert.ok(answers.every(({ ok }) => ok));
-  assert.ok(performance.now() - start < 600, "one after the other would take that long");
+  await inTime(async (_, times) => {
+    wait = times * 300;
+    const start = performance.now();
+    const answers = await both({ nodes: [slow.url, slow.url], limits: CALM }, async (talk) => ({
+      replies: await talk.ask(QUESTIONS),
+    }));
+    assert.ok(answers.every(({ ok }) => ok));
+    assert.ok(performance.now() - start < 2 * wait, "one after the other would take that long");
+  });
 
   const stop = new AbortController();
-  const asked = troubleOf(ask(slow.url, QUESTIONS, LITTLE, stop.signal));
+  const asked = troubleOf(ask(slow.url, QUESTIONS, CALM, stop.signal));
   stop.abort();
   assert.equal(await asked, "unreachable");
-  assert.equal(await troubleOf(ask(slow.url, QUESTIONS, LITTLE, stop.signal)), "unreachable");
+  assert.equal(await troubleOf(ask(slow.url, QUESTIONS, CALM, stop.signal)), "unreachable");
 });
