@@ -4,7 +4,7 @@
 import { constants, type BigIntStats } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-import type { Disk } from "./disk.ts";
+import { close, type Disk } from "./disk.ts";
 import { Stop, codeOf } from "./reasons.ts";
 
 /** A group is named by the id of its first item. */
@@ -52,16 +52,16 @@ export async function sizeOf(disk: Disk, path: string): Promise<number> {
 
 /** Comes back when the names in this folder are on the disk itself: a new file can lose its name with the power. */
 export async function flushFolder(disk: Disk, path: string): Promise<void> {
+  // Windows lets no program do this. There the file system's own log brings the names back.
+  if (process.platform === "win32") return;
   const folder = await disk.open(path, constants.O_RDONLY);
   try {
     await folder.sync();
   } catch (error) {
-    // Windows never lets a program do this: there the file system's own log brings the names back. Neither do some
-    // network drives.
-    const code = codeOf(error);
-    if (code !== "EINVAL" && !(code === "EPERM" && process.platform === "win32")) throw error;
+    // Some network drives can't do it either.
+    if (codeOf(error) !== "EINVAL") throw error;
   } finally {
-    await folder.close();
+    await close(folder);
   }
 }
 
@@ -72,7 +72,7 @@ export async function flushAllNames(disk: Disk, folder: string): Promise<void> {
   const flushAbove = (path: string) =>
     flushFolder(disk, path).catch((error: unknown) => {
       // One that this user may not even look into isn't one that Ringi has made.
-      if (codeOf(error) !== "EACCES") throw error;
+      if (!["EACCES", "EPERM"].includes(codeOf(error) ?? "")) throw error;
     });
   await Promise.all([flushFolder(disk, folder), ...above.map(flushAbove)]);
 }

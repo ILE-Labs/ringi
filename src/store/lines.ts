@@ -4,7 +4,7 @@
 import { isUtf8 } from "node:buffer";
 import { constants } from "node:fs";
 
-import type { Disk, File } from "./disk.ts";
+import { close, type Disk, type File } from "./disk.ts";
 import { sizeOf } from "./folder.ts";
 import { Stop, about } from "./reasons.ts";
 
@@ -43,9 +43,6 @@ export async function writeAll(file: File, bytes: Buffer, at: number): Promise<v
     done += bytesWritten;
   }
 }
-
-/** After a flush, closing can't lose anything any more, so it can't fail either. */
-export const close = (file: File): Promise<void> => file.close().catch(() => {});
 
 interface End {
   /** Where the last whole line ends, and where the file does. */

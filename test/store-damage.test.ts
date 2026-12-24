@@ -2,7 +2,7 @@
 // and for everything else it's said.
 
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
 
 import { openStore, type Store } from "../src/store/index.ts";
@@ -11,7 +11,7 @@ import { MemoryDisk } from "./store/disk.ts";
 import { item, items, read } from "./store/items.ts";
 import { notesOf, textsIn } from "./store/told.ts";
 
-const DATA = join("/", "home", "member", "Ringi", "data");
+const DATA = resolve("/home/member/Ringi/data");
 const GROUP = "0f".repeat(32);
 const LONGEST = 40_960;
 

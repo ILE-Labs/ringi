@@ -30,6 +30,9 @@ export interface Disk {
   lock(folder: string, stats: BigIntStats): Promise<Unlock | null>;
 }
 
+/** After a flush, closing can't lose anything any more, so it can't fail either. */
+export const close = (file: File): Promise<void> => file.close().catch(() => {});
+
 export const DISK: Disk = {
   mkdir: (path) => mkdir(path, { recursive: true, mode: 0o700 }),
   readdir: (path) => readdir(path),

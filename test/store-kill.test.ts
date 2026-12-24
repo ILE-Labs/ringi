@@ -18,8 +18,10 @@ const KILLS = Number(process.env["RINGI_KILLS"] ?? 30);
 const RACES = Number(process.env["RINGI_RACES"] ?? 200);
 /** So often in the same folder. Then a new one: otherwise most of the time would go into reading old items. */
 const KILLS_PER_GROUP = 10;
-/** Small items, usual ones, and large ones: then many at once are megabytes, and a kill can hit the middle of a write. */
+/** Small items, usual ones, and large ones: then many at once are megabytes. */
 const SIZES = [300, 6000, 40_000];
+/** So many bytes go to the disk at a time. With few of them, a kill leaves half a line. */
+const PIECES = [Infinity, 500, 100_000];
 
 const groupOf = (number: number): string => number.toString(16).padStart(64, "0");
 
@@ -45,7 +47,7 @@ test(`a program killed ${KILLS} times while it writes: all that was answered is 
     const number = Math.floor(kill / KILLS_PER_GROUP);
     const group = groupOf(number);
     const size = SIZES[number % SIZES.length] ?? 0;
-    const program = run("writer.ts", data, group, String(size));
+    const program = run("writer.ts", data, group, String(size), String(PIECES[number % PIECES.length]));
     let text = "";
     program.stdout?.setEncoding("utf8").on("data", (part) => (text += part));
     const ended = once(program, "close");
@@ -112,7 +114,7 @@ test(`two programs start in the same instant, ${RACES} times: exactly one gets i
 
 test("a program that was killed doesn't keep the next one out, and one that runs does", async (t) => {
   const data = await newFolder(t);
-  const program = run("writer.ts", data, groupOf(1), "3000");
+  const program = run("writer.ts", data, groupOf(1), "3000", "Infinity");
   t.after(() => program.kill("SIGKILL"));
   const ended = once(program, "close");
   await once(program.stdout!.setEncoding("utf8"), "data");

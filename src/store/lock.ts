@@ -13,6 +13,8 @@
 //
 // On Linux and Windows somebody else on the same computer could take the name first. Then Ringi says that the folder
 // is in use, and nothing worse comes of it.
+//
+// The names never change from one version to the next, or an old Ringi and a new one wouldn't see each other.
 
 import { closeSync, constants, openSync } from "node:fs";
 import { createServer } from "node:net";

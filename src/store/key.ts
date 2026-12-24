@@ -8,9 +8,9 @@ import { randomBytes } from "node:crypto";
 import { constants } from "node:fs";
 import { join } from "node:path";
 
-import type { Disk } from "./disk.ts";
+import { close, type Disk } from "./disk.ts";
 import { flushFolder, sizeOf } from "./folder.ts";
-import { CHANGE, MAKE, close, eachLine, writeAll } from "./lines.ts";
+import { CHANGE, MAKE, eachLine, writeAll } from "./lines.ts";
 import { lineOf, readNote } from "./notes.ts";
 import { Stop, about, codeOf, type FileName } from "./reasons.ts";
 
@@ -46,14 +46,15 @@ async function readKey(disk: Disk, path: string): Promise<Buffer | null> {
   }
 }
 
+export const newKey = (): Buffer => randomBytes(32);
+
 /** Makes a new group's files. The key comes last, so where it's whole, the others have been there. */
-async function makeFiles(disk: Disk, folder: string): Promise<Buffer> {
+async function makeFiles(disk: Disk, folder: string, key: Buffer): Promise<Buffer> {
   for (const name of ["items", "notes"] as const) {
     await about(name, async () => close(await disk.open(join(folder, name), MAKE)));
   }
   await flushFolder(disk, folder);
   return about("key", async () => {
-    const key = randomBytes(32);
     const file = await disk.open(join(folder, "key"), MAKE | constants.O_TRUNC);
     try {
       await writeAll(file, Buffer.from(`${lineOf({ name: NAME, value: key.toString("hex") })}\n`), 0);
@@ -70,8 +71,8 @@ async function makeFiles(disk: Disk, folder: string): Promise<Buffer> {
   });
 }
 
-/** Looks at a group's files, or makes them, and gives the group's key. */
-export async function keyOf(disk: Disk, folder: string, create: boolean): Promise<Buffer> {
+/** Looks at a group's files and gives its key. If there's nothing yet, it makes them with this new key, if there's one. */
+export async function keyOf(disk: Disk, folder: string, fresh: Buffer | null): Promise<Buffer> {
   const sizes = new Map<FileName, number>();
   for (const name of ["items", "notes", "key"] as const) {
     await about(name, async () => {
@@ -89,6 +90,6 @@ export async function keyOf(disk: Disk, folder: string, create: boolean): Promis
   }
   // If anything was ever saved, there was a key. A new one would hide that it's lost.
   if (sizes.get("items") || sizes.get("notes")) throw new Stop(sizes.has("key") ? "key.damaged" : "file.missing", "key");
-  if (!create) throw new Stop("folder.missing");
-  return makeFiles(disk, folder);
+  if (fresh === null) throw new Stop("folder.missing");
+  return makeFiles(disk, folder, fresh);
 }

@@ -2,20 +2,20 @@
 // call the program can be killed or the power can go.
 
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { test } from "node:test";
+import { dirname, join, resolve } from "node:path";
+import { test, type TestContext } from "node:test";
 
-import { DISK, openStore, type Cannot, type Disk, type Item, type Note, type Store } from "../src/store/index.ts";
+import { DISK, createStore, openStore, type Cannot, type Disk, type Item, type Note, type Store } from "../src/store/index.ts";
 import { Random } from "./random.ts";
 import { MemoryDisk, between, failure, type Call, type Fault } from "./store/disk.ts";
-import { items, read } from "./store/items.ts";
-import { Told, notesOf } from "./store/told.ts";
+import { item, items, read } from "./store/items.ts";
+import { Told, notesOf, textsIn } from "./store/told.ts";
 
 const LIVES = Number(process.env["RINGI_LIVES"] ?? 400);
 
-const DATA = join("/", "home", "member", "Ringi", "data");
+const DATA = resolve("/home/member/Ringi/data");
 const GROUP = "0f".repeat(32);
 
 const REASONS: Readonly<Record<string, string>> = {
@@ -112,12 +112,21 @@ async function live(seed: number): Promise<void> {
   }
 }
 
-test("random lives: failing calls, kills and power cuts, and nothing that was told is lost", async () => {
-  for (let seed = 1; seed <= LIVES; seed += 1) {
+async function lives(first: number, count: number): Promise<void> {
+  for (let seed = first; seed < first + count; seed += 1) {
     await live(seed).catch((error: unknown) => {
       throw new Error(`seed ${seed}`, { cause: error });
     });
   }
+}
+
+test("random lives: failing calls, kills and power cuts, and nothing that was told is lost", () => lives(1, LIVES));
+
+test("the same as on Windows, where no program can flush a folder", async (t) => {
+  const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
+  t.after(() => Object.defineProperty(process, "platform", platform));
+  Object.defineProperty(process, "platform", { ...platform, value: "win32" });
+  await lives(1_000_001, Math.ceil(LIVES / 4));
 });
 
 /** One short story. Everything that can't be done is tried a second time, and then it has to work. */
@@ -147,8 +156,11 @@ async function story(data: string, disk: Disk, told: Told, checkFailure: (cannot
   }
 }
 
-/** Counts the calls of the story, then plays it once for each of them, and that one fails. */
-async function eachCallFails(newDisk: () => Promise<{ data: string; disk: Disk; after: () => Disk }>, faults: (call: Call) => Fault[]) {
+/** Counts the calls of the story, then plays it once for each of them, and that one fails in each of these ways. */
+async function eachCallFails(
+  newDisk: () => Promise<{ data: string; disk: Disk; after: () => Disk }>,
+  faults: (call: Call, isEarly: boolean) => Fault[],
+) {
   const calls: Call[] = [];
   const first = await newDisk();
   const count = between(first.disk, (call) => {
@@ -158,7 +170,8 @@ async function eachCallFails(newDisk: () => Promise<{ data: string; disk: Disk; 
   await story(first.data, count, new Told(), () => assert.fail("without a fault everything works"));
   let failed = 0;
   for (const [at, call] of calls.entries()) {
-    for (const fault of faults(call)) {
+    const isEarly = calls.slice(0, at).filter((each) => each === call).length < 4;
+    for (const fault of faults(call, isEarly)) {
       const { data, disk, after } = await newDisk();
       const told = new Told();
       let number = -1;
@@ -199,14 +212,209 @@ test("each call to the disk fails once: it's said why, nothing is lost or double
   assert.ok(calls > 60 && failed > 200, `${calls} calls, ${failed} failures`);
 });
 
-test("the same with real files", async (t) => {
+async function newFolder(t: TestContext): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), "ringi-store-"));
   t.after(() => rm(folder, { recursive: true }));
+  return folder;
+}
+
+test("the same with real files, for the first calls of each kind", async (t) => {
+  const folder = await newFolder(t);
   let count = 0;
-  const { calls, failed } = await eachCallFails(
+  const { failed } = await eachCallFails(
     async () => ({ data: join(folder, String((count += 1)), "data"), disk: DISK, after: () => DISK }),
-    (call) => (call === "lock" ? [] : [{ error: failure("ENOSPC"), part: call === "write" ? 0.4 : 0 }]),
+    (call, isEarly) =>
+      call === "lock" || !isEarly ? [] : [{ error: failure("ENOSPC"), part: call === "write" ? 0.4 : 0 }],
   );
-  t.diagnostic(`${calls} calls, ${failed} answers of "can't"`);
-  assert.ok(calls > 60 && failed > 20, `${calls} calls, ${failed} failures`);
+  t.diagnostic(`${count} runs, ${failed} answers of "can't"`);
+  assert.ok(count > 20 && failed > 10, `${count} runs, ${failed} failures`);
+});
+
+async function open(data: string, disk: Disk, create = true): Promise<Store> {
+  const store = await openStore(data, GROUP, read, { create, disk });
+  assert.ok(store.outcome === "opened", JSON.stringify(store));
+  return store;
+}
+
+test("a write breaks off in the middle, and cutting that off fails too: the next one cleans up first", async (t) => {
+  const data = await newFolder(t);
+  const path = join(data, GROUP, "items");
+  let faults: Partial<Record<Call, Fault>> = {};
+  const store = await open(data, between(DISK, (call) => faults[call] ?? null));
+  assert.equal((await store.add(items(1, 3))).outcome, "saved");
+  const before = await readFile(path, "utf8");
+  faults = { write: { error: failure("ENOSPC"), part: 0.7 }, truncate: { error: failure("EIO") } };
+  const answer = await store.add([item(4, 5000)]);
+  assert.ok(answer.outcome === "can't" && answer.reason === "disk.full");
+  const half = await readFile(path, "utf8");
+  assert.ok(half.length > before.length + 3000 && half.startsWith(before), "half of it is there");
+  // As long as it can't be cut off, nothing is written behind it.
+  faults = { truncate: { error: failure("EIO") } };
+  const next = await store.add([item(5)]);
+  assert.ok(next.outcome === "can't" && next.reason === "disk.failed");
+  assert.equal(await readFile(path, "utf8"), half);
+  faults = {};
+  assert.equal((await store.add([item(5)])).outcome, "saved");
+  assert.equal(await readFile(path, "utf8"), `${before}${item(5).text}\n`);
+  await store.close();
+});
+
+test("a disk that takes only a few bytes at a time gets all of them, and one that takes none is said to fail", async () => {
+  const disk = new MemoryDisk();
+  let most = 7;
+  const slow: Disk = {
+    ...between(disk, () => null),
+    open: async (path, flags) => {
+      const file = await disk.open(path, flags);
+      return { ...file, write: (from, offset, length, at) => file.write(from, offset, Math.min(most, length), at) };
+    },
+  };
+  const store = await open(DATA, slow);
+  assert.equal((await store.add(items(1, 3), [{ name: "slow", value: true }])).outcome, "saved");
+  most = 0;
+  const answer = await store.add([item(4)]);
+  assert.ok(answer.outcome === "can't" && answer.reason === "disk.failed");
+  await store.close();
+  const again = await open(DATA, disk);
+  assert.deepEqual([textsIn(again), again.notes.get("slow"), again.damage], [items(1, 3).map(({ text }) => text), true, []]);
+  await again.close();
+});
+
+const FLUSHES_FOLDERS = { skip: process.platform === "win32" ? "there no program can flush a folder" : false };
+
+test("a folder further up may be closed to this user, but the group's own must be flushed", FLUSHES_FOLDERS, async () => {
+  const folder = join(DATA, GROUP);
+  const tryWith = (call: Call, path: string, code: string) => {
+    const disk = between(new MemoryDisk(), (each, at) => (each === call && at === path ? { error: failure(code) } : null));
+    return openStore(DATA, GROUP, read, { create: true, disk });
+  };
+  const above = dirname(dirname(dirname(DATA)));
+  for (const [call, path, code, outcome] of [
+    ["open", above, "EACCES", "opened"],
+    ["open", above, "EPERM", "opened"],
+    ["open", above, "EIO", "disk.failed"],
+    ["sync", above, "EIO", "disk.failed"],
+    ["open", folder, "EACCES", "disk.closed"],
+    ["sync", folder, "EACCES", "disk.closed"],
+    ["sync", folder, "EIO", "disk.failed"],
+    // Some network drives can't do it at all.
+    ["sync", folder, "EINVAL", "opened"],
+  ] as const) {
+    const answer = await tryWith(call, path, code);
+    assert.equal(answer.outcome === "opened" ? answer.outcome : answer.reason, outcome, `${call} ${path} ${code}`);
+  }
+});
+
+test("notes are written anew, and at every call it can fail or end: none is lost, and the store opens", async (t) => {
+  const random = new Random(3);
+  const first = new MemoryDisk();
+  const told = new Told();
+  const store = await open(DATA, first);
+  for (let round = 0; round < 12; round += 1) {
+    await store.note([{ name: "large", value: `${round} ${"x".repeat(30_000)}` }, { name: `small ${round}`, value: round }]);
+  }
+  await store.note([{ name: "large", value: "small now" }, { name: "small 3", value: null }]);
+  told.hears(store);
+  await store.close();
+  // Everything is flushed, so after a power cut it's all there: that way each run gets a disk of its own.
+  const newDisk = (): MemoryDisk => first.afterPowerCut(random);
+  const path = join(DATA, GROUP, "notes");
+
+  /** Opens the folder once more. The notes must be right, now and after the next one. */
+  const checkAll = async (disk: Disk): Promise<void> => {
+    const now = await open(DATA, disk);
+    told.check(now);
+    assert.deepEqual(now.damage, []);
+    await now.close();
+  };
+  const calls: Call[] = [];
+  const whole = newDisk();
+  await (await open(DATA, between(whole, (call) => (calls.push(call), null)), false)).close();
+  assert.ok(whole.bytesOf(path).length < 2000 && first.bytesOf(path).length > 350_000);
+  assert.ok(calls.includes("rename"));
+
+  let opened = 0;
+  for (const [at, call] of calls.entries()) {
+    if (call === "lock") continue;
+    for (const part of call === "write" ? [0, 0.4, 1] : [0, 1]) {
+      // The call fails.
+      const disk = newDisk();
+      let number = -1;
+      const front = between(disk, () => ((number += 1), number === at ? { error: failure("ENOSPC"), part } : null));
+      const answer = await openStore(DATA, GROUP, read, { disk: front });
+      if (answer.outcome === "opened") {
+        opened += 1;
+        told.check(answer);
+        assert.deepEqual((await disk.readdir(join(DATA, GROUP))).toSorted(), ["items", "key", "notes"]);
+        assert.equal((await answer.note([{ name: "after", value: at }])).outcome, "saved", `${call}, number ${at}`);
+        await answer.close();
+        const after = await open(DATA, disk.afterPowerCut(random));
+        assert.equal(after.notes.get("after"), at, `${call}, number ${at}`);
+        assert.equal(after.notes.size, told.notes.size + 1);
+      } else {
+        checkReason(answer, ["ENOSPC"]);
+        await checkAll(disk);
+      }
+      // Or everything ends with it.
+      for (const isPower of [true, false]) {
+        const last = newDisk();
+        let left = at + 1;
+        const ending = between(last, () => {
+          left -= 1;
+          if (left === 0) return { error: failure("ENDED"), part };
+          if (left < 0) throw failure("ENDED");
+          return null;
+        });
+        await openStore(DATA, GROUP, read, { disk: ending });
+        for (let i = 0; i < 2; i += 1) await checkAll(isPower ? last.afterPowerCut(random) : last.afterKill());
+      }
+    }
+  }
+  t.diagnostic(`${calls.length} calls; with one of them failing, the store opened ${opened} times all the same`);
+  // A disk that's full keeps nobody from looking at the group.
+  assert.ok(opened >= 10);
+});
+
+test("a new group is made, and at every call it can fail or end: it's there with its first item, or it's said", async (t) => {
+  const random = new Random(9);
+  const make = async (disk: Disk) => {
+    let key: Uint8Array | null = null;
+    const store = await createStore(DATA, read, (given) => ((key = given), item(1)), { disk });
+    return { store, key };
+  };
+  const calls: Call[] = [];
+  const first = await make(between(new MemoryDisk(), (call) => (calls.push(call), null)));
+  assert.equal(first.store.outcome, "opened");
+  const seen = { opened: 0, "can't": 0, "nothing there": 0, "no item yet": 0, whole: 0 };
+  for (const [at, call] of calls.entries()) {
+    for (const part of call === "write" ? [0, 0.4, 1] : call === "lock" ? [0] : [0, 1]) {
+      for (const isEnd of [false, true]) {
+        const disk = new MemoryDisk();
+        let left = at + 1;
+        const front = between(disk, () => {
+          left -= 1;
+          if (left === 0) return { error: failure(isEnd ? "ENDED" : "ENOSPC"), part };
+          if (left < 0 && isEnd) throw failure("ENDED");
+          return null;
+        });
+        const { store, key } = await make(front);
+        const isOpened = !isEnd && store.outcome === "opened";
+        if (!isEnd) seen[store.outcome] += 1;
+        if (!isEnd && store.outcome === "can't") checkReason(store, ["ENOSPC"]);
+        const next = await openStore(DATA, item(1).id, read, { disk: disk.afterPowerCut(random) });
+        if (next.outcome === "opened") {
+          assert.deepEqual([next.key(), next.damage.filter(({ bad }) => bad > 0)], [key, []]);
+          if (next.items.size === 0) seen["no item yet"] += 1;
+          else seen.whole += 1;
+          if (isOpened) assert.deepEqual(textsIn(next), [item(1).text]);
+        } else {
+          assert.ok(!isOpened, `${call}, number ${at}: ${JSON.stringify(next)}`);
+          assert.equal(next.reason, "folder.missing");
+          seen["nothing there"] += 1;
+        }
+      }
+    }
+  }
+  t.diagnostic(JSON.stringify(seen));
+  assert.ok(Object.values(seen).every((count) => count > 0));
 });

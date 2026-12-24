@@ -18,32 +18,32 @@ export interface Fault {
 
 export const failure = (code: string): Error => Object.assign(new Error(`${code}, made for a test`), { code });
 
-/** The same disk, but before each call it's asked whether that one fails. */
-export function between(disk: Disk, ask: (call: Call) => Fault | null): Disk {
-  const through = async <T>(call: Call, work: (part: number) => Promise<T>): Promise<T> => {
-    const fault = ask(call);
+/** The same disk, but before each call it's asked whether that one fails. If the question throws, nothing is done. */
+export function between(disk: Disk, ask: (call: Call, path: string) => Fault | null): Disk {
+  const through = async <T>(call: Call, path: string, work: (part: number) => Promise<T>): Promise<T> => {
+    const fault = ask(call, path);
     if (fault === null) return work(1);
     const { error, part = 0 } = fault;
     // A file is closed even if that's said to fail, and what a failed flush didn't write is given up.
     if (part === 1 || ["write", "close", "sync"].includes(call)) await work(part);
     throw error;
   };
-  const inFront = (file: File & { giveUp?: () => void }): File => ({
-    read: (into, offset, length, at) => through("read", () => file.read(into, offset, length, at)),
+  const inFront = (path: string, file: File & { giveUp?: () => void }): File => ({
+    read: (into, offset, length, at) => through("read", path, () => file.read(into, offset, length, at)),
     write: (from, offset, length, at) =>
-      through("write", (part) => file.write(from, offset, Math.floor(part * length), at)),
-    truncate: (size) => through("truncate", () => file.truncate(size)),
-    sync: () => through("sync", async (part) => (part === 1 ? file.sync() : file.giveUp?.())),
-    close: () => through("close", () => file.close()),
+      through("write", path, (part) => file.write(from, offset, Math.floor(part * length), at)),
+    truncate: (size) => through("truncate", path, () => file.truncate(size)),
+    sync: () => through("sync", path, async (part) => (part === 1 ? file.sync() : file.giveUp?.())),
+    close: () => through("close", path, () => file.close()),
   });
   return {
-    mkdir: (path) => through("mkdir", () => disk.mkdir(path)),
-    readdir: (path) => through("readdir", () => disk.readdir(path)),
-    lstat: (path) => through("lstat", () => disk.lstat(path)),
-    open: (path, flags) => through("open", async () => inFront(await disk.open(path, flags))),
-    rename: (from, to) => through("rename", () => disk.rename(from, to)),
-    unlink: (path) => through("unlink", () => disk.unlink(path)),
-    lock: (folder, stats) => through("lock", () => disk.lock(folder, stats)),
+    mkdir: (path) => through("mkdir", path, () => disk.mkdir(path)),
+    readdir: (path) => through("readdir", path, () => disk.readdir(path)),
+    lstat: (path) => through("lstat", path, () => disk.lstat(path)),
+    open: (path, flags) => through("open", path, async () => inFront(path, await disk.open(path, flags))),
+    rename: (from, to) => through("rename", from, () => disk.rename(from, to)),
+    unlink: (path) => through("unlink", path, () => disk.unlink(path)),
+    lock: (folder, stats) => through("lock", folder, () => disk.lock(folder, stats)),
   };
 }
 
@@ -120,6 +120,12 @@ class FolderNode {
   sync(): void {
     this.#safe = new Map(this.now);
     this.#changes = [];
+  }
+
+  /** The names in this folder, and in all those below. */
+  syncAll(): void {
+    this.sync();
+    for (const each of this.now.values()) if (each instanceof FolderNode) each.syncAll();
   }
 
   afterPowerCut(random: Random): FolderNode {
@@ -248,7 +254,11 @@ export class MemoryDisk implements Disk {
         return { bytesWritten: length };
       },
       truncate: async (size) => file().change({ size }),
-      sync: async () => node.sync(),
+      sync: async () => {
+        node.sync();
+        // Windows' file system writes one log for everything, so with a file go all the names from before.
+        if (process.platform === "win32") this.#root.syncAll();
+      },
       close: async () => {},
       // Names are another matter: a file system that can't write them stops altogether.
       giveUp: () => {

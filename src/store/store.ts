@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { DISK, type Disk } from "./disk.ts";
 import { flushAllNames, folderOf, groupsAt, lookAtFolder } from "./folder.ts";
-import { keyOf } from "./key.ts";
+import { keyOf, newKey } from "./key.ts";
 import { LineFile, fits, type Damage } from "./lines.ts";
 import type { Unlock } from "./lock.ts";
 import { asKept, lineOf, readNote, type Json, type Note } from "./notes.ts";
@@ -68,7 +68,7 @@ export interface Found {
 }
 
 export interface Options {
-  /** Makes the folder if there's none. Without this it's said: a new one would hide that everything is gone. */
+  /** For `openStore`: makes the folder if there's none. Otherwise it's said: a new one would hide that all is gone. */
   readonly create?: boolean;
   /** For tests, which bring their own. */
   readonly disk?: Disk;
@@ -156,19 +156,49 @@ async function readNotes(disk: Disk, folder: string) {
  * Opens the folder of one group below `data`, for this program alone, and reads back everything that's in it: `idOf`
  * gets each item's line once, in order. It never throws: there's a store, or the reason why there's none.
  */
-export async function openStore(
+export const openStore = (
   data: string,
   group: string,
   idOf: Reader,
   { create = false, disk = DISK }: Options = {},
+): Promise<Store | Cannot> => open(disk, data, group, idOf, create ? newKey() : null);
+
+/**
+ * Makes the folder of a group that's new to everybody. The group is named by the id of its first item, and nobody can
+ * sign that one without a key. So the key is made before the folder: `first` gets it, and gives the item.
+ *
+ * If the program ends in the middle, the next start may find a group with a key and without items. Nobody knows of it.
+ */
+export async function createStore(
+  data: string,
+  idOf: Reader,
+  first: (key: Uint8Array) => Item,
+  { disk = DISK }: Options = {},
+): Promise<Store | Cannot> {
+  const key = newKey();
+  const item = first(new Uint8Array(key));
+  const store = await open(disk, data, item.id, idOf, key);
+  if (store.outcome === "can't") return store;
+  const answer = await store.add([item]);
+  if (answer.outcome === "saved") return store;
+  await store.close();
+  return answer;
+}
+
+async function open(
+  disk: Disk,
+  data: string,
+  group: string,
+  idOf: Reader,
+  fresh: Buffer | null,
 ): Promise<Store | Cannot> {
   let unlock: Unlock | null = null;
   try {
     const folder = folderOf(data, group);
-    if (create) await disk.mkdir(folder);
+    if (fresh !== null) await disk.mkdir(folder);
     unlock = await disk.lock(folder, await lookAtFolder(disk, folder));
     if (unlock === null) throw new Stop("folder.in-use");
-    const key = await keyOf(disk, folder, create);
+    const key = await keyOf(disk, folder, fresh);
     const items = await readItems(disk, folder, idOf);
     const notes = await readNotes(disk, folder);
     await flushAllNames(disk, folder);

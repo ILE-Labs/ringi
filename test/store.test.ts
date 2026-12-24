@@ -9,7 +9,16 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { inspect } from "node:util";
 
-import { DISK, findGroups, openStore, type Cannot, type Disk, type Options, type Store } from "../src/store/index.ts";
+import {
+  DISK,
+  createStore,
+  findGroups,
+  openStore,
+  type Cannot,
+  type Disk,
+  type Options,
+  type Store,
+} from "../src/store/index.ts";
 import { between } from "./store/disk.ts";
 import { item, items, read } from "./store/items.ts";
 import { textsIn } from "./store/told.ts";
@@ -107,6 +116,29 @@ test("each group has a folder of its own, and only a group's id can name one", a
   for (const store of stores) await store.close();
   await writeFile(join(data, "file"), "");
   assert.equal(whyNot(await findGroups(join(data, "file"))), "folder.foreign");
+});
+
+test("whoever sets up a group gets the key first, for the item that names the group", async (t) => {
+  const { data } = await newPlace(t);
+  let given: Uint8Array | null = null;
+  // Like the real first item: its id depends on the key that has signed it.
+  const store = await createStore(data, read, (key) => {
+    given = key;
+    return item(key[0] ?? 0, 300, Buffer.from(key.subarray(0, 4)).toString("hex"));
+  });
+  assert.ok(store.outcome === "opened");
+  assert.deepEqual(store.key(), given);
+  const [group = ""] = store.items.keys();
+  const texts = textsIn(store);
+  await store.close();
+  assert.deepEqual(await findGroups(data), { outcome: "found", groups: [group] });
+  const again = await open(data, {}, group);
+  assert.deepEqual([textsIn(again), again.key(), again.damage], [texts, given, []]);
+  await again.close();
+  // Whatever goes wrong in between, nothing is made.
+  await assert.rejects(createStore(data, read, () => { throw new Error("no name yet"); }), /^Error: no name yet$/);
+  assert.equal(whyNot(await createStore(data, read, () => ({ id: "../elsewhere", text: "x" }))), "group.unfit");
+  assert.deepEqual(await readdir(data), [group]);
 });
 
 test("nobody else gets into the folder or can read its files", NEEDS_RIGHTS, async (t) => {
