@@ -1,13 +1,12 @@
-// A node of CKB for the tests, on this computer: a chain, the payments that wait, a list of cells, and the answers that
+// A node of CKB for the tests, on this computer: a chain, the payments that wait, its lists, and the answers that
 // `src/chain` asks for. When it's honest it answers as CKB v0.210.0 does: `answers.json` holds that program's own
 // answers, and `chain-node.test.ts` plays them against this one. Every lie in the tests starts from an honest answer.
 
-import { createHash } from "node:crypto";
 import type { Socket } from "node:net";
 
-import { transactionHash } from "../../src/engine/hash.ts";
+import { headerHash, transactionHash } from "../../src/engine/hash.ts";
 import { HASH_TYPES, Writer, writeTransaction } from "../../src/engine/molecule.ts";
-import type { CellOutput, Hex, OutPoint, Script, Transaction } from "../../src/engine/sheet.ts";
+import type { CellOutput, Header, Hex, OutPoint, Script, Transaction } from "../../src/engine/sheet.ts";
 import { FIRST_BLOCK } from "../../src/chain/nodes.ts";
 import { say, stand, type Call, type Stand } from "./servers.ts";
 
@@ -16,6 +15,7 @@ export type Answer = { readonly result: Json } | { readonly error: { readonly co
 
 interface Block {
   readonly hash: Hex;
+  readonly header: Header;
   /** Without the first one, the miner's own, which every block has. */
   readonly txs: readonly Transaction[];
 }
@@ -63,15 +63,50 @@ const sizeOf = (tx: Transaction) => {
   return to.written.length + 4;
 };
 
-let blocksMade = 0;
-const newBlock = (txs: readonly Transaction[]): Block => ({
-  hash: `0x${createHash("sha256").update(`block ${++blocksMade}`).digest("hex")}`,
-  txs,
+const NONE: Hex = `0x${"00".repeat(32)}`;
+/** A block's header with a real one's form. Of what's in it, the tests need the number, the time and the hash. */
+const headerOf = (number: number, parent_hash: Hex, nonce: number): Header => ({
+  ...{ version: "0x0", compact_target: "0x1d0992bd", epoch: "0x708044a003857" },
+  ...{ number: hex(number), parent_hash, nonce: hex(nonce), timestamp: hex(FIRST_TIME + 8000 * number + (nonce % 1000)) },
+  ...{ transactions_root: NONE, proposals_hash: NONE, extra_hash: NONE, dao: NONE },
 });
+/** 1 December 2026, in milliseconds. */
+const FIRST_TIME = Date.UTC(2026, 11, 1);
+const FIRST: Block = { hash: FIRST_BLOCK, header: headerOf(0, NONE, 0), txs: [] };
+
+let blocksMade = 0;
+/** No two blocks are the same, also when they have the same number and nothing in them. */
+const newBlock = (below: Block, txs: readonly Transaction[]): Block => {
+  const header = headerOf(Number(below.header.number) + 1, below.hash, ++blocksMade);
+  return { hash: headerHash(header), header, txs };
+};
+
+/**
+ * A page of the list of transactions, by transaction instead of one line for each cell. The page ends where another
+ * transaction would begin, and the cursor is the last line's (`util/indexer/src/service.rs`, from line 465).
+ */
+export function grouped(lines: readonly Listed[], limit: number): Json {
+  const objects: Json[] = [];
+  let last_cursor = "0x";
+  for (const { cursor, object } of lines) {
+    const { io_index, io_type, ...transaction } = object;
+    if (objects.at(-1)?.tx_hash !== transaction.tx_hash) {
+      if (objects.length === limit) break;
+      objects.push({ ...transaction, cells: [] });
+    }
+    objects.at(-1).cells.push([io_type, io_index]);
+    last_cursor = cursor;
+  }
+  return { last_cursor, objects };
+}
+export interface Listed {
+  readonly cursor: string;
+  readonly object: Json;
+}
 
 /** One history, and the payments that wait to get into it. Nodes that agree share one. */
 export class Chain {
-  blocks: Block[] = [{ hash: FIRST_BLOCK, txs: [] }];
+  blocks: Block[] = [FIRST];
   /** The payments that wait, with the blocks that came since: proposed in the first, they land in the third. */
   pool = new Map<Hex, { readonly tx: Transaction; age: number }>();
   /** Why the node turned a payment down, or dropped it. */
@@ -103,14 +138,14 @@ export class Chain {
         landed.push(entry.tx);
         this.pool.delete(hash);
       }
-      this.blocks.push(newBlock(landed));
+      this.blocks.push(newBlock(this.blocks.at(-1)!, landed));
     }
     return this;
   }
 
   /** A block with these payments in it. What waits and spends the same money is dropped. */
   land(...txs: Transaction[]): this {
-    this.blocks.push(newBlock(txs));
+    this.blocks.push(newBlock(this.blocks.at(-1)!, txs));
     for (const tx of txs) this.pool.delete(idOf(tx));
     const spent = new Set(txs.flatMap((tx) => tx.inputs.map((input) => key(input.previous_output))));
     for (const [hash, { tx }] of [...this.pool]) {
@@ -244,8 +279,10 @@ export class Eyes {
   chain: Chain;
   /** Blocks that this node hasn't seen yet. */
   behind = 0;
-  /** Blocks that it has seen, and its list of cells hasn't. */
+  /** Blocks that it has seen, and its lists haven't. */
   listBehind = 0;
+  /** Whether its list of cells leaves out what a waiting payment spends (`index_tx_pool` in `resource/ckb.toml`). */
+  hidesWaiting = false;
 
   constructor(chain: Chain) {
     this.chain = chain;
@@ -259,7 +296,11 @@ export class Eyes {
       case "get_block_hash":
         return { result: Number(params[0]) > height ? null : chain.blocks[Number(params[0])]!.hash };
       case "get_tip_header":
-        return { result: { number: hex(height), hash: chain.blocks[height]!.hash } };
+        return { result: this.#header(height) };
+      case "get_header": {
+        const at = chain.blocks.findIndex(({ hash }) => hash === params[0]);
+        return { result: at < 0 || at > height ? null : this.#header(at) };
+      }
       case "get_indexer_tip":
         return { result: { block_number: hex(listed), block_hash: chain.blocks[listed]!.hash } };
       case "get_transaction":
@@ -275,6 +316,11 @@ export class Eyes {
       default:
         return no(-32601, "Method not found");
     }
+  }
+
+  #header(at: number): Json {
+    const { header, hash } = this.chain.blocks[at]!;
+    return { ...header, hash };
   }
 
   /** The payments that wait here: also those in blocks that this node hasn't seen. */
@@ -325,7 +371,9 @@ export class Eyes {
   /** A page of cells, or of transactions, in the order of the keys under which CKB keeps them. */
   #page(method: string, [search, order, limit, after]: readonly Json[], height: number): Json {
     const { made, spent, seen } = this.chain.cells(height);
-    const { script, script_search_mode: mode = "prefix", filter = {} } = search;
+    const { script, script_search_mode: mode = "prefix", filter = {}, group_by_transaction: isGrouped = false } = search;
+    const waiting = this.hidesWaiting ? [...this.#waiting(this.chain.height - this.behind).values()] : [];
+    const hidden = new Set(waiting.flatMap(({ tx }) => tx.inputs.map((input) => key(input.previous_output))));
     const fits = (lock: Script) =>
       mode === "exact" ? sameScript(lock, script) : sameScript({ ...lock, args: script.args }, script) && lock.args.startsWith(script.args);
     const isIn = (range: readonly [Hex, Hex] | undefined, n: number) =>
@@ -336,11 +384,11 @@ export class Eyes {
     const name = (first: string, lock: Script, ...rest: string[]) =>
       `0x${first}${lock.code_hash.slice(2)}${wide(HASH_TYPES[lock.hash_type], 2)}${lock.args.slice(2)}${rest.join("")}`;
 
-    const found: { cursor: string; object: Json }[] = [];
+    const found: Listed[] = [];
     if (method === "get_cells") {
       for (const [point, { output, data, at }] of made) {
         const [block, place, index] = at;
-        if (spent.has(point) || !fits(output.lock) || !within(block)) continue;
+        if (spent.has(point) || hidden.has(point) || !fits(output.lock) || !within(block)) continue;
         if (!isIn(filter.script_len_range, lengthOf(output.type))) continue;
         if (!isIn(filter.output_data_len_range, (data.length - 2) / 2)) continue;
         const out_point = { index: hex(index), tx_hash: point.split(":")[0] };
@@ -367,6 +415,7 @@ export class Eyes {
     // From the cursor on, without the first: that's the cursor's own, as long as it's still there.
     const start = after === undefined ? 0 : found.findIndex(({ cursor }) => (order === "desc" ? cursor <= after : cursor >= after));
     const rest = after === "0x" || start < 0 ? [] : found.slice(after === undefined ? 0 : start + 1);
+    if (isGrouped) return grouped(rest, Number(limit));
     const page = rest.slice(0, Number(limit));
     return { last_cursor: page.at(-1)?.cursor ?? "0x", objects: page.map(({ object }) => object) };
   }

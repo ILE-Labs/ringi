@@ -8,8 +8,12 @@
 //                       and lies deep in the chain. No refusal, no silence and no other word means that.
 //   Send it (again)     A node's own word, in `nodes`, is "free": it doesn't know the payment, and the money is there.
 //                       It's the very same payment each time, so it lands once at most.
+//
+// What has happened at an address (`historyAt`), each node says on its own. It says which payment came after which, and
+// which cells are there. It doesn't say what follows from that: whoever uses it compares the two answers.
 
 export { plainCellsAt } from "./cells.ts";
+export { historyAt, type DatedBlock, type History, type Past } from "./past.ts";
 export { transactionsOf, type Found } from "./transactions.ts";
 export { look, lookAtCells, watch, type Look, type Now, type Place, type View, type Watching } from "./look.ts";
 export { send, type Refusal, type Sent, type SentTo } from "./send.ts";

@@ -13,7 +13,7 @@ import type { Limits } from "../../src/chain/nodes.ts";
 import type { Transaction } from "../../src/engine/sheet.ts";
 import { Random } from "../random.ts";
 import { Chain, hex, idOf, type MockNode } from "./node.ts";
-import { HOSTILE, closeAll } from "./servers.ts";
+import { HOSTILE, LITTLE, closeAll } from "./servers.ts";
 import { coin, money, pay, two } from "./story.ts";
 
 /** What the other node is. */
@@ -189,7 +189,7 @@ export async function play(seed: number, kind: Kind, lie: Lie | null = null): Pr
   const nodes = random.chance(0.5) ? both : ([both[1], both[0]] as const);
   // Only a node that hangs has to be waited for.
   const seconds = kind === "silent now and then" ? 0.3 : 5;
-  const limits: Limits = { seconds, secondsInAll: 4 * seconds, bytes: 256 * 1024, page: 5, entries: 60, starts: 3 };
+  const limits: Limits = { ...LITTLE, seconds, secondsInAll: 4 * seconds, bytes: 256 * 1024, page: 5, entries: 60 };
 
   // Some programs are started again and again, and send the payment before they look. That does no harm at any time.
   const isRestless = random.chance(0.5);

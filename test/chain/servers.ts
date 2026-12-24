@@ -11,7 +11,10 @@ import { FIRST_BLOCK, type Limits, type Trouble } from "../../src/chain/nodes.ts
 export const MAINNET = "0x92b197aa1fba0f63633922c61c92375c9c074a93e85963554f5499fe1450d0e5";
 
 /** Small limits, so that a test of a limit is short and sends little. */
-export const LITTLE: Limits = { seconds: 0.4, secondsInAll: 1.5, bytes: 64 * 1024, page: 4, entries: 40, starts: 3 };
+export const LITTLE: Limits = {
+  ...{ seconds: 0.4, secondsInAll: 1.5, bytes: 64 * 1024 },
+  ...{ page: 4, entries: 40, kept: 64 * 1024, starts: 3, looks: 4 },
+};
 /** The same, with room for large answers, and with time for them on a slow computer. */
 export const ROOMY: Limits = { ...LITTLE, seconds: 10, secondsInAll: 30, bytes: 1024 * 1024 };
 

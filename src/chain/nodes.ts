@@ -42,8 +42,15 @@ export interface Limits {
   readonly page: number;
   /** Entries of one list. */
   readonly entries: number;
+  /**
+   * Bytes of all the past payments that are kept of one address and one node. An ordinary one takes about 1,700, so
+   * that's room for more of them than a list may have entries.
+   */
+  readonly kept: number;
   /** How often a list or a look is started when something changes while Ringi asks. */
   readonly starts: number;
+  /** How many looks at an address in a row may build on earlier ones, before one starts from scratch. */
+  readonly looks: number;
 }
 
 export const LIMITS: Limits = {
@@ -52,7 +59,9 @@ export const LIMITS: Limits = {
   bytes: 4 * 1024 * 1024,
   page: 400,
   entries: 10_000,
+  kept: 32 * 1024 * 1024,
   starts: 5,
+  looks: 30,
 };
 
 /** Why there's no usable answer from a node. */

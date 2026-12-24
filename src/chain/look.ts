@@ -72,7 +72,7 @@ const status = record({
  * Where a node has a transaction: in a block, in its pool, or nowhere. "Rejected" is nowhere too: the node turned the
  * transaction down or dropped it a while ago, and it can still take it, even on its own (`tx-pool/src/process.rs`).
  */
-function placeOf(value: unknown): Block | "pool" | null {
+export function placeOf(value: unknown): Block | "pool" | null {
   const { tx_status } = status(value);
   if (tx_status.status === "pending" || tx_status.status === "proposed") return "pool";
   if (tx_status.status !== "committed") return null;
