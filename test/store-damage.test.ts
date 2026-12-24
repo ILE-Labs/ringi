@@ -141,7 +141,7 @@ const DAMAGES: Readonly<Record<string, (bytes: Buffer, random: Random) => Buffer
   },
   "empty lines": (bytes, random) => {
     const lines = linesOf(bytes);
-    for (let i = random.int(1, 5); i > 0; i -= 1) lines.splice(random.int(0, lines.length), 0, "");
+    for (let i = random.pick([1, 5, 300]); i > 0; i -= 1) lines.splice(random.int(0, lines.length), 0, "");
     return Buffer.from(lines.map((each) => `${each}\n`).join(""), "latin1");
   },
   "a line of 5 MB": (bytes, random) => {

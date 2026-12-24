@@ -485,9 +485,15 @@ test("notes that don't count any more are left out at a start", async (t) => {
   assert.deepEqual(await again.note([{ name: "large", value: 1 }]), SAVED);
   await again.close();
   // The next start has nothing to do.
-  const last = await open(data);
-  assert.deepEqual([...last.notes].map(([name]) => name), notes.map(([name]) => name));
+  const next = await open(data);
+  assert.deepEqual([...next.notes].map(([name]) => name), notes.map(([name]) => name));
   assert.ok((await stat(path)).size > after);
+  // However many notes there are: where most of them count, they stay as they are.
+  await next.note(Array.from({ length: 10 }, (_, i) => ({ name: `large ${i}`, value: "y".repeat(30_000) })));
+  await next.close();
+  const calls: string[] = [];
+  const last = await open(data, { disk: between(DISK, (call) => (calls.push(call), null)) });
+  assert.deepEqual([last.notes.size, calls.includes("rename")], [23, false]);
   await last.close();
 });
 

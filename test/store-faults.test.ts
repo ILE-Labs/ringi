@@ -483,14 +483,15 @@ test("notes are written anew, and at every call it can fail or end: none is lost
     assert.deepEqual(now.damage, []);
     await now.close();
   };
-  const calls: Call[] = [];
+  const calls: [call: Call, path: string][] = [];
   const whole = newDisk();
-  await (await open(DATA, between(whole, (call) => (calls.push(call), null)), false)).close();
+  await (await open(DATA, between(whole, (...asked) => (calls.push(asked), null)), false)).close();
   assert.ok(whole.bytesOf(path).length < 2000 && first.bytesOf(path).length > 350_000);
-  assert.ok(calls.includes("rename"));
+  const callsForNew = calls.filter(([, each]) => each === `${path}.new`).map(([call]) => call);
+  assert.deepEqual(callsForNew, ["open", "write", "sync", "close", "rename"]);
 
   let opened = 0;
-  for (const [at, call] of calls.entries()) {
+  for (const [at, [call, where]] of calls.entries()) {
     if (call === "lock") continue;
     for (const part of call === "write" ? [0, 0.4, 1] : [0, 1]) {
       // The call fails.
@@ -508,6 +509,8 @@ test("notes are written anew, and at every call it can fail or end: none is lost
         assert.equal(after.notes.get("after"), at, `${call}, number ${at}`);
         assert.equal(after.notes.size, told.notes.size + 1);
       } else {
+        // Writing them anew isn't needed, so the folder opens all the same if only that fails.
+        assert.notEqual(where, `${path}.new`);
         checkReason(answer, ["ENOSPC"]);
         await checkAll(disk);
       }
@@ -527,8 +530,6 @@ test("notes are written anew, and at every call it can fail or end: none is lost
     }
   }
   t.diagnostic(`${calls.length} calls; with one of them failing, the store opened ${opened} times all the same`);
-  // It isn't needed, so where only that fails, the folder opens all the same.
-  assert.ok(opened > 0);
 });
 
 test("a new group is made, and at every call it can fail or end: it's there with its first item, or it's said", async (t) => {
