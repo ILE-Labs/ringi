@@ -55,7 +55,8 @@ export const isSameScript = (a: Script, b: Script): boolean =>
   a.hash_type === b.hash_type &&
   a.args === b.args;
 
-function groupOf({
+/** The group's lock and settings, once they've passed every check that a payment for it would need. */
+export function groupOf({
   lock: { code_hash, hash_type, args },
   config: { public_key_hashes, require_first_n, threshold },
 }: GroupSettings): Pick<Terms, "kind" | "lock" | "configKey" | "config" | "rule"> {
