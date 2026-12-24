@@ -1,5 +1,8 @@
 == a real payment
 This pays 100 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.00000593 CKB.
+    100 CKB to ckt1qz...3cj4xs
+    399.99999407 CKB to ckt1qp...y9p8gm, back
   * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|vd5mtpxh5hvkv9gkfj9gmcrdg32fswrrc3cj4xs
     Only the bold part differs between two addresses of this kind.
   $ The group had: 500 CKB
@@ -937,6 +940,9 @@ What this payment does
 
 == one payee
 This pays 100 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    100 CKB to ckt1qz...50qdg5
+    899.999 CKB to ckt1qq...4cfzs4, back
   * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -965,6 +971,8 @@ This pays 200.00000001 CKB to one address, from the group's money.
 
 == one payee that takes all
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -1036,6 +1044,9 @@ What this payment does
 
 == a payee with an address that Ringi doesn't know
 This pays 100 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    100 CKB to ckt1qp...ulduy4
+    899.999 CKB to ckt1qq...4cfzs4, back
   * 100 CKB to this address: |ckt1qpmhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwqspqgulduy4
     Ringi doesn't know this kind of address, so every character of it counts.
   $ The group had: 1,000 CKB
@@ -1553,6 +1564,8 @@ What this payment does
 
 == a fee of 1 CKB
 This pays 999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 1 CKB.
+    999 CKB to ckt1qz...50qdg5
   * 999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2033,6 +2046,8 @@ Don't sign this payment.
 
 == the first member has to sign
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2047,6 +2062,8 @@ This pays 999.999 CKB to one address, from the group's money.
 
 == the first member has signed
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2061,6 +2078,8 @@ This pays 999.999 CKB to one address, from the group's money.
 
 == only the first two members have to sign
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2075,6 +2094,8 @@ This pays 999.999 CKB to one address, from the group's money.
 
 == everybody has to sign
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2089,6 +2110,8 @@ This pays 999.999 CKB to one address, from the group's money.
 
 == four members always have to sign
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2106,6 +2129,8 @@ This pays 999.999 CKB to one address, from the group's money.
 
 == a group of one
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2118,6 +2143,8 @@ This pays 999.999 CKB to one address, from the group's money.
 
 == one of two has to sign
 This pays 999.999 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    999.999 CKB to ckt1qz...50qdg5
   * 999.999 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2156,6 +2183,9 @@ What this payment does
 
 == one of three has signed
 This pays 100 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    100 CKB to ckt1qz...50qdg5
+    899.999 CKB to ckt1qq...4cfzs4, back
   * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB
@@ -2170,6 +2200,9 @@ This pays 100 CKB to one address, from the group's money.
 
 == all three have signed
 This pays 100 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.001 CKB.
+    100 CKB to ckt1qz...50qdg5
+    899.999 CKB to ckt1qq...4cfzs4, back
   * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
     Only the bold part differs between two addresses of this kind.
   $ The group had: 1,000 CKB

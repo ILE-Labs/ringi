@@ -31,10 +31,11 @@ import {
   type Parts,
   type Source,
 } from "./parts.ts";
+import { plainOf, type PlainWords } from "./plain.ts";
 import { MAINNET, refusalWords, type RefusalWords } from "./refusals.ts";
 import { beforeWhat } from "./waits.ts";
 
-export type { Address, Line, RefusalWords };
+export type { Address, Line, PlainWords, RefusalWords };
 
 export type Row = readonly [label: string, value: string];
 
@@ -70,6 +71,8 @@ export interface PaymentWords {
   readonly title: string;
   /** Empty when the title is the whole truth. */
   readonly lines: readonly Line[];
+  /** Only for a payment that's nothing but one group's money for one payee. */
+  readonly plain?: PlainWords;
   readonly network: string;
   readonly payees: readonly PayeeWords[];
   /** The addresses that the money comes from: a signer who pastes one of these hasn't compared the payee's. */
@@ -291,12 +294,14 @@ function detailsOf(payment: Payment, parts: Parts): Table[] {
 function wordsOf(payment: Payment, shown: Shown, now: bigint): PaymentWords {
   const parts = partsOf(shown);
   const lines = linesOf(parts, payment, now);
+  const plain = plainOf(parts, payment.transactionHash, lines.length === 1);
   const known = new Map<Hex, KnownGroup>();
   for (const group of payment.groups) if (group.kind !== null) known.set(group.lockHash, group);
   return {
     outcome: "shown",
     title: titleOf(lines, parts),
     lines: lines.length === 1 ? [] : lines,
+    ...(plain === null ? {} : { plain }),
     network: NETWORK[shown.network],
     payees: payeesOf(parts),
     own: parts.sources.map(({ Name, lock }) => ({ name: Name, addresses: addressesOf(lock, shown.network) })),

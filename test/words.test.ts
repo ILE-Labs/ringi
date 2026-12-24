@@ -49,6 +49,35 @@ test("every sentence is exactly the one that was read and approved", () => {
   assert.ok(found.size > 130);
 });
 
+test("a payment is called plain only when it's one group's money for one payee, and nothing else is to be said", () => {
+  let count = 0;
+  for (const [name, file] of files()) {
+    const words = wordsFor(file, NOW);
+    if (words.outcome !== "shown") continue;
+    const answer = read(file);
+    assert.ok(answer.outcome === "accepted");
+    const { network, groups, inputs, outputs, fee } = show(answer.payment);
+    if (words.plain !== undefined) {
+      count += 1;
+      assert.equal(network, "testnet", name);
+      assert.equal(groups.length, 1, name);
+      assert.ok(groups[0]?.kind.startsWith("multisig"), name);
+      assert.ok([...inputs, ...outputs].every(({ type, data_bytes }) => type === null && data_bytes === 0), name);
+      assert.equal(outputs.filter(({ label }) => label === "payment").length, 1, name);
+      assert.deepEqual([words.lines.length, words.payees.length, fee.kind], [0, 1, "exact"], name);
+      const paid = words.plain.outputs.filter(({ isBack }) => !isBack);
+      assert.deepEqual(paid.map(({ address }) => address), words.payees[0]?.addresses.map(({ text }) => text), name);
+      assert.equal(words.payees[0]?.title, `${paid[0]?.amount} to this address`, name);
+      assert.equal(words.plain.payment, answer.payment.transactionHash, name);
+      assert.ok(words.plain.rest.includes(ckb(fee.shannons ?? "")), name);
+    } else {
+      // Whatever has a warning, more than one source or more than one payee isn't.
+      assert.ok(words.lines.length > 0 || words.payees.length !== 1 || words.own.length !== 1 || groups[0]?.kind.startsWith("multisig") !== true || inputs.some(({ type }) => type !== null) || outputs.some(({ type, data_bytes }) => type !== null || data_bytes > 0) || outputs.filter(({ label }) => label === "payment").length > 1, name);
+    }
+  }
+  assert.ok(count >= 14);
+});
+
 test("a real payment on testnet: one sentence, the address, the amount, the fee and who signed", () => {
   // https://testnet.explorer.nervos.org/transaction/0x220a4dbaf9efd346994067e58bec88698fd60a6d5829c82d09d8e204e1713cf7
   const words = wordsFor(REAL, NOW);

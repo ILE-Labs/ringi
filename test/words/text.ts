@@ -24,7 +24,11 @@ function textOf(words: PaymentWords | RefusalWords): string {
     ...members.map((member) => `    ${member.name}: ${member.state}`),
   ]);
   const money = [...words.money.rows.map(([label, value]) => `  $ ${label}: ${value}`), `    ${words.money.remark}`];
-  return [words.title, ...lines, ...payees, ...money, ...signers].join("\n");
+  const plain = words.plain === undefined ? [] : [
+    `  = ${words.plain.rest}`,
+    ...words.plain.outputs.map(({ address, amount, isBack }) => `    ${amount} to ${address.slice(0, 6)}...${address.slice(-6)}${isBack ? ", back" : ""}`),
+  ];
+  return [words.title, ...lines, ...plain, ...payees, ...money, ...signers].join("\n");
 }
 
 export const allText = (): string =>
