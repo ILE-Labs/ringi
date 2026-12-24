@@ -86,7 +86,7 @@ const isOwn = ({ id }: Request, { facts }: Scene): boolean => facts.own.has(id);
 
 /** The payment that this member can sign in Neuron now, if it passed every check and is the one that was asked for. */
 export const signable = (request: Request, { payment, isAsked, neuronCannot }: Offered): PlainWords | null =>
-  isOffered(request) && request.paid === null && payment?.words.outcome === "shown" && isAsked && neuronCannot === null ? (payment.words.plain ?? null) : null;
+  isOffered(request) && request.paid === null && payment !== null && isAsked && neuronCannot === null ? (payment.words.plain ?? null) : null;
 
 /** What Neuron's file is worth when this request isn't to be signed any more, or not right now. */
 function fileSays(request: Request, offered: Offered, scene: Scene): Say[] {
@@ -153,7 +153,7 @@ function openStanding(request: Request, offered: Offered, scene: Scene): Standin
 
   const ownNo = request.refusals.filter(({ seat }) => people.isMe(seat)).at(-1);
   const says: Say[] = [];
-  if (offered.cannot !== null) says.push(careful(say`Ringi can't put this payment together now. ${offered.cannot.sentence}`));
+  if (offered.cannot !== null) says.push(careful([`Ringi can't put this payment together now, and tries again in a moment. ${offered.cannot.sentence}`]));
   if (!offered.isAsked) says.push(stop(say`Don't sign this. It isn't the payment that ${people.who(request.seat)} asked for. Tell the others.`));
   if (offered.neuronCannot !== null) says.push(careful([offered.neuronCannot.sentence]));
   const changes = changesOf(request, scene);
@@ -216,7 +216,7 @@ function standingOf(request: Request, offered: Offered, scene: Scene): Standing 
 }
 
 /** What was asked, in the asker's own words. With an address and an amount only where no payment says them itself. */
-function askedOf({ content, seat, time }: Request, hasPayment: boolean, { people, when }: Scene): Asked {
+function askedOf({ content, seat, time }: Request, isKnown: boolean, { people, when }: Scene): Asked {
   const { purpose, recipient, note: their, due, link, payee, amount, earlier } = content;
   const row = (name: string, text: Words) => ({ name, text });
   const verb = earlier.length === 0 ? "Asked" : "Corrected";
@@ -225,13 +225,13 @@ function askedOf({ content, seat, time }: Request, hasPayment: boolean, { people
     title: people.isMe(seat) ? ["What you wrote"] : say`Written by ${people.name(seat)}, not checked`,
     by: say`${verb} by ${people.who(seat)}, ${when.moment(time)}`,
     rows: [
-      ...(hasPayment ? [] : [row("Amount", [ckb(amount)])]),
+      ...(isKnown ? [] : [row("Amount", [ckb(amount)])]),
       row("What for", [theirs(purpose, LIMITS.purpose)]),
       ...(recipient === undefined ? [] : [row("Who gets it", [theirs(recipient, LIMITS.recipient)])]),
       ...(day === null ? [] : [row("Needed by", [`${day.text}${day.isOver ? ": that day is over" : ""}`])]),
       ...(their === undefined ? [] : [row("Note", say`“${theirs(their, LIMITS.note)}”`)]),
     ],
-    address: hasPayment ? null : addressOf(payee),
+    address: isKnown ? null : addressOf(payee),
     link: link ?? null,
   };
 }
@@ -239,8 +239,9 @@ function askedOf({ content, seat, time }: Request, hasPayment: boolean, { people
 /** The story of all its versions, in the order in which one thing led to the other: people's clocks can be wrong. */
 function storyOf(request: Request, scene: Scene): Step[] {
   const { answer, people, when, facts } = scene;
-  const step = (kind: Step["kind"], text: Words, time: number | null, why: string | null = null): Step => ({
+  const step = (kind: Step["kind"], seat: number | null, text: Words, time: number | null, why: string | null = null): Step => ({
     kind,
+    letter: seat === null ? "" : people.letter(seat),
     text,
     when: time === null ? "" : when.moment(time),
     why: why === null ? [] : [theirs(why, LIMITS.why)],
@@ -250,27 +251,27 @@ function storyOf(request: Request, scene: Scene): Step[] {
     .filter(({ story, id }) => story === request.story && (id === request.id || request.content.earlier.includes(id)))
     .sort((a, b) => a.content.earlier.length - b.content.earlier.length);
   for (const version of versions) {
-    const { id, time, content, refusals, signing, paid, takenBack } = version;
-    steps.push(step(content.earlier.length === 0 ? "asked" : "corrected", askedText(version, scene), time));
+    const { id, seat, time, content, refusals, signing, paid, takenBack } = version;
+    steps.push(step(content.earlier.length === 0 ? "asked" : "corrected", seat, askedText(version, scene), time));
     // What was signed for an earlier version doesn't count for this one.
     const signed = id === request.id ? (paid?.signed ?? signing?.signed ?? []) : [];
     const answers = [
-      ...refusals.map((no) => ({ time: no.time, step: step("refused", say`${people.Who(no.seat)} said no`, no.time, no.why) })),
-      ...signed.map((one) => ({ time: one.time, step: step("signed", say`${people.Who(one.seat)} signed`, one.time) })),
+      ...refusals.map((no) => ({ time: no.time, step: step("refused", no.seat, say`${people.Who(no.seat)} said no`, no.time, no.why) })),
+      ...signed.map((one) => ({ time: one.time, step: step("signed", one.seat, say`${people.Who(one.seat)} signed`, one.time) })),
     ];
     steps.push(...answers.sort((a, b) => a.time - b.time).map((each) => each.step));
-    if (takenBack !== null) steps.push(step("ended", say`Taken back by ${people.who(takenBack.seat)}`, takenBack.time, takenBack.why));
+    if (takenBack !== null) steps.push(step("ended", takenBack.seat, say`Taken back by ${people.who(takenBack.seat)}`, takenBack.time, takenBack.why));
   }
   const { cameFirst, paid, signing, state } = request;
   if (cameFirst !== null && paid === null) {
-    steps.push(step("block", ["Another payment came first: signatures from before it don't count any more"], cameFirst.block.time));
+    steps.push(step("block", null, ["Another payment came first: signatures from before it don't count any more"], cameFirst.block.time));
   }
   const sent = signing === null ? undefined : facts.sent.get(signing.payment);
-  if (sent !== undefined && paid === null) steps.push(step("sent", ["Sent"], sent));
-  if (paid !== null) steps.push(step(paid.isSettled ? "landed" : "block", [paid.isSettled ? "Landed" : blockText(paid.depth)], paid.block.time));
-  if (state === "over") steps.push(step("ended", ["Over"], null));
+  if (sent !== undefined && paid === null) steps.push(step("sent", null, ["Sent"], sent));
+  if (paid !== null) steps.push(step(paid.isSettled ? "landed" : "block", null, [paid.isSettled ? "Landed" : blockText(paid.depth)], paid.block.time));
+  if (state === "over") steps.push(step("ended", null, ["Over"], null));
   const next = answer.requests.find((version) => version.id === request.correctedBy[0]);
-  if (next !== undefined) steps.push(step("corrected", askedText(next, scene), next.time));
+  if (next !== undefined) steps.push(step("corrected", next.seat, askedText(next, scene), next.time));
   return steps;
 }
 
@@ -343,8 +344,11 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
   const { file, isRight } = neuronFor(request, scene);
   const toSign = signable(request, offered);
   const isHere = scene.facts.onlyHere.has(request.id);
+  // The rules call only a payment of exactly this amount to exactly this address the request's own.
+  const isPaid = request.paid?.version === request.id;
   return {
     request: request.id,
+    title: purposeOf(request),
     heading,
     says: [
       ...fileSays(request, offered, scene),
@@ -352,11 +356,13 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
       ...says,
     ],
     instead: insteadOf(request),
-    asked: askedOf(request, offered.payment !== null, scene),
+    paid: isPaid ? { title: `${ckb(request.content.amount)} to this address`, address: addressOf(request.content.payee) } : null,
+    asked: askedOf(request, isPaid || offered.payment !== null, scene),
     payment: offered.payment,
     isMaking: offered.isMaking,
     neuron: file !== null && isRight && toSign !== null ? neuronWords(file, toSign, scene) : null,
-    seals: [...sealsOf(request, scene), ...(request.paid === null ? backupsOf(request, scene) : [])],
+    // Once it's on the chain, the story says it all.
+    seals: request.paid === null ? [...sealsOf(request, scene), ...backupsOf(request, scene)] : [],
     story: storyOf(request, scene),
     reminder: reminderOf(request, scene),
     can: canOf(request, offered, scene),

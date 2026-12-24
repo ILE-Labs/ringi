@@ -76,7 +76,6 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
   const due = content.due === undefined ? null : `Needed by ${when.date(content.due).text}`;
   const notes: Words[] = [
     ...(stand === null ? [] : [stand]),
-    ...(isLive && backup !== null ? [backup] : []),
     ...(isLive && due !== null ? [[due]] : []),
     ...(facts.onlyHere.has(id) ? [["Not with the others yet: leave Ringi open"]] : []),
   ];
@@ -85,8 +84,8 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
     title: purposeOf(request),
     amount: ckb(content.amount),
     to: content.recipient === undefined ? [] : say`to ${theirs(content.recipient, LIMITS.recipient)}`,
-    tags: isLive && isNewAddress(content.payee, scene) ? ["New address"] : [],
-    seals: kind === "landed" ? [] : sealsOf(request, scene),
+    tags: isLive && request.signing?.isComplete !== true && isNewAddress(content.payee, scene) ? ["New address"] : [],
+    seals: kind === "landed" ? [] : [...sealsOf(request, scene), ...(isLive && backup !== null ? [{ kind: "free", letter: "", text: backup } as const] : [])],
     notes,
     button: kind === "yours" && state === "open" ? "Check and sign" : "Open",
   };
@@ -99,7 +98,8 @@ export function blocksOf(scene: Scene): Block[] {
   const by = Map.groupBy(shown, (request) => kindOf(request, scene));
   // What hasn't come here yet isn't nothing.
   const none = isNow ? "Nobody has asked for a payment yet. Everybody in the group can." : "No request has come here yet.";
-  const empty = shown.length === 0 ? none : isNow ? "Nothing waits for you." : "Nothing that Ringi knows of waits for you.";
+  const nothing = isNow ? "Nothing waits for you." : "Nothing that Ringi knows of waits for you.";
+  const empty = answer.unexplained.length > 0 ? "Only what's above waits for you." : shown.length === 0 ? none : nothing;
   return (["yours", "others", "landed", "ended"] as const).flatMap((kind): Block[] => {
     const all = by.get(kind) ?? [];
     if (all.length === 0 && kind !== "yours") return [];
@@ -189,14 +189,17 @@ export function alarmsOf(scene: Scene): Alarm[] {
         {
           title: "Its request may not be here yet",
           text: ["Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself."],
+          isByHand: false,
         },
         {
           title: "Somebody may have paid it outside Ringi",
           text: ["Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi."],
+          isByHand: true,
         },
         {
           title: "None of you made it?",
           text: [`Then somebody else may have ${needed === 1 ? "one" : needed} of your keys. Make a new group with new keys, and move the rest of the money there now.`],
+          isByHand: false,
         },
       ],
     };

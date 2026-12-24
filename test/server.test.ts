@@ -485,6 +485,7 @@ test("the disk, the network and other programs are used in these places only", (
     "program/checker.ts: node:child_process",
     "program/checker.ts: node:url",
     "program/checker.ts: spawn(process.execPath",
+    "program/desk.ts: node:crypto",
     "program/page.ts: node:fs",
     "program/page.ts: node:module",
     "program/page.ts: readFileSync(new URL(`..${path}`",

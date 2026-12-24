@@ -37,7 +37,8 @@ test("every sentence about a group is exactly the one that was read and approved
 test("the approved text leaves out no sentence that's in the source", () => {
   const folder = new URL("../src/words/group/", import.meta.url);
   const text = readFileSync(new URL("./screens/words.txt", import.meta.url), "utf8");
-  const pieces = readdirSync(folder).filter((name) => name.endsWith(".ts")).flatMap((name) =>
+  const files = ["../labels.ts", ...readdirSync(folder).filter((name) => name.endsWith(".ts"))];
+  const pieces = files.flatMap((name) =>
     sentencesIn(readFileSync(new URL(name, folder), "utf8")).filter((piece) => !/^[a-z]+\.[a-z-]+$/.test(piece)).map((piece) => [name, piece] as const),
   );
   assert.ok(pieces.length > 200);
@@ -56,7 +57,7 @@ test("every reason has words that say what to do, and not only the rules' own se
     assert.ok(mistake !== null && !Object.values(mistake.fields).includes(sentence), reason);
   }
   for (const [reason, sentence] of Object.entries(NEURON).filter(([name]) => name.startsWith("file."))) {
-    assert.ok(!plain(notLoaded({ outcome: "can't", reason, sentence }, "a.json").text).includes(sentence), reason);
+    assert.ok(!plain(notLoaded({ outcome: "can't", reason, sentence }).text).includes(sentence), reason);
   }
 });
 
@@ -176,9 +177,9 @@ test("signed, sent and landed are said only when the rules say so", () => {
 test("what Neuron has to show is taken from the payment, and written as Neuron writes it", () => {
   for (const name of ["Lin, now in Neuron", "Lin, now in Neuron, as the last one"]) {
     const { opened } = viewFor(SCENES[name] as SceneOf);
-    const words = opened?.payment?.words;
-    assert.ok(opened?.neuron != null && words?.outcome === "shown" && words.plain !== undefined);
-    const { outputs } = words.plain;
+    const plain = opened?.payment?.words.plain;
+    assert.ok(opened?.neuron != null && plain !== undefined);
+    const { outputs } = plain;
     const [look, ...others] = opened.neuron.steps.filter(({ shows }) => shows.length > 0);
     assert.equal(others.length, 0);
     // The request in this scene says 500,000 CKB.

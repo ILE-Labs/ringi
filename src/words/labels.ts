@@ -1,0 +1,83 @@
+// What stands on the group's page and is always the same: the names of its fields and buttons, and what the page says
+// itself when Ringi doesn't answer. Everything else comes finished from the program (`group/`).
+
+export const LABELS = {
+  // The first page.
+  payments: "Payments",
+  ask: "Ask for a payment",
+  unexplained: "A payment that nothing here explains",
+  byHand: "That was by hand",
+  byHandSure: "Then Ringi doesn't warn about this payment any more, and others can be signed again. Did somebody in the group tell you that they made it?",
+  byHandYes: "Yes, they told me",
+
+  // Asking for a payment.
+  back: "All payments",
+  askAbout: "You see all of it once more before anybody else does.",
+  optional: "(optional)",
+  purpose: "What for",
+  purposeHint: "A few words that tell it from other payments.",
+  recipient: "Who gets it",
+  link: "Link to their own post",
+  linkHint: "Where they've written their address themselves. The signers compare it there.",
+  payee: "Pay to",
+  payeeHint: "The whole address, copied from their own post.",
+  amount: "Amount in CKB",
+  due: "Needed by",
+  note: "Note",
+  goOn: "Go on",
+  look: "Is this right?",
+  payTo: "To this address",
+  lookChanged: "Something has changed in the meantime, so nothing was sent. Look at it once more.",
+  send: "Ask the group",
+  edit: "Change something",
+  same: "Is it the same?",
+  open: "Open it",
+  oneMore: "It's one more",
+
+  // One payment.
+  details: "Every detail",
+  making: "Ringi is putting the payment together and checking it. That takes a moment.",
+  compare: "Copy the address from their own post and paste it here. Ringi compares all of it.",
+  openPost: "Open their post",
+  opens: "Nobody has checked this link. It opens in a new tab, on the internet:",
+  signers: "Who signs",
+  story: "What has happened",
+  sign: "Sign in Neuron",
+  never: "Ringi never sees your key or your password.",
+  isNew: "As far as both public nodes know, the group has never paid this address. If somebody has changed it on the way, the money is gone. So compare it with the one in their own post first.",
+  compareNow: "Compare it now",
+  signAnyway: "Sign without comparing",
+  different: "The address that you pasted is another one. Find out why before you sign.",
+  compared: "Neuron shows only the first and last six characters of the address: you've just compared all of it here.",
+  notCompared: "Neuron shows only the first and last six characters of the address. All of it stands further down on this page.",
+  again: "Put the file there once more",
+  againAbout: "If it isn't in the folder any more.",
+  load: "Open the file from Neuron",
+  loadAbout: "If Ringi doesn't find it by itself.",
+  loadLarge: "That file is larger than 5 MB, so it can't be the one that Neuron saved.",
+  refuse: "Don't sign, say why",
+  why: "Why not? Everybody in the group reads this.",
+  sayNo: "Say no",
+  takeBack: "Take it back",
+  whyBack: "Why? Everybody in the group reads this.",
+  cancel: "Cancel",
+  reminder: "Copy reminder",
+  reminderAbout: "Nobody gets it by itself: paste it where you talk to each other.",
+  copied: "Copied.",
+  notCopied: "Your browser didn't let Ringi copy it. Mark the text, and copy it yourself.",
+  changed: "This payment has changed since you opened it. Somebody else may have signed it, for example.",
+  showNow: "Show it as it is now",
+  wasChanged: "This payment has changed in the meantime, so no file was written. Look at it once more.",
+  gone: "This request isn't here any more.",
+
+  // When Ringi doesn't answer, or not as it should.
+  busy: "One moment…",
+  silent: "Ringi doesn't answer. If it isn't running, start it on this computer: it opens a new page.",
+  late: "Ringi takes too long to answer.",
+  closed: "This page is closed: Ringi was stopped, or started anew. Start it on this computer, and it opens a new page.",
+  strange: "Ringi's answer can't be right, so nothing of it is shown. If that stays so, start Ringi anew.",
+  unsure: "So this page can't say whether that was done. Look here once more before you press anything again.",
+} as const;
+
+/** Above everything that was true at that time. */
+export const oldSince = (at: string): string => (at === "" ? "Not up to date." : `Not up to date since ${at}.`);

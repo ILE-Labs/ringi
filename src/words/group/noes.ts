@@ -45,10 +45,15 @@ export const byHandNotKept = ({ sentence }: Cannot): No => no([`Ringi couldn't s
 export const notMade = ({ sentence }: Cannot): No => no([`Ringi can't put this payment together now, so there's no file for Neuron. ${sentence}`]);
 export const notPlaced = ({ sentence }: Cannot): No => no([`Ringi couldn't put the file into “Sign here”. ${sentence}`]);
 
-export const notLoaded = ({ reason, sentence }: Cannot, name: string): No => no(say`${fileWords(name, reason, sentence)} Nothing was signed.`);
+export const notLoaded = ({ reason, sentence }: Cannot): No => no(say`${fileWords(null, reason, sentence)} Nothing was signed.`);
 
 export const ABSENT = no(["This request isn't here any more. Nothing was sent."]);
 export const NOT_NOW = no(["Something has changed in the meantime, and this isn't possible any more. The page shows how it stands now. Nothing was sent."]);
 
-/** An error that nobody has thought of. What was done before it is done. */
+// What nobody has thought of. After a press, what was done before it happened is done.
+
 export const FAILED = no(["Something went wrong in Ringi, and it can't say whether this was done. Look at the page once more before you press anything again."]);
+export const LATE = no(["Ringi is taking too long with this, and can't say yet whether it was done. Look at the page once more before you press anything again."]);
+export const CANT_SHOW = no(["Something went wrong in Ringi, so it can't show this right now. Nothing was sent or changed."]);
+/** For a payment that's being put together. */
+export const SLOW: Cannot = { outcome: "can't", reason: "program.time", sentence: "It takes too long this time." };

@@ -1,6 +1,6 @@
 // Signing in Neuron, in the words that stand on Neuron's own buttons (v0.210).
 
-import type { AtNeuron, NeuronStep, Say } from "../../program/calls.ts";
+import type { AtNeuron, NeuronStep, Say, Words } from "../../program/calls.ts";
 import type { AtNeuron as Placed } from "../../program/group.ts";
 import type { PlainWords } from "../plain.ts";
 import type { Scene } from "./scene.ts";
@@ -23,11 +23,12 @@ const FILES: Readonly<Record<string, string>> = {
   "file.unreadable": "can't be read right now. If it stays like this, save it in Neuron once more.",
 };
 
-/** "The file x.json has no signature in it. …" */
-export const fileWords = (file: string, reason: string, sentence?: string) => {
+/** "The file x.json has no signature in it. …" Without a name it's the one that somebody has just chosen. */
+export function fileWords(file: string | null, reason: string, sentence?: string): Words {
   const known = FILES[reason];
-  return known === undefined ? [sentence ?? "Ringi found no signature in that file."] : say`The file ${theirs(file, NAME)} ${known}`;
-};
+  if (known === undefined) return [sentence ?? "Ringi found no signature in that file."];
+  return file === null ? [`That file ${known}`] : say`The file ${theirs(file, NAME)} ${known}`;
+}
 
 const step = (text: string): NeuronStep => ({ text, shows: [], otherwise: "" });
 
@@ -70,6 +71,7 @@ export function neuronWords(placed: Placed, payment: PlainWords, { answer }: Sce
   return {
     file,
     folder,
+    isLast,
     steps: stepsOf(placed, answer.group.address, payment),
     says: [...notes.slice(0, 5).map((note): Say => ({ tone: "careful", text: fileWords(note.file, note.reason) })), waits],
   };

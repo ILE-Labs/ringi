@@ -6,6 +6,7 @@ import * as words from "../../src/words/group/index.ts";
 import { fileWords } from "../../src/words/group/neuron.ts";
 import { waitText, waitWords, hindranceText } from "../../src/words/group/waits.ts";
 import { wordsFor, type PaymentWords } from "../../src/words/index.ts";
+import { LABELS, oldSince } from "../../src/words/labels.ts";
 import type { CanAsk } from "../../src/group/answer.ts";
 import { REASONS as NEURON } from "../../src/neuron/reasons.ts";
 import { CKB, PAYEE, addressOf } from "../chain.ts";
@@ -19,13 +20,13 @@ const flat = (all: Words): string => all.map((part) => (typeof part === "string"
 const TONES = { stop: "STOP ", careful: "CAREFUL ", note: "" } as const;
 const saidIn = ({ tone, text }: Say): string => `${TONES[tone]}${flat(text)}`;
 const MARKS: Record<Seal["kind"], string> = { signed: "(X)", asked: "( )", refused: "(-)", free: "   " };
-const sealOf = ({ kind, letter, text }: Seal): string => `${MARKS[kind]} ${letter} ${flat(text)}`;
+const sealOf = ({ kind, letter, text }: Seal): string => (letter === "" ? flat(text) : `${MARKS[kind]} ${letter} ${flat(text)}`);
 
 const alarmText = ({ title, text, paid: all, ways }: Alarm): string[] => [
   `! ${title}`,
   ...text.map((each) => `  ${flat(each)}`),
   ...all.map(({ amount, address }) => `  ${amount} to ${address.text}`),
-  ...ways.flatMap((way) => [`  * ${way.title}`, `    ${flat(way.text)}`]),
+  ...ways.flatMap((way) => [`  * ${way.title}`, `    ${flat(way.text)}`, ...(way.isByHand ? ["    [That was by hand]"] : [])]),
 ];
 
 const blockText = ({ title, cards, note }: Block): string[] => [
@@ -46,10 +47,11 @@ export const homeText = ({ group, rule, me, fresh, says, alarms, blocks, balance
   balance,
 ];
 
-export const openedText = ({ heading, says, instead, asked, payment, neuron, seals, story, reminder, can }: Opened): string[] => [
+export const openedText = ({ heading, says, instead, paid, asked, payment, neuron, seals, story, reminder, can }: Opened): string[] => [
   `== ${flat(heading)}`,
   ...says.map(saidIn),
   ...(instead === null ? [] : [`[${instead.button}]`]),
+  ...(paid === null ? [] : [`${paid.title}: ${paid.address.text}`]),
   ...(payment === null ? [] : [`${payment.before}${payment.isNew ? " (new)" : ""}`]),
   ...(neuron === null ? [] : [...neuron.steps.flatMap(({ text, shows, otherwise }, i) => [
     `${i + 1}. ${text}`,
@@ -196,16 +198,20 @@ export function allText(): string {
     words.byHandNotKept(cannot("disk")),
     words.notMade(cannot("node")),
     words.notPlaced(cannot("folder.unusable")),
-    words.notLoaded(cannot("file.unsigned"), "a.json"),
-    words.notLoaded(cannot("request.ended"), "a.json"),
+    words.notLoaded(cannot("file.unsigned")),
+    words.notLoaded(cannot("request.ended")),
     words.ABSENT,
     words.NOT_NOW,
     words.FAILED,
+    words.LATE,
+    words.CANT_SHOW,
+    words.notMade(words.SLOW),
   ].map(noText)]);
   const why = (text: string, isNeeded: boolean): string => {
     const read = words.readWhy(text, isNeeded);
     return "why" in read ? `fine: ${read.why}` : (read.fields.why ?? "");
   };
   parts.push(["Reasons", [why("", true), why("", false), why("x".repeat(201), true), why("a\u202eb", true)]]);
+  parts.push(["On the page, always the same", [...Object.values(LABELS), oldSince("14:05"), oldSince("")]]);
   return parts.map(([name, lines]) => `=== ${name}\n${lines.join("\n")}\n`).join("\n");
 }

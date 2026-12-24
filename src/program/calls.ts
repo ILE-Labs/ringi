@@ -6,7 +6,7 @@
 //
 // `desk.ts` answers these calls, with the help of the program that runs the group (`group.ts`).
 
-import type { Address, PaymentWords, RefusalWords } from "../words/index.ts";
+import type { Address, PaymentWords } from "../words/index.ts";
 
 /** Text for the screen. What a person wrote stands apart from Ringi's own words, so that it's shown as theirs. */
 export type Words = readonly (string | Theirs)[];
@@ -95,7 +95,7 @@ export interface Card {
 /** Somebody's place on the sheet: a red seal when they've signed, a dashed circle as long as they're missing. */
 export interface Seal {
   readonly kind: "signed" | "asked" | "refused" | "free";
-  /** The first letter of their name. */
+  /** The first letter of their name. Empty when the words are about several at once. */
   readonly letter: string;
   /** "Kai signed, 10 Dec": colour alone never says anything. */
   readonly text: Words;
@@ -108,20 +108,24 @@ export interface Alarm {
   readonly title: string;
   readonly text: readonly Words[];
   readonly paid: readonly { readonly amount: string; readonly address: Address }[];
-  /** The ways out, the likeliest first. */
-  readonly ways: readonly { readonly title: string; readonly text: Words }[];
+  /** The ways out, the likeliest first. One of them ends with `byHand`. */
+  readonly ways: readonly { readonly title: string; readonly text: Words; readonly isByHand: boolean }[];
 }
 
 // One payment, opened.
 
 export interface Opened {
   readonly request: string;
+  /** What it's for, as in the list. */
+  readonly title: Words;
   /** "Check before you sign", "Waiting for Sam", "Landed" */
   readonly heading: Words;
   /** Where it stands, and what's expected of whoever reads this. */
   readonly says: readonly Say[];
   /** The version of the same request that counts instead of this one, with the words for the button that opens it. */
   readonly instead: { readonly request: string; readonly button: string } | null;
+  /** What the group has paid for it, once that's on the chain. */
+  readonly paid: { readonly title: string; readonly address: Address } | null;
   readonly asked: Asked;
   /** Null as long as there's no payment to look at: nobody has signed, and this member can't. */
   readonly payment: Payment | null;
@@ -152,7 +156,7 @@ export interface Asked {
 export interface Payment {
   /** Stands for exactly this payment's files. "Sign in Neuron" hands it back, and nothing else gets written. */
   readonly shown: string;
-  readonly words: PaymentWords | RefusalWords;
+  readonly words: PaymentWords;
   /** "First payment to this address", or "Paid 3 times before, last on 3 Dec" */
   readonly before: string;
   /** Whether both nodes know of no payment to this address: then the whole address has to be compared. */
@@ -163,6 +167,8 @@ export interface Payment {
 export interface AtNeuron {
   readonly file: string;
   readonly folder: string;
+  /** Neuron sends the payment itself, and saves no file that somebody could open here. */
+  readonly isLast: boolean;
   /** One line each. The last signer presses something else than the others. */
   readonly steps: readonly NeuronStep[];
   /** That Ringi waits, and what was wrong with a file that Neuron has saved. */
@@ -184,6 +190,8 @@ export interface NeuronStep {
 /** One line of a payment's story. */
 export interface Step {
   readonly kind: "asked" | "signed" | "refused" | "corrected" | "sent" | "block" | "landed" | "ended";
+  /** The first letter of whoever did it. Empty when it was nobody in the group. */
+  readonly letter: string;
   readonly text: Words;
   /** "9 Dec, 10:02". Empty when nobody can say. */
   readonly when: string;
