@@ -1,4 +1,4 @@
-# Ringi's types and tests, on Linux and Windows, for every push to main and every pull request.
+# Ringi's types and tests, on Linux, Windows and macOS, for every push to main and every pull request.
 # Read-only: no secret, and nothing is published, released or tagged.
 name: checks
 
@@ -15,8 +15,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        os: [ubuntu-24.04, windows-2025, macos-26]
     runs-on: ${{ matrix.os }}
+    # A trial: until the tests have passed there once, a failure on the Mac doesn't fail the run.
+    continue-on-error: ${{ matrix.os == 'macos-26' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
