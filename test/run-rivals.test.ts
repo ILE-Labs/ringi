@@ -6,6 +6,7 @@ import { after, test } from "node:test";
 import { SETTLED } from "../src/chain/index.ts";
 import { transactionHash } from "../src/engine/hash.ts";
 import type { RawTransaction } from "../src/engine/sheet.ts";
+import type { Running } from "../src/program/run.ts";
 import { CKB, groupOf } from "./chain.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
@@ -18,8 +19,22 @@ test("three requests for one cell, all signed at once: both nodes get the same p
   const settings = groupOf();
   const chain = new Chain().land(money([1000, 500], settings.lock)).mine(30);
   const { one, other, nodes } = await two(chain);
-  const { people, all } = await peopleOf(t, chain, nodes, settings);
-  const running = await all();
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  let [atOnce, most] = [0, 0];
+  const running: Running[] = [];
+  for (const person of people) {
+    const each = await start(person, (outside) => ({
+      ...outside,
+      nodes: {
+        ...outside.nodes,
+        send: async (payment) => {
+          most = Math.max(most, (atOnce += 1));
+          return outside.nodes.send(payment).finally(() => (atOnce -= 1));
+        },
+      },
+    }));
+    running.push(each);
+  }
   const look = async (): Promise<void> => {
     for (const each of running) await each.look();
   };
@@ -39,6 +54,7 @@ test("three requests for one cell, all signed at once: both nodes get the same p
     came.flatMap(({ calls }) => calls.filter(({ method }) => method === "send_transaction").map(({ params }) => transactionHash(params[0] as RawTransaction)));
   assert.equal(new Set(sentTo(one)).size, 3);
   assert.deepEqual(sentTo(one), sentTo(other), "each node gets them in the same order, so both hold the same one");
+  assert.equal(most, 1, "side by side, the first of them would be another one at each node");
 
   const paid = (): number => ids.filter((id) => requestIn(running[0]!.program, id).paid !== null).length;
   for (let round = 1; round <= 3; round += 1) {
