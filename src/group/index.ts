@@ -11,9 +11,13 @@
 // To show who'll be asked before anything is sent: write the item, and run `workOut` with it among the others.
 
 export type * from "./answer.ts";
+export { beforeAsking, paidBefore } from "./asking.ts";
+export { finished, type FinishedPayment } from "./finished.ts";
 export { readItem, writeItem } from "./items.ts";
 export type { Draft, Item, Newer, Read, Written } from "./items.ts";
 export { LIMITS } from "./limits.ts";
 export type { Block, NodeSays, Past } from "./path.ts";
 export type { Reason, Why } from "./reasons.ts";
+export type { Checked, Engine } from "./signatures.ts";
 export type { Contents, ItemType, Seat } from "./types.ts";
+export { workOut } from "./work.ts";
