@@ -18,6 +18,17 @@ export const notListing = (says: NodeSays, isHidden: (point: OutPoint) => boolea
   cells: says.cells.filter(({ out_point }) => !isHidden(out_point)),
 });
 
+/** It has one of the payments in another block, of the same height. */
+export const inOtherBlock = (says: NodeSays, payment: Hex): NodeSays => ({
+  ...says,
+  past: says.past.map((past) =>
+    past.hash === payment ? { ...past, block: { ...past.block, hash: `0xfb${past.block.hash.slice(4)}` } } : past,
+  ),
+});
+
+/** Whichever of the two is asked first. */
+export const eitherWay = (one: NodeSays, two: NodeSays): readonly (readonly [NodeSays, NodeSays])[] => [[one, two], [two, one]];
+
 /** It shows a payment, in this block, that the chain has never seen. */
 export function withPayment(says: NodeSays, lock: Script, hash: Hex, transaction: RawTransaction, block: bigint): NodeSays {
   // Somebody may have really made it since.

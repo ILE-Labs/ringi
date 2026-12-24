@@ -10,7 +10,8 @@ import { workOut } from "../src/group/index.ts";
 import { nameOf } from "../src/group/path.ts";
 import { singleKey } from "./build.ts";
 import { CKB, PAYEE, addressOf, groupOf } from "./chain.ts";
-import { hidingCells, notListing, withPayment } from "./group/nodes.ts";
+import { eitherWay, hidingCells, inOtherBlock, notListing, withPayment } from "./group/nodes.ts";
+import { hashOf, outputs } from "./group/past.ts";
 import { Ringi, Stage, people } from "./group/stage.ts";
 
 const KIM = PAYEE;
@@ -205,6 +206,25 @@ test("if several payments have paid a request, the first on the chain counts", (
   assert.equal(kai.of(hall).paid?.payment, first);
 });
 
+test("of versions that a payment pays alike, it has paid the one that was signed for, or else the latest", () => {
+  const { stage, kai, lin, sam } = group(500);
+  // Six times, because the ids are in no order: whichever is lower doesn't matter.
+  const pairs = Array.from({ length: 6 }, (_, i) => {
+    const one = kai.asks({ purpose: `Hall ${i}` });
+    return [one, kai.asks({ corrects: one, purpose: `The large hall ${i}` })] as const;
+  });
+  stage.paysByHand(stage.cells, { lock: KIM, shannons: ckb(100) }, { lock: stage.settings.lock, shannons: ckb(400) });
+  stage.land();
+  for (const [one, two] of pairs) assert.deepEqual([one, two].map((each) => sam.of(each).paid?.version), [two.id, two.id]);
+
+  const three = kai.asks({ payee: addressOf(NOA) });
+  for (const ringi of [lin, sam]) ringi.signs(three);
+  const four = kai.asks({ corrects: three, purpose: "Chairs" }, []);
+  lin.sends();
+  stage.land();
+  assert.deepEqual([three, four].map((each) => kai.of(each).paid?.version), [three.id, three.id]);
+});
+
 test("one payment ends every request for the same payee and amount, and says which one was paid", () => {
   const { stage, kai, lin, sam } = group(500);
   // Two people ask at the same moment: neither can know.
@@ -352,6 +372,15 @@ test("a payment that nothing explains isn't asked about once nobody waits for it
   assert.deepEqual(kai.look().unexplained, []);
 });
 
+test("a payment that nothing explains isn't asked about either once another one has paid the request", () => {
+  const { stage, kai, hall } = byHand();
+  stage.land();
+  assert.equal(kai.of(hall).offer?.do, "explain");
+  stage.paysByHand(stage.cells, { lock: KIM, shannons: ckb(100) });
+  stage.land(2);
+  assert.deepEqual([kai.of(hall).state, kai.of(hall).paid?.isSettled, kai.look().unexplained], ["open", false, []]);
+});
+
 test("a payment that nothing explains may be for a correction that hasn't come yet: a signature alone explains nothing", () => {
   const { stage, kai, lin, sam } = group(500);
   const first = kai.asks();
@@ -440,11 +469,19 @@ test("a payment that nothing explains isn't judged before the transactions are h
   for (const ringi of [lin, sam]) ringi.signs(hall);
   sam.sends();
   stage.land();
-  const answer = workOut({ ...kai.known(), transactions: new Map(), checked: new Map() });
-  assert(answer.outcome === "worked out");
-  assert.deepEqual(answer.wanted, [hall.content.first.tx_hash]);
-  assert.deepEqual(told(answer.requests.find(({ id }) => id === lamps.id)?.offer ?? null), "wait.transactions");
+  const without = () => {
+    const answer = workOut({ ...kai.known(), transactions: new Map(), checked: new Map() });
+    assert(answer.outcome === "worked out");
+    assert.deepEqual(answer.wanted, [hall.content.first.tx_hash]);
+    return seen(answer.requests.find(({ id }) => id === lamps.id) as Request);
+  };
+  assert.deepEqual(without(), ["open", "wait.transactions", 2]);
   assert.deepEqual(seen(kai.of(lamps)), ["open", "build", 2], "with them it goes on");
+  // It isn't over either, though somebody has given away the rest.
+  kai.byHand.push(stage.paysByHand(stage.cells, { lock: NOA, shannons: ckb(300) }));
+  stage.land();
+  assert.deepEqual(without(), ["open", "wait.transactions", 2]);
+  assert.equal(kai.of(lamps).state, "over");
 });
 
 /** A payment by hand takes everything that the request could start from, and gives nothing back. */
@@ -465,10 +502,43 @@ test("a request is over 24 blocks after its path has ended, by both nodes, and n
   stage.chain.mine(1);
   assert.deepEqual(seen(lin.of(hall)), ["over", null, 2]);
   assert.equal(lin.of(hall).turn, null);
+  assert.deepEqual(lin.missing, [], "its first cell was spent, and that isn't missing");
   lin.nodes = () => [stage.says(), null];
   assert.deepEqual(seen(lin.of(hall)), ["open", "wait.one-node", 2]);
   // It may have been for a correction of this very request. Asked anew, the request would have another path.
   assert.deepEqual(seen(sam.of(hall)), ["open", "explain", 2]);
+  assert.equal(kai.of(hall).state, "over");
+});
+
+test("a request that was paid isn't over because one node has the payment for it in another block", () => {
+  const { stage, kai, lin, sam } = group(500);
+  const hall = kai.asks();
+  for (const ringi of [lin, sam]) ringi.signs(hall);
+  const [paid] = sam.sends() as [Hex];
+  stage.land();
+  // Then somebody gives the rest away, and the path is at its end.
+  stage.paysByHand(stage.cells, { lock: NOA, shannons: ckb(300) });
+  stage.land();
+  assert.equal(lin.of(hall).state, "landed");
+  for (const nodes of eitherWay(stage.says(), inOtherBlock(stage.says(), paid))) {
+    lin.nodes = () => nodes;
+    assert.deepEqual(seen(lin.of(hall)), ["open", "wait.nodes-apart", 0]);
+  }
+});
+
+test("a request isn't over before both nodes have the payment that ended it, in the same block and as the only one", () => {
+  const { stage, kai, hall, payment } = ended(24);
+  const { lock } = stage.settings;
+  const says = stage.says();
+  const left = { version: "0x0", cell_deps: [], header_deps: [], inputs: [{ since: "0x0", previous_output: hall.content.first }], ...outputs([{ lock, shannons: ckb(200) }]) } as const;
+  // One node shows it in another block, or beside an older one that has spent the same cell and left something.
+  for (const lying of [inOtherBlock(says, payment), withPayment(says, lock, hashOf(1), left, stage.chain.tip - 26n)]) {
+    for (const nodes of eitherWay(says, lying)) {
+      kai.nodes = () => nodes;
+      assert.deepEqual(seen(kai.of(hall)), ["open", "wait.nodes-apart", 2]);
+    }
+  }
+  kai.nodes = () => [says, says];
   assert.equal(kai.of(hall).state, "over");
 });
 
@@ -599,6 +669,17 @@ test("a payment whose cells are gone doesn't count, and one that a node can't co
   assert.deepEqual([kai.of(hall).signing, seen(kai.of(hall))], [null, ["open", "build", 3]]);
 });
 
+test("nobody is asked to sign first while there are signatures here that can't be checked yet", () => {
+  const { kai, lin, sam } = group(500);
+  const hall = kai.asks();
+  lin.signs(hall);
+  const answer = workOut({ ...sam.known(), transactions: new Map(), checked: new Map() });
+  assert(answer.outcome === "worked out");
+  assert.deepEqual(seen(answer.requests[0] as Request), ["open", "wait.transactions", 2]);
+  assert.deepEqual(answer.wanted, [hall.content.first.tx_hash]);
+  assert.deepEqual(seen(sam.of(hall)), ["open", "sign", 1]);
+});
+
 test("a payment that doesn't spend the cell where the path stands doesn't count", () => {
   const { stage, kai, sam, hall } = apart();
   const [, second, third] = stage.cells as [OutPoint, OutPoint, OutPoint];
@@ -706,7 +787,7 @@ test("a no takes the request back if it's from whoever asked, on any of their co
   stage.tellAll();
   const no = other.refuses(hall, "Kim was paid in May");
   const back = lin.of(hall);
-  assert.deepEqual([back.state, back.offer, back.canStillLand], ["taken back", null, true]);
+  assert.deepEqual([back.state, back.offer, back.canStillLand, back.refusals], ["taken back", null, true, []]);
   assert.deepEqual(back.takenBack, { seat: 3, time: no.time, why: "Kim was paid in May" });
   assert.deepEqual([lin.look().send, lin.look().ignored], [[], []], "nobody sends what they know was taken back");
   // Somebody who hadn't heard of it has sent it all the same: what's paid is paid.

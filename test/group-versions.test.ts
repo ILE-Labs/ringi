@@ -13,7 +13,8 @@ import { nameOf } from "../src/group/path.ts";
 import { singleKey } from "./build.ts";
 import { CKB, PAYEE, addressOf, groupOf } from "./chain.ts";
 import { requestContent } from "./group/items.ts";
-import { hidingCells } from "./group/nodes.ts";
+import { eitherWay, hidingCells, withPayment } from "./group/nodes.ts";
+import { hashOf, outputs } from "./group/past.ts";
 import { Stage, people, type Ringi } from "./group/stage.ts";
 
 const ckb = (amount: number): bigint => BigInt(amount) * CKB;
@@ -105,6 +106,56 @@ test("a correction that starts from other money is offered once the first cell o
   assert.deepEqual(offered(lin.of(two)), ["wait.elsewhere", null]);
 });
 
+test("a correction that starts from other money waits for the last of all the paths before it", () => {
+  const { stage, cells, kai, lin, strays } = group();
+  const [third] = stage.fund(400) as [OutPoint];
+  const one = kai.asks();
+  const two = strays(cells[1], [one]);
+  const three = strays(third, [one, two]);
+  // The older path ends later than the other one.
+  const ends = [cells[1], cells[0]].map((cell, i) => {
+    const payment = stage.paysByHand([cell], { lock: singleKey(201), shannons: ckb(i === 0 ? 300 : 500) });
+    for (const ringi of stage.ringis) ringi.byHand.push(payment);
+    stage.land(4);
+    return stage.chain.tip - 4n;
+  }) as [bigint, bigint];
+  assert.equal(ends[1] - ends[0], 5n);
+  assert.deepEqual(offered(lin.of(three)), ["wait.elsewhere", ends[1] + 24n]);
+  stage.chain.mine(Number(ends[1] + 23n - stage.chain.tip));
+  assert.deepEqual(offered(lin.of(three)), ["wait.elsewhere", ends[1] + 24n]);
+  stage.chain.mine(1);
+  assert.deepEqual(offered(lin.of(three)), ["build"]);
+});
+
+test("a correction that starts from other money says first what's the matter with its own path", () => {
+  const { stage, cells, kai, lin, strays } = group();
+  const two = strays(cells[1], [kai.asks()]);
+  const payment = stage.paysByHand([cells[1]], { lock: singleKey(201), shannons: ckb(300) });
+  for (const ringi of stage.ringis) ringi.byHand.push(payment);
+  stage.land(0);
+  const { tip } = stage.chain;
+  assert.deepEqual(offered(lin.of(two)), ["wait.ended", tip + 24n]);
+  stage.chain.mine(24);
+  assert.deepEqual([lin.of(two).state, ...offered(lin.of(two))], ["open", "wait.elsewhere", null]);
+});
+
+test("a correction goes where the others can still be paid, and not to a cell that isn't there any more", () => {
+  const { stage, cells, kai, lin, strays } = group();
+  const [dropped] = stage.chain.pay({ lock: stage.settings.lock, shannons: ckb(400) }) as [OutPoint];
+  const one = kai.asks({ first: dropped });
+  const two = strays(cells[1], [one]);
+  const again = { payee: addressOf(PAYEE), amount: ckb(80), link: null, corrects: two.id };
+  const both = beforeAsking(kai.known(), again);
+  assert(both.outcome === "can't" && both.reason === "ask.elsewhere");
+  stage.chain.undo(1);
+  stage.chain.mine(2);
+  kai.look();
+  const { first } = kai.beforeAsking(again);
+  assert.deepEqual(first, cells[1]);
+  const three = kai.asks({ corrects: two, amount: ckb(80) });
+  assert.equal(offered(lin.of(three))[0], "wait.elsewhere");
+});
+
 test("a correction that starts from other money is like any other if it only starts further on, on the same path", () => {
   const { stage, kai, lin, sam, strays } = group();
   const [hall, lamps] = [kai.asks(), kai.asks({ payee: addressOf(singleKey(201)), amount: ckb(70) })];
@@ -133,6 +184,38 @@ test("a correction that starts from other money isn't over before every version 
   for (const ringi of [kai, lin]) ringi.byHand.push(other);
   stage.land();
   assert.deepEqual([one, two, three].map((each) => lin.of(each).state), ["corrected", "corrected", "over"]);
+});
+
+test("of two payments from different money, the first on the chain has paid the request, whichever version it was for", () => {
+  const { stage, cells, kai, strays } = group();
+  const one = kai.asks();
+  const two = strays(cells[1], [one]);
+  const first = stage.paysByHand([cells[1]], { lock: PAYEE, shannons: ckb(90) });
+  stage.land();
+  stage.paysByHand([cells[0]], { lock: PAYEE, shannons: ckb(100) });
+  stage.land();
+  for (const each of [one, two]) assert.deepEqual([kai.of(each).paid?.payment, kai.of(each).paid?.version], [first, two.id]);
+});
+
+test("a payment that both nodes have counts before an older one that only one of them shows, for a version on another path", () => {
+  const { stage, cells, kai, lin, sam, strays } = group();
+  const one = kai.asks();
+  for (const ringi of [lin, sam]) ringi.signs(one);
+  const [sent] = lin.sends();
+  strays(cells[1], [one]);
+  const invented = {
+    version: "0x0",
+    cell_deps: [],
+    header_deps: [],
+    inputs: [{ since: "0x0", previous_output: cells[1] }],
+    ...outputs([{ lock: PAYEE, shannons: ckb(90) }]),
+  } as const;
+  const block = stage.chain.tip;
+  stage.land();
+  for (const nodes of eitherWay(stage.says(), withPayment(stage.says(), stage.settings.lock, hashOf(1), invented, block))) {
+    kai.nodes = () => nodes;
+    assert.deepEqual([kai.of(one).state, kai.of(one).paid?.payment], ["landed", sent]);
+  }
 });
 
 test("two versions of which neither knows of the other are both held up until whoever asked takes them back and asks anew", () => {

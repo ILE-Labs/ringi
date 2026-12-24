@@ -50,14 +50,13 @@ function paidBy({ payer, isLanded }: Route, family: readonly Version[], scene: S
   };
 }
 
-
 /**
  * Every version names all the earlier ones. If one of those isn't here, nobody knows from which money it starts, and
  * somebody may be signing for it at this moment. If it's here and nobody could ever make a payment for it, that's no gap.
  */
-function gapIn(family: readonly Version[], { group, versions, requests }: Scene): OwnReason | null {
+function gapIn(family: readonly Version[], { group, versions }: Scene): OwnReason | null {
   const named = family.flatMap(({ item }) => item.content.earlier);
-  const others = named.filter((id) => !versions.has(id) && !requests.ignored.has(id));
+  const others = named.filter((id) => !versions.has(id));
   const isAny = (reason: OwnReason): boolean => others.some((id) => group.ignored.get(id) === reason);
   if (isAny("counts.newer")) return "wait.version-newer";
   if (isAny("counts.removed")) return "wait.version-removed";
