@@ -28,7 +28,11 @@ export class Sending {
     this.#files = files;
   }
 
-  /** Sends whatever the rules name, unless a node has it already or it went out a moment ago. */
+  /**
+   * Sends whatever the rules name, unless a node has it already or it went out a moment ago. One after the other, in the
+   * rules' order, which is the same in every program: where several spend the same cell, both nodes get the same one
+   * first and refuse the rest. Side by side, each node could hold another one.
+   */
   async all(entries: readonly ToSend[], isAnswered: boolean): Promise<void> {
     this.trouble = null;
     // Without any node the rules name nothing. Then nobody knows more than before.
