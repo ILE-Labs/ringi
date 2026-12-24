@@ -609,6 +609,9 @@ h3 {
 .notes li {
   font-weight: 700;
 }
+.notes li + li {
+  margin-top: 0.35rem;
+}
 
 /* What's over takes less room: one line, as long as there's space for it. */
 .landed .card {
