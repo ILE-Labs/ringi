@@ -737,6 +737,41 @@ test("a wrong answer doesn't stay for ever", async () => {
   assert.deepEqual(said.map(historyIn), [right(chain), right(chain)]);
 });
 
+/** For one look a node lies, and it's believed. Then it's honest, and what comes next doesn't fit the lie. */
+const ONCE: Record<string, readonly [Trouble, (node: MockNode, hidden: Hex) => void]> = {
+  "hid money that's spent later": ["nonsense", (node, hidden) => {
+    const others = (nameOf: (it: Json) => Hex) => (result: Json) => ({ ...result, objects: result.objects.filter((it: Json) => nameOf(it) !== hidden) });
+    const lies = [to("get_transactions", others(({ tx_hash }) => tx_hash)), to("get_cells", others(({ out_point }) => out_point.tx_hash))];
+    node.lie = (call, answer) => lies.reduce((so, lie) => lie(call, so), answer);
+  }],
+  "made up so many payments to the address that the next ones are too many": ["too-large", (node) => {
+    const madeUp = Array.from({ length: 35 }, (_, i) =>
+      ({ tx_hash: hex(i + 1).replace("0x", "0x".padEnd(66 - hex(i + 1).length + 2, "0")), block_number: "0x5", tx_index: hex(i + 1), cells: [["output", "0x0"]] }));
+    node.lie = (call, answer) =>
+      (call.params[0] as Json)?.group_by_transaction === true ? { result: { ...answer.result, objects: [...answer.result.objects, ...madeUp] } } : answer;
+  }],
+};
+for (const [what, [trouble, lie]] of Object.entries(ONCE)) {
+  test(`a node that once ${what} is refused once, and then believed again`, async () => {
+    const hidden = money([300]);
+    const chain = new Chain().land(money([200])).land(hidden).mine(3);
+    const { one, nodes } = await two(chain);
+    lie(one, idOf(hidden));
+    let said = await historyAt(GROUP, undefined, { nodes, limits: { ...limits, page: 50 } });
+    assert.deepEqual(troubles(said), ["", ""]);
+    assert.notDeepEqual(historyIn(said[0]).there, right(chain).there);
+    one.lie = (_, answer) => answer;
+    chain.land(pay([coin(hidden, 0)], 100), money([210]), money([220]), money([230]));
+    const options = { nodes, limits: { ...limits, looks: 100 } };
+    said = await historyAt(GROUP, said, options);
+    assert.deepEqual(troubles(said), [trouble, ""]);
+    for (let i = 0; i < 2; i++) {
+      said = await historyAt(GROUP, said, options);
+      assert.deepEqual(said.map(historyIn), [right(chain), right(chain)]);
+    }
+  });
+}
+
 test("at the limits: many lines, many cells in one line, and many bytes", async () => {
   // 39 lines are 10 pages, and the last one isn't full.
   const chain = new Chain();

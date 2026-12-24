@@ -309,11 +309,19 @@ export async function live(random: Random, isLiar: boolean, isRestless = false):
     await look(random.pick([answers.at(-1), answers.at(-1), answers.at(-1), random.pick(answers), undefined]));
   }
   if (isLiar) {
-    // Nothing false stays: once it tells the truth, so many looks later everything is right.
+    // Nothing false stays: once it tells the truth, so many looks later everything is right. That holds too when the
+    // group's life goes on, and what's new doesn't fit what the node said before.
     one.lie = (_, answer) => answer;
-    for (let i = 0; i <= limits.looks && limits.looks < 100; i++) await look(answers.at(-1));
+    const goesOn = random.chance(0.7);
+    const next = async (earlier: Both<History> | undefined) => {
+      if (goesOn) for (const each of new Set([chain, own])) goOn(random, each);
+      for (const each of [chain, own]) record.add(each);
+      await look(earlier);
+    };
+    for (let i = 0; i <= limits.looks && limits.looks < 100; i++) await next(answers.at(-1));
     mocks.push(one);
-    await look(limits.looks < 100 ? answers.at(-1) : undefined);
+    await next(limits.looks < 100 ? answers.at(-1) : undefined);
+    await next(answers.at(-1));
   }
   await closeAll();
   return course;

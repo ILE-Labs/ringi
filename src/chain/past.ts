@@ -29,7 +29,7 @@ import {
   type Form,
 } from "./form.ts";
 import { placeOf } from "./look.ts";
-import { FIRST_BLOCK, NodeTrouble, SETTLED, type Both } from "./nodes.ts";
+import { FIRST_BLOCK, NodeTrouble, SETTLED, type Both, type Trouble } from "./nodes.ts";
 import { both, hashAt, sameBlock, type Errand, type Options, type Talk } from "./talk.ts";
 import { fetching } from "./transactions.ts";
 
@@ -120,6 +120,8 @@ const NOTHING: Last = {
   history: { tip: 0n, cells: NONE, there: NONE, past: NONE },
   ...{ lines: NONE, bases: NONE, looks: -1 },
 };
+/** The trouble that a wrong earlier answer can make for a right one: money that it hid, or lines that it made up. */
+const AT_ODDS: readonly Trouble[] = ["nonsense", "too-large"];
 /** Every chain has this one, and whatever happened came after it. */
 const BEFORE_ALL: Block = { number: -1n, hash: FIRST_BLOCK };
 
@@ -363,6 +365,11 @@ export async function historyAt(
     nodes.set(talk.node, memory);
     return talk.settle(() => lookOnce(talk, lock, memory));
   });
+  for (const each of said) {
+    // What doesn't fit may be the fault of the earlier answer: the next look builds on none, and only the proofs stay.
+    const memory = nodes.get(each.node);
+    if (memory !== undefined && !each.ok && AT_ODDS.includes(each.trouble)) memory.last = NOTHING;
+  }
   MEMORIES.set(said, { lock, nodes });
   return said;
 }
