@@ -39,9 +39,9 @@ const noOf = ({ time, content }: Item<"refused">, seat: number): No => ({ seat, 
 export function storyOf(family: readonly Version[], scene: Scene): Story {
   const { group, signers, noesTo, me } = scene;
   const look = lookAt(family, scene);
-  const { route, paid, unexplained, isUnjudged } = look;
+  const { route, paid, unexplained, isUnjudged, gap } = look;
   const story = firstOf(family);
-  const isAllOver = family.every((version) => hasEnded(version, look, scene));
+  const isAllOver = gap === null && family.every((version) => hasEnded(version, look, scene));
   const candidatesOf = new Map(
     family.map((version) => [version.id, candidatesFor(version, route.paths.get(version.id) ?? [], scene)]),
   );
@@ -85,6 +85,7 @@ export function storyOf(family: readonly Version[], scene: Scene): Story {
       version,
       paths,
       paid,
+      gap,
       isApart: route.isApart,
       unexplained: unexplained.map(({ hash }) => hash),
       isUnjudged,

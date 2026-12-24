@@ -171,10 +171,11 @@ describe("a correction", () => {
     const second = kai.asks({ corrects: first }, []);
     const third = kai.asks({ corrects: second });
     assert.deepEqual(third.content.earlier, [first.id, second.id].sort());
-    // Kai's folder has lost the ones before, and the last one still names them.
-    kai.items.delete(first.id);
+    // Kai's folder has lost the one in between, and the last one still names it. Nobody else has it either.
     kai.items.delete(second.id);
-    const fourth = kai.asks({ corrects: third });
+    assert.equal(reasonOf(kai, { corrects: third.id }), "wait: wait.version");
+    kai.hears(second);
+    const fourth = kai.asks({ corrects: first });
     assert.deepEqual(fourth.content.earlier, [first.id, second.id, third.id].sort());
     assert.equal(reasonOf(lin, { corrects: fourth.id }), "can't: ask.not-own");
     assert.equal(reasonOf(kai, { corrects: "0".repeat(64) }), "can't: ask.not-own");

@@ -303,6 +303,7 @@ describe("a correction", () => {
     lin.hears(second);
     assert.equal(lin.of(third).story, first.id, "every version names it");
     assert.equal(lin.of(second).story, first.id);
+    assert.deepEqual(seen(lin.of(third)), ["open", "wait.version", 2]);
   });
 });
 

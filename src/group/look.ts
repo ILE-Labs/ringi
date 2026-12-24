@@ -5,6 +5,7 @@ import { DEPTH } from "../engine/rules.ts";
 import type { Paid } from "./answer.ts";
 import { explained } from "./explain.ts";
 import { nameOf, sightingOf, type Past, type Path } from "./path.ts";
+import type { OwnReason } from "./reasons.ts";
 import type { Version } from "./requests.ts";
 import { pays, routeOf, type Route } from "./route.ts";
 import { genuineOn, signedBy, type Scene } from "./scene.ts";
@@ -16,6 +17,8 @@ export interface Look {
   readonly unexplained: readonly Past[];
   /** Whether there's one that nobody can judge yet, because transactions are missing. */
   readonly isUnjudged: boolean;
+  /** Why an earlier version that's named isn't among these. Null if all of them are here. */
+  readonly gap: OwnReason | null;
 }
 
 /** Of versions that a payment pays alike: the one that was signed for, then the latest, then the lower id. */
@@ -47,6 +50,20 @@ function paidBy({ payer, isLanded }: Route, family: readonly Version[], scene: S
   };
 }
 
+
+/**
+ * Every version names all the earlier ones. If one of those isn't here, nobody knows from which money it starts, and
+ * somebody may be signing for it at this moment. If it's here and nobody could ever make a payment for it, that's no gap.
+ */
+function gapIn(family: readonly Version[], { group, versions, requests }: Scene): OwnReason | null {
+  const named = family.flatMap(({ item }) => item.content.earlier);
+  const others = named.filter((id) => !versions.has(id) && !requests.ignored.has(id));
+  const isAny = (reason: OwnReason): boolean => others.some((id) => group.ignored.get(id) === reason);
+  if (isAny("counts.newer")) return "wait.version-newer";
+  if (isAny("counts.removed")) return "wait.version-removed";
+  return others.some((id) => !group.all.has(id)) ? "wait.version" : null;
+}
+
 /**
  * What the list can't explain, a person decides, also if it's on an earlier version's path: it may have been for a
  * version that hasn't come yet. Not while the nodes disagree, because then one of them may have made it up.
@@ -54,7 +71,8 @@ function paidBy({ payer, isLanded }: Route, family: readonly Version[], scene: S
 export function lookAt(family: readonly Version[], scene: Scene): Look {
   const route = routeOf(family, scene);
   const paid = paidBy(route, family, scene);
-  if (paid !== null || route.isApart) return { route, paid, unexplained: [], isUnjudged: false };
+  const gap = gapIn(family, scene);
+  if (paid !== null || route.isApart) return { route, paid, unexplained: [], isUnjudged: false, gap };
   const others = new Map([...route.before.values()].flat().map(({ past }) => [past.hash, past]));
   const judged = [...others.values()].map((past) => ({ past, answer: explained(past, scene) }));
   return {
@@ -62,6 +80,7 @@ export function lookAt(family: readonly Version[], scene: Scene): Look {
     paid,
     unexplained: judged.filter(({ answer }) => answer === "no").map(({ past }) => past),
     isUnjudged: judged.some(({ answer }) => answer === "missing"),
+    gap,
   };
 }
 

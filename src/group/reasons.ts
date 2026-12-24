@@ -58,6 +58,12 @@ export const REASONS = {
     "The money that this request started from isn't there, though nothing has spent it. The chain may have dropped its block, and it can still come back.",
   "wait.elsewhere":
     "Another version of this request can still be paid with other money, and then both payments would land. Ringi waits until that's over. If it stays like this, whoever asked has to take the request back and ask anew.",
+  "wait.version":
+    "An earlier version of this request hasn't arrived here yet. Ringi waits for it. If it never comes, whoever asked has to take the request back and ask anew.",
+  "wait.version-newer":
+    "An earlier version of this request was made by a newer Ringi, and this program can't read it. Update Ringi to go on.",
+  "wait.version-removed":
+    "An earlier version of this request doesn't count any more, because the program that wrote it was taken out of the group. Whoever asked has to take the request back and ask anew.",
   "wait.on-its-way": "A payment that spends the same money is on its way.",
   "wait.transactions": "Some earlier transactions aren't here yet, and without them a signature can't be checked.",
   // Why a request that a signature names doesn't explain a payment.

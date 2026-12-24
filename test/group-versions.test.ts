@@ -162,26 +162,121 @@ describe("two versions of which neither knows of the other", () => {
 
   it("aren't sent if both have enough signatures, from people who didn't know of each other's", () => {
     const stage = new Stage({ settings: groupOf("multisig-v2", 0, 2, [11, 12, 13, 14]) });
-    const [first, second] = stage.fund(500, 300) as [OutPoint, OutPoint];
+    const cells = stage.fund(500, 300, 200) as [OutPoint, OutPoint, OutPoint];
     const [kai, lin, sam, rui] = people(stage) as [Ringi, Ringi, Ringi, Ringi];
-    const one = kai.asks({}, [lin]);
-    for (const ringi of [kai, lin]) ringi.signs(one, [kai, lin]);
-    // The other two get only the correction, and it names what they don't have.
-    const two = kai.writes("request", requestContent({ amount: ckb(90), first: second, earlier: [one.id] }), [sam, rui]);
-    for (const ringi of [sam, rui]) ringi.signs(two, [sam, rui]);
-    const { signing } = rui.of(two);
-    assert.deepEqual([signing?.isComplete, signing?.heldBy, rui.look().send.length, rui.of(two).offer], [true, null, 1, null]);
+    const one = kai.asks();
+    const spends = (cell: OutPoint, amount: number): void => {
+      const payment = stage.paysByHand([cell], { lock: singleKey(201), shannons: ckb(amount) });
+      for (const ringi of stage.ringis) ringi.byHand.push(payment);
+    };
+    spends(cells[0], 500);
+    stage.land();
+    // The request is over, and Kai asks anew: once from each of two copies of the same folder.
+    const [two, other] = [cells[1], cells[2]].map((first, i) =>
+      kai.writes("request", requestContent({ amount: ckb(90), first, earlier: [one.id] }), i === 0 ? [lin] : [sam, rui]),
+    ) as [Item<"request">, Item<"request">];
+    kai.items.delete(other.id);
+    for (const ringi of [kai, lin]) ringi.signs(two, [kai, lin]);
+    for (const ringi of [sam, rui]) ringi.signs(other, [sam, rui]);
+    const { signing } = rui.of(other);
+    assert.deepEqual([signing?.isComplete, signing?.heldBy, rui.look().send.length, rui.of(other).offer], [true, null, 1, null]);
     stage.tellAll();
-    const other = lin.of(one).signing?.payment;
-    for (const ringi of [lin, rui]) {
-      const { state, signing: now } = ringi.of(two);
-      assert.deepEqual([state, now?.isComplete, now?.heldBy, ringi.look().send], ["open", true, other, []]);
-      assert.deepEqual(offered(ringi.of(two)), ["wait.elsewhere", null]);
+    for (const [each, rival] of [[two, other], [other, two]] as const) {
+      const { state, signing: now } = rui.of(each);
+      assert.deepEqual([state, now?.isComplete, now?.heldBy], ["open", true, rui.of(rival).signing?.payment]);
+      assert.deepEqual(offered(rui.of(each)), ["wait.elsewhere", null]);
     }
+    assert.deepEqual([lin.look().send, rui.look().send], [[], []]);
     // Somebody spends what the first one needs. Then only one of them can land, and it's sent.
-    const payment = stage.paysByHand([first], { lock: singleKey(201), shannons: ckb(500) });
-    for (const ringi of stage.ringis) ringi.byHand.push(payment);
+    spends(cells[1], 300);
     stage.land(3);
-    assert.deepEqual([rui.of(two).signing?.heldBy, rui.of(two).offer, rui.look().send.length], [null, null, 1]);
+    assert.deepEqual([rui.of(other).signing?.heldBy, rui.of(other).offer, rui.look().send.length], [null, null, 1]);
+  });
+});
+
+describe("a correction whose earlier version isn't here", () => {
+  it("waits for that one, and goes on at once when it comes", () => {
+    // Relays give out the newest first, so that's how it is after every long time away.
+    const { kai, lin, sam } = group();
+    const one = kai.asks({}, []);
+    const two = kai.asks({ corrects: one, amount: ckb(90) });
+    const three = kai.asks({ corrects: two, amount: ckb(80) });
+    for (const ringi of [lin, sam]) {
+      assert.deepEqual([ringi.of(three).state, ...offered(ringi.of(three))], ["open", "wait.version", null]);
+      ringi.hears(one);
+      assert.deepEqual(offered(ringi.of(three)), [ringi === lin ? "build" : "sign"]);
+      ringi.signs(three);
+    }
+    assert.equal(kai.sends().length, 1);
+  });
+
+  it("isn't signed by somebody who can't see that the other one starts from other money", () => {
+    const stage = new Stage({ settings: groupOf("multisig-v2", 0, 1, [11, 12, 13]) });
+    const cells = stage.fund(500, 300) as [OutPoint, OutPoint];
+    const [kai, lin, sam] = people(stage);
+    const one = kai.asks({}, [lin]);
+    lin.signs(one, []);
+    lin.sends();
+    const two = kai.writes("request", requestContent({ amount: ckb(90), first: cells[1], earlier: [one.id] }));
+    assert.deepEqual(offered(sam.of(two)), ["wait.version", null]);
+    sam.hears(one);
+    assert.deepEqual(offered(sam.of(two)), ["wait.elsewhere", null]);
+    stage.land();
+    assert.deepEqual([sam.of(one).state, sam.of(two).state, sam.beforeAsking().paidBefore.length], ["landed", "landed", 1]);
+  });
+
+  it("isn't over either, because nobody knows whether that one can still be paid", () => {
+    const { stage, kai, lin, spendsFirst } = group();
+    const one = kai.asks({}, []);
+    const two = kai.asks({ corrects: one });
+    spendsFirst();
+    stage.land();
+    assert.deepEqual([kai.of(two).state, lin.of(two).state, ...offered(lin.of(two))], ["over", "open", "wait.version", null]);
+    lin.hears(one);
+    assert.equal(lin.of(two).state, "over");
+  });
+
+  it("asks nobody what a payment was that this version may explain", () => {
+    const { stage, kai, lin, sam } = group();
+    const one = kai.asks({}, [lin]);
+    for (const ringi of [kai, lin]) ringi.signs(one);
+    const two = kai.asks({ corrects: one, amount: ckb(90) }, [sam]);
+    lin.sends();
+    stage.land();
+    assert.deepEqual(offered(sam.of(two)), ["wait.version", null]);
+    assert.deepEqual(sam.look().unexplained.map(({ named }) => named.map(({ reason }) => reason)), [["named.absent"]]);
+    sam.hears(one);
+    assert.deepEqual([sam.of(two).state, sam.look().unexplained], ["landed", []]);
+  });
+
+  it("says why it can't go on, if that one can't be read, or doesn't count any more", () => {
+    const { kai, lin, sam } = group();
+    const one = kai.asks({}, []);
+    const two = kai.asks({ corrects: one });
+    lin.hears({ id: one.id, key: one.key, time: one.time, group: one.group, type: "newer" });
+    assert.deepEqual(offered(lin.of(two)), ["wait.version-newer", null]);
+    // Lin asks, and Lin's program is taken out when Kai has only the second version.
+    const [first, second] = [lin.asks({ amount: ckb(70) }, [sam])].flatMap((each) => [each, lin.asks({ corrects: each, amount: ckb(75) })]);
+    assert(first !== undefined && second !== undefined);
+    assert.deepEqual(offered(sam.of(second)), ["build"]);
+    kai.writes("removed", { key: lin.key, items: [second.id] });
+    assert.deepEqual(offered(sam.of(second)), ["wait.version-removed", null]);
+  });
+
+  it("goes on if that one is here, and nobody could ever make a payment for it", () => {
+    const { cells, kai, lin } = group();
+    const one = kai.writes("request", requestContent({ amount: ckb(60), first: cells[1] }));
+    const two = kai.writes("request", requestContent({ first: cells[0], earlier: [one.id] }));
+    assert.deepEqual(lin.look().ignored.map(({ id, reason }) => [id, reason]), [[one.id, "amount.too-small"]]);
+    assert.deepEqual(offered(lin.of(two)), ["build"]);
+  });
+
+  it("can't be corrected before that one has come, because nobody would sign for one more", () => {
+    const { kai } = group();
+    const one = kai.asks({}, []);
+    const two = kai.asks({ corrects: one }, []);
+    kai.items.delete(one.id);
+    const answer = beforeAsking(kai.known(), { payee: addressOf(PAYEE), amount: ckb(80), link: null, corrects: two.id });
+    assert.deepEqual([answer.outcome, answer.outcome === "can ask" ? null : answer.reason], ["wait", "wait.version"]);
   });
 });

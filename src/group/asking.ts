@@ -116,6 +116,8 @@ export function beforeAsking(known: Known, { payee, amount, link, corrects }: Wi
     const look = lookAt(family, scene);
     // One of them may be behind, and then nobody knows whether the path is over.
     if (look.route.isApart) return wait("wait.nodes-apart");
+    // Nobody would sign for one more version before this one has come.
+    if (look.gap !== null) return wait(look.gap);
     const [oldest] = commonCells(chain.views, lock);
     const start = startOf(family, look, scene);
     const first = start ?? oldest?.out_point;

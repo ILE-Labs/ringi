@@ -16,6 +16,8 @@ export interface Standing {
   /** Its path, as each of the nodes has it that answer. */
   readonly paths: readonly Path[];
   readonly paid: Paid | null;
+  /** Why an earlier version that's named can't be judged here. */
+  readonly gap: OwnReason | null;
   /** Whether two nodes have any version's path at different places. */
   readonly isApart: boolean;
   /** The payments on any version's path that nothing explains, and whether one is left that nobody can judge yet. */
@@ -62,12 +64,15 @@ function newPayment(version: Version, at: OutPoint, { group, chain: { views }, e
 }
 
 export function offerFor(standing: Standing, scene: Scene): Offer | null {
-  const { version, paths, paid, isApart, unexplained, isUnjudged, goneSince, hasEnded, elsewhere, isHeld, candidates } = standing;
+  const { version, paths, paid, gap, isApart, unexplained, isUnjudged, goneSince } = standing;
+  const { hasEnded, elsewhere, isHeld, candidates } = standing;
   const { chain, me, group } = scene;
   const [path] = paths;
   if (path === undefined) return wait("wait.no-node");
   if (me.isFull) return wait("me.full");
   if (paid !== null) return untilSettled("wait.in-block", paid.block.number, scene);
+  // Before anybody is asked what a payment was: it may be explained by the very version that hasn't come.
+  if (gap !== null) return wait(gap);
   if (isApart) return wait("wait.nodes-apart");
   if (unexplained.length > 0) return { do: "explain", payments: unexplained };
   if (isUnjudged) return wait("wait.transactions");
