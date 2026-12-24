@@ -10,7 +10,7 @@ import { addressOf } from "./address.ts";
 import { neuronWords } from "./neuron.ts";
 import { backupText, blockText, isOffered, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, plain, say, theirs } from "./text.ts";
-import { waitWords } from "./waits.ts";
+import { waitOf, waitWords } from "./waits.ts";
 
 /** What the desk has found out about the payment that's offered for signing. */
 export interface Offered {
@@ -70,11 +70,20 @@ function onChain(request: Request, paid: NonNullable<Request["paid"]>, scene: Sc
   }
   if (paid.signed.length === 0) says.push(note(["No signature for it is here: it was signed outside Ringi, or the news of it hasn't come yet."]));
   if (paid.isSettled) return { heading: ["Landed"], says: [note(["The money has arrived. Nothing is left to do."]), ...says] };
-  if (!paid.byBoth) says.unshift(careful(["So far only one of the two public nodes says so."]));
+  // One that's silent for a moment is nothing to be careful about. One that says something else is.
+  const isSilent = answer.nodes.answered < 2;
+  const nodes = paid.byBoth
+    ? []
+    : [isSilent ? note(["Only one of the two public nodes answers right now, and it takes both."]) : careful(["So far only one of the two public nodes says so."])];
   if (request.signing?.heldBy != null) says.push(note(["There are signatures on another payment for the same request. Ringi doesn't send that one."]));
   return {
     heading: [blockText(paid.depth)],
-    says: [note(["It counts as landed when 24 more blocks lie on top of its own. That takes a few minutes, and nobody has to do anything."]), ...says],
+    says: [
+      ...(paid.depth < 24n
+        ? [note(["It counts as landed when 24 more blocks lie on top of its own. That takes a few minutes, and nobody has to do anything."]), ...nodes]
+        : [...nodes, note(["Once both of them say so, it counts as landed. Nobody has to do anything."])]),
+      ...says,
+    ],
   };
 }
 
@@ -132,7 +141,10 @@ function openStanding(request: Request, offered: Offered, scene: Scene): Standin
   const waiting: Words = asked.length === 0 ? ["Waiting for signatures"] : say`Waiting for ${people.all(asked)}`;
 
   if (signing?.isComplete === true) {
-    if (!facts.sent.has(signing.payment)) return { heading: ["Enough have signed"], says: [note(["Ringi is sending the payment. Nobody has to do anything."])] };
+    if (!facts.sent.has(signing.payment)) {
+      const text = answer.nodes.answered === 0 ? "Neither of the two public nodes answers. Ringi sends the payment as soon as one does." : "Ringi is sending the payment.";
+      return { heading: ["Enough have signed"], says: [note([`${text} Nobody has to do anything.`])] };
+    }
     return { heading: ["Sent"], says: [note(["Enough have signed, and the payment is on its way. This page says when it has landed."])] };
   }
   if (offer?.do === "explain") {
@@ -141,7 +153,8 @@ function openStanding(request: Request, offered: Offered, scene: Scene): Standin
       says: [careful(["Money left the group, and nothing here explains it. On the first page it says what was paid. Until it's cleared up, nothing can be signed for this request."])],
     };
   }
-  if (offer?.do === "wait") return { heading: ["Nothing can be signed right now"], says: [note(waitWords(offer, request, scene))] };
+  const wait = waitOf(request, scene);
+  if (wait !== null) return { heading: ["Nothing can be signed right now"], says: [note(waitWords(wait, request, scene))] };
   if (offer === null) {
     const hasSigned = answer.me.seat !== null && (signing?.signed ?? []).some(({ seat }) => people.isMe(seat));
     const backup = backupText(request, scene);
@@ -269,7 +282,7 @@ function storyOf(request: Request, scene: Scene): Step[] {
   const sent = signing === null ? undefined : facts.sent.get(signing.payment);
   if (sent !== undefined && paid === null) steps.push(step("sent", null, ["Sent"], sent));
   if (paid !== null) steps.push(step(paid.isSettled ? "landed" : "block", null, [paid.isSettled ? "Landed" : blockText(paid.depth)], paid.block.time));
-  if (state === "over") steps.push(step("ended", null, ["Over"], null));
+  if (state === "over" && paid === null) steps.push(step("ended", null, ["Over"], null));
   const next = answer.requests.find((version) => version.id === request.correctedBy[0]);
   if (next !== undefined) steps.push(step("corrected", next.seat, askedText(next, scene), next.time));
   return steps;

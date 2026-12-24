@@ -112,7 +112,7 @@ export function deskOf(program: GroupProgram, options: DeskOptions): Calls {
   function current(): { readonly answer: Answer; readonly facts: Facts; readonly scene: words.Scene } | No {
     const facts = program.facts();
     const { answer } = facts;
-    if (answer === null) return words.STARTING;
+    if (answer === null) return words.starting(facts.troubles);
     if (answer.outcome !== "worked out") return words.noAnswer(answer);
     return { answer, facts, scene: words.sceneOf(answer, facts, program.paidBefore, now(), zone) };
   }

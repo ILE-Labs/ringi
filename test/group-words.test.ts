@@ -16,7 +16,8 @@ import { plain, theirs } from "../src/words/group/text.ts";
 import { waitText } from "../src/words/group/waits.ts";
 import { ckb } from "../src/words/numbers.ts";
 import { FACTS, KAI, LIN, NOW, RUI, answerFor, at, fileFor, hashOf, members, no, paid, request, waiting } from "./screens/answers.ts";
-import { SCENES, lantern, type SceneOf } from "./screens/scenes.ts";
+import { ALL, SCENES, lantern, type SceneOf } from "./screens/scenes.ts";
+import { silenced } from "./screens/silence.ts";
 import { sentencesIn } from "./screens/sentences.ts";
 import { allText, viewFor } from "./screens/text.ts";
 import { CKB, PAYEE, addressOf } from "./chain.ts";
@@ -81,25 +82,79 @@ function evilAnswer(seat: number, requests: readonly Request[]): Answer {
   return { ...rest, group: { ...group, name: EVIL, members: members([EVIL, `${EVIL}2`, `3${EVIL}`, `4${EVIL}`]) } };
 }
 
-test("whoever asked can take a request back as long as nothing is on the chain, whatever it waits for", () => {
-  const RUIS = [...Object.keys(RULES), "wait.elsewhere", "wait.version", "wait.version-removed"].filter((reason) => reason.startsWith("wait."));
-  for (const reason of RUIS) {
-    const asked = request(1, { offer: waiting(reason) });
-    const opened = (reader: number, own: boolean) =>
-      viewFor({ answer: answerFor(reader, [asked]), facts: { ...FACTS, own: new Set(own ? [asked.id] : []) }, open: asked.id }).opened ?? assert.fail();
-    for (const own of [true, false]) assert.equal(opened(RUI, own).can.takeBack, true, reason);
-    assert.equal(opened(LIN, false).can.takeBack, false);
-    // Only they can end some of these. Whoever reads it is told so, or who that is.
-    const says = (reader: number) => plain(opened(reader, true).says.flatMap(({ text }) => text));
-    const isTheirs = ["wait.elsewhere", "wait.version", "wait.version-removed"].includes(reason);
-    assert.equal(/\btake it back and ask anew\./i.test(says(RUI)), isTheirs, reason);
-    assert.equal(says(LIN).includes("Rui has to take it back and ask anew."), isTheirs, reason);
+test("whoever has to do something about a wait is told so and gets the button for it, and nobody else", () => {
+  // As the rules have it: who can end a wait, and whether anything else can.
+  const [ANEW, AMOUNT] = ["take it back and ask anew", "correct the amount"];
+  const HELPS: Readonly<Record<string, readonly [what: string, isTurn: boolean]>> = {
+    "wait.elsewhere": [ANEW, true],
+    "wait.version-removed": [ANEW, true],
+    "wait.version": [ANEW, false],
+    "wait.on-its-way": [ANEW, false],
+    "money.left-over": [AMOUNT, true],
+    "money.many-cells": [AMOUNT, true],
+    "money.large-file": [AMOUNT, true],
+    "money.not-enough": [AMOUNT, false],
+  };
+  const MOMENT = ["wait.no-node", "wait.nodes-apart", "wait.node-wrong", "nodes.oldest", "nodes.cells", "wait.transactions"];
+  const all = [...Object.keys(RULES), ...Object.keys(ENGINE)].filter((reason) => /^(wait|money|nodes)\./.test(reason));
+  for (const reason of new Set([...all, ...Object.keys(HELPS), "wait.version-newer", "me.full"])) {
+    for (const block of [null, 23_500_024n]) {
+      const [what = null, isTurn = false] = (block === null ? HELPS[reason] : undefined) ?? [];
+      const asked = request(1, { offer: waiting(reason, { block, amounts: { least: 1n, has: 2n, most: 3n, exactly: null } }) });
+      const seen = (reader: number, open: string | null, own = true) =>
+        viewFor({ answer: answerFor(reader, [asked]), facts: { ...FACTS, own: new Set(reader === RUI && own ? [asked.id] : []) }, open });
+      const opened = (reader: number, own = true) => seen(reader, asked.id, own).opened ?? assert.fail();
+      const says = (reader: number, own = true) => plain(opened(reader, own).says.flatMap(({ text }) => text));
+
+      // Whoever asked can always take it back, from each of their computers. Only the one that asked can correct it.
+      for (const own of [true, false]) assert.equal(opened(RUI, own).can.takeBack, true, reason);
+      assert.deepEqual([opened(RUI).can.change?.button, opened(RUI, false).can.change], ["Correct it", null], reason);
+      assert.deepEqual([opened(LIN).can.takeBack, opened(LIN).can.change, opened(LIN).can.sign], [false, null, false], reason);
+      for (const each of [ANEW, AMOUNT]) {
+        const isTheirs = each === what;
+        const [mine, others] = [says(RUI).toLowerCase(), says(LIN)];
+        assert.equal(mine.includes(reason === "money.not-enough" ? `you can ${each}.` : `${each}.`), isTheirs, `${reason}, ${block}: ${mine}`);
+        assert.equal(others.includes(`Rui ${reason === "money.not-enough" ? "can" : "has to"} ${each}.`), isTheirs, `${reason}, ${block}: ${others}`);
+        assert.equal(others.includes(each), isTheirs, reason);
+      }
+      if (what === AMOUNT && isTurn) assert.match(says(RUI, false), /Correct the amount in the Ringi that asked for this, or take it back and ask anew\.$/);
+
+      const first = (reader: number) => seen(reader, null).blocks.find(({ cards }) => cards.length > 0);
+      assert.equal(first(RUI)?.kind, isTurn ? "yours" : "others", reason);
+      assert.equal(first(RUI)?.cards[0]?.button, "Open");
+      assert.equal(first(RUI)?.cards[0]?.notes.some((note) => plain(note).endsWith(`: ${what}`)), isTurn, reason);
+      // While Ringi can't see for a moment, it stays Lin's turn.
+      assert.equal(first(LIN)?.kind, MOMENT.includes(reason) ? "yours" : "others", reason);
+      assert.ok(!first(LIN)?.cards[0]?.notes.some((note) => plain(note).includes(": ")), reason);
+    }
   }
-  // If nothing else can end it, it's their turn, and the button leads to where they can take it back.
-  const first = (reader: number, reason: string) => viewFor({ answer: answerFor(reader, [request(1, { offer: waiting(reason) })]), facts: FACTS, open: null }).blocks.find(({ cards }) => cards.length > 0);
-  assert.deepEqual([first(RUI, "wait.version-removed")?.kind, first(RUI, "wait.version-removed")?.cards[0]?.button], ["yours", "Open"]);
-  for (const [reader, reason] of [[LIN, "wait.version-removed"], [RUI, "wait.version"], [RUI, "wait.elsewhere"], [KAI, "wait.no-node"]] as const) {
-    assert.equal(first(reader, reason)?.kind, "others", reason);
+});
+
+test("what's on the chain stands under Landed in the same order, and is called landed only when both nodes say so", () => {
+  const see = (answer: Answer, open: string | null = null) => viewFor({ answer, facts: FACTS, open });
+  const both = answerFor(LIN, ALL);
+  // Nothing is known from before: this is what a Ringi shows that was started while one node was silent.
+  const one = silenced(answerFor(LIN, ALL.toReversed()), 1);
+  const landed = (answer: Answer) => see(answer).blocks.find(({ kind }) => kind === "landed")?.cards ?? [];
+  assert.deepEqual(landed(both).map(({ title }) => plain(title)), ["Chairs", "Server costs, November", "Server costs, October"]);
+  assert.deepEqual(landed(one).map(({ request: id }) => id), landed(both).map(({ request: id }) => id));
+  assert.deepEqual(landed(both).map(({ isLanded, notes }) => [isLanded, notes.map(plain).join()]), [
+    [false, "In a block since 14:01 today, 3 of 24"],
+    [true, "Landed 3 Dec, 09:12"],
+    [true, "Landed 3 Nov, 10:40"],
+  ]);
+  assert.deepEqual(landed(one).map(({ isLanded, notes }) => [isLanded, notes.map(plain).join()]), [
+    [false, "In a block since 14:01 today, 3 of 24, seen by one node so far"],
+    [false, "In a block since 3 Dec, 09:12, seen by one node so far"],
+    [false, "In a block since 3 Nov, 10:40, seen by one node so far"],
+  ]);
+  // Nobody is alarmed, and the first line says what's the matter.
+  assert.deepEqual([see(one).alarms, see(one).fresh.isNow, see(one).fresh.text.endsWith("Only one of the two public nodes answers.")], [[], false, true]);
+  for (const { id } of ALL.filter(({ paid }) => paid !== null)) {
+    const opened = see(one, id).opened ?? assert.fail();
+    assert.ok(opened.says.length > 0 && opened.says.every(({ tone }) => tone === "note"));
+    assert.ok(!/^Landed|has landed|arrived/m.test([opened.heading, ...opened.says.map(({ text }) => text)].map(plain).join("\n")));
+    assert.deepEqual([opened.can.sign, opened.can.refuse, opened.can.takeBack, opened.can.change], [false, false, false, null]);
   }
 });
 
@@ -166,14 +221,15 @@ test("a reminder can't call anybody else, and holds nothing to press", () => {
 const scenes = Object.entries(SCENES).map(([name, scene]) => ({ name, scene, view: viewFor(scene) }));
 
 test("signed, sent and landed are said only when the rules say so", () => {
-  const isDone = (words: Words) => /\b(landed|arrived)\b/i.test(plain(words).replace(/counts as landed when.*/, ""));
+  const isDone = (words: Words) => /\b(landed|arrived)\b/i.test(plain(words).replace(/counts as landed.*/, ""));
   let count = 0;
   for (const { name, scene, view } of scenes) {
     const { answer, facts } = scene;
     for (const { kind, cards } of view.blocks) {
       for (const card of cards) {
         const it = answer.requests.find(({ id }) => id === card.request) as Request;
-        assert.equal(kind === "landed", it.state === "landed", name);
+        assert.equal(kind === "landed", it.paid !== null, name);
+        assert.equal(card.isLanded, it.paid?.isSettled === true, name);
         assert.equal(card.notes.some(isDone), it.paid?.isSettled === true, name);
         assert.equal(card.notes.some((words) => plain(words).startsWith("Sent")), it.paid === null && it.signing?.isComplete === true && facts.sent.has(it.signing.payment), name);
         const signed = card.seals.filter((seal) => seal.kind === "signed").length;

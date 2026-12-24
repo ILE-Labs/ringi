@@ -89,6 +89,8 @@ export interface Card {
   readonly tags: readonly string[];
   readonly seals: readonly Seal[];
   readonly notes: readonly Words[];
+  /** Only then does it get a check mark. */
+  readonly isLanded: boolean;
   readonly button: string;
 }
 

@@ -33,7 +33,7 @@ const blockText = ({ title, cards, note }: Block): string[] => [
   `# ${title}`,
   ...(note === "" ? [] : [`  ${note}`]),
   ...cards.flatMap((card) => [
-    `  ${flat(card.title)}  ${card.amount}  ${flat(card.to)}  ${card.tags.map((tag) => `<${tag}>`).join(" ")}  [${card.button}]`.replace(/ +(?= {2})/g, ""),
+    `  ${card.isLanded ? "✓ " : ""}${flat(card.title)}  ${card.amount}  ${flat(card.to)}  ${card.tags.map((tag) => `<${tag}>`).join(" ")}  [${card.button}]`.replace(/ +(?= {2})/g, ""),
     ...card.seals.map((seal) => `    ${sealOf(seal)}`),
     ...card.notes.map((each) => `    ${flat(each)}`),
   ]),
@@ -142,8 +142,8 @@ export function allText(): string {
 
   const zone = words.whenOf(NOW, "UTC");
   parts.push(["What the group has paid this address before", [[], [PAID], [PAID, PAID, PAID], [{ ...PAID, byBoth: false }]].map((all) => words.beforeWords(all, zone).text)]);
-  parts.push(["Nothing can be signed right now: in the list, on its page, and before asking", WAITS.flatMap(([reason, amounts]) => {
-    const why = { reason, sentence: `The rules' own sentence for ${reason}.`, ...(amounts === undefined ? {} : { amounts: amounts as never }) };
+  parts.push(["Nothing can be signed right now: in the list, on its page, and before asking", WAITS.flatMap(([reason, amounts, block = null]) => {
+    const why = { reason, sentence: `The rules' own sentence for ${reason}.`, block, ...(amounts === undefined ? {} : { amounts: amounts as never }) };
     return [waitText(why), `  ${flat(waitWords(why, lantern, scene))}`, `  ${hindranceText(why)}`];
   })]);
   parts.push(["Files that Neuron saved", Object.entries(NEURON).filter(([reason]) => reason.startsWith("file.")).map(([reason, sentence]) => flat(fileWords("a.json", reason, sentence))).concat(flat(fileWords("a.json", "file.unheard-of")))]);
@@ -189,7 +189,8 @@ export function allText(): string {
   parts.push(["Asking: the same, or one more?", [flat(same.text), ...same.others.map(({ text }) => `* ${flat(text)}`), same.oneMore]]);
 
   parts.push(["It doesn't work", [
-    words.STARTING,
+    words.starting([]),
+    words.starting([{ about: "nodes", reason: "nodes.silent", sentence: "Neither of the two public nodes answers. Look whether this computer is online." }]),
     words.noAnswer({ reason: "group.absent", sentence: "" }),
     words.noAnswer({ reason: "group.failed", sentence: "This program failed to work this out." }),
     ...["ask.no-money", "ask.no-seat", "ask.nodes", "ask.not-own", "ask.elsewhere", "ask.paid", "me.full", "wait.nodes-apart", "unheard-of"].map((reason) => words.cantAsk({ reason, sentence: "The rules' own sentence." })),

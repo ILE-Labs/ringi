@@ -1,0 +1,93 @@
+// While a node is silent, or this computer has no network, nothing moves that was known before.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { Answer, Request } from "../src/group/answer.ts";
+import type { Block, View } from "../src/program/calls.ts";
+import { stillKnown } from "../src/program/known.ts";
+import { plain } from "../src/words/group/text.ts";
+import { FACTS, KAI, LIN, RUI, SAM, answerFor, at, no, paid, request, signing, turn } from "./screens/answers.ts";
+import { ALL, strange } from "./screens/scenes.ts";
+import { silenced } from "./screens/silence.ts";
+import { viewFor } from "./screens/text.ts";
+
+const both = signing(4, [[KAI, at(10)], [LIN, at(11)]]);
+const over = request(0x31, { state: "over", turn: null, missing: 0 });
+const refused = request(0x32, { state: "refused", turn: null, refusals: [no(KAI, at(10), "Too much."), no(SAM, at(11), null)] });
+const late = request(0x33, { state: "taken back", turn: null, takenBack: { seat: RUI, time: at(11), why: null }, canStillLand: true, signing: both });
+const sending = request(0x34, { signing: both, missing: 0, turn: turn([]) });
+/** Sam said no first and signed after all, so only Lin's no counts. */
+const again = request(0x35, { refusals: [no(SAM, at(9, "12:00"), null, false), no(LIN, at(10), null)], signing: signing(5, [[SAM, at(10)]]), missing: 1, turn: turn([[KAI, at(10)]]) });
+const every = [...ALL, over, refused, late, sending, again];
+
+const see = (answer: Answer | null): View => viewFor({ answer: answer ?? assert.fail(), facts: FACTS, open: null });
+const places = ({ blocks }: View) => blocks.map(({ kind, cards }) => [kind, cards.map((card) => card.request)]);
+const cardsIn = ({ blocks }: View, ...kinds: Block["kind"][]) => blocks.filter(({ kind }) => kinds.includes(kind));
+
+test("nothing moves on the first page while one node is silent, or both, and nothing can be signed without any", () => {
+  for (const seat of [KAI, LIN, SAM, RUI]) {
+    const before = answerFor(seat, every);
+    const one = stillKnown(before, silenced(before, 1), []);
+    const none = stillKnown(one, silenced(before, 0), []);
+    const stillNone = stillKnown(none, silenced(before, 0), []);
+    for (const answer of [one, none, stillNone]) {
+      assert.deepEqual(places(see(answer)), places(see(before)));
+      assert.deepEqual(cardsIn(see(answer), "landed", "ended"), cardsIn(see(before), "landed", "ended"));
+      assert.equal(see(answer).balance, see(before).balance);
+      const signed = (view: View) => view.blocks.flatMap(({ cards }) => cards.flatMap(({ seals }) => seals.filter(({ kind }) => kind !== "asked" && kind !== "free")));
+      assert.deepEqual(signed(see(answer)), signed(see(before)));
+    }
+    assert.deepEqual(none?.requests.filter(({ offer }) => offer?.do === "sign" || offer?.do === "build"), []);
+    assert.ok(see(none).blocks.flatMap(({ cards }) => cards).every(({ button }) => button === "Open"));
+    // One node is enough to sign by: the rules say so.
+    assert.deepEqual(one?.requests.map(({ offer }) => offer?.do === "sign" || offer?.do === "build"), before.requests.map(({ offer }) => offer?.do === "sign" || offer?.do === "build"));
+    // When both answer again, only what they say counts.
+    assert.equal(stillKnown(stillNone, before, []), before);
+  }
+});
+
+test("a node that's behind the other one takes nothing off the chain", () => {
+  const seen = paid(1, request(1).id, at(12, "14:01"), 3n, { byBoth: false, isSettled: false });
+  const before = answerFor(LIN, [request(1, { paid: seen, turn: null, missing: 0 })], { nodes: { answered: 1, tip: 9n } });
+  const behind = answerFor(LIN, [request(1)], { nodes: { answered: 1, tip: 8n } });
+  const [now] = stillKnown(before, behind, [])?.requests ?? [];
+  assert.deepEqual([now?.paid, now?.turn, now?.offer], [seen, null, null]);
+  // Both of them say that it isn't there: the chain has taken it back.
+  assert.equal(stillKnown(before, answerFor(LIN, [request(1)]), [])?.requests[0]?.paid, null);
+});
+
+test("without any node, what whoever asked says counts, and nothing more is concluded", () => {
+  const before = answerFor(LIN, every);
+  const now = (id: string, changes: Partial<Request>): Request => {
+    const said = answerFor(LIN, every.map((each) => (each.id === id ? { ...each, ...changes } : each)));
+    return stillKnown(before, silenced(said, 0), [])?.requests.find((each) => each.id === id) ?? assert.fail();
+  };
+  const [open] = ALL as [Request];
+  const taken = { seat: RUI, time: at(12), why: null };
+  assert.deepEqual([now(open.id, { takenBack: taken }).state, now(open.id, { takenBack: taken }).turn], ["taken back", null]);
+  assert.equal(now(open.id, { correctedBy: [over.id] }).state, "corrected");
+  const landed = every.find(({ state }) => state === "landed") ?? assert.fail();
+  assert.equal(now(landed.id, { takenBack: taken }).state, "landed");
+  // One more no may be one too many. Without the signatures nobody can say so: Sam's own doesn't count any more.
+  const more = now(again.id, { refusals: [...again.refusals, no(KAI, at(12), null)] });
+  assert.deepEqual([more.state, more.turn, more.refusals.length, more.signing], ["open", null, 3, again.signing]);
+  // What came meanwhile may have been paid already.
+  const fresh = stillKnown(before, silenced(answerFor(LIN, [...every, request(0x99)]), 0), [])?.requests.find(({ id }) => id === request(0x99).id);
+  assert.deepEqual([fresh?.state, fresh?.turn], ["open", null]);
+});
+
+test("nothing is said of any payment until a node has answered", () => {
+  const before = answerFor(LIN, every);
+  assert.equal(stillKnown(null, silenced(before, 0), []), null);
+  const one = silenced(before, 1);
+  assert.equal(stillKnown(null, one, []), one);
+});
+
+test("a payment that nothing explains stays on top without a network, until this member has explained it", () => {
+  const before = answerFor(LIN, every, { unexplained: [strange()] });
+  const silent = silenced(before, 0);
+  assert.deepEqual(stillKnown(before, silent, [])?.unexplained, [strange()]);
+  assert.deepEqual(stillKnown(before, silent, [strange().payment])?.unexplained, []);
+  assert.ok(plain(see(stillKnown(before, silent, [])).alarms[0]?.text[0] ?? []).includes("no request here explains it"));
+});

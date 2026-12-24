@@ -52,10 +52,11 @@ export const turn = (asked: readonly (readonly [seat: number, since: number])[],
 
 export const no = (seat: number, time: number, why: string | null, counts = true): Refusal => ({ seat, signer: signerOf(seat), time, why, counts });
 
+/** The rules count to 24, and no further. */
 export const paid = (number: number, id: string, time: number, depth: bigint, changes: Partial<Paid> = {}): Paid => ({
   payment: hashOf(number),
   block: { number: TIP - depth, hash: hashOf(0xb0), time },
-  depth,
+  depth: depth < 24n ? depth : 24n,
   byBoth: true,
   isSettled: depth >= 24n,
   version: id,

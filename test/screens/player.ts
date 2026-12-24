@@ -56,7 +56,7 @@ export const VISIBLE = `(root) => {
   while (all.nextNode()) if (!isGap(all.currentNode.data) && all.currentNode.parentElement.checkVisibility()) text += all.currentNode.data;
   return text;
 }`;
-const KEYS: Loose = { Tab: 9, Enter: 13, Space: 32 };
+const KEYS: Loose = { Backspace: 8, Tab: 9, Enter: 13, Space: 32 };
 
 export async function sit(chrome: Chrome, ringi: Started, width = 1000): Promise<Player> {
   const tab = await chrome.open(ringi.launchLink());
@@ -116,8 +116,8 @@ export async function sit(chrome: Chrome, ringi: Started, width = 1000): Promise
       return all.map(({ role, name }) => ({ role: role.value, name: name?.value ?? "" }));
     },
   };
-  // The first answer has come.
-  await tab.until('document.querySelector("#band").textContent !== "One moment…"');
+  // The page's script has begun, and the first answer has come.
+  await tab.until('document.querySelector("main > *") !== null && document.querySelector("#band").textContent !== "One moment…"');
   return player;
 }
 

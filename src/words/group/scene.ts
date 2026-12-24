@@ -79,8 +79,18 @@ export function backupText({ turn }: Request, { people }: Scene): Words | null {
   return say`${people.all(seats)} are the backup`;
 }
 
-/** "In a block, 3 of 24" */
-export const blockText = (depth: bigint): string => `In a block, ${depth} of 24`;
+/** "In a block, 3 of 24". Once it's deep enough, only a node that's silent or behind keeps it from having landed. */
+export const blockText = (depth: bigint): string => (depth < 24n ? `In a block, ${depth} of 24` : "In a block");
+
+/**
+ * "Landed 3 Dec, 09:12", or "In a block since 14:01 today, 3 of 24". It takes both nodes to say "landed". So while one
+ * of them is silent, what landed long ago is "In a block since 3 Dec, 09:12, seen by one node so far".
+ */
+export function paidText({ block: { time }, depth, byBoth, isSettled }: NonNullable<Request["paid"]>, { when }: Scene): string {
+  if (isSettled) return `Landed ${when.moment(time)}`;
+  const since = when.days(time) === 0 ? `${when.clock(time)} today` : when.moment(time);
+  return `In a block since ${since}${depth < 24n ? `, ${depth} of 24` : ""}${byBoth ? "" : ", seen by one node so far"}`;
+}
 
 /** The file for Neuron that lies there for this request, and whether it's for the payment that's to be signed now. */
 export function neuronFor(request: Request, { facts }: Scene) {

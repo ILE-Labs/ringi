@@ -9,7 +9,10 @@ import type { Hex } from "../engine/sheet.ts";
 
 /** Where everything stands, from the last look. Times are in milliseconds. */
 export interface Facts {
-  /** Null before the first look at the chain. */
+  /**
+   * What `workOut` says, put through `stillKnown` with the answer before (`known.ts`), so that nothing that was known
+   * goes away while a node is silent. Null until a node has answered.
+   */
   readonly answer: Answer | NoAnswer | null;
   /** When both nodes last answered. Null: not since the start. */
   readonly looked: number | null;
@@ -17,7 +20,7 @@ export interface Facts {
   readonly heard: number | null;
   /**
    * The payments that a node has and that aren't in a block yet, by their hash, each with the time when this program
-   * first saw it there. Only these are called "sent".
+   * first saw it there. Only these are called "sent". While no node answers, it stays as it was.
    */
   readonly sent: ReadonlyMap<Hex, number>;
   /** The requests that this very program has written: only here can they be corrected. */

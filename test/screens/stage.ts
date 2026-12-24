@@ -6,12 +6,14 @@ import type { Answer, CanAsk, NoAnswer, PaidBefore, Request, Wish } from "../../
 import { writeItem, type Item, type Written } from "../../src/group/items.ts";
 import { copyWith, writeForNeuron } from "../../src/neuron/index.ts";
 import type { AtNeuron, Cannot, Facts, GroupProgram, Made } from "../../src/program/group.ts";
+import { stillKnown } from "../../src/program/known.ts";
 import type { Check } from "../../src/program/checker.ts";
 import { wordsFor } from "../../src/words/index.ts";
 import { sign } from "../build.ts";
 import { CKB, Ledger, PAYEE, addressOf } from "../chain.ts";
 import { idOf, secretOf } from "../group/items.ts";
 import { FACTS, KAI, KEYS, LIN, NOW, SAM, SETTINGS, TIP, answerFor, no, request, signed, turn, type Changes } from "./answers.ts";
+import { silenced } from "./silence.ts";
 
 export const ACTIONS = ["before", "paidBefore", "tryOut", "write", "add", "byHand", "make", "place", "load"] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -56,6 +58,10 @@ export class Stage implements GroupProgram {
   meanwhile: (action: Action) => void = () => {};
   /** How long an action takes, in milliseconds. */
   wait = 0;
+  /** How many of the two nodes answer. */
+  nodes: 0 | 1 | 2 = 2;
+  #known: Answer | null = null;
+  #looked: number | null = null;
 
   constructor(seat: number) {
     this.seat = seat;
@@ -132,7 +138,12 @@ export class Stage implements GroupProgram {
     };
   }
 
-  facts = (): Facts => ({ ...FACTS, looked: this.now, heard: this.now, ...this.so, answer: this.answer === undefined ? this.worked() : this.answer });
+  /** It looks each time that it's asked where everything stands. */
+  facts = (): Facts => {
+    const { nodes, now, so, answer = (this.#known = stillKnown(this.#known, nodes === 2 ? this.worked() : silenced(this.worked(), nodes), [])) } = this;
+    if (nodes === 2) this.#looked = now;
+    return { ...FACTS, looked: this.#looked, heard: now, ...so, answer };
+  };
 
   // What it does.
 

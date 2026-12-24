@@ -6,9 +6,9 @@ import { LIMITS } from "../../group/limits.ts";
 import type { Alarm, Block, Card, Fresh, Say, Words } from "../../program/calls.ts";
 import { ckb, grouped } from "../numbers.ts";
 import { addressOf } from "./address.ts";
-import { backupText, blockText, isCurrent, isOffered, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, blockText, isCurrent, isOffered, neuronFor, paidText, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, say, theirs } from "./text.ts";
-import { isStuck, waitText } from "./waits.ts";
+import { isUnsure, onlyAsker, waitOf, waitText } from "./waits.ts";
 
 /** Longer lists than that are cut. The rules put what still needs somebody first. */
 const MOST = 50;
@@ -23,14 +23,15 @@ const TITLES: Record<Kind, string> = {
   ended: "Not paid",
 };
 
-function kindOf(request: Request, { answer: { me } }: Scene): Kind {
-  const { state, seat, turn, canStillLand } = request;
+function kindOf(request: Request, scene: Scene): Kind {
+  const { state, seat, turn, canStillLand, paid } = request;
+  const { me } = scene.answer;
   const isMine = seat === me.seat && !me.isRemoved;
+  // Whatever is on the chain stays in one place, also while a node is silent and nobody can say that it has landed.
+  if (paid !== null) return "landed";
   switch (state) {
-    case "landed":
-      return "landed";
     case "open":
-      return (turn?.me === "asked" && isOffered(request)) || (isStuck(request) && isMine) ? "yours" : "others";
+      return (turn?.me === "asked" && (isOffered(request) || isUnsure(request, scene))) || (isMine && onlyAsker(request) !== null) ? "yours" : "others";
     case "refused":
     case "over":
       // Whoever asked can correct it, ask anew or take it back.
@@ -43,9 +44,8 @@ function kindOf(request: Request, { answer: { me } }: Scene): Kind {
 /** Where a request stands, in a few words. The seals say the rest. */
 function standOf(request: Request, scene: Scene): Words | null {
   const { state, paid, signing, offer, takenBack } = request;
-  const { people, when, facts } = scene;
-  if (state === "landed") return paid === null ? null : [`Landed ${when.moment(paid.block.time)}`];
-  if (paid !== null) return [blockText(paid.depth)];
+  const { answer, people, when, facts } = scene;
+  if (paid !== null) return [paidText(paid, scene)];
   if (state === "taken back") {
     const who = say`Taken back by ${people.who(takenBack?.seat ?? request.seat)}, ${when.day(takenBack?.time ?? request.time)}`;
     return request.canStillLand ? say`${who}, but it can still land` : who;
@@ -55,10 +55,15 @@ function standOf(request: Request, scene: Scene): Words | null {
   if (state === "corrected") return ["Corrected, but it can still land"];
   if (signing?.isComplete === true) {
     const sent = facts.sent.get(signing.payment);
-    return [sent === undefined ? "Enough have signed: Ringi is sending it" : `Sent ${when.moment(sent)}`];
+    if (sent !== undefined) return [`Sent ${when.moment(sent)}`];
+    return [answer.nodes.answered === 0 ? "Enough have signed: Ringi sends it once a node answers" : "Enough have signed: Ringi is sending it"];
   }
   if (offer?.do === "explain") return ["Waits until somebody has looked at the payment above"];
-  if (offer?.do === "wait") return [`${waitText(offer)}${isStuck(request) && people.isMe(request.seat) ? ": take it back and ask anew" : ""}`];
+  const wait = waitOf(request, scene);
+  if (wait !== null) {
+    const what = people.isMe(request.seat) ? onlyAsker(request) : null;
+    return [`${waitText(wait)}${what === null ? "" : `: ${what}`}`];
+  }
   if (neuronFor(request, scene).isRight) return ["The file lies in “Sign here”: sign it in Neuron"];
   return null;
 }
@@ -89,21 +94,26 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
     tags: isLive && request.signing?.isComplete !== true && isNewAddress(content.payee, scene) ? ["New address"] : [],
     seals: kind === "landed" ? [] : [...sealsOf(request, scene), ...(isLive && backup !== null ? [{ kind: "free", letter: "", text: backup } as const] : [])],
     notes,
+    isLanded: paid?.isSettled === true,
     button: kind === "yours" && state === "open" && isOffered(request) ? "Check and sign" : "Open",
   };
 }
 
+/** The newest first. The rules' own order changes with the state, and so with a node that's silent for a moment. */
+const byBlock = (a: Request, b: Request): number =>
+  Number((b.paid?.block.number ?? 0n) - (a.paid?.block.number ?? 0n)) || (a.id < b.id ? -1 : 1);
+
 export function blocksOf(scene: Scene): Block[] {
   const { answer } = scene;
   const { isNow } = freshOf(scene);
-  const shown = answer.requests.filter((request) => isCurrent(request) || (request.state === "corrected" && request.canStillLand));
+  const shown = answer.requests.filter((request) => isCurrent(request) || (request.state === "corrected" && request.paid === null && request.canStillLand));
   const by = Map.groupBy(shown, (request) => kindOf(request, scene));
   // What hasn't come here yet isn't nothing.
   const none = isNow ? "Nobody has asked for a payment yet. Everybody in the group can." : "No request has come here yet.";
   const nothing = isNow ? "Nothing waits for you." : "Nothing that Ringi knows of waits for you.";
   const empty = answer.unexplained.length > 0 ? "Only what's above waits for you." : shown.length === 0 ? none : nothing;
   return (["yours", "others", "landed", "ended"] as const).flatMap((kind): Block[] => {
-    const all = by.get(kind) ?? [];
+    const all = kind === "landed" ? (by.get(kind) ?? []).toSorted(byBlock) : (by.get(kind) ?? []);
     if (all.length === 0 && kind !== "yours") return [];
     const cards = all.slice(0, MOST).map((request) => cardOf(request, kind, scene));
     const note = all.length === 0 ? empty : all.length > MOST ? `These are ${MOST} of ${grouped(all.length)}.` : "";

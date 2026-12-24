@@ -358,6 +358,8 @@ footer {
   clip-path: inset(50%);
 }
 
+/* A day has a button of its own inside, which the keyboard comes to as well. */
+input:focus-within,
 :focus-visible + label.button {
   outline: 3px solid #1a5fb4;
   outline-offset: 2px;
@@ -627,7 +629,7 @@ h3 {
   font-size: inherit;
 }
 
-.landed .what h3::before {
+h3.done::before {
   content: "✓ " / "";
 }
 

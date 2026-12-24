@@ -3,7 +3,7 @@
 
 import { LIMITS } from "../../group/limits.ts";
 import type { No, Words } from "../../program/calls.ts";
-import type { Cannot } from "../../program/group.ts";
+import type { Cannot, Trouble } from "../../program/group.ts";
 import { grouped } from "../numbers.ts";
 import { fileWords } from "./neuron.ts";
 import { say } from "./text.ts";
@@ -13,7 +13,12 @@ export const no = (text: Words): No => ({ outcome: "no", text });
 
 // The whole group.
 
-export const STARTING = no(["Ringi has just started and is still looking. That takes a few seconds."]);
+/** No node has answered since the start. */
+export function starting(troubles: readonly Trouble[]): No {
+  const trouble = troubles.find(({ about }) => about === "nodes");
+  if (trouble === undefined) return no(["Ringi has just started and is still looking. That takes a few seconds."]);
+  return no([`Ringi can't say yet where the payments stand. ${trouble.sentence} Ringi keeps looking.`]);
+}
 
 export const noAnswer = ({ reason, sentence }: Reasoned): No =>
   no([
@@ -26,7 +31,7 @@ export const noAnswer = ({ reason, sentence }: Reasoned): No =>
 
 const ASK: Readonly<Record<string, string>> = {
   "ask.no-money": "The group has no money yet, and a request has to start from some of it. Ask once some has come in. Nothing was sent.",
-  "ask.no-seat": "This Ringi isn't in the group, so nobody would see what it asks for. Nothing was sent.",
+  "ask.no-seat": "This Ringi isn't in the group, so nobody would see what it asks for. Whoever set up the group can let it in. Nothing was sent.",
   "ask.nodes": "Not right now: Ringi needs both public nodes to say which of the group's money comes first, and not both answer. Try again in a minute. Nothing was sent.",
   "ask.not-own": "Only the Ringi that asked for this can correct it, and that's another one. Take this request back, and ask anew. Nothing was sent.",
   "ask.elsewhere": "This can't be corrected any more: its versions start from different money, so two of them could be paid. Take it back, and ask anew. Nothing was sent.",

@@ -65,7 +65,7 @@ const paymentWords = fields<PaymentWords>({
 // What there is to see.
 
 const seals = list(fields<calls.Seal>({ kind: one("signed", "asked", "refused", "free"), letter: text, text: words }));
-const card = fields<calls.Card>({ request: text, title: words, amount: text, to: words, tags: list(text), seals, notes: list(words), button: text });
+const card = fields<calls.Card>({ request: text, title: words, amount: text, to: words, tags: list(text), seals, notes: list(words), isLanded: flag, button: text });
 const block = fields<calls.Block>({ kind: one("yours", "others", "landed", "ended"), title: text, cards: list(card), note: text });
 const alarm = fields<calls.Alarm>({
   payment: text,

@@ -18,8 +18,8 @@ export function sealOf({ kind, letter, text }: Seal): HTMLElement {
 }
 
 const cardOf = (host: Host, kind: Block["kind"]): Part<Card> =>
-  part("li", "card", ({ request, title, amount, to, tags, seals, notes, button: text }) => {
-    const [heading, sum] = [make("h3", "", ...said(title)), make("p", "amount", amount)];
+  part("li", "card", ({ request, title, amount, to, tags, seals, notes, isLanded, button: text }) => {
+    const [heading, sum] = [make("h3", isLanded ? "done" : "", ...said(title)), make("p", "amount", amount)];
     const isMain = text !== "Open";
     const open = button(text, isMain ? "main" : "", () => host.go({ page: "payment", request }), `open-${request}`);
     const more = make("ul", "notes", ...notes.map((note) => make("li", "", ...said(note))));

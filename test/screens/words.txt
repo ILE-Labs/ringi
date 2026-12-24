@@ -19,7 +19,7 @@ In the wallet: 0 CKB
     ‹Kai› is the backup
     Needed by 15 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -39,7 +39,7 @@ In the wallet: 12,400,000 CKB
     ‹Kai› is the backup
     Needed by 15 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -58,7 +58,7 @@ In the wallet: 12,400,000 CKB
     You're the backup
     Needed by 14 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -78,7 +78,7 @@ In the wallet: 12,400,000 CKB
     You're the backup
     Needed by 15 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -110,14 +110,13 @@ In the wallet: 12,400,000 CKB
     (X) K You signed, 10 Dec
     (X) L ‹Lin› signed, 12 Dec
     Sent 12 Dec, 14:03
-  ‹Lamps›  100 CKB  [Open]
-    (X) K You signed, 10 Dec
-    (X) L ‹Lin› signed, 12 Dec
-    In a block, 3 of 24
   ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
     (X) K You signed, 10 Dec
     (X) L ‹Lin› signed, 12 Dec
     Corrected, but it can still land
+# Landed
+  ‹Lamps›  100 CKB  [Open]
+    In a block since 14:01 today, 3 of 24
 In the wallet: 12,400,000 CKB
 
 === Sam, more than one page can show
@@ -126,7 +125,7 @@ In the wallet: 12,400,000 CKB
   Nothing waits for you.
 # Landed
   These are 50 of 1,234.
-  ‹Hall for the meeting›  100 CKB  [Open]
+  ✓ ‹Hall for the meeting›  100 CKB  [Open]
     Landed 3 Dec, 09:12
 (106 lines)
 
@@ -184,7 +183,7 @@ In the wallet: 12,400,000 CKB
     Waits until somebody has looked at the payment above
     Needed by 14 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -265,7 +264,7 @@ CAREFUL This Ringi was taken out of the group. Nothing can be asked for or signe
     ‹Kai› is the backup
     Needed by 15 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -286,7 +285,7 @@ CAREFUL Whoever set up the group hasn't let this Ringi in yet. Until then it onl
     ‹Kai› is the backup
     Needed by 15 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -323,7 +322,7 @@ CAREFUL Somebody in the group has a newer Ringi, and this one doesn't understand
     ‹Kai› is the backup
     Needed by 15 Dec
 # Landed
-  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
@@ -341,28 +340,185 @@ In the wallet: 12,400,000 CKB
 === Lin, one node is silent
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:50. Only one of the two public nodes answers. | [Ask for a payment]
 # Your turn
-  Nothing that Ringi knows of waits for you.
-# Waiting for others
-  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
     (X) K ‹Kai› signed, 10 Dec
-    ( ) L Next: you
+    ( ) L Your turn: 2 days (since 10 Dec)
     ‹Sam› is the backup
-    Only one of the two public nodes answers
     Needed by 14 Dec
+# Waiting for others
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L You signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Landed
+  ‹Chairs›  100 CKB  [Open]
+    In a block since 14:01 today, 3 of 24
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+  ✓ ‹Server costs, October›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Nov, 10:40
+# Not paid
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Taken back by ‹Rui›, 11 Dec
 In the wallet: 12,400,000 CKB
+
+=== Lin, one node has been silent since the start
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached both public nodes since it was started. | [Ask for a payment]
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Your turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+# Waiting for others
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L You signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Landed
+  ‹Chairs›  100 CKB  [Open]
+    In a block since 14:01 today, 3 of 24, seen by one node so far
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    In a block since 3 Dec, 09:12, seen by one node so far
+  ‹Server costs, October›  45,000 CKB  to ‹Hostline›  [Open]
+    In a block since 3 Nov, 10:40, seen by one node so far
+# Not paid
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Taken back by ‹Rui›, 11 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, landed long ago, and one node has been silent since the start
+== In a block
+Only one of the two public nodes answers right now, and it takes both.
+Once both of them say so, it counts as landed. Nobody has to do anything.
+45,000 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 1 Dec, 10:02
+What for: ‹Server costs, November›
+Who gets it: ‹Hostline›
+> Asked by ‹Rui›, 1 Dec, 10:02
+> ‹Kai› signed, 2 Dec, 10:02
+> ‹Sam› signed, 3 Dec, 10:02
+> In a block, 3 Dec, 09:12
+
+
+=== Lin, in a block, and one node has been silent since the start
+== In a block, 3 of 24
+It counts as landed when 24 more blocks lie on top of its own. That takes a few minutes, and nobody has to do anything.
+Only one of the two public nodes answers right now, and it takes both.
+100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Chairs›
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> In a block, 3 of 24, 12 Dec, 14:01
+
 
 === Lin, both nodes are silent
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 11 Dec, 13:50. Neither of the two public nodes answers. | [Ask for a payment]
 # Your turn
-  Nothing that Ringi knows of waits for you.
-# Waiting for others
   ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
     (X) K ‹Kai› signed, 10 Dec
     ( ) L Next: you
     ‹Sam› is the backup
     Neither of the two public nodes answers
     Needed by 14 Dec
-Ringi can't say yet how much is in the wallet
+# Waiting for others
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  [Open]
+    (X) L You signed, 8 Dec
+    ( ) S Next: ‹Sam›
+    ‹Kai› is the backup
+    Neither of the two public nodes answers
+    Needed by 15 Dec
+# Landed
+  ‹Chairs›  100 CKB  [Open]
+    In a block since 14:01 today, 3 of 24
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+  ✓ ‹Server costs, October›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Nov, 10:40
+# Not paid
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Taken back by ‹Rui›, 11 Dec
+In the wallet: 12,400,000 CKB
+
+=== Rui, both nodes are silent
+‹Treasury› | 2 of 3 sign | You are ‹Rui›, no key needed | Not up to date since 13:50. Neither of the two public nodes answers. | [Ask for a payment]
+# Your turn
+  Nothing that Ringi knows of waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: ‹Lin›
+    ‹Sam› is the backup
+    Neither of the two public nodes answers
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  [Open]
+    (X) L ‹Lin› signed, 8 Dec
+    ( ) S Next: ‹Sam›
+    ‹Kai› is the backup
+    Neither of the two public nodes answers
+    Needed by 15 Dec
+# Landed
+  ‹Chairs›  100 CKB  [Open]
+    In a block since 14:01 today, 3 of 24
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+  ✓ ‹Server costs, October›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Nov, 10:40
+# Not paid
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Taken back by you, 11 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, both nodes are silent while it's their turn
+== Nothing can be signed right now
+Neither of the two public nodes answers. So nobody knows where the group's money is now. Ringi keeps asking.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Next: you
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Don't sign, say why]
+
+=== Lin, both nodes are silent, and enough have signed
+== Enough have signed
+Neither of the two public nodes answers. Ringi sends the payment as soon as one does. Nobody has to do anything.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 100 CKB
+What for: ‹Chairs›
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+
+
+=== Kai, the same on the first page
+‹Treasury› | 2 of 3 sign | You are ‹Kai› | Not up to date since 13:50. Neither of the two public nodes answers. | [Ask for a payment]
+# Your turn
+  Nothing that Ringi knows of waits for you.
+# Waiting for others
+  ‹Chairs›  100 CKB  [Open]
+    (X) K You signed, 10 Dec
+    (X) L ‹Lin› signed, 12 Dec
+    Enough have signed: Ringi sends it once a node answers
+In the wallet: 12,400,000 CKB
 
 === Lin, no relay answers
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:20. None of the group's relays answers, so news from the others can be missing. | [Ask for a payment]
@@ -380,7 +536,7 @@ In the wallet: 12,400,000 CKB
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached both public nodes since it was started. | [Ask for a payment]
 # Your turn
   No request has come here yet.
-In the wallet: 12,400,000 CKB
+Ringi can't say yet how much is in the wallet
 
 === Lin, no relay ever answered
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached any of the group's relays since it was started. | [Ask for a payment]
@@ -1187,6 +1343,42 @@ link https://talk.example/t/lantern-wallet/42
 > ‹Kai› signed, 10 Dec, 14:05
 [Don't sign, say why]
 
+=== Rui, the amount can't be paid like this
+== Nothing can be signed right now
+This would leave too little to keep. The chain keeps no such small amount. The group has 500,030 CKB to spend now. One payment can pay at most 499,968 CKB of it, or exactly 500,029.999994 CKB, which leaves nothing. Correct the amount.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+( ) K Next: ‹Kai›
+( ) L Next: ‹Lin›
+    S ‹Sam› is the backup
+> Asked by you, 9 Dec, 10:02
+[Take it back] [Correct it]
+
+=== Rui, the same on another computer
+== Nothing can be signed right now
+This would leave too little to keep. The chain keeps no such small amount. The group has 500,030 CKB to spend now. One payment can pay at most 499,968 CKB of it, or exactly 500,029.999994 CKB, which leaves nothing. Correct the amount in the Ringi that asked for this, or take it back and ask anew.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+( ) K Next: ‹Kai›
+( ) L Next: ‹Lin›
+    S ‹Sam› is the backup
+> Asked by you, 9 Dec, 10:02
+[Take it back]
+
 === Lin, one payment ends two requests
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
 # Your turn
@@ -1240,7 +1432,7 @@ link https://talk.example/t/lantern-wallet/42
 
 === Rui, another version can still be paid
 == Nothing can be signed right now
-Another version of this can still be paid. It spends other money, so both could land. Ringi waits until that's over. If it stays like this, take it back and ask anew.
+Another version of this can still be paid. It spends other money, so both could land. Take it back and ask anew.
 -- What you wrote
 Corrected by you, 11 Dec, 08:15
 Amount: 450,000 CKB
@@ -1480,7 +1672,7 @@ The two public nodes don't say the same
   The two public nodes don't say the same. One of them may be behind. Ringi waits until they agree.
   The two public nodes don't say the same.
 Another payment is on its way first
-  Another payment is on its way first. It spends the same money. Ringi goes on by itself once that one has landed.
+  Another payment is on its way first. It spends the same money. Ringi goes on by itself once that one has landed. If it's still like this tomorrow, take it back and ask anew.
   Another payment is on its way first.
 Another payment has used up the money for this
   Another payment has used up the money for this. If that stays so, this request is over in a few minutes, and has to be asked anew.
@@ -1489,8 +1681,14 @@ The money for this isn't there right now
   The money for this isn't there right now. The chain has taken back its newest blocks, and the money can still come back. Ringi waits a few minutes.
   The money for this isn't there right now.
 Another version of this can still be paid
-  Another version of this can still be paid. It spends other money, so both could land. Ringi waits until that's over. If it stays like this, take it back and ask anew.
+  Another version of this can still be paid. It spends other money, so both could land. Take it back and ask anew.
   Another version of this can still be paid.
+Another version of this can still be paid
+  Another version of this can still be paid. It spends other money, so both could land. Ringi goes on by itself once that's over, in a few minutes.
+  Another version of this can still be paid.
+It's in a block
+  It's in a block. It counts as landed in a few minutes.
+  It's in a block.
 An earlier version of this hasn't come here yet
   An earlier version of this hasn't come here yet. Ringi waits for it. If it never comes, take it back and ask anew.
   An earlier version of this hasn't come here yet.
@@ -1513,13 +1711,13 @@ The group doesn't have enough money for this
   The group doesn't have enough money for this. Ringi goes on by itself when there's more. The group has 200 CKB to spend now. One payment can pay exactly 199.999994 CKB, which leaves nothing. You can correct the amount.
   The group doesn't have enough money for this. The group has 200 CKB to spend now. One payment can pay exactly 199.999994 CKB, which leaves nothing.
 This would leave too little to keep
-  This would leave too little to keep. The chain keeps no such small amount. The group has 200 CKB to spend now. One payment can pay at most 138 CKB of it. You can correct the amount.
+  This would leave too little to keep. The chain keeps no such small amount. The group has 200 CKB to spend now. One payment can pay at most 138 CKB of it. Correct the amount in the Ringi that asked for this, or take it back and ask anew.
   This would leave too little to keep. The group has 200 CKB to spend now. One payment can pay at most 138 CKB of it.
 The group's money lies in too many small pieces for this
-  The group's money lies in too many small pieces for this. One payment can take 100 of them at most. The group has 45,000 CKB to spend now. One payment can pay at most 9,000 CKB of it. You can correct the amount.
+  The group's money lies in too many small pieces for this. One payment can take 100 of them at most. The group has 45,000 CKB to spend now. One payment can pay at most 9,000 CKB of it. Correct the amount in the Ringi that asked for this, or take it back and ask anew.
   The group's money lies in too many small pieces for this. The group has 45,000 CKB to spend now. One payment can pay at most 9,000 CKB of it.
 The group's money lies in pieces that are too large for this
-  The group's money lies in pieces that are too large for this. The payment's file would be too large to check. The group has 45,000 CKB to spend now. You can correct the amount.
+  The group's money lies in pieces that are too large for this. The payment's file would be too large to check. The group has 45,000 CKB to spend now. Correct the amount in the Ringi that asked for this, or take it back and ask anew.
   The group's money lies in pieces that are too large for this. The group has 45,000 CKB to spend now.
 The rules' own sentence for money.unheard-of.
   The rules' own sentence for money.unheard-of.
@@ -1613,10 +1811,11 @@ One more asks for 100.00000001 CKB: a tiny bit more, so that the two can be told
 
 === It doesn't work
 Ringi has just started and is still looking. That takes a few seconds.
+Ringi can't say yet where the payments stand. Neither of the two public nodes answers. Look whether this computer is online. Ringi keeps looking.
 Ringi doesn't know yet what this group is. Leave it open, and ask whoever set up the group to open theirs.
 Ringi can't say where everything stands. This program failed to work this out. Nothing was sent or changed.
 The group has no money yet, and a request has to start from some of it. Ask once some has come in. Nothing was sent.
-This Ringi isn't in the group, so nobody would see what it asks for. Nothing was sent.
+This Ringi isn't in the group, so nobody would see what it asks for. Whoever set up the group can let it in. Nothing was sent.
 Not right now: Ringi needs both public nodes to say which of the group's money comes first, and not both answer. Try again in a minute. Nothing was sent.
 Only the Ringi that asked for this can correct it, and that's another one. Take this request back, and ask anew. Nothing was sent.
 This can't be corrected any more: its versions start from different money, so two of them could be paid. Take it back, and ask anew. Nothing was sent.

@@ -2,9 +2,11 @@
 
 import type { Answer, Request, Unexplained } from "../../src/group/answer.ts";
 import type { Facts } from "../../src/program/group.ts";
+import { stillKnown } from "../../src/program/known.ts";
 import { CKB, PAYEE, addressOf } from "../chain.ts";
 import { idOf, messageKey } from "../group/items.ts";
 import { FACTS, KAI, LIN, NOW, RUI, SAM, SETTINGS, TEAM, answerFor, at, fileFor, hashOf, members, no, paid, request, signed, signing, turn, waiting } from "./answers.ts";
+import { silenced } from "./silence.ts";
 
 export interface SceneOf {
   readonly answer: Answer;
@@ -68,6 +70,17 @@ const [first, second] = [
   once({ correctedBy: [idOf(0x4b4b)], state: "corrected", turn: null, refusals: [no(LIN, at(10, "18:20"), "Their post names another address.")] }),
   request(0x4b4b, { content: { ...TEAM, amount: 450_000n * CKB, earlier: [idOf(0x3f2a)] }, time: at(11, "08:15"), turn: turn([[KAI, at(11, "08:15")], [LIN, at(11, "08:15")]], [SAM]) }),
 ];
+const older = request(0x5b5b, { ...ended, content: { purpose: "Server costs, October", recipient: "Hostline", amount: 45_000n * CKB }, state: "landed", time: at(1, "09:00", 11), paid: paid(4, idOf(0x5b5b), at(3, "10:40", 11), 280_000n) });
+const fresh = request(0x5d5d, { ...ended, content: { purpose: "Chairs" }, paid: paid(5, idOf(0x5d5d), at(12, "14:01"), 3n) });
+/** One in each place of the first page, and three on the chain. */
+export const ALL = [lantern, docs, fresh, server, older, request(0x2345, { ...ended, state: "taken back", takenBack: { seat: RUI, time: at(11), why: null } })];
+const known = (seat: number, requests: readonly Request[], answered: 0 | 1): Answer => {
+  const before = answerFor(seat, requests);
+  return stillKnown(before, silenced(before, answered), []) ?? before;
+};
+const sinceThen = { looked: at(12, "13:50") };
+const silent = (sentence: string) => ({ about: "nodes", reason: "node.silent", sentence }) as const;
+
 /** One payment ends all of these. */
 const together = (...all: readonly Request[]): Request[] => all.map((each) => Object.assign({}, each, { sameAs: all.filter((other) => other !== each).map(({ id }) => id) }));
 const twice = together(once({}), request(0x5c5c, { content: { ...TEAM, purpose: "Lantern, second half of November" }, seat: KAI, time: at(11), turn: turn([[KAI, at(11)], [LIN, at(11)]], [SAM]) }));
@@ -131,21 +144,25 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Lin, the items of two are full": scene(
     ((answer) => ({ ...answer, group: { ...answer.group, full: [messageKey(KAI + 1), messageKey(LIN + 1)] } }))(answerFor(LIN, [lantern])),
   ),
-  "Lin, one node is silent": scene(
-    answerFor(LIN, [{ ...lantern, offer: waiting("wait.one-node") }], { nodes: { answered: 1, tip: 23_500_000n } }),
-    null,
-    {
-      looked: at(12, "13:50"),
-      troubles: [{ about: "nodes", reason: "node.silent", sentence: "The public node testnet.example doesn't answer." }],
-    },
+  "Lin, one node is silent": scene(known(LIN, ALL, 1), null, { ...sinceThen, troubles: [silent("The public node testnet.example doesn't answer.")] }),
+  "Lin, one node has been silent since the start": scene(silenced(answerFor(LIN, ALL), 1), null, { looked: null }),
+  "Lin, landed long ago, and one node has been silent since the start": scene(silenced(answerFor(LIN, ALL), 1), SERVER, { looked: null }),
+  "Lin, in a block, and one node has been silent since the start": scene(silenced(answerFor(LIN, ALL), 1), 0x5d5d, { looked: null }),
+  "Lin, both nodes are silent": scene(known(LIN, ALL, 0), null, { looked: at(11, "13:50"), troubles: [silent("Neither of the two public nodes answers.")] }),
+  "Rui, both nodes are silent": scene(known(RUI, ALL, 0), null, sinceThen),
+  "Lin, both nodes are silent while it's their turn": scene(known(LIN, ALL, 0), 0x3f2a, sinceThen),
+  "Lin, both nodes are silent, and enough have signed": scene(
+    known(LIN, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([]) })], 0),
+    0x11,
+    sinceThen,
   ),
-  "Lin, both nodes are silent": scene(answerFor(LIN, [{ ...lantern, offer: waiting("wait.no-node") }], { nodes: { answered: 0, tip: null }, balance: null }), null, { looked: at(11, "13:50") }),
+  "Kai, the same on the first page": scene(known(KAI, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([]) })], 0), null, sinceThen),
   "Lin, no relay answers": scene(answerFor(LIN, [lantern]), null, {
     heard: at(12, "13:20"),
     onlyHere: new Set([idOf(0x3f2a)]),
     troubles: [{ about: "relays", reason: "relays.silent", sentence: "No relay can be reached, so nothing goes to the others. Look whether this computer is online." }],
   }),
-  "Lin, nothing was ever looked at": scene(answerFor(LIN, []), null, { looked: null }),
+  "Lin, nothing was ever looked at": scene(answerFor(LIN, [], { balance: null }), null, { looked: null }),
   "Lin, no relay ever answered": scene(answerFor(LIN, []), null, { heard: null }),
   "Lin, the program sleeps": scene(answerFor(LIN, []), null, { looked: at(12, "13:20") }),
 
@@ -232,6 +249,8 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Lin, taken back while it's in Neuron": scene(answerFor(LIN, [once({ ...ended, state: "taken back", takenBack: { seat: RUI, time: at(11), why: null } })]), 0x3f2a, { atNeuron: [fileFor(0x3f2a)] }),
   "Lin, somebody has to look first while it's in Neuron": scene(answerFor(LIN, [{ ...lantern, offer: explain }], { unexplained: [strange()] }), 0x3f2a, { atNeuron: [fileFor(0x3f2a, true)] }),
   "Lin, somebody has to look first": scene(answerFor(LIN, [{ ...lantern, offer: explain }], { unexplained: [strange()] }), 0x3f2a),
+  "Rui, the amount can't be paid like this": scene(answerFor(RUI, [once({ offer: waiting("money.left-over", { amounts: { least: 61n * CKB, has: 500_030n * CKB, most: 499_968n * CKB, exactly: 500_029_99999400n } }) })]), 0x3f2a, { own: new Set([idOf(0x3f2a)]) }),
+  "Rui, the same on another computer": scene(answerFor(RUI, [once({ offer: waiting("money.left-over", { amounts: { least: 61n * CKB, has: 500_030n * CKB, most: 499_968n * CKB, exactly: 500_029_99999400n } }) })]), 0x3f2a),
   "Lin, one payment ends two requests": scene(answerFor(LIN, twice)),
   "Lin, one of two requests that one payment ends": scene(answerFor(LIN, twice), 0x3f2a),
   "Kai, one of three requests that one payment ends": scene(answerFor(KAI, together(...twice, request(0x6d6d, { content: { ...TEAM, purpose: "Lantern" } }))), 0x3f2a),
@@ -247,7 +266,7 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
 };
 
 /** Why nothing can be signed right now: the reasons of the rules and of the engine, and one that nobody knows here. */
-export const WAITS: readonly (readonly [reason: string, amounts?: object])[] = [
+export const WAITS: readonly (readonly [reason: string, amounts?: object, block?: bigint])[] = [
   ["wait.no-node"],
   ["wait.one-node"],
   ["wait.node-wrong"],
@@ -258,6 +277,8 @@ export const WAITS: readonly (readonly [reason: string, amounts?: object])[] = [
   ["wait.ended"],
   ["wait.gone"],
   ["wait.elsewhere"],
+  ["wait.elsewhere", {}, 23_500_010n],
+  ["wait.in-block", {}, 23_500_010n],
   ["wait.version"],
   ["wait.version-newer"],
   ["wait.version-removed"],
