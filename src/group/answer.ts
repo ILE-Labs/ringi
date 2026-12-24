@@ -11,7 +11,7 @@ import type { Hex, MultisigConfig, OutPoint, RawTransaction, Script } from "../e
 import type { Item, Newer } from "./items.ts";
 import type { Block, NodeSays } from "./path.ts";
 import type { Why } from "./reasons.ts";
-import type { Engine } from "./signatures.ts";
+import type { Checked, Engine } from "./signatures.ts";
 import type { Contents } from "./types.ts";
 
 // What goes in.
@@ -46,10 +46,10 @@ export interface Known {
   /** What the last answer said to remember. Nothing at the very first look. */
   readonly missing: readonly Missing[];
   /**
-   * Which signatures were checked before, by the ids of their items. It's filled in here, and it only saves time: the
-   * answer is the same without it. It may be kept for as long as the program runs, for one group.
+   * What came out for each signature, by the id of its item. It's filled in here, and it only saves time: the answer is
+   * the same without it. It may be kept for as long as the program runs, for one group.
    */
-  readonly checked?: Map<string, boolean>;
+  readonly checked?: Map<string, Checked>;
   /** For tests that play thousands of groups. */
   readonly engine?: Engine;
 }
