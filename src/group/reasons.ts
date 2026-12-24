@@ -40,6 +40,7 @@ export const REASONS = {
   "counts.no-seat": "There's no such seat in the group.",
   "counts.other-seat": "This program speaks for another seat already.",
   "counts.creator-stays": "Whoever set up the group can't be taken out of it.",
+  "counts.not-own": "Only the program that asked for a payment can correct the request, and another one made what this corrects.",
   // Not a rule at all: something went wrong in here.
   "group.failed": "This program failed to work this out.",
 } as const;

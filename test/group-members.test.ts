@@ -118,16 +118,22 @@ test("a seat can have several programs, and a program one seat", () => {
     itemAs(3, 1, "joined", { seat: 2, key: messageKey(8) }),
     itemAs(4, 1, "joined", { seat: 0, key: messageKey(9) }),
     itemAs(0xff, 1, "joined", { seat: 2, key: messageKey(9) }),
+    // The first of its seats, whichever item has the lower id.
+    itemAs(5, 1, "joined", { seat: 2, key: messageKey(7) }),
+    itemAs(6, 1, "joined", { seat: 1, key: messageKey(7) }),
   );
-  assert.deepEqual(group.members[1]?.keys, [messageKey(2), messageKey(8)].sort());
+  assert.deepEqual(group.members[1]?.keys, [messageKey(2), messageKey(7), messageKey(8)].sort());
   assert.deepEqual(group.members[0]?.keys, [messageKey(1), messageKey(9)].sort());
   assert.deepEqual(group.members[2]?.keys, [messageKey(3)]);
-  assert.deepEqual([1, 2, 3, 4, 0xff].map((id) => why(group, id)), [
+  const later = "counts.other-seat";
+  assert.deepEqual([1, 2, 3, 4, 0xff, 5, 6].map((id) => why(group, id)), [
     undefined,
     undefined,
-    "counts.other-seat",
+    later,
     undefined,
-    "counts.other-seat",
+    later,
+    later,
+    undefined,
   ]);
 });
 
@@ -202,7 +208,8 @@ test("the order of the items, and how often each came, changes nothing", () => {
   const textOf = (given: readonly Item[]): string => {
     const group = membersOf(given, GROUP);
     // As they come out: a map's order is the order in which it was filled.
-    const maps = { seats: [...(group?.seats ?? [])], ignored: [...(group?.ignored ?? [])] };
+    const { seats = [], ignored = [], all = [] } = group ?? {};
+    const maps = { seats: [...seats], ignored: [...ignored], all: [...all] };
     return JSON.stringify({ ...group, ...maps }, (_, value) => (typeof value === "bigint" ? `${value}` : value));
   };
   const expected = textOf(items);

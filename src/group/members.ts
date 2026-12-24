@@ -33,6 +33,8 @@ export interface Membership {
   readonly removed: readonly string[];
   /** The keys that have as many items as one can have: no more of them are taken. */
   readonly full: readonly string[];
+  /** Every item that was handed in, by its id, also those that count for nothing. */
+  readonly all: ReadonlyMap<string, Item | Newer>;
   /** The items that count, each once, the lowest id first. */
   readonly items: readonly Item[];
   /** Those that count for nothing, by their ids. */
@@ -131,6 +133,7 @@ export function membersOf(given: readonly (Item | Newer)[], id: string): Members
     seats,
     removed: inOrder(removed.keys()),
     full: inOrder(full),
+    all: new Map(all.map((item) => [item.id, item])),
     items: known.filter(isCounted),
     ignored,
   };
