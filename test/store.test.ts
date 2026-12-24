@@ -172,6 +172,17 @@ test("nobody else gets into the folder or can read its files", NEEDS_RIGHTS, asy
   await (await open(data)).close();
 });
 
+test("on Windows the home folder's own rights keep the others out", { skip: isWindows ? false : "only there" }, async (t) => {
+  // Here the test's folder is below the home folder, as the real one is.
+  const { folder } = await newGroup(t);
+  for (const path of [folder, join(folder, "key")]) {
+    const { status, stdout } = spawnSync("icacls", [path], { encoding: "utf8" });
+    assert.equal(status, 0);
+    assert.match(stdout, /SYSTEM:/);
+    assert.doesNotMatch(stdout, /Everyone|BUILTIN\\Users|Authenticated Users|\\Guest/);
+  }
+});
+
 test("a link, a folder or a file in place of something isn't used", async (t) => {
   const { data, folder } = await newGroup(t);
   const elsewhere = join(data, "elsewhere");

@@ -11,7 +11,11 @@
 // start, is still there after a crash, a power cut, a full disk or a second start. So nothing may be sent, or shown as
 // done, before that answer.
 //
-// What it can't promise: against somebody who already runs programs as this user, nothing helps. They can read the key
+// Whoever moves to another computer closes Ringi, copies the folder, and doesn't use the old one any more. Nothing here
+// can see a copy in use: both would speak with the same key, and neither would know the other's notes. For a second
+// computer it's better to join once more. Then it has a key of its own.
+//
+// What this can't promise: against somebody who already runs programs as this user, nothing helps. They can read the key
 // and change every file.
 
 export { DISK, type Disk, type File } from "./disk.ts";

@@ -53,8 +53,8 @@ export interface Store {
    *
    * These are two files, and no disk writes two at the same moment. So the notes go first, and the items are written
    * once the notes are on the disk. When everything ends in between, the next start finds a note without its item, but
-   * never a new item without its notes. So let a note name its item: if `items` doesn't have that one, what the note
-   * says was never finished.
+   * never a new item without its notes. So let a note hold its item's id: if `items` doesn't have that one, what the
+   * note says was never finished. And let its name be its own: it takes the place of the older note with that name.
    */
   readonly add: (items: readonly Item[], notes?: readonly Note[]) => Promise<Saved | Cannot>;
   /** Saves notes alone. The newest of a name counts, and null takes a note away. */

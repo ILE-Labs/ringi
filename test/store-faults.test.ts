@@ -2,7 +2,7 @@
 // call the program can be killed or the power can go.
 
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -254,9 +254,31 @@ test("a write breaks off in the middle, and cutting that off fails too: the next
   const next = await store.add([item(5)]);
   assert.ok(next.outcome === "can't" && next.reason === "disk.failed");
   assert.equal(await readFile(path, "utf8"), half);
+  // If another program has changed the file in the meantime, it isn't cut either: that would fill it up with zeros.
   faults = {};
+  const shorter = before.slice(0, -5);
+  await writeFile(path, shorter);
+  const last = await store.add([item(5)]);
+  assert.ok(last.outcome === "can't" && last.reason === "file.changed");
+  assert.equal(await readFile(path, "utf8"), shorter);
+  await writeFile(path, half);
   assert.equal((await store.add([item(5)])).outcome, "saved");
   assert.equal(await readFile(path, "utf8"), `${before}${item(5).text}\n`);
+  await store.close();
+});
+
+test("a full disk keeps nobody from looking at a group", async () => {
+  const disk = new MemoryDisk(new Random(1));
+  const first = await open(DATA, disk);
+  await first.add(items(1, 3), [{ name: "n", value: 1 }]);
+  await first.close();
+  const full = between(disk, (call) => (call === "write" ? { error: failure("ENOSPC") } : null));
+  const store = await open(DATA, full);
+  assert.deepEqual([textsIn(store), [...store.notes]], [items(1, 3).map(({ text }) => text), [["n", 1]]]);
+  const answer = await store.add([item(4)]);
+  assert.ok(answer.outcome === "can't" && answer.reason === "disk.full");
+  // What's there already is saved, full or not.
+  assert.equal((await store.add([item(3)], [{ name: "n", value: 1 }])).outcome, "saved");
   await store.close();
 });
 
@@ -313,6 +335,13 @@ test("a note whose items failed is gone for good once something else is saved, a
       (store) => assert.deepEqual([textsIn(store), [...store.notes]], [[item(1).text], [["n", "first"]]]),
     );
   }
+});
+
+test("where the disk works again at once, nothing is left of what failed", async () => {
+  // The write fails, but cutting off and flushing don't.
+  await afterFailure("write", async () => {}, (store) => {
+    assert.deepEqual([textsIn(store), [...store.notes], store.damage], [[item(1).text], [["n", "first"]], []]);
+  });
 });
 
 test("an item that failed is never found without its notes", async () => {
