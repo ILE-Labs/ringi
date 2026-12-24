@@ -4,7 +4,7 @@
 import type { Hex, OutPoint } from "../engine/sheet.ts";
 import type { Missing } from "../group/index.ts";
 import type { Placed } from "../neuron/index.ts";
-import type { Json, Note } from "../store/index.ts";
+import type { Damage, Json, Note } from "../store/index.ts";
 
 /** A payment that this member got for signing. Their signature may come from a file, or from the chain. */
 export interface Given {
@@ -27,6 +27,7 @@ const BY_HAND = "by hand ";
 const GIVEN = "given ";
 const BACK = "came back ";
 const MISSING = "missing";
+const DAMAGE = "damage";
 
 export const byHandNote = (payment: Hex): Note => ({ name: BY_HAND + payment, value: true });
 /** Somebody else has shown that they have this item. */
@@ -37,6 +38,17 @@ export const missingNote = (missing: readonly Missing[]): Note => ({
   name: MISSING,
   value: missing.map(({ cell, since }) => ({ cell: { ...cell }, since: `${since}` })),
 });
+
+/** The bad lines of each file, as text. A half line at the end is what every crash can leave, and nobody has lost anything. */
+const badIn = (damage: readonly Damage[]): Record<string, string> =>
+  Object.fromEntries(damage.filter(({ bad }) => bad > 0).map(({ file, bad, lines }) => [file, `${bad}: ${lines.join(" ")}`]));
+/** Somebody has been told of these. They stay in the files, so they're found again at every start. */
+export const damageNote = (damage: readonly Damage[]): Note => ({ name: DAMAGE, value: badIn(damage) });
+/** The files with bad lines of which nobody has been told yet. */
+export function newlyBad(damage: readonly Damage[], notes: ReadonlyMap<string, Json>): Damage["file"][] {
+  const told = notes.get(DAMAGE) as Record<string, unknown> | null | undefined;
+  return Object.entries(badIn(damage)).flatMap(([file, lines]) => (told?.[file] === lines ? [] : [file as Damage["file"]]));
+}
 
 const isHash = (value: unknown): value is Hex => typeof value === "string" && /^0x[0-9a-f]{64}$/.test(value);
 const isPoint = (value: any): value is OutPoint => isHash(value?.tx_hash) && /^0x(?:0|[1-9a-f][0-9a-f]{0,7})$/.test(value.index);

@@ -11,13 +11,13 @@ import type { Both, History } from "../chain/index.ts";
 import { readItem, writeItem } from "../group/index.ts";
 import type { Answer, Draft, Item, Missing, Newer, NoAnswer, NodeSays, Written } from "../group/index.ts";
 import { publicKeyOf } from "../nostr/event.ts";
-import { openStore, type Note, type Store } from "../store/index.ts";
+import { openStore, type Damage, type Note, type Store } from "../store/index.ts";
 import { ClockCheck } from "./clock.ts";
 import type { Cannot, Facts, GroupProgram, Kept, Trouble } from "./group.ts";
 import { stillKnown } from "./known.ts";
 import type { Pace } from "./loop.ts";
 import { Memory } from "./memory.ts";
-import { backNote, byHandNote, missingNote, readNotes } from "./notes.ts";
+import { backNote, byHandNote, damageNote, missingNote, newlyBad, readNotes } from "./notes.ts";
 import type { Outside } from "./outside.ts";
 import { PaymentFiles } from "./payments.ts";
 import { Sending } from "./sending.ts";
@@ -36,6 +36,20 @@ const FAILED: Trouble = Object.freeze({
   reason: "look.failed",
   sentence: "Something went wrong while Ringi looked. It tries again.",
 });
+
+/** What a person has to know of files that weren't in order at the start. */
+const DAMAGED: Readonly<Record<Damage["file"], Trouble>> = {
+  items: {
+    about: "files",
+    reason: "files.items",
+    sentence: "Some of what Ringi keeps on this computer was damaged. It gets it back from the others' Ringis, as soon as they're open.",
+  },
+  notes: {
+    about: "files",
+    reason: "files.notes",
+    sentence: "Some of Ringi's own notes on this computer were damaged. If it asks about a payment that you've explained before, explain it once more.",
+  },
+};
 
 export interface Running {
   readonly outcome: "running";
@@ -84,6 +98,9 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   memory.missing = notes.missing;
   /** This program's own items that somebody else has shown to have. */
   const back = new Set(notes.back);
+
+  const damaged = newlyBad(store.damage, store.notes);
+  let isTold = damaged.length === 0;
 
   let said: Both<History> | undefined;
   let hasLooked = false;
@@ -262,6 +279,15 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) aside(sending.all(answer.send, true));
   };
 
+  /** Only an open page asks for the facts. So once they were asked for, somebody has been told, and the next start is silent. */
+  const tellDamage = (): readonly Trouble[] => {
+    if (!isTold && hasLooked) {
+      isTold = true;
+      aside(note([damageNote(store.damage)]));
+    }
+    return damaged.map((file) => DAMAGED[file]);
+  };
+
   const program: GroupProgram = {
     facts: (): Facts => ({
       answer: hasLooked ? shown : null,
@@ -274,6 +300,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       troubles: [
         ...(hasFailed ? [FAILED] : []),
         ...troublesOf(memory.nodes, hasLooked, isDeaf, clock.trouble, notSaved ?? sending.trouble),
+        ...tellDamage(),
       ],
     }),
     before: (wish) => memory.before(wish),
