@@ -30,12 +30,12 @@ test("damaged files are told once, and what's gone comes back from the others", 
   await other.look();
   await one.look();
   const before = seen(other.program);
-  const path = (name: string): string => join(ada.data, group, name);
-  /** Ends Ada's program, does something to one of its files, and starts it again. */
-  const again = async (name: string, change: (path: string) => void): Promise<Running> => {
-    await ada.running?.close();
-    change(path(name));
-    const running = await start(ada);
+  const path = (name: string, person = ada): string => join(person.data, group, name);
+  /** Ends somebody's program, does something to one of its files, and starts it again. */
+  const again = async (name: string, change: (path: string) => void, person = ada): Promise<Running> => {
+    await person.running?.close();
+    change(path(name, person));
+    const running = await start(person);
     assert.deepEqual(running.program.facts().answer, null);
     await running.look();
     return running;
@@ -64,7 +64,9 @@ test("damaged files are told once, and what's gone comes back from the others", 
   assert.deepEqual(aboutFiles(running), []);
   running = await again("items", spoil(1));
   assert.deepEqual(aboutFiles(running), ["files.items"], "another line is news");
-  running = await again("items", (name) => appendFileSync(name, '{"half":'));
+  assert.equal(seen(running.program), before);
+
+  running = await again("items", (name) => appendFileSync(name, '{"half":'), ben);
   assert.deepEqual(aboutFiles(running), [], "a line that was never finished is what every crash can leave");
   assert.equal(seen(running.program), before);
 });
