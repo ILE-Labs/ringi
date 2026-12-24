@@ -1,7 +1,7 @@
 // The program that runs a group, for several members at once, each with a folder of their own, on mock nodes.
 
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
@@ -10,7 +10,7 @@ import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { money, two } from "./chain/story.ts";
-import { ask, peopleOf, requestIn, seen, signByFile } from "./run/people.ts";
+import { ask, openFor, peopleOf, placeFor, requestIn, seen, signByFile, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -19,7 +19,7 @@ const settings = groupOf();
 test("a request, two signatures, and it has landed: nobody presses 'send', and all three see the same", async (t) => {
   const chain = new Chain().land(money([1000], settings.lock)).mine(30);
   const { nodes } = await two(chain);
-  const { people, all, group } = await peopleOf(t, nodes, settings);
+  const { people, all, group } = await peopleOf(t, chain, nodes, settings);
   const [ada, ben, cleo] = await all();
   assert(ada && ben && cleo);
   const everybody = [ada, ben, cleo];
@@ -61,4 +61,136 @@ test("a request, two signatures, and it has landed: nobody presses 'send', and a
   assert.equal(new Set(everybody.map(({ program }) => seen(program))).size, 1, "all three see the same");
   const payment = chain.blocks.flatMap(({ txs }) => txs).find((tx) => transactionHash(tx) === first.payment);
   assert.equal(payment?.outputs[0]?.capacity, `0x${(100_00000000n).toString(16)}`);
+  assert.deepEqual(ada.program.facts().troubles, []);
+});
+
+const answerOf = ({ running }: Person) => {
+  const answer = running?.program.facts().answer;
+  assert(answer?.outcome === "worked out");
+  return answer;
+};
+
+test("one of two signs two requests in Neuron, which sends them itself: no alarm at the other member, and the list says who signed", async (t) => {
+  const pair = groupOf("multisig-v2", 0, 1, [11, 12]);
+  const chain = new Chain().land(money([1000], pair.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, all } = await peopleOf(t, chain, nodes, pair);
+  const [ada, ben] = people as [Person, Person];
+  const [one, other] = await all();
+  assert(one && other);
+  const look = async (): Promise<void> => {
+    await one.look();
+    await other.look();
+    assert.deepEqual([answerOf(ada).unexplained, answerOf(ben).unexplained], [[], []], "nothing needs an explanation");
+  };
+  await look();
+  const ids = [await ask(other.program), await ask(one.program, { amount: 150_00000000n }, "Paint")];
+  await look();
+  await look();
+  for (const id of ids) {
+    const made = await placeFor(ada, id);
+    assert.ok(made.neuron.outcome === "written" && made.neuron.last);
+    assert.deepEqual(one.program.facts().atNeuron.map(({ request, isLast }) => [request, isLast]), [[id, true]]);
+    const opened = openFor(ada, id, pair, chain);
+    assert.equal(opened.button, "Sign & Broadcast");
+    assert.ok("result" in chain.send(opened.confirm()), "a node takes what Neuron sends");
+    await look();
+    assert.deepEqual(one.program.facts().atNeuron, [], "the signature is in");
+    assert.deepEqual(readdirSync(ada.signHere), [], "and the file is gone");
+    assert.deepEqual([...one.program.facts().sent.keys()], [made.payment]);
+    chain.mine(3);
+    await look();
+    chain.mine(24);
+    await look();
+    for (const person of [ada, ben]) {
+      const { state, paid } = answerOf(person).requests.find((each) => each.id === id)!;
+      assert.equal(state, "landed");
+      assert.deepEqual(paid?.signed.map(({ seat }) => seat), [0], "the list says who signed");
+    }
+  }
+});
+
+test("Ringi was closed right after Neuron had sent the payment: at the next start it finds the signature on the chain", async (t) => {
+  const pair = groupOf("multisig-v2", 0, 1, [11, 12]);
+  const chain = new Chain().land(money([1000], pair.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, all, start } = await peopleOf(t, chain, nodes, pair);
+  const [ada, ben] = people as [Person, Person];
+  const [one, other] = await all();
+  assert(one && other);
+  await one.look();
+  const id = await ask(one.program);
+  const next = await ask(one.program, { amount: 150_00000000n }, "Paint");
+  await other.look();
+  await placeFor(ada, id);
+  const sent = openFor(ada, id, pair, chain).confirm();
+  await one.close();
+  ada.running = null;
+  chain.send(sent);
+  chain.mine(27);
+  await other.look();
+  assert.equal(answerOf(ben).unexplained.length, 1, "nobody has told the other one yet");
+  const again = await start(ada);
+  await again.look();
+  await other.look();
+  assert.deepEqual(answerOf(ben).unexplained, [], "the signature explains it");
+  assert.equal(requestIn(other.program, id).state, "landed");
+  assert.equal(requestIn(other.program, next).offer?.do, "build", "and the next request goes on");
+  assert.deepEqual(again.program.facts().atNeuron, []);
+});
+
+test("while a node is silent, what has landed stays landed, and nothing is asked, signed or sent anew", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { one, nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const running = [await start(ada), await start(ben)];
+  const look = async (): Promise<void> => {
+    for (const each of running) await each.look();
+  };
+  await look();
+  const id = await ask(running[0]!.program);
+  await look();
+  await signByFile(ada, id);
+  await look();
+  await signByFile(ben, id);
+  await look();
+  chain.mine(27);
+  await look();
+  assert.equal(requestIn(running[0]!.program, id).state, "landed");
+  const before = answerOf(ada).requests;
+  one.how = (socket) => socket.destroy();
+  await look();
+  assert.deepEqual(answerOf(ada).requests, before, "the page shows the same");
+  const { troubles } = running[0]!.program.facts();
+  assert.deepEqual(troubles.map(({ about, reason }) => [about, reason]), [["nodes", "nodes.one"]]);
+  assert.equal(chain.pool.size, 0);
+  one.how = null;
+  await look();
+  assert.deepEqual(answerOf(ada).requests, before);
+  assert.deepEqual(running[0]!.program.facts().troubles, []);
+});
+
+test("a clock that's an hour slow or fast is told, by both nodes' newest blocks and not by one", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { one, nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  let [off, passed] = [0, 0];
+  const right = () => Number(chain.blocks.at(-1)!.header.timestamp) + 4000;
+  const running = await start(people[0]!, (outside) => ({ ...outside, clocks: { now: () => right() + off, passed: () => passed } }));
+  const troubles = async (): Promise<string[]> => {
+    await running.look();
+    return running.program.facts().troubles.filter(({ about }) => about === "clock").map(({ reason }) => reason);
+  };
+  assert.deepEqual(await troubles(), []);
+  off = -3_600_000;
+  assert.deepEqual(await troubles(), ["clock.slow"], "it has jumped, so it's looked at once");
+  off = 3_600_000;
+  one.how = (socket) => socket.destroy();
+  assert.deepEqual(await troubles(), ["clock.slow"], "one node's word isn't enough for anything new");
+  one.how = null;
+  assert.deepEqual(await troubles(), ["clock.fast"]);
+  off = 0;
+  passed += 11 * 60_000;
+  assert.deepEqual(await troubles(), []);
 });

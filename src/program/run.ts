@@ -8,10 +8,12 @@ import { join } from "node:path";
 
 import type { Both, History } from "../chain/index.ts";
 import { readItem, writeItem } from "../group/index.ts";
-import type { Answer, Draft, Item, Missing, Newer, NodeSays, Written } from "../group/index.ts";
+import type { Answer, Draft, Item, Missing, Newer, NoAnswer, NodeSays, Written } from "../group/index.ts";
 import { publicKeyOf } from "../nostr/event.ts";
 import { openStore, type Note, type Store } from "../store/index.ts";
+import { ClockCheck } from "./clock.ts";
 import type { Cannot, Facts, GroupProgram, Kept, Trouble } from "./group.ts";
+import { stillKnown } from "./known.ts";
 import { Memory } from "./memory.ts";
 import { backNote, byHandNote, missingNote, readNotes } from "./notes.ts";
 import type { Outside } from "./outside.ts";
@@ -73,6 +75,8 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   let isDeaf = false;
   let notSaved: Cannot | null = null;
   let isClosed = false;
+  /** What was last handed out. What had landed stays there while a node is silent. */
+  let shown: Answer | NoAnswer | null = null;
   let own: ReadonlySet<string> = new Set();
   let onlyHere: ReadonlySet<string> = new Set();
 
@@ -88,6 +92,8 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     own = memory.own();
     const unheard = [...memory.items.values()].filter((item) => memory.isOwn(item) && !back.has(item.id));
     onlyHere = new Set(unheard.flatMap(requestsOf));
+    const before = shown?.outcome === "worked out" ? shown : null;
+    shown = answer.outcome === "worked out" ? stillKnown(before, answer, [...memory.byHand]) : answer;
     return answer.outcome === "worked out" ? answer : null;
   }
 
@@ -115,22 +121,22 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   /** Items that came from the others: on the disk first, and then they count. */
   async function take(texts: readonly string[]): Promise<void> {
     const fresh = new Map<string, { readonly text: string; readonly item: Item | Newer }>();
-    const shown: string[] = [];
+    const theirs: string[] = [];
     for (const text of texts) {
       const answer = readItem(text);
       if (answer.outcome === "refused") continue;
       const { item } = answer;
       if (item.group !== group && item.id !== group) continue;
-      if (memory.isOwn(item) && !back.has(item.id)) shown.push(item.id);
+      if (memory.isOwn(item) && !back.has(item.id)) theirs.push(item.id);
       if (!memory.items.has(item.id)) fresh.set(item.id, { text, item });
     }
-    if (fresh.size === 0 && shown.length === 0) return;
+    if (fresh.size === 0 && theirs.length === 0) return;
     const items = [...fresh].map(([id, { text }]) => ({ id, text }));
-    const kept = await store.add(items, shown.map(backNote));
+    const kept = await store.add(items, theirs.map(backNote));
     notSaved = kept.outcome === "can't" ? kept : null;
     if (kept.outcome === "can't") return;
     for (const [id, { item }] of fresh) memory.items.set(id, item);
-    for (const id of shown) back.add(id);
+    for (const id of theirs) back.add(id);
   }
 
   /** Keeps an item of this program's own, counts it in, and only then gives it to the others. */
@@ -148,6 +154,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
 
   const files = new PaymentFiles(join(data, group), disk);
   const sending = new Sending(memory, outside, files);
+  const clock = new ClockCheck(outside);
   const signing = new Signing(memory, outside, {
     note,
     sign: async (content) => {
@@ -183,12 +190,13 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   async function lookOnce(): Promise<void> {
     await askOthers();
     await askChain();
+    await clock.check();
     let answer = await settle();
     hasLooked = true;
     await signing.resume(notes.given);
     await signing.askNodes();
     answer = memory.answer?.outcome === "worked out" ? memory.answer : answer;
-    if (answer !== null) await sending.all(answer.send);
+    if (answer !== null) await sending.all(answer.send, answer.nodes.answered > 0);
   }
 
   let looking: Promise<void> | null = null;
@@ -196,19 +204,19 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   /** Something was written here, and it may be what a payment was waiting for. */
   const soon = (): void => {
     const { answer } = memory;
-    if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) void sending.all(answer.send);
+    if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) void sending.all(answer.send, true);
   };
 
   const program: GroupProgram = {
     facts: (): Facts => ({
-      answer: hasLooked ? memory.answer : null,
+      answer: hasLooked ? shown : null,
       looked,
       heard,
       sent: new Map(sending.waiting),
       own,
       onlyHere,
       atNeuron: signing.atNeuron(),
-      troubles: troublesOf(memory.nodes, hasLooked, isDeaf, notSaved ?? sending.trouble),
+      troubles: troublesOf(memory.nodes, hasLooked, isDeaf, clock.trouble, notSaved ?? sending.trouble),
     }),
     before: (wish) => memory.before(wish),
     paidBefore: (address) => memory.paidBefore(address),
@@ -252,7 +260,7 @@ function requestsOf(item: Item | Newer): string[] {
   return item.type === "signature" || item.type === "refused" ? [item.content.request] : [];
 }
 
-function troublesOf(nodes: Memory["nodes"], hasLooked: boolean, isDeaf: boolean, notSaved: Cannot | null): Trouble[] {
+function troublesOf(nodes: Memory["nodes"], hasLooked: boolean, isDeaf: boolean, clock: Trouble | null, notSaved: Cannot | null): Trouble[] {
   const silent = nodes.filter((node) => node === null).length;
   return [
     ...(notSaved === null ? [] : [{ about: "files", reason: notSaved.reason, sentence: notSaved.sentence } as const]),
@@ -264,6 +272,7 @@ function troublesOf(nodes: Memory["nodes"], hasLooked: boolean, isDeaf: boolean,
             : ({ about: "nodes", reason: "nodes.one", sentence: "One of the two public nodes doesn't answer. Until it does, nothing counts as landed." } as const),
         ]),
     ...(isDeaf ? [{ about: "relays", reason: "relays.silent", sentence: "The others can't be reached right now, so nothing from here gets to them. Ringi keeps trying." } as const] : []),
+    ...(clock === null ? [] : [clock]),
   ];
 }
 

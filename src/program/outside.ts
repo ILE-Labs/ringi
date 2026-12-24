@@ -1,8 +1,8 @@
 // Everything that the running program needs from outside: the two nodes, the other members' programs, the clocks and the
 // folders. Tests put their own in its place, and so can play months in a minute.
 
-import { historyAt, look, send, signedCopies, transactionsOf } from "../chain/index.ts";
-import type { Both, Found, History, Look, Options, Sent } from "../chain/index.ts";
+import { historyAt, look, newestBlocks, send, signedCopies, transactionsOf } from "../chain/index.ts";
+import type { Both, DatedBlock, Found, History, Look, Options, Sent } from "../chain/index.ts";
 import type { Hex, RawTransaction, Script, Transaction } from "../engine/sheet.ts";
 import type { Engine } from "../group/index.ts";
 import { usualFolders } from "../neuron/index.ts";
@@ -12,6 +12,7 @@ import type { Disk } from "../store/index.ts";
 export interface Nodes {
   /** It wants its own last answer back, the very same object. */
   readonly historyAt: (lock: Script, earlier?: Both<History>) => Promise<Both<History>>;
+  readonly newestBlocks: () => Promise<Both<{ readonly block: DatedBlock }>>;
   readonly transactionsOf: (hashes: readonly Hex[]) => Promise<Pick<Found, "transactions">>;
   readonly signedCopies: (payment: Hex) => Promise<Both<{ readonly transaction: unknown }>>;
   readonly look: (payment: RawTransaction) => Promise<Look>;
@@ -20,6 +21,7 @@ export interface Nodes {
 
 export const nodesWith = (options: Options = {}): Nodes => ({
   historyAt: (lock, earlier) => historyAt(lock, earlier, options),
+  newestBlocks: () => newestBlocks(options),
   transactionsOf: (hashes) => transactionsOf(hashes, options),
   signedCopies: (payment) => signedCopies(payment, options),
   look: (payment) => look(payment, options),

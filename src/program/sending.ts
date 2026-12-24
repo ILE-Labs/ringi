@@ -29,8 +29,10 @@ export class Sending {
   }
 
   /** Sends whatever the rules name, unless a node has it already or it went out a moment ago. */
-  async all(entries: readonly ToSend[]): Promise<void> {
+  async all(entries: readonly ToSend[], isAnswered: boolean): Promise<void> {
     this.trouble = null;
+    // Without any node the rules name nothing. Then nobody knows more than before.
+    if (!isAnswered) return;
     const payments = new Set(entries.map(({ payment }) => payment));
     for (const payment of this.waiting.keys()) if (!payments.has(payment)) this.waiting.delete(payment);
     for (const entry of entries) await this.#one(entry);

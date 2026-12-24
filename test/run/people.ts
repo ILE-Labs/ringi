@@ -2,6 +2,7 @@
 // with folders on this computer's disk. They sign with test keys.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,15 +14,18 @@ import type { Hex } from "../../src/engine/sheet.ts";
 import { copyWith } from "../../src/neuron/index.ts";
 import { publicKeyOf } from "../../src/nostr/event.ts";
 import type { Cannot, GroupProgram, Made } from "../../src/program/group.ts";
-import { CLOCKS, nodesWith, type Others, type Outside } from "../../src/program/outside.ts";
+import { nodesWith, type Clocks, type Others, type Outside } from "../../src/program/outside.ts";
 import { runGroup, type Running } from "../../src/program/run.ts";
 import { createStore, openStore } from "../../src/store/index.ts";
-import { readItem, type Request, type Wish } from "../../src/group/index.ts";
-import { keyHash, sign } from "../build.ts";
+import { readItem, writeItem, type Request, type Wish } from "../../src/group/index.ts";
+import { transactionHash } from "../../src/engine/hash.ts";
+import { sign } from "../build.ts";
 import { PAYEE, addressOf, groupOf, keyOf } from "../chain.ts";
+import type { Chain } from "../chain/node.ts";
 import { ROOMY } from "../chain/servers.ts";
-import { AT, groupContent, written, secretOf } from "../group/items.ts";
-import { writeItem } from "../../src/group/index.ts";
+import { AT, groupContent } from "../group/items.ts";
+import { openInNeuron, type Opened } from "../neuron/scripted.ts";
+import type { Loose } from "../vectors.ts";
 
 /** Anything as text, for messages. */
 export const told = (value: unknown): string => JSON.stringify(value, (_, each) => (typeof each === "bigint" ? `${each}` : each));
@@ -60,8 +64,14 @@ const othersOf = (people: readonly Person[], self: Person): Others => ({
   },
 });
 
+/** A clock that's right: a few seconds after the newest block of this chain. */
+export const clocksWith = (chain: Chain): Clocks => ({
+  now: () => Number(chain.blocks.at(-1)?.header.timestamp) + 4000,
+  passed: () => performance.now(),
+});
+
 /** Sets up a group: the first one makes it and lets the others in, and everybody has a folder with the same items. */
-export async function peopleOf(t: TestContext, nodes: Nodes, settings: GroupSettings = groupOf()): Promise<People> {
+export async function peopleOf(t: TestContext, chain: Chain, nodes: Nodes, settings: GroupSettings = groupOf()): Promise<People> {
   const home = await mkdtemp(join(tmpdir(), "ringi-run-"));
   t.after(() => rm(home, { recursive: true, force: true }));
   const signers = settings.config.public_key_hashes;
@@ -103,7 +113,7 @@ export async function peopleOf(t: TestContext, nodes: Nodes, settings: GroupSett
     const outside = change({
       nodes: nodesWith({ nodes, limits: ROOMY }),
       others: othersOf(people, person),
-      clocks: CLOCKS,
+      clocks: clocksWith(chain),
       signHere: person.signHere,
       usual: async () => [],
       filePause: 20,
@@ -170,6 +180,29 @@ export async function signByFile(person: Person, id: string): Promise<Made> {
   return made as Made;
 }
 
+/** Makes what's offered and has its file for Neuron written into "Sign here", as the page does it after one press. */
+export async function placeFor(person: Person, id: string): Promise<Made> {
+  const { program } = person.running as Running;
+  const { offer } = requestIn(program, id);
+  assert(offer?.do === "sign" || offer?.do === "build", `${person.name} can sign: ${told(offer)}`);
+  const made = good(await program.make(offer)) as Made;
+  good(await program.place(id, made));
+  return made;
+}
+
+/** Opens the file that lies there for a request in this member's Neuron. */
+export function openFor({ running, signer, signHere }: Person, id: string, { config, lock }: GroupSettings, chain: Chain): Opened {
+  const at = running?.program.facts().atNeuron.find(({ request }) => request === id);
+  assert(at !== undefined, "there's a file for it");
+  const file = readFileSync(join(signHere, at.file));
+  const signed = Object.values<Hex[]>(JSON.parse(file.toString()).transaction.signatures).flat();
+  const transactions = new Map(chain.blocks.flatMap(({ txs }) => txs.map((tx) => [transactionHash(tx), tx] as const)));
+  const { require_first_n: r, threshold: m, public_key_hashes: blake160s } = config;
+  const wallet = { blake160s: [signer], signRecoverable: (message: Hex, member: Hex) => sign(message, keyOf(member)) };
+  const earlier = (hash: Hex): Loose => ({ ...transactions.get(hash), hash, witnesses: [] });
+  return openInNeuron(file, { r, m, blake160s, lockCodeHash: lock.code_hash }, wallet, signed, earlier);
+}
+
 /** What a member sees, as text: everybody has to see the same. Amounts and blocks are written out. */
 export const seen = (program: GroupProgram): string => {
   const { answer } = program.facts();
@@ -178,5 +211,3 @@ export const seen = (program: GroupProgram): string => {
   const same = requests.map(({ offer: _, turn, ...request }) => ({ ...request, turn: turn === null ? null : { ...turn, me: null } }));
   return told({ requests: same, balance, unexplained });
 };
-
-export { keyHash, secretOf, written };
