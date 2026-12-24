@@ -226,7 +226,13 @@ test("what's gone isn't made anew without a word", async (t) => {
   assert.equal(whyNot(await openStore(data, GROUP, read)), "folder.missing");
   const store = await open(data, { create: true });
   await store.close();
-  // Now it's a group's folder, though nothing was ever added.
+  // Now it's a group's folder, though nothing was ever added. Others may know the key already.
+  const keyPath = join(folder, "key");
+  const line = await readFile(keyPath, "utf8");
+  await writeFile(keyPath, `x${line}`);
+  assert.equal(whyNot(await openStore(data, GROUP, read, { create: true })), "key.damaged, key");
+  assert.equal(await readFile(keyPath, "utf8"), `x${line}`);
+  await writeFile(keyPath, line);
   for (const name of FILES) {
     const path = join(folder, name);
     const bytes = await readFile(path);
@@ -388,7 +394,8 @@ test("the key is never shown: not by printing the store, not in a reason", async
   ];
   await store.close();
   // A key that isn't as it was isn't replaced either.
-  for (const damaged of [line.replace(/[0-9a-f]{4}"/, '0000"'), `${line}${line}`, `x${line}`, line.slice(0, -2), "\n", "x".repeat(50_000)]) {
+  const changed = line.replace(/[0-9a-f]"/, (digit) => (digit === '0"' ? '1"' : '0"'));
+  for (const damaged of [changed, `${line}${line}`, `x${line}`, line.slice(0, -2), "\n", "x".repeat(50_000)]) {
     await writeFile(path, damaged);
     const answer = await openStore(data, GROUP, read, { create: true });
     assert.equal(whyNot(answer), "key.damaged, key");
