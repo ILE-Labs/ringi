@@ -331,11 +331,11 @@ test("what's only in the system's memory isn't given back at a start before it's
       const closed = await openStore(DATA, GROUP, read, { create: true, disk: broken });
       assert.ok(closed.outcome === "can't" && closed.reason === "disk.failed", name);
       const store = await open(DATA, next);
-      const seen = [[...store.items], [...store.notes], store.key()] as const;
-      assert.equal((await store.add([item(2)], [{ name: "m", value: 2 }])).outcome, "saved");
+      // The power goes right after the start, or after something new was saved.
+      if (round % 2 === 1) assert.equal((await store.add([item(2)], [{ name: "m", value: 2 }])).outcome, "saved");
       const last = await open(DATA, next.afterPowerCut(), false);
-      assert.deepEqual([...last.items], [...seen[0], [item(2).id, item(2).text]], name);
-      assert.deepEqual([[...last.notes], last.key(), last.damage], [[...seen[1], ["m", 2]], seen[2], []], name);
+      const [seen, left] = [store, last].map((from) => [[...from.items], [...from.notes], from.key(), from.damage]);
+      assert.deepEqual(left, seen, name);
     }
   }
 });
