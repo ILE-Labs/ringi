@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 
 import { openStore, type Store } from "../src/store/index.ts";
+import { lineOf } from "../src/store/notes.ts";
 import { Random } from "./random.ts";
 import { MemoryDisk } from "./store/disk.ts";
 import { item, items, read } from "./store/items.ts";
@@ -189,6 +190,26 @@ test("500 damaged files: what's whole comes back, all else is told and stays, an
   }
   t.diagnostic(`${told} of them had to be told`);
   assert.ok(told > 400);
+});
+
+test("a line that's one byte too long is a bad line, though nothing else is wrong with it", async () => {
+  const { disk, files } = await newGroup();
+  const [longest, longer] = [item(20, LONGEST), item(21, LONGEST + 1)];
+  const noteOf = (value: string): string => lineOf({ name: "long", value });
+  const value = "x".repeat(LONGEST - noteOf("").length);
+  const more = (name: Name, lines: string[]) =>
+    disk.put(pathOf(name), Buffer.concat([files[name], ...lines.map((line) => Buffer.from(`${line}\n`))]));
+  more("items", [longer.text, longest.text]);
+  more("notes", [noteOf(value), noteOf(`${value}y`)]);
+  const store = await openStore(DATA, GROUP, read, { disk });
+  assert.ok(store.outcome === "opened");
+  const numbers = [linesOf(files.items).length + 1, linesOf(files.notes).length + 2];
+  assert.deepEqual(store.damage, [
+    { file: "items", cut: 0, bad: 1, lines: [numbers[0]] },
+    { file: "notes", cut: 0, bad: 1, lines: [numbers[1]] },
+  ]);
+  assert.deepEqual([store.items.has(longest.id), store.items.size, store.notes.get("long")], [true, 11, value]);
+  await store.close();
 });
 
 test("a line that the caller's reader fails on is a bad line, and the rest is still read", async () => {
