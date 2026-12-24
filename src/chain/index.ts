@@ -15,6 +15,7 @@
 // A payment with its witnesses (`signedCopies`) is what a node sent, and nothing more: check each signature in it.
 
 export { plainCellsAt } from "./cells.ts";
+export { newestBlocks } from "./newest.ts";
 export { historyAt, type DatedBlock, type History, type Past } from "./past.ts";
 export { signedCopies, transactionsOf, type Found } from "./transactions.ts";
 export { look, lookAtCells, watch, type Look, type Now, type Place, type View, type Watching } from "./look.ts";

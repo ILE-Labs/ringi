@@ -233,15 +233,22 @@ const blockHeader = record<Header>({
 /** The last moment that JavaScript has a date for. */
 const LAST_TIME = 8.64e15;
 
+/** A block by its own header. Its hash is worked out here, so a node can't give a block another number or another time. */
+export function datedBlockIn(value: unknown): DatedBlock {
+  const header = blockHeader(value);
+  const time = Number(header.timestamp);
+  if (time > LAST_TIME) throw nonsense();
+  return Object.freeze({ number: big(header.number), hash: headerHash(header), time });
+}
+
 const datedBlock = (id: Hex, number: bigint, take: (block: DatedBlock) => void): Errand => ({
   question: { method: "get_header", params: [id] },
   take: (result) => {
-    const header = orNull(blockHeader)(result);
     // A node only gives headers of blocks that are in its chain.
-    if (header === null) throw changed();
-    const time = Number(header.timestamp);
-    if (headerHash(header) !== id || big(header.number) !== number || time > LAST_TIME) throw nonsense();
-    take(Object.freeze({ number, hash: id, time }));
+    if (result === null) throw changed();
+    const block = datedBlockIn(result);
+    if (block.hash !== id || block.number !== number) throw nonsense();
+    take(block);
   },
 });
 
