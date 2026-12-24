@@ -50,7 +50,7 @@ export const untilOver = ({ end }: Elsewhere, scene: Scene): Waiting =>
 
 /** A new payment, from the cell where the path stands. */
 function newPayment(version: Version, at: OutPoint, { group, chain: { views }, engine, me }: Scene): Offer | null {
-  // Only a payment that's on its way can have taken it out of a node's list of cells: the node says that it's there.
+  // It's there, or nobody would ask for a new payment. What isn't listed is taken by a payment that's on its way.
   if (!views.every(({ listed }) => listed.has(nameOf(at)))) return wait("wait.on-its-way");
   const request = paymentRequestOf(version.item, group, at);
   const [one, two = one] = views.map(({ says }) => says);

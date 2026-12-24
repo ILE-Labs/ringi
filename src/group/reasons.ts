@@ -64,7 +64,9 @@ export const REASONS = {
     "An earlier version of this request was made by a newer Ringi, and this program can't read it. Update Ringi to go on.",
   "wait.version-removed":
     "An earlier version of this request doesn't count any more, because the program that wrote it was taken out of the group. Whoever asked has to take the request back and ask anew.",
-  "wait.on-its-way": "A payment that spends the same money is on its way.",
+  // A broken program can also name a cell that no payment may spend, like a token's. It's there, and it isn't listed.
+  "wait.on-its-way":
+    "A payment that spends the same money is on its way. If it's still like this tomorrow, whoever asked has to take the request back and ask anew.",
   "wait.transactions": "Some earlier transactions aren't here yet, and without them a signature can't be checked.",
   // Why a request that a signature names doesn't explain a payment.
   "named.absent": "The request that this was signed for isn't here yet.",
