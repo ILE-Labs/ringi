@@ -59,7 +59,8 @@ interface End {
  *
  * It also writes each part back to its place. A flush that has failed isn't tried again by the system, though its memory
  * goes on showing what it should have written. So what a program reads there may not be on the disk, and no flush says
- * so. Once it's written again, the next flush tells the truth. The caller does that one.
+ * so. Once it's written again, the next flush tells the truth. The caller does that one. Most disks need no room for
+ * this: only where each writing takes a new place, a full one has to wait until there's some.
  */
 export async function eachLine(file: File, take: (line: Buffer | null) => void): Promise<End> {
   const room = Buffer.allocUnsafe(LINE_BYTES + PART_BYTES);
@@ -72,8 +73,7 @@ export async function eachLine(file: File, take: (line: Buffer | null) => void):
   for (;;) {
     const { bytesRead } = await file.read(room, held, PART_BYTES, size);
     if (bytesRead === 0) return { whole, size, rest: isTooLong ? null : room.subarray(0, held), used };
-    // Where even that can't be done, because the disk is full, nothing new can be saved either.
-    await writeAll(file, room.subarray(held, held + bytesRead), size).catch(() => {});
+    await writeAll(file, room.subarray(held, held + bytesRead), size);
     size += bytesRead;
     const part = room.subarray(0, held + bytesRead);
     let last = part.length;

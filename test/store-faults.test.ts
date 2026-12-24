@@ -7,7 +7,17 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
 
-import { DISK, createStore, openStore, type Cannot, type Disk, type Item, type Note, type Store } from "../src/store/index.ts";
+import {
+  DISK,
+  createStore,
+  openStore,
+  type Cannot,
+  type Disk,
+  type File,
+  type Item,
+  type Note,
+  type Store,
+} from "../src/store/index.ts";
 import { Random } from "./random.ts";
 import { MemoryDisk, between, failure, type Call, type Fault } from "./store/disk.ts";
 import { item, items, read } from "./store/items.ts";
@@ -267,19 +277,67 @@ test("a write breaks off in the middle, and cutting that off fails too: the next
   await store.close();
 });
 
-test("a full disk keeps nobody from looking at a group", async () => {
+test("a full disk keeps nobody from looking at a group, if it can write over what it has", async () => {
   const disk = new MemoryDisk(new Random(1));
   const first = await open(DATA, disk);
   await first.add(items(1, 3), [{ name: "n", value: 1 }]);
   await first.close();
-  const full = between(disk, (call) => (call === "write" ? { error: failure("ENOSPC") } : null));
-  const store = await open(DATA, full);
+  const full = (canWriteOver: boolean): Disk => ({
+    ...between(disk, () => null),
+    open: async (path, flags) => {
+      const file = await disk.open(path, flags);
+      const write: File["write"] = async (from, offset, length, at) => {
+        if (!canWriteOver || at + length > disk.bytesOf(path).length) throw failure("ENOSPC");
+        return file.write(from, offset, length, at);
+      };
+      return { ...file, write };
+    },
+  });
+  const store = await open(DATA, full(true));
   assert.deepEqual([textsIn(store), [...store.notes]], [items(1, 3).map(({ text }) => text), [["n", 1]]]);
   const answer = await store.add([item(4)]);
   assert.ok(answer.outcome === "can't" && answer.reason === "disk.full");
   // What's there already is saved, full or not.
   assert.equal((await store.add([item(3)], [{ name: "n", value: 1 }])).outcome, "saved");
   await store.close();
+  // Some file systems take a new place for every write.
+  const other = await openStore(DATA, GROUP, read, { disk: full(false) });
+  assert.ok(other.outcome === "can't" && other.reason === "disk.full");
+});
+
+test("what's only in the system's memory isn't given back at a start before it's on the disk", async () => {
+  const random = new Random(5);
+  for (const name of ["items", "notes", "key"] as const) {
+    for (let round = 0; round < 30; round += 1) {
+      const disk = new MemoryDisk(random);
+      // The flush of this file fails, and the program ends before it can cut anything off. The system won't try again,
+      // but goes on showing what should be there.
+      let isFailing = name === "key";
+      let hasEnded = false;
+      const front = between(disk, (call, path) => {
+        if (hasEnded) throw failure("ENDED");
+        if (!isFailing || call !== "sync" || !path.endsWith(name)) return null;
+        hasEnded = true;
+        return { error: failure("EIO"), part: random.pick([0, 0.5]) };
+      });
+      const first = await openStore(DATA, GROUP, read, { create: true, disk: front });
+      isFailing = true;
+      if (first.outcome === "opened") await first.add([item(1)], [{ name: "n", value: 1 }]);
+      assert.ok(hasEnded);
+
+      const next = disk.afterKill();
+      // Where it can't be written again, it isn't shown.
+      const broken = between(next, (call) => (call === "write" ? { error: failure("EIO") } : null));
+      const closed = await openStore(DATA, GROUP, read, { create: true, disk: broken });
+      assert.ok(closed.outcome === "can't" && closed.reason === "disk.failed", name);
+      const store = await open(DATA, next);
+      const seen = [[...store.items], [...store.notes], store.key()] as const;
+      assert.equal((await store.add([item(2)], [{ name: "m", value: 2 }])).outcome, "saved");
+      const last = await open(DATA, next.afterPowerCut(), false);
+      assert.deepEqual([...last.items], [...seen[0], [item(2).id, item(2).text]], name);
+      assert.deepEqual([[...last.notes], last.key(), last.damage], [[...seen[1], ["m", 2]], seen[2], []], name);
+    }
+  }
 });
 
 test("a disk that takes only a few bytes at a time gets all of them, and one that takes none is said to fail", async () => {

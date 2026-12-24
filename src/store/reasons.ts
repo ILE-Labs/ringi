@@ -16,7 +16,7 @@ export const REASONS = {
   "file.changed": "Another program has changed one of this group's files: start Ringi again.",
   "key.damaged": "This computer's message key for this group is damaged: put back a copy of its file, or join again.",
   // The disk.
-  "disk.full": "The disk is full, so this wasn't saved: make some room, then try again.",
+  "disk.full": "The disk is full, so nothing more is saved: make some room, then try again.",
   "disk.closed": "Ringi isn't allowed to read or write this group's files.",
   "disk.failed": "This computer couldn't read or write this group's files.",
   // The caller.
