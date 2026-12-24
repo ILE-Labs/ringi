@@ -28,6 +28,18 @@ export const REASONS = {
   "group.seats": "Everybody who signs has to have exactly one seat in the group, and nobody else can sign.",
   "group.chat": "Two seats have the same name in the chat.",
   "group.version": "Only the first version of a group has the number 1, and only the first one names no group.",
+  // Why an item counts for nothing. It's kept and passed on all the same.
+  "counts.newer": "This was made by a newer Ringi, and this program doesn't know what it means.",
+  "counts.other-group": "This belongs to another group.",
+  "counts.creator": "Only whoever set up the group can say this.",
+  "counts.stranger":
+    "Whoever wrote this isn't in the group, or the news that they were let in hasn't come yet.",
+  "counts.removed":
+    "The program that wrote this was taken out of the group, and this isn't among what still counts of it.",
+  "counts.lock": "The group's lock and who signs for it can't be changed: that would be another group.",
+  "counts.no-seat": "There's no such seat in the group.",
+  "counts.other-seat": "This program speaks for another seat already.",
+  "counts.creator-stays": "Whoever set up the group can't be taken out of it.",
   // Not a rule at all: something went wrong in here.
   "group.failed": "This program failed to work this out.",
 } as const;

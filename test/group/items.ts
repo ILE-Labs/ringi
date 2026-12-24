@@ -107,3 +107,16 @@ export function itemIn(text: string): Item {
   assert(read.outcome === "item", read.outcome === "refused" ? `${read.field} ${read.reason}` : read.outcome);
   return read.item;
 }
+
+/** The id of the group in the tests that make their items by hand. */
+export const GROUP = idOf(0xa0);
+
+/** An item as `readItem` gives it, without the work of signing one: the test says what its id is. */
+export const itemAs = <T extends ItemType>(
+  id: number | string,
+  by: number,
+  type: T,
+  content: Contents[T],
+  { group = GROUP, time = AT } = {},
+): Item<T> =>
+  ({ id: typeof id === "number" ? idOf(id) : id, key: messageKey(by), time, group, type, content }) as Item<T>;

@@ -266,6 +266,10 @@ test("whatever is wrong with a draft, the answer names the field and the reason"
     ["field.form signature", "signature", { signature: repeat("5a", 64) }],
     ["list.long cells", "signature", { cells: Array.from({ length: 101 }, (_, i) => cellAt(i)) }],
     ["field.form cells.1", "signature", { cells: [cellAt(1), "0x"] }],
+    ["field.form cells", "signature", { cells: 2 }],
+    ["field.form cells", "signature", { cells: { 0: cellAt(1) } }],
+    ["field.form earlier", "request", { earlier: idOf(1) }],
+    ["field.form seats", "group", { seats: null }],
     // Ids and seats.
     ["list.order earlier", "request", { earlier: [idOf(2), idOf(1)] }],
     ["list.order earlier", "request", { earlier: [idOf(2), idOf(2)] }],

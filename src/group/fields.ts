@@ -138,14 +138,12 @@ export const ids: Reader<readonly string[]> = (value) => {
   return read;
 };
 
+/** A cell's amount has 8 bytes. */
 const MOST_SHANNONS = 2n ** 64n - 1n;
 
 /** Shannons, written as a decimal number in quotes: JSON's own numbers aren't exact for so many. */
 export const amount: Reader<bigint> = (value) => {
-  const text = matching(/^(?:0|-?[1-9][0-9]*)$/)(value);
-  // A cell's amount has 8 bytes. The length comes first: the text can be as long as an item.
-  if (text.replace("-", "").length > 20) throw new Stop("amount.too-large");
-  const shannons = BigInt(text);
+  const shannons = BigInt(matching(/^(?:0|-?[1-9][0-9]*)$/)(value));
   if (shannons < 0n) throw new Stopped("amount.negative");
   if (shannons === 0n) throw new Stopped("amount.zero");
   if (shannons > MOST_SHANNONS) throw new Stop("amount.too-large");
