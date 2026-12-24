@@ -2,7 +2,7 @@
 // power when they want it to.
 
 import type { BigIntStats } from "node:fs";
-import { lstat, mkdir, open, rename, unlink } from "node:fs/promises";
+import { lstat, mkdir, open, readdir, rename, unlink } from "node:fs/promises";
 
 import { lock, type Unlock } from "./lock.ts";
 
@@ -19,6 +19,8 @@ export interface File {
 export interface Disk {
   /** Makes a folder that only this user gets into, and those above it that aren't there. */
   mkdir(path: string): Promise<unknown>;
+  /** The names of what's in a folder. */
+  readdir(path: string): Promise<string[]>;
   /** Looks at what's there, without following a link. */
   lstat(path: string): Promise<BigIntStats>;
   /** A file that this makes can be read by this user only. */
@@ -30,6 +32,7 @@ export interface Disk {
 
 export const DISK: Disk = {
   mkdir: (path) => mkdir(path, { recursive: true, mode: 0o700 }),
+  readdir: (path) => readdir(path),
   lstat: (path) => lstat(path, { bigint: true }),
   open: (path, flags) => open(path, flags, 0o600),
   rename,

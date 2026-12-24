@@ -2,10 +2,29 @@
 // should be and this user's alone, and whether their names are on the disk.
 
 import { constants, type BigIntStats } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import type { Disk } from "./disk.ts";
 import { Stop, codeOf } from "./reasons.ts";
+
+/** A group is named by the id of its first item. */
+const isGroup = (name: string): boolean => /^[0-9a-f]{64}$/.test(name);
+
+/** A group's own folder. Its id may come from a stranger, so nothing that isn't one ever becomes part of a path. */
+export function folderOf(data: string, group: string): string {
+  if (!isGroup(group)) throw new Stop("group.unfit");
+  return join(resolve(data), group);
+}
+
+/** The groups that have something here. It may be a folder, or whatever is in its place: `openStore` tells. */
+export async function groupsAt(disk: Disk, data: string): Promise<string[]> {
+  const names = await disk.readdir(resolve(data)).catch((error: unknown) => {
+    // Before the first group there's no folder at all.
+    if (codeOf(error) === "ENOENT") return [];
+    throw error;
+  });
+  return names.filter(isGroup).sort();
+}
 
 /**
  * Whether it belongs to this user, and nobody else gets in. Windows has no such numbers: there the rights of the home
@@ -31,25 +50,29 @@ export async function sizeOf(disk: Disk, path: string): Promise<number> {
   return Number(stats.size);
 }
 
-/**
- * What a folder's flush says where it can't be done: always on Windows, whose NTFS keeps a log that brings the names
- * back; on some network drives; for a folder further up that this user may not read.
- */
-const CANNOT_FLUSH: ReadonlySet<string | null> = new Set(["EPERM", "EACCES", "EINVAL"]);
-
 /** Comes back when the names in this folder are on the disk itself: a new file can lose its name with the power. */
 export async function flushFolder(disk: Disk, path: string): Promise<void> {
+  const folder = await disk.open(path, constants.O_RDONLY);
   try {
-    const folder = await disk.open(path, constants.O_RDONLY);
-    await folder.sync().finally(() => folder.close());
+    await folder.sync();
   } catch (error) {
-    if (!CANNOT_FLUSH.has(codeOf(error))) throw error;
+    // Windows never lets a program do this: there the file system's own log brings the names back. Neither do some
+    // network drives.
+    const code = codeOf(error);
+    if (code !== "EINVAL" && !(code === "EPERM" && process.platform === "win32")) throw error;
+  } finally {
+    await folder.close();
   }
 }
 
 /** The same for this folder's own name in the one above it, and so on: any of them may be new. */
 export async function flushAllNames(disk: Disk, folder: string): Promise<void> {
-  const folders = [folder];
-  for (let each = folder; dirname(each) !== each; each = dirname(each)) folders.push(dirname(each));
-  await Promise.all(folders.map((each) => flushFolder(disk, each)));
+  const above: string[] = [];
+  for (let each = folder; dirname(each) !== each; each = dirname(each)) above.push(dirname(each));
+  const flushAbove = (path: string) =>
+    flushFolder(disk, path).catch((error: unknown) => {
+      // One that this user may not even look into isn't one that Ringi has made.
+      if (codeOf(error) !== "EACCES") throw error;
+    });
+  await Promise.all([flushFolder(disk, folder), ...above.map(flushAbove)]);
 }

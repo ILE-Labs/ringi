@@ -59,6 +59,11 @@ async function makeFiles(disk: Disk, folder: string): Promise<Buffer> {
       await writeAll(file, Buffer.from(`${lineOf({ name: NAME, value: key.toString("hex") })}\n`), 0);
       await file.sync();
       return key;
+    } catch (error) {
+      // The system doesn't try a failed flush again, but its memory still shows the file as whole. So the next start
+      // would take a key that isn't on the disk.
+      await file.truncate(0).catch(() => {});
+      throw error;
     } finally {
       await close(file);
     }

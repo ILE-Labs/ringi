@@ -179,26 +179,39 @@ export class LineFile {
     this.#hasRest = false;
   }
 
+  /** Takes the last lines away again, back to this size. If that fails, it's done before the next writing. */
+  async cutBack(size: number): Promise<void> {
+    this.#size = size;
+    this.#hasRest = true;
+    try {
+      const file = await this.#disk.open(this.#path, CHANGE);
+      await this.#cutRest(file).finally(() => close(file));
+    } catch {
+      // `#hasRest` stays.
+    }
+  }
+
   /**
    * Puts a new file with these lines in place of this one: at every moment one of the two is there, and whole. If it
    * can't be done, the old one stays. The caller flushes the folder before anything is added.
    */
-  async rewrite(texts: readonly string[]): Promise<void> {
-    const path = `${this.#path}.new`;
-    const bytes = Buffer.from(texts.map((text) => `${text}\n`).join(""));
-    try {
-      const file = await this.#disk.open(path, MAKE | constants.O_TRUNC);
+  rewrite(texts: readonly string[]): Promise<void> {
+    return about(this.#name, async () => {
+      const path = `${this.#path}.new`;
       try {
-        await writeAll(file, bytes, 0);
-        await file.sync();
-      } finally {
-        await close(file);
+        const file = await this.#disk.open(path, MAKE | constants.O_TRUNC);
+        try {
+          await writeAll(file, Buffer.from(texts.map((text) => `${text}\n`).join("")), 0);
+          await file.sync();
+        } finally {
+          await close(file);
+        }
+        await this.#disk.rename(path, this.#path);
+      } catch {
+        await this.#disk.unlink(path).catch(() => {});
       }
-      await this.#disk.rename(path, this.#path);
-    } catch {
-      await this.#disk.unlink(path).catch(() => {});
-      return;
-    }
-    this.#size = bytes.length;
+      // Whichever of the two it is now.
+      this.#size = await sizeOf(this.#disk, this.#path);
+    });
   }
 }

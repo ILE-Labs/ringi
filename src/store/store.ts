@@ -1,23 +1,24 @@
-// A group's folder, opened: all that's in it, and the two ways to add to it.
+// A group's folder, opened: all that's in it, and the way to add to it.
 
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 import { DISK, type Disk } from "./disk.ts";
-import { flushAllNames, lookAtFolder } from "./folder.ts";
+import { flushAllNames, folderOf, groupsAt, lookAtFolder } from "./folder.ts";
 import { keyOf } from "./key.ts";
 import { LineFile, fits, type Damage } from "./lines.ts";
 import type { Unlock } from "./lock.ts";
-import { lineOf, readNote, type Json, type Note } from "./notes.ts";
+import { asKept, lineOf, readNote, type Json, type Note } from "./notes.ts";
 import { Stop, cannot, type Cannot } from "./reasons.ts";
 import { together } from "./together.ts";
 
 export interface Item {
+  /** The same that the reader gives for the text. */
   readonly id: string;
   /** The text as it came: one line, not empty, 40,960 bytes at most. */
   readonly text: string;
 }
 
-/** Gives the id of an item's text, or null if this isn't an item, or isn't any more what it was. */
+/** Gives the id of an item's text. For what isn't an item, or isn't any more what it was, it gives null or throws. */
 export type Reader = (text: string) => string | null;
 
 /** The items' texts by their ids, in the order in which they were written. A `Map` is one as well. */
@@ -41,16 +42,29 @@ export interface Store {
   /** What wasn't in order at the start. */
   readonly damage: readonly Damage[];
   /**
-   * "saved": all of them are on the disk. An item that's there already isn't written again. "can't": none of them is
-   * known here, but if the program ends now, some may be found at the next start.
+   * Saves items, and notes that belong to them.
+   *
+   * "saved": all of it is on the disk. An item that's there already isn't written again. "can't": nothing of it is known
+   * here, but if the program ends now, some of it may be found at the next start.
+   *
+   * These are two files, and no disk writes two at the same moment. So the notes go first, and the items are written
+   * once the notes are on the disk. When everything ends in between, the next start finds a note without its item, but
+   * never a new item without its notes. So let a note name its item: if `items` doesn't have that one, what the note
+   * says was never finished.
    */
-  readonly add: (items: readonly Item[]) => Promise<Saved | Cannot>;
-  /** The same for notes. The newest of a name counts, and null takes a note away. */
+  readonly add: (items: readonly Item[], notes?: readonly Note[]) => Promise<Saved | Cannot>;
+  /** Saves notes alone. The newest of a name counts, and null takes a note away. */
   readonly note: (notes: readonly Note[]) => Promise<Saved | Cannot>;
   /** The message key's 32 bytes. This is a function, so that nothing that prints a store prints the key. */
   readonly key: () => Uint8Array;
   /** Waits for what's being written, and then lets the next program in. */
   readonly close: () => Promise<void>;
+}
+
+/** The groups that have something below a folder, by their ids. */
+export interface Found {
+  readonly outcome: "found";
+  readonly groups: readonly string[];
 }
 
 export interface Options {
@@ -65,21 +79,24 @@ const SAVED: Saved = Object.freeze({ outcome: "saved" });
 /** From this size on, the notes are written anew at a start if three quarters of their file don't count any more. */
 const MANY_BYTES = 256 * 1024;
 
+function idOrNull(text: string, idOf: Reader): string | null {
+  try {
+    return idOf(text);
+  } catch {
+    // One strange line mustn't keep all the others from being read.
+    return null;
+  }
+}
+
 async function readItems(disk: Disk, folder: string, idOf: Reader) {
   // As strings the largest items could take twice the room, two bytes for each character.
   const texts = new Map<string, Buffer>();
   const file = new LineFile(disk, join(folder, "items"), "items");
   const damage = await file.readBack((text) => {
-    const id = idOf(text);
+    const id = idOrNull(text, idOf);
     if (id === null || texts.has(id)) return false;
     texts.set(id, Buffer.from(text));
     return true;
-  });
-  const add = together(async (all: readonly Item[]) => {
-    const fresh = new Map<string, string>();
-    for (const { id, text } of all) if (!texts.has(id) && !fresh.has(id)) fresh.set(id, text);
-    if (fresh.size > 0) await file.append([...fresh.values()]);
-    for (const [id, text] of fresh) texts.set(id, Buffer.from(text));
   });
   const items: Items = {
     get size() {
@@ -91,6 +108,12 @@ async function readItems(disk: Disk, folder: string, idOf: Reader) {
     *[Symbol.iterator]() {
       for (const [id, text] of texts) yield [id, text.toString()];
     },
+  };
+  const add = async (all: readonly Item[]): Promise<void> => {
+    const fresh = new Map<string, string>();
+    for (const { id, text } of all) if (!texts.has(id) && !fresh.has(id)) fresh.set(id, text);
+    if (fresh.size > 0) await file.append([...fresh.values()]);
+    for (const [id, text] of fresh) texts.set(id, Buffer.from(text));
   };
   return { items, damage, add };
 }
@@ -111,31 +134,44 @@ async function readNotes(disk: Disk, folder: string) {
     const lines = [...notes].map(([name, value]) => lineOf({ name, value }));
     if (4 * Buffer.byteLength(lines.join("\n")) < file.size) await file.rewrite(lines);
   }
-  const add = together(async (all: readonly Note[]) => {
+  /** Adds notes, then does what comes after them. If that fails, they're taken away again. */
+  const add = async (all: readonly Note[], next: () => Promise<void>): Promise<void> => {
     const newest = new Map(all.map((note) => [note.name, note]));
     const changed = [...newest.values()].filter(({ name, value }) => !isSame(value, notes.get(name) ?? null));
-    if (changed.length > 0) await file.append(changed.map(lineOf));
+    if (changed.length === 0) return next();
+    const size = file.size;
+    await file.append(changed.map(lineOf));
+    try {
+      await next();
+    } catch (error) {
+      await file.cutBack(size);
+      throw error;
+    }
     changed.forEach(keep);
-  });
+  };
   return { notes, damage, add };
 }
 
 /**
- * Opens a group's folder for this program alone, and reads back everything that's in it: `idOf` gets each item's line
- * once, in order. It never throws: there's a store, or the reason why there's none.
+ * Opens the folder of one group below `data`, for this program alone, and reads back everything that's in it: `idOf`
+ * gets each item's line once, in order. It never throws: there's a store, or the reason why there's none.
  */
-export async function openStore(folder: string, idOf: Reader, options: Options = {}): Promise<Store | Cannot> {
-  const { create = false, disk = DISK } = options;
-  const path = resolve(folder);
+export async function openStore(
+  data: string,
+  group: string,
+  idOf: Reader,
+  { create = false, disk = DISK }: Options = {},
+): Promise<Store | Cannot> {
   let unlock: Unlock | null = null;
   try {
-    if (create) await disk.mkdir(path);
-    unlock = await disk.lock(path, await lookAtFolder(disk, path));
+    const folder = folderOf(data, group);
+    if (create) await disk.mkdir(folder);
+    unlock = await disk.lock(folder, await lookAtFolder(disk, folder));
     if (unlock === null) throw new Stop("folder.in-use");
-    const key = await keyOf(disk, path, create);
-    const items = await readItems(disk, path, idOf);
-    const notes = await readNotes(disk, path);
-    await flushAllNames(disk, path);
+    const key = await keyOf(disk, folder, create);
+    const items = await readItems(disk, folder, idOf);
+    const notes = await readNotes(disk, folder);
+    await flushAllNames(disk, folder);
     return storeOf(key, items, notes, unlock);
   } catch (error) {
     await unlock?.();
@@ -145,42 +181,46 @@ export async function openStore(folder: string, idOf: Reader, options: Options =
 
 function storeOf(
   key: Buffer,
-  { items, damage, add }: Awaited<ReturnType<typeof readItems>>,
-  { notes, ...ofNotes }: Awaited<ReturnType<typeof readNotes>>,
+  ofItems: Awaited<ReturnType<typeof readItems>>,
+  ofNotes: Awaited<ReturnType<typeof readNotes>>,
   unlock: Unlock,
 ): Store {
+  const save = together((all: readonly { items: readonly Item[]; notes: readonly Note[] }[]) =>
+    ofNotes.add(
+      all.flatMap(({ notes }) => notes),
+      () => ofItems.add(all.flatMap(({ items }) => items)),
+    ),
+  );
   let closing: Promise<void> | null = null;
-  const answer = async (work: () => Promise<void>): Promise<Saved | Cannot> => {
+  const add: Store["add"] = async (items, some = []) => {
     try {
       if (closing !== null) throw new Stop("store.closed");
-      await work();
+      if (!items.every(({ text }) => fits(text))) throw new Stop("line.unfit", "items");
+      const notes = some.map(asKept);
+      if (!notes.every((note) => note !== null)) throw new Stop("line.unfit", "notes");
+      await save({ items, notes });
       return SAVED;
     } catch (error) {
       return cannot(error);
     }
   };
-  const store: Store = {
+  return Object.freeze({
     outcome: "opened",
-    items,
-    notes,
-    damage: Object.freeze([damage, ofNotes.damage].filter((each) => each !== null)),
-    add: (some) =>
-      answer(async () => {
-        if (!some.every(({ text }) => fits(text))) throw new Stop("line.unfit", "items");
-        await add(some);
-      }),
-    note: (some) =>
-      answer(async () => {
-        // What's kept is what the next start will read.
-        const read = some.map((note) => {
-          const line = lineOf(note);
-          return fits(line) ? readNote(line) : null;
-        });
-        if (!read.every((note) => note !== null)) throw new Stop("line.unfit", "notes");
-        await ofNotes.add(read);
-      }),
+    items: ofItems.items,
+    notes: ofNotes.notes,
+    damage: Object.freeze([ofItems.damage, ofNotes.damage].filter((each) => each !== null)),
+    add,
+    note: (notes: readonly Note[]) => add([], notes),
     key: () => new Uint8Array(key),
-    close: () => (closing ??= Promise.allSettled([add([]), ofNotes.add([])]).then(unlock)),
-  };
-  return Object.freeze(store);
+    close: () => (closing ??= save({ items: [], notes: [] }).then(unlock, unlock)),
+  });
+}
+
+/** Finds the groups that this computer has. It doesn't open them: `openStore` tells what's wrong with one. */
+export async function findGroups(data: string, { disk = DISK }: Options = {}): Promise<Found | Cannot> {
+  try {
+    return Object.freeze({ outcome: "found", groups: Object.freeze(await groupsAt(disk, data)) });
+  } catch (error) {
+    return cannot(error);
+  }
 }

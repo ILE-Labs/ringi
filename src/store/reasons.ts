@@ -8,6 +8,7 @@ export const REASONS = {
   "folder.foreign": "In place of this group's folder there's a link or a file, so Ringi doesn't use it.",
   "folder.open": "Others on this computer can get into this group's folder, or it isn't yours, so Ringi doesn't use it.",
   "folder.unsure": "Ringi can't make sure that it's the only one to use this group's folder, so it doesn't use it.",
+  "group.unfit": "This isn't a group's id, so there's no folder for it.",
   // One of its files.
   "file.missing": "One of this group's files is gone: put it back, then it goes on.",
   "file.foreign": "In place of one of this group's files there's a link, a folder or something else.",
