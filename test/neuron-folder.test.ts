@@ -230,11 +230,13 @@ test("in the usual folders only files count that Neuron has named, and that are 
     "transaction_17822123456789.json",
     "transaction_1782212345678.json.part",
     "transaction_1782212345678 (1).json",
-    "Transaction_1782212345678.json",
+    // Another number, because some systems take it for the same name as Neuron's file below.
+    "Transaction_1782212345679.json",
     "my transaction_1782212345678.json",
     "transaction_1782212345678",
-    "transaction_1782212345678.json\n",
     "payment.json",
+    // Windows has no such names.
+    ...(isWindows ? [] : ["transaction_1782212345678.json\n"]),
   ];
   for (const name of names) await writeFile(join(downloads, name), THEIRS);
   await mkdir(join(downloads, "folder"));
