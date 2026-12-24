@@ -238,10 +238,12 @@ function story() {
   const first = pay([coin(start, 0)], 100);
   const second = pay([coin(first, 1), coin(more, 0)], 50);
   const third = pay([coin(start, 1)], 70);
-  const theirs = money([500], UNKNOWN_LOCK);
+  const [theirs, other] = [money([500], UNKNOWN_LOCK), money([600], UNKNOWN_LOCK)];
   const foreign = pay([coin(theirs, 0)], 100);
-  const chain = new Chain().land(start).land(more, theirs).mine().land(first).land(foreign).land(second, third).mine(5);
-  return { chain, start, more, first, second, third, theirs, foreign };
+  // Whoever got the first payment spends it, together with other money of theirs.
+  const next = pay([coin(other, 0), coin(first, 0)], 200);
+  const chain = new Chain().land(start).land(more, theirs, other).mine().land(first).land(foreign, next).land(second, third).mine(5);
+  return { chain, start, more, first, second, third, theirs, other, foreign, next };
 }
 type Story = ReturnType<typeof story>;
 
@@ -256,7 +258,7 @@ const lines = (edit: (lines: Json[], story: Story) => Json[]) => (node: MockNode
 const line = (which: "start" | "more" | "first" | "second" | "third", edit: (line: Json, story: Story) => Json) =>
   lines((all, story) => all.map((each) => (each.tx_hash === idOf(story[which]) ? edit(each, story) : each)));
 /** Changes what the node says of one transaction, when it's asked for that alone. */
-const about = (which: "start" | "more" | "first" | "second", edit: (answer: Json, story: Story) => Json) => (node: MockNode, story: Story) =>
+const about = (which: keyof Omit<Story, "chain">, edit: (answer: Json, story: Story) => Json) => (node: MockNode, story: Story) =>
   void (node.lie = to("get_transaction", (answer, { params }) =>
     params[0] === idOf(story[which]) ? edit(structuredClone(answer), story) : answer));
 const header = (edit: (header: Json) => Json) => (node: MockNode) => void (node.lie = to("get_header", (it) => edit({ ...it })));
@@ -327,6 +329,23 @@ const IMPOSSIBLE: Record<string, readonly [Trouble, (node: MockNode, story: Stor
       { ...all[2], tx_hash: idOf(foreign), block_number: "0x5" },
       ...all.slice(3),
     ]),
+  ],
+  "the next payment of whoever was paid, on a node that doesn't have what would show whose money it was": [
+    "nonsense",
+    all(
+      lines((list, { other, next }) => [
+        ...list.slice(0, 2),
+        { tx_hash: idOf(other), block_number: "0x2", tx_index: "0x3", cells: [["output", "0x0"]] },
+        list[2],
+        { tx_hash: idOf(next), block_number: "0x5", tx_index: "0x2", cells: [["input", "0x0"]] },
+        ...list.slice(3),
+      ]),
+      about("other", (it) => ({ ...it, transaction: null })),
+    ),
+  ],
+  "two payments at one place": [
+    "nonsense",
+    all(line("third", (it) => ({ ...it, tx_index: "0x1" })), about("third", (it, its) => placeIn(6, 1, its)(it))),
   ],
   "the list of another address": [
     "nonsense",
@@ -436,6 +455,24 @@ test("payments of one height are in one block, and a block has the height that t
   const { one: last, nodes: those } = await two(chain);
   inventBlock(last, third, ({ number }) => ({ number: hex(Number(number) + 1) }));
   assert.deepEqual(troubles(await historyAt(GROUP, undefined, { nodes: those, limits })), ["nonsense", ""]);
+});
+
+test("a payment that was undone and comes back two looks later isn't fetched again", async () => {
+  const { chain, second, third } = story();
+  const { one, nodes } = await two(chain);
+  const options = { nodes, limits: { ...limits, page: 20, looks: 100 } };
+  let said = await historyAt(GROUP, undefined, options);
+  asked(one);
+  chain.undo(5, [[], [], []]);
+  chain.pool.clear();
+  said = await historyAt(GROUP, said, options);
+  assert.equal(historyIn(said[0]).past.length, 1);
+  chain.land(third, second);
+  said = await historyAt(GROUP, said, options);
+  assert.deepEqual(said.map(historyIn), [right(chain), right(chain)]);
+  assert.equal(historyIn(said[0]).past.length, 3);
+  const fetched = asked(one).flat().filter(({ method, params }) => method === "get_transaction" && params[1] !== "0x1");
+  assert.deepEqual(fetched, []);
 });
 
 test("nobody can change what Ringi remembers, also when there's nothing", async () => {
