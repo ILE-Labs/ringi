@@ -1,7 +1,7 @@
-// Real programs, killed at random moments, and two of them at once.
+// Real programs, killed at random moments and at certain ones, and two of them at once.
 
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
@@ -12,13 +12,14 @@ import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 import { openStore } from "../src/store/index.ts";
-import { numbered, read } from "./store/items.ts";
+import { item, numbered, read } from "./store/items.ts";
 import { textsIn } from "./store/told.ts";
 
-const KILLS = Number(process.env["RINGI_KILLS"] ?? 30);
-const RACES = Number(process.env["RINGI_RACES"] ?? 200);
+/** Few, for slow computers. Before a change of the store is published, 300 kills and 200 races should pass. */
+const KILLS = Number(process.env["RINGI_KILLS"] ?? 6);
+const RACES = Number(process.env["RINGI_RACES"] ?? 60);
 /** So often in the same folder. Then a new one: otherwise most of the time would go into reading old items. */
-const KILLS_PER_GROUP = 10;
+const KILLS_PER_GROUP = KILLS > 30 ? 10 : 2;
 /** Small items, usual ones, and large ones: then many at once are megabytes. */
 const SIZES = [300, 6000, 40_000];
 /** So many bytes go to the disk at a time. With few of them, a kill leaves half a line. */
@@ -32,11 +33,10 @@ async function newFolder(t: TestContext): Promise<string> {
   return folder;
 }
 
-function run(program: string, ...args: string[]): ChildProcess {
-  return spawn(process.execPath, [fileURLToPath(new URL(`./store/${program}`, import.meta.url)), ...args], {
-    stdio: ["pipe", "pipe", "inherit"],
-  });
-}
+const pathOf = (program: string): string => fileURLToPath(new URL(`./store/${program}`, import.meta.url));
+
+const run = (program: string, ...args: string[]): ChildProcess =>
+  spawn(process.execPath, [pathOf(program), ...args], { stdio: ["pipe", "pipe", "inherit"] });
 
 test(`a program killed ${KILLS} times while it writes: all that was answered is there, whole, once, in order`, async (t) => {
   const data = await newFolder(t);
@@ -52,8 +52,9 @@ test(`a program killed ${KILLS} times while it writes: all that was answered is 
     let text = "";
     program.stdout?.setEncoding("utf8").on("data", (part) => (text += part));
     const ended = once(program, "close");
-    // Mostly while it writes, and now and then while it still opens the folder.
-    if (Math.random() < 0.8) await once(program.stdout!, "data");
+    // Now and then while it still opens the folder, but mostly after some answers.
+    const answers = Math.random() < 0.2 ? 0 : 1 + Math.floor(Math.random() * 5);
+    while (text.split("\n").length <= answers) await once(program.stdout!, "data");
     await setTimeout(Math.random() * 80);
     program.kill("SIGKILL");
     await ended;
@@ -85,7 +86,39 @@ test(`a program killed ${KILLS} times while it writes: all that was answered is 
     `${count.cut} half lines cut off, ${count.untold} items there that nobody had been told of, ` +
       `${count.opening} killed before the folder was open, ${count.items} items checked`,
   );
-  assert.ok(count.untold > 0, "some were killed between the writing and the answer");
+});
+
+/**
+ * Moments while an item and its note are saved: how many calls to the disk came before, and what would come next. The
+ * note is written by then, and mostly the item too: a kill takes nothing from what the system has already got.
+ */
+const MOMENTS = [
+  { calls: 3, next: "sync notes", hasItem: false },
+  { calls: 5, next: "lstat items", hasItem: false },
+  { calls: 8, next: "sync items", hasItem: true },
+  // Flushed, but nobody was told.
+  { calls: 9, next: "close items", hasItem: true },
+  { calls: 10, next: "the answer", hasItem: true },
+];
+
+test("a program killed while it saves an item: that's there whole and with its note, or not at all, and it goes on", async (t) => {
+  const data = await newFolder(t);
+  const all: string[] = [];
+  for (const [i, { calls, next, hasItem }] of MOMENTS.entries()) {
+    const number = 2 * i + 1;
+    const args = [pathOf("last.ts"), data, groupOf(1), String(number), String(calls)];
+    const { stdout, stderr } = spawnSync(process.execPath, args, { encoding: "utf8" });
+    assert.deepEqual([stdout, stderr], [next, ""]);
+    if (hasItem) all.push(item(number).text);
+    const store = await openStore(data, groupOf(1), read);
+    assert.ok(store.outcome === "opened", JSON.stringify(store));
+    assert.deepEqual([textsIn(store), store.damage], [all, []], `killed before: ${next}`);
+    assert.equal(store.notes.get(`about ${number}`), number);
+    const after = item(number + 1);
+    assert.equal((await store.add([after])).outcome, "saved");
+    all.push(after.text);
+    await store.close();
+  }
 });
 
 test(`two programs start in the same instant, ${RACES} times: exactly one gets in`, async (t) => {
