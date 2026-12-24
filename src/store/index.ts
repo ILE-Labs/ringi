@@ -1,0 +1,21 @@
+// What this computer keeps of a group, in a folder of the group's own: plain files that a person can copy, look at and
+// delete.
+//
+//   items    the group's signed items, one on each line, exactly as they came. Only ever added to
+//   notes    what only this computer knows, one JSON object on each line. Only ever added to; the newest of a name counts
+//   key      this computer's message key for the group. It moves no money, but whoever has it can speak as this member
+//   lock     on macOS only, and empty: see `lock.ts`
+//
+// `openStore` opens such a folder, or makes one. What a store has answered with "saved", or given back at a start, is
+// still there after a crash, a power cut, a full disk or a second start. So nothing may be sent, or shown as done,
+// before that answer.
+//
+// What it can't promise: against somebody who already runs programs as this user, nothing helps. They can read the key
+// and change every file.
+
+export { DISK, type Disk, type File } from "./disk.ts";
+export { LINE_BYTES, type Damage } from "./lines.ts";
+export type { Unlock } from "./lock.ts";
+export type { Json, Note } from "./notes.ts";
+export { REASONS, type Cannot, type FileName, type Reason } from "./reasons.ts";
+export { openStore, type Item, type Items, type Options, type Reader, type Saved, type Store } from "./store.ts";
