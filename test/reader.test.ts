@@ -552,27 +552,31 @@ test("only the first witness of a signed group is a template", () => {
   assert.equal(verdict(witnesses(0)), "template.missing");
 });
 
-test("four times as many configs don't take sixteen times as long", () => {
-  // All of them in the args of one lock. Sought there one after the other, they'd take the square of their number.
-  const seconds = (count: number) => {
-    const rules = Array.from({ length: count }, (_, i) => config(0, 1, [keyOf(i)]));
-    const keys = rules.map(configKey);
-    const file = sample();
-    file.multisig_configs = {};
-    rules.forEach((rule, i) => (file.multisig_configs[keys[i] ?? ""] = rule));
-    const lock = { ...UNKNOWN_LOCK, args: `0x${keys.map((key) => key.slice(2)).join("")}` };
-    for (const input of [0, 1, 2]) spentFrom(file, input).outputs[0].lock = lock;
-    const sheet = readSheet(textFrom(seal(file)));
-    const times = [1, 2, 3].map(() => {
-      const start = performance.now();
-      check(sheet, {});
-      return performance.now() - start;
-    });
-    return Math.min(...times) / 1000;
+test("thousands of configs are sought in one pass, and not one after the other", () => {
+  // All of them in the args of one lock.
+  const rules = Array.from({ length: 12_000 }, (_, i) => config(0, 1, [keyOf(i)]));
+  const keys = rules.map(configKey);
+  const file = sample();
+  file.multisig_configs = {};
+  rules.forEach((rule, i) => (file.multisig_configs[keys[i] ?? ""] = rule));
+  const lock = { ...UNKNOWN_LOCK, args: `0x${keys.map((key) => key.slice(2)).join("")}` };
+  for (const input of [0, 1, 2]) spentFrom(file, input).outputs[0].lock = lock;
+  const sheet = readSheet(textFrom(seal(file)));
+  // Only the time in which this program really works: on a busy computer it waits, too.
+  const timeOf = (work: () => void) => {
+    const start = process.cpuUsage();
+    work();
+    return process.cpuUsage(start).user / 1000;
   };
-  seconds(3000);
-  const [some, more] = [seconds(3000), seconds(12_000)];
-  assert.ok(more < 9 * some, `${some} s, then ${more} s`);
+  // Computers differ. So the measure is what it takes this one to seek every tenth of them.
+  const some = keys.filter((_, i) => i % 10 === 0).map((key) => key.slice(2));
+  const rounds = [1, 2, 3].map(() => ({
+    all: timeOf(() => check(sheet, {})),
+    tenth: timeOf(() => assert.ok(some.every((key) => lock.args.includes(key)))),
+  }));
+  const all = Math.min(...rounds.map((round) => round.all));
+  const oneByOne = 10 * Math.min(...rounds.map((round) => round.tenth));
+  assert.ok(all < oneByOne / 2, `${all} ms for everything, ${oneByOne} ms to seek one after the other`);
 });
 
 test("a proof is only for the transaction of an input that withdraws from the DAO", () => {
