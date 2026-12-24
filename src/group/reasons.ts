@@ -56,6 +56,8 @@ export const REASONS = {
     "A payment has used up the money that this request started from. If that stays, the request is over.",
   "wait.gone":
     "The money that this request started from isn't there, though nothing has spent it. The chain may have dropped its block, and it can still come back.",
+  "wait.elsewhere":
+    "Another version of this request can still be paid with other money, and then both payments would land. Ringi waits until that's over. If it stays like this, whoever asked has to take the request back and ask anew.",
   "wait.on-its-way": "A payment that spends the same money is on its way.",
   "wait.transactions": "Some earlier transactions aren't here yet, and without them a signature can't be checked.",
   // Why a request that a signature names doesn't explain a payment.
@@ -67,6 +69,8 @@ export const REASONS = {
   "ask.nodes": "It takes both nodes to say which of the group's money is the oldest, and not both of them answer.",
   "ask.not-own": "Only the program that asked for a payment can correct the request.",
   "ask.paid": "A payment for this request is on the chain already.",
+  "ask.elsewhere":
+    "The versions of this request start from different money, so one payment wouldn't end them all, and nothing would ever be offered for one more. Take the request back and ask anew.",
   // Why there's no answer at all.
   "group.absent": "The item that says what the group is isn't here yet.",
   // Not a rule at all: something went wrong in here.

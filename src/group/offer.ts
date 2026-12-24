@@ -3,6 +3,7 @@
 import { DEPTH } from "../engine/rules.ts";
 import type { OutPoint } from "../engine/sheet.ts";
 import type { Offer, Paid, Waiting } from "./answer.ts";
+import type { Elsewhere } from "./look.ts";
 import { nameOf, sightingOf, type Path } from "./path.ts";
 import { because, type OwnReason, type Why } from "./reasons.ts";
 import { paymentRequestOf, type Version } from "./requests.ts";
@@ -22,6 +23,12 @@ export interface Standing {
   readonly isUnjudged: boolean;
   /** Since which block its first cell has been missing. */
   readonly goneSince: bigint | null;
+  /** Whether its path is over for good. */
+  readonly hasEnded: boolean;
+  /** Other versions whose paths stand at another cell, so that a payment for them could land as well. */
+  readonly elsewhere: Elsewhere | null;
+  /** Whether a payment with enough signatures isn't sent, because one for another version could land as well. */
+  readonly isHeld: boolean;
   readonly candidates: Candidates;
 }
 
@@ -34,6 +41,10 @@ function untilSettled(why: OwnReason, block: bigint, { chain }: Scene): Waiting 
   // One of the nodes is silent, or has it in another block, or not at all.
   return wait(chain.views.length === 1 ? "wait.one-node" : "wait.nodes-apart");
 }
+
+/** Another version's payment could land as well, until its path is over. */
+export const untilOver = ({ end }: Elsewhere, scene: Scene): Waiting =>
+  end === null ? wait("wait.elsewhere") : untilSettled("wait.elsewhere", end, scene);
 
 /** A new payment, from the cell where the path stands. */
 function newPayment(version: Version, at: OutPoint, { group, chain: { views }, engine, me }: Scene): Offer | null {
@@ -51,7 +62,7 @@ function newPayment(version: Version, at: OutPoint, { group, chain: { views }, e
 }
 
 export function offerFor(standing: Standing, scene: Scene): Offer | null {
-  const { version, paths, paid, isApart, unexplained, isUnjudged, goneSince, candidates } = standing;
+  const { version, paths, paid, isApart, unexplained, isUnjudged, goneSince, hasEnded, elsewhere, isHeld, candidates } = standing;
   const { chain, me, group } = scene;
   const [path] = paths;
   if (path === undefined) return wait("wait.no-node");
@@ -60,6 +71,11 @@ export function offerFor(standing: Standing, scene: Scene): Offer | null {
   if (isApart) return wait("wait.nodes-apart");
   if (unexplained.length > 0) return { do: "explain", payments: unexplained };
   if (isUnjudged) return wait("wait.transactions");
+  const [best] = candidates.all;
+  // With enough signatures it's sent, and there's nothing left to sign.
+  if (best?.isComplete === true && best.isSure && !isHeld) return null;
+  // Its own path comes first, unless that's over and done with.
+  if (elsewhere !== null && (hasEnded || path.isThere)) return untilOver(elsewhere, scene);
   const last = path.payments.at(-1);
   if (path.at === null || (!path.isThere && last !== undefined)) {
     const ended = last === undefined || path.at !== null ? null : sightingOf(last.hash, chain);
@@ -68,9 +84,8 @@ export function offerFor(standing: Standing, scene: Scene): Offer | null {
   }
   if (!path.isThere) return goneSince === null ? wait("wait.gone") : untilSettled("wait.gone", goneSince, scene);
   if (candidates.isWaiting) return wait("wait.transactions");
-  const best = candidates.all.find(({ isSure }) => isSure);
-  if (best === undefined) return newPayment(version, path.at, scene);
-  // With enough signatures it's sent, and there's nothing left to sign.
-  if (best.isComplete || !me.canSign || me.signer === null || best.signed.has(me.signer)) return null;
+  // Those that are sure come first.
+  if (best === undefined || !best.isSure) return newPayment(version, path.at, scene);
+  if (!me.canSign || me.signer === null || best.signed.has(me.signer)) return null;
   return { do: "sign", payment: best.payment, request: paymentRequestOf(version.item, group, path.at), cells: best.cells };
 }

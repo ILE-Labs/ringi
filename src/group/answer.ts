@@ -94,7 +94,7 @@ export interface Group {
 /**
  * Landed: paid, and so deep in the chain that it stays. Taken back: whoever asked says so. Corrected: a later version
  * takes its place. Refused: so many said no that those who are left aren't enough. Over: the money that it started from
- * is gone, so whoever still wants it asks anew. Open: everything else.
+ * is gone, for every version of it, so whoever still wants it asks anew. Open: everything else.
  */
 export type State = "open" | "refused" | "over" | "landed" | "taken back" | "corrected";
 
@@ -127,7 +127,11 @@ export interface Signing {
   readonly signed: readonly Signed[];
   /** Whether that's enough. Then it's sent, unless the request's state or `heldBy` is against it. */
   readonly isComplete: boolean;
-  /** Another payment, which is on the chain and has paid this request already, so that this one isn't sent. */
+  /**
+   * Another payment for the same request, because of which this one isn't sent though it has enough signatures. It's on
+   * the chain already, or it's for a version that starts from other money and has enough signatures too: then both
+   * could land.
+   */
   readonly heldBy: Hex | null;
 }
 

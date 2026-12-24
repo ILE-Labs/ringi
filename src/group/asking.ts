@@ -8,12 +8,13 @@ import { isSameScript, termsOf, type PaymentRequest } from "../engine/request.ts
 import type { Hex, OutPoint, Script } from "../engine/sheet.ts";
 import type { LiveCell } from "../engine/cells.ts";
 import type { CanAsk, CantAskYet, Known, NoAnswer, PaidBefore, Wish } from "./answer.ts";
+import { elsewhere, hasEnded, lookAt, placesOf, type Look } from "./look.ts";
+import { untilOver } from "./offer.ts";
 import { byAge, isSamePlace, nameOf, pathFrom, sightingOf, type Past, type View } from "./path.ts";
 import { Stop, because, whyOf, type OwnReason } from "./reasons.ts";
 import type { Version } from "./requests.ts";
 import { pays, routeOf } from "./route.ts";
 import { sceneOf, type Scene } from "./scene.ts";
-import { hasEnded, lookAt } from "./story.ts";
 import { frozen } from "./work.ts";
 
 const wait = (reason: OwnReason): CantAskYet => Object.freeze({ outcome: "wait", ...because(reason) });
@@ -58,20 +59,27 @@ function ownFamily(id: string, { requests }: Scene, key: string): readonly Versi
   return family;
 }
 
-/** The cell where a correction starts: the same as before, unless that path has ended. */
-function startOf(family: readonly Version[], scene: Scene): OutPoint | null {
-  const look = lookAt(family, scene);
+/** The cell where a correction starts: the same as before, unless that path is over, and so are those of all others. */
+function startOf(family: readonly Version[], look: Look, scene: Scene): OutPoint | null {
   if (look.paid !== null) throw new Stop("ask.paid");
-  const open = family.find((version) => !version.isCorrected && !hasEnded(version, look, scene));
-  return open?.item.content.first ?? null;
+  const places = placesOf(family, look, scene);
+  // Wherever one more version started, it would stand at another cell than one of these: nobody could ever sign for it.
+  if (places.size > 1) throw new Stop("ask.elsewhere");
+  const [standing] = places.values();
+  // One that may be over soon isn't over yet.
+  const living = standing ?? family.find((version) => !hasEnded(version, look, scene));
+  return living?.item.content.first ?? null;
 }
 
 /** Why nobody could pay a request at this moment that starts from this cell. Null if somebody could. */
 function hindrance(
   { first, ...request }: PaymentRequest & { readonly first: OutPoint },
   [one, two]: readonly [View, View],
-  { engine }: Scene,
+  family: readonly Version[],
+  look: Look,
+  scene: Scene,
 ): CanAsk["now"] {
+  const { engine } = scene;
   const { lock } = request.group;
   const not = (reason: OwnReason) => ({ ...because(reason), block: null });
   const path = pathFrom(first, one, lock);
@@ -79,6 +87,11 @@ function hindrance(
   const { at, isThere } = path;
   if (at === null) return not("wait.ended");
   if (!isThere) return not("wait.gone");
+  const others = elsewhere(nameOf(at), family, look, scene);
+  if (others !== null) {
+    const { do: _, ...until } = untilOver(others, scene);
+    return until;
+  }
   if (!one.listed.has(nameOf(at)) || !two.listed.has(nameOf(at))) return not("wait.on-its-way");
   const chosen = engine.choose({ ...request, first: at }, [one.says, two.says]);
   if (chosen.outcome === "chosen") return null;
@@ -100,8 +113,11 @@ export function beforeAsking(known: Known, { payee, amount, link, corrects }: Wi
     const [one, two] = chain.views;
     if (one === undefined || two === undefined) return wait("ask.nodes");
 
+    const look = lookAt(family, scene);
+    // One of them may be behind, and then nobody knows whether the path is over.
+    if (look.route.isApart) return wait("wait.nodes-apart");
     const [oldest] = commonCells(chain.views, lock);
-    const start = family.length === 0 ? null : startOf(family, scene);
+    const start = startOf(family, look, scene);
     const first = start ?? oldest?.out_point;
     if (first === undefined) {
       if (one.says.cells.length + two.says.cells.length > 0) return wait("wait.nodes-apart");
@@ -109,8 +125,7 @@ export function beforeAsking(known: Known, { payee, amount, link, corrects }: Wi
     }
 
     // Everything that one payment would end together with this request, whatever amount it gets.
-    const route = routeOf(family, scene);
-    const onPaths = [...route.paths.values()].flat().flatMap(({ payments }) => payments);
+    const onPaths = [...look.route.paths.values()].flat().flatMap(({ payments }) => payments);
     onPaths.push(...chain.views.flatMap((view) => pathFrom(first, view, lock).payments));
     const payments = [...new Map<Hex, Past>(onPaths.map((past) => [past.hash, past])).values()].sort(byAge);
     const others = requests.families
@@ -144,7 +159,7 @@ export function beforeAsking(known: Known, { payee, amount, link, corrects }: Wi
       oneMore,
       paidBefore: paidTo(terms.payee, scene),
       askedBefore: asked.filter(({ samePayee, sameLink }) => samePayee || sameLink),
-      now: hindrance({ group: { lock, config }, payee, amount, first }, [one, two], scene),
+      now: hindrance({ group: { lock, config }, payee, amount, first }, [one, two], family, look, scene),
     });
   } catch (error) {
     return Object.freeze({ outcome: "can't", ...whyOf(error) });
