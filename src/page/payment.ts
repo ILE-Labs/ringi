@@ -39,8 +39,11 @@ function stepOf({ kind, letter, text, when, why }: Step): HTMLElement {
 /** Whether the pasted address is the payee's. Null as long as nothing is pasted. */
 type Compared = "same" | "different" | null;
 
-/** The payee's address, and a field to compare it with the one that they've written themselves, where the link leads. */
-function comparing() {
+/**
+ * The payee's address, and a field to compare it with the one that they've written themselves, where the link leads.
+ * `changed`: what somebody has typed there is another one now.
+ */
+function comparing(changed: () => void) {
   let words: PaymentWords | null = null;
   let compared: Compared = null;
   const address = part<{ before: string; addresses: readonly Address[]; hint: string }>("div", "", ({ before, addresses, hint }) => [
@@ -63,7 +66,10 @@ function comparing() {
     answer.className = compared === null ? "answer" : `answer ${compared}`;
     answer.textContent = result === null ? "" : `${result.isSame ? "✓" : "✗"} ${result.text}`;
   };
-  pasted.addEventListener("input", look);
+  pasted.addEventListener("input", () => {
+    look();
+    changed();
+  });
   const post = part<string | null>("div", "", (link) => (link === null ? [] : linkOf(link)));
   const element = make("section", "card", address.element, label, post.element, pasted, answer);
   return {
@@ -174,6 +180,7 @@ function reasoning(host: Host, act: ReturnType<typeof presses>, request: string)
       why.element,
       make("p", "buttons", button(send, "main", press), button(LABELS.cancel, "", () => {
         form.hidden = true;
+        why.say("");
         goTo(first);
       })),
     );
@@ -192,6 +199,7 @@ function reasoning(host: Host, act: ReturnType<typeof presses>, request: string)
         first.hidden = !can[call];
         if (!can[call]) form.hidden = true;
       }
+      place.follow(JSON.stringify([can.refuse, can.takeBack]));
     },
     place,
   };
@@ -215,6 +223,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
 
   const act = presses(host);
   const place = told();
+  const another = told();
   const show = (opened: Opened, isPressed: boolean) => {
     const { payment } = opened;
     latest = opened;
@@ -243,7 +252,10 @@ export function paymentPage(request: string, host: Host): Page<View> {
     const isAtNeuron = opened.neuron !== null && isSame;
     steps.show(isAtNeuron && opened.neuron !== null ? { neuron: opened.neuron, ends: address.compared() === "same" ? LABELS.compared : LABELS.notCompared } : null);
     first.hidden = !opened.can.sign || !isSame || isAtNeuron;
-    if (first.hidden) sure.hidden = true;
+    if (first.hidden || seen?.isNew !== true) sure.hidden = true;
+    loaded.follow(`${isAtNeuron}`);
+    another.follow(unlike());
+    place.follow(JSON.stringify([first.hidden, seen?.shown]));
     never.hidden = !opened.can.sign;
     const { sign: _, change: what, ...others } = opened.can;
     // What came of a press stays there, also when nothing can be pressed any more.
@@ -261,7 +273,12 @@ export function paymentPage(request: string, host: Host): Page<View> {
   );
   changed.hidden = true;
   const words = part<PaymentWords | null>("div", "", (all) => (all === null ? [] : paymentOf(all)));
-  const address = comparing();
+  const address = comparing(() => {
+    sure.hidden = true;
+    another.follow(unlike());
+  });
+  /** What somebody has pasted, as long as it isn't the payment's address. */
+  const unlike = () => (address.compared() === "different" ? address.field.value : "");
 
   /** Hands back what's on the screen, so that nothing else can come out of it. */
   const sign = async () => {
@@ -281,7 +298,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
   const first = button(LABELS.sign, "main", () => {
     const compared = address.compared();
     if (compared === "different") {
-      place.say([LABELS.different]);
+      another.say([LABELS.different], unlike());
       return toCompare();
     }
     if (compared === null && seen?.isNew === true) {
@@ -327,7 +344,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
     return [make("div", "card", make("p", "", text), make("p", "buttons", copy), make("p", "soft", LABELS.reminderAbout), copied.element)];
   });
 
-  const actions = make("div", "actions", make("p", "buttons", first, ...reasons.buttons, change.element), sure, reasons.element, place.element, never);
+  const actions = make("div", "actions", make("p", "buttons", first, ...reasons.buttons, change.element), sure, reasons.element, another.element, place.element, never);
   const all = make(
     "div",
     "",
@@ -343,7 +360,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
       last = null;
       all.hidden = true;
       heading.show([LABELS.busy]);
-      for (const each of [place, loaded, reasons.place]) each.say([]);
+      for (const each of [place, another, loaded, reasons.place]) each.say([]);
     },
     show(view) {
       const { opened } = view;

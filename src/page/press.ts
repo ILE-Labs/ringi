@@ -53,30 +53,49 @@ export function about(element: HTMLButtonElement, ...subjects: HTMLElement[]): H
 
 export interface Told {
   readonly element: HTMLElement;
-  readonly say: (words: Words) => void;
+  /** `about`: how the thing stood that this is about. What came of a press is about the page as it is afterwards. */
+  readonly say: (words: Words, about?: string | null) => void;
+  /** How that thing stands now. Once it has changed, what was said about it goes: it may not be so any more. */
+  readonly follow: (now: string) => void;
   readonly isEmpty: () => boolean;
 }
+
+/** Nothing stands like this: what was said about it goes with the next answer. */
+const OLD = "old";
 
 /** The place where the page says what came of a press. A screen reader reads it out at once. */
 export function told(): Told {
   const element = make("p", "told");
   element.setAttribute("role", "status");
-  return { element, say: (words) => element.replaceChildren(...said(words)), isEmpty: () => element.childNodes.length === 0 };
+  let since: string | null = null;
+  const say = (words: Words, about: string | null = null) => {
+    element.replaceChildren(...said(words));
+    since = about;
+  };
+  return {
+    element,
+    say,
+    follow(now) {
+      if (since !== null && since !== now) say([]);
+      since = now;
+    },
+    isEmpty: () => element.childNodes.length === 0,
+  };
 }
 
 const isTrouble = (answer: { readonly outcome: string }): answer is Silent | No => answer.outcome === "silent" || answer.outcome === "no";
 
 /**
  * Does what a press is for, once: as long as Ringi hasn't answered, the same press again does nothing. Gives back what
- * the caller has to show, and null when there's nothing more to say.
+ * the caller has to show, and null when there's nothing more to say. `about`: see `Told`.
  */
 export function presses(host: Host) {
   let isBusy = false;
-  return async <Answer extends { readonly outcome: string }>(place: Told, run: () => Promise<Answer>): Promise<Exclude<Answer, Silent | No> | null> => {
+  return async <Answer extends { readonly outcome: string }>(place: Told, run: () => Promise<Answer>, about: string | null = null): Promise<Exclude<Answer, Silent | No> | null> => {
     if (isBusy) return null;
     const trouble = host.trouble();
     if (trouble !== null) {
-      place.say(trouble);
+      place.say(trouble, OLD);
       return null;
     }
     isBusy = true;
@@ -89,7 +108,7 @@ export function presses(host: Host) {
       place.say([]);
       return answer as Exclude<Answer, Silent | No>;
     }
-    place.say(answer.outcome === "no" ? (answer as No).text : [`${LABELS[(answer as Silent).why]} ${LABELS.unsure}`]);
+    place.say(answer.outcome === "no" ? (answer as No).text : [`${LABELS[(answer as Silent).why]} ${LABELS.unsure}`], about);
     await host.refresh();
     return null;
   };

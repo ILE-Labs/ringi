@@ -42,15 +42,14 @@ export function entry({ name, label, hint, isOptional, kind }: Field, start: str
   const about = make("p", "soft", hint);
   const mistake = make("p", "mistake");
   input.setAttribute("aria-describedby", `${named(mistake)} ${named(about)}`);
-  return {
-    element: make("div", `field ${name}`, text, input, mistake, about),
-    input,
-    /** What's wrong, or nothing any more. */
-    say(what: string) {
-      mistake.textContent = what;
-      input.setAttribute("aria-invalid", `${what !== ""}`);
-    },
+  /** What's wrong, or nothing any more. */
+  const say = (what: string) => {
+    mistake.textContent = what;
+    input.setAttribute("aria-invalid", `${what !== ""}`);
   };
+  // It was about what stood there before.
+  input.addEventListener("input", () => say(""));
+  return { element: make("div", `field ${name}`, text, input, mistake, about), input, say };
 }
 
 export function askPage(host: Host, change: Correcting | null, done: () => void): Page<View> {
@@ -62,14 +61,17 @@ export function askPage(host: Host, change: Correcting | null, done: () => void)
   let shown: Look | null = null;
 
   const formOf = () => Object.fromEntries(entries.map(({ name, input }) => [name, input.value])) as unknown as Form;
+  /** What came of a look is about what's typed, and goes with the first change. */
+  const typed = () => JSON.stringify(formOf());
   const look = async (isOneMore: boolean) => {
     const wish = { form: formOf(), corrects: change?.corrects ?? null, isOneMore };
-    const answer = await press(place, () => ask("look", wish));
+    const answer = await press(place, () => ask("look", wish), typed());
     if (answer !== null) show(answer);
   };
   const goOn = button(LABELS.goOn, "main", () => look(false));
   const fields = make("div", "fields", ...entries.map(({ element }) => element));
   const form = make("div", "", make("p", "soft", LABELS.askAbout), fields, make("p", "buttons", goOn));
+  form.addEventListener("input", () => place.follow(typed()));
   for (const { input } of entries) {
     if (input instanceof HTMLInputElement) input.addEventListener("keydown", (event) => event.key === "Enter" && goOn.click());
   }
@@ -77,6 +79,7 @@ export function askPage(host: Host, change: Correcting | null, done: () => void)
   const second = make("div", "second");
   const edit = () => {
     shown = null;
+    place.say([]);
     second.replaceChildren();
     form.hidden = false;
     heading.textContent = change?.button ?? LABELS.ask;
@@ -89,7 +92,7 @@ export function askPage(host: Host, change: Correcting | null, done: () => void)
     const answer = await press(place, () => ask("ask", { draft }));
     if (answer?.outcome === "changed") {
       show(answer.now);
-      if (shown !== null) place.say([LABELS.lookChanged]);
+      if (shown !== null) place.say([LABELS.lookChanged], typed());
     } else if (answer !== null) {
       done();
       // Whoever has gone elsewhere meanwhile isn't called back.
@@ -135,7 +138,7 @@ export function askPage(host: Host, change: Correcting | null, done: () => void)
     }
     if (looked.outcome === "no") {
       if (form.hidden) edit();
-      place.say(looked.text);
+      place.say(looked.text, typed());
       return;
     }
     shown = looked.outcome === "look" ? looked : null;
@@ -150,6 +153,6 @@ export function askPage(host: Host, change: Correcting | null, done: () => void)
     element,
     heading,
     enter: () => place.say([]),
-    show: () => {},
+    show: () => place.follow(typed()),
   };
 }

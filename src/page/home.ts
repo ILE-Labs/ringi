@@ -82,7 +82,13 @@ function alarmOf({ payment }: Alarm, host: Host): Part<Alarm> {
   });
   const hand = make("div", "", make("p", "buttons", first), sure, place.element);
   const element = make("section", "card first stop", text.element);
-  return { element, show: text.show };
+  return {
+    element,
+    show(alarm) {
+      text.show(alarm);
+      place.follow("");
+    },
+  };
 }
 
 export function homePage(host: Host): Page<View> {
