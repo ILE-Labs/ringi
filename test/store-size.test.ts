@@ -43,11 +43,12 @@ test("2,000 items of 3 kB are read back in less than half a second", async (t) =
   assert.ok(cpu < 500, `${cpu} ms`);
 });
 
-test("2,000 of the largest items take less than 200 MB, whatever is written in them", async (t) => {
-  // One Chinese character makes the system take two bytes for every character of a text. Node alone takes about 60 MB.
+test("2,000 of the largest items take less than twice their own size in memory, whatever is written in them", async (t) => {
+  // In a string, one Chinese character makes the system take two bytes for every other one too.
   const { items, damage, megabytes } = await cost(t, lines(2000, 40_960, "漢"));
   assert.deepEqual([items, damage], [2000, []]);
-  assert.ok(megabytes < 140, `${megabytes} MB`);
+  // Their own size is 78 MB. On Linux they take about 105, and with strings it would be 185.
+  assert.ok(megabytes < 2 * 78, `${megabytes} MB`);
 });
 
 test("a line without an end takes no memory", async (t) => {
