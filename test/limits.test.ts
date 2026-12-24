@@ -1,5 +1,5 @@
 // Files made to keep the program busy, each filled to 4 MiB with whatever costs the most. What a file may cost was
-// measured at 0.8 seconds; the bound here is wider, because the machine that runs the tests may have other work.
+// measured at 0.8 seconds of a processor's time; the bound here is wider, because some machines are slower.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

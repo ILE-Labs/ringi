@@ -7,9 +7,11 @@ import { join, read } from "../src/engine/index.ts";
 
 const file = new Uint8Array(readFileSync(0));
 const copies = Number(process.argv[2]);
-const start = performance.now();
+// The processor's time, not the clock's: on a busy machine the clock goes on while this waits for its turn.
+const start = process.cpuUsage();
 const result =
   copies === 1 ? read(file) : join(Array(copies).fill(file) as [Uint8Array]);
-const seconds = (performance.now() - start) / 1000;
+const { user, system } = process.cpuUsage(start);
+const seconds = (user + system) / 1_000_000;
 const answer = result.outcome === "refused" ? result.check : result.outcome;
 console.log(JSON.stringify({ answer, seconds }));
