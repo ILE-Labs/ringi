@@ -11,7 +11,7 @@ import { closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
 import { KAI, LIN, RUI, at } from "./screens/answers.ts";
 import { play, type Player } from "./screens/player.ts";
-import { strange as unexplained } from "./screens/scenes.ts";
+import { ALL, strange as unexplained } from "./screens/scenes.ts";
 import type { Stage } from "./screens/stage.ts";
 
 const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false, timeout: 170_000 };
@@ -296,3 +296,42 @@ for (const [name, { seat, set, come, press, done }] of Object.entries(PRESSES)) 
     assert.deepEqual(tab.problems, []);
   });
 }
+
+test("what has landed stays where it is while one node is silent, or both, and nothing looks as if it were somebody's turn again", CHROME, async () => {
+  const { stage, tab, sees, text, renew } = await play(chrome, LIN, (its) => {
+    its.ask(1, { by: [[KAI, at(10)]] });
+    its.requests.push(...ALL.filter(({ paid }) => paid !== null));
+  });
+  await sees("Landed 3 Dec, 09:12");
+  const headings = '[...document.querySelectorAll("main h2, main h3")].map((each) => each.textContent)';
+  const before = await tab.run(headings);
+  await tab.run('globalThis.rows = [...document.querySelectorAll(".landed .card")];');
+  assert.equal(await tab.run("rows.length"), 3);
+  const landed = await text(".landed");
+  for (const [nodes, first] of [[1, "Only one of the two public nodes answers."], [0, "Neither of the two public nodes answers."], [2, "Up to date"], [1, "Only one"], [2, "Up to date"]] as const) {
+    stage.nodes = nodes;
+    await renew();
+    await sees(first);
+    assert.deepEqual(await tab.run(headings), before);
+    assert.equal(await text(".landed"), landed);
+    // They aren't even drawn again.
+    assert.ok(await tab.run('[...document.querySelectorAll(".landed .card")].every((each, i) => each === rows[i])'));
+    assert.ok(await tab.run('document.querySelector(".alarm, [role=alert]") === null'));
+    await sees(nodes === 0 ? "Next: you" : "Check and sign");
+  }
+});
+
+test("a Ringi that was started without a network says so, and nothing of any payment", CHROME, async () => {
+  const sentence = "Neither of the two public nodes answers. Look whether this computer is online.";
+  const { stage, sees, text, renew } = await play(chrome, LIN, (its) => {
+    its.requests.push(...ALL);
+    its.nodes = 0;
+    its.so = { troubles: [{ about: "nodes", reason: "nodes.silent", sentence }] };
+  });
+  await sees(`Ringi can't say yet where the payments stand. ${sentence} Ringi keeps looking.`);
+  assert.doesNotMatch(await text("body"), /Server costs|Lantern|Your turn|Landed/);
+  stage.nodes = 2;
+  stage.so = {};
+  await renew();
+  await sees("Landed 3 Dec, 09:12");
+});
