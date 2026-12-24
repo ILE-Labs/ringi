@@ -1,6 +1,13 @@
 // The numbers of this part, each with its reason. Times are in seconds where they're about the world, as in Nostr, and
 // in milliseconds where something waits here.
 
+/** The relays of a new group, as long as nobody names others: all three kept and gave back everything in our tests. */
+export const USUAL_RELAYS = ["wss://nos.lol", "wss://nostr.mom", "wss://nostr.bitcoiner.social"];
+/** The most relays of a group. */
+export const RELAYS = 5;
+/** The most items of one key. Whoever makes more is turned away. */
+export const ITEMS_OF_KEY = 2_000;
+
 /** The largest text in a wrap, in bytes: an item. In a wrap it takes 55,131 bytes; strfry refuses more than 65,536. */
 export const MOST_TEXT = 40_960;
 
@@ -55,14 +62,16 @@ export const WAITING = { texts: 64, characters: 2_097_152 };
 export const PATIENCE = 250_000;
 export const CHECKED = 100;
 
-/** Whether a relay has what it took is asked soon after, for so many at once, and once more after a little while. */
-export const LOOK_SOON = 1_000;
-export const LOOK_AGAIN = 3_000;
-export const BATCH = 20;
+/** A second after a relay took something, Ringi looks whether it's there: for so many at once, and so many times. */
+export const LOOK = 1_000;
+export const LOOK_FOR = 100;
+export const MISSES = 3;
 /** The pause before a relay gets the same text again: doubled each time, up to the most. */
 export const LATER = { first: 10_000, most: 60 * 60_000 };
 /** A wrap is handed in for so long after it was made. Whoever reads goes back only so far: see `SPARE`. */
 export const FRESH = 12 * 60 * 60_000;
+/** As long as nobody says what time it is outside, that's looked at so often. */
+export const TIME_AGAIN = 5_000;
 /** The most wraps that are held here at once: of 6 kB each, seldom of 55. */
 export const WRAPS = 200;
 /** An item that one relay has is still offered to the others for so long, in seconds. */
@@ -74,6 +83,47 @@ export const LACKING = { first: 60_000, most: 24 * 60 * 60_000 };
 /** Notes are written together, so long after the first of them. If that failed, once more after a minute. */
 export const NOTE_SOON = 100;
 export const NOTE_AGAIN = 60_000;
+/** How far a newcomer's items have come is noted so often: it's a bit for each item and relay. */
+export const NOTE_PROGRESS = 10_000;
+/** The most items that a newcomer is sent without asking: twenty keys at their limit. The note has to fit in a line. */
+export const MOST_AT_ONCE = 40_000;
+/** So many wraps are remembered as done, so that none is opened twice: each relay brings each of them. */
+export const REMEMBERED = 50_000;
+/** Items of keys that haven't joined yet: so many wait here at most, with so many characters, for a week. */
+export const ASIDE = { items: 500, characters: 8_388_608, time: 7 * 24 * 60 * 60_000 };
+/** If an item couldn't be written, it's read again from the relays after a minute. */
+export const KEEP_AGAIN = 60_000;
+/** Ringi looks after itself so often. */
+export const TICK = 1_000;
+/** The first list goes out once every relay has been read to the end, and so long after the start at the latest. */
+export const LISTS_AFTER = 30_000;
+/** After so long without any relay it's like a new start. */
+export const OUT_OF_TOUCH = 10 * 60_000;
+/** From where to read next time is noted so often: whatever is read twice does no harm. */
+export const NOTE_READ = 60 * 60_000;
+/** Lists: about so many ids in a range, and at most so many ranges. That holds for 65,000 items. */
+export const IN_A_RANGE = 64;
+export const RANGES = 1_024;
+/** What's dated within so many seconds of a list's own time isn't in it: it may still be on its way. */
+export const WITHIN = 120;
+/** Somebody who lacks something asks for so many items at once, and names at most so many ids of their own. */
+export const ASK = { items: 100, ids: 700 };
+/**
+ * How long an answer may take: until its first item, between two of them, and in all. Once as many have come as were
+ * expected, the rest has a moment more. Then somebody else is asked.
+ */
+export const ASK_FOR = { first: 20_000, next: 5_000, rest: 2_000, all: 2 * 60_000 };
+/** The pause before somebody who had nothing for me is asked again: doubled each time, up to the most. */
+export const ASK_AGAIN = { first: 60_000, most: 60 * 60_000 };
+/** A list goes out every ten minutes, while something is open. */
+export const LIST_EVERY = 10 * 60_000;
+/** Whoever has just started is told within so long, and then again after a pause: doubled each time, up to the most. */
+export const TELL_WITHIN = 3_000;
+export const TELL_AGAIN = { first: 30_000, most: LIST_EVERY };
+/** Of each key, one list and one question are looked at in so long. */
+export const HEAR_AGAIN = 2_000;
+/** Lists and questions that are older than this, or as much ahead, count for nothing. In seconds. */
+export const RECENT = 15 * 60;
 /** What's only for those who listen now is worth nothing after so long. */
 export const STALE = 60_000;
 /**

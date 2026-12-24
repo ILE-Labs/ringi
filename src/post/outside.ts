@@ -1,0 +1,75 @@
+// What this part gets from the rest of the program. It doesn't know what an item means, nor how one is kept.
+
+import type { Clock } from "./clock.ts";
+import type { Dial } from "./socket.ts";
+
+/** An item, as far as it matters for bringing it to somebody. */
+export interface Item {
+  /** The hash of what it says: nobody can change one. */
+  readonly id: string;
+  /** The message key that signed it. */
+  readonly key: string;
+  /** When it was made, in milliseconds, as whoever made it says. */
+  readonly time: number;
+  /** The ids of the items that it names: whoever made it holds those too. */
+  readonly names?: readonly string[];
+}
+
+export type Json = null | boolean | number | string | readonly Json[] | { readonly [name: string]: Json };
+
+/** Whether something is on the disk now: only `saved` says that it is. */
+export interface Outcome {
+  readonly outcome: string;
+}
+
+/** Where items are kept, and notes that are for this computer only. What was added is there at the next start. */
+export interface Store {
+  /** The texts of the items by their ids, in the order in which they were written. Only what's on the disk. */
+  readonly items: ReadonlyMap<string, string>;
+  /** The newest note of each name. */
+  readonly notes: ReadonlyMap<string, Json>;
+  readonly add: (items: readonly { readonly id: string; readonly text: string }[]) => Promise<Outcome>;
+  /** Null takes a note away. */
+  readonly note: (notes: readonly { readonly name: string; readonly value: Json }[]) => Promise<Outcome>;
+}
+
+export interface Outside {
+  /** This computer's message key for the group. */
+  readonly secret: Uint8Array;
+  /** The group's id. */
+  readonly group: string;
+  /** The group's relays, `wss:` only. More than five aren't used. */
+  readonly relays: readonly string[];
+  readonly store: Store;
+  /** Every item on the disk, in the order in which they were written. */
+  readonly items: Iterable<Item>;
+  /** Reads a text that anybody may have sent: an item, checked with its signature, or anything else. */
+  readonly read: (text: string) => { readonly item: Item } | { readonly outcome: "refused" };
+  /** Whether an item of this group is taken now: not by its content, but by whose it is. `later`: they may still join. */
+  readonly takes: (item: Item) => "yes" | "later" | "no";
+  /** The message keys that count now. Mine may be among them. */
+  readonly keys: () => readonly string[];
+  /** The newest block's time, in seconds, once a node has said it. */
+  readonly time: () => number | undefined;
+  /** Whether something is open in the group. */
+  readonly isOpen: () => boolean;
+  /** These came, and are on the disk. `keys` and `takes` may answer otherwise from now on. */
+  readonly arrived: (items: readonly Item[]) => void;
+  /** What a screen shows of this part may be different now. */
+  readonly changed: () => void;
+  /**
+   * A text that's no item, from anybody: somebody would like to join, maybe. Says whether it was of use. It can come once
+   * more after a start.
+   */
+  readonly other?: (text: string) => boolean;
+
+  /** For tests. */
+  readonly dial?: Dial;
+  readonly clock?: Clock;
+  /** This computer's date, in seconds. */
+  readonly date?: () => number;
+  /** Between 0 and 1. */
+  readonly random?: () => number;
+}
+
+export const isSaved = (outcome: Outcome): boolean => outcome.outcome === "saved";

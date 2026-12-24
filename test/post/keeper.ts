@@ -62,8 +62,11 @@ export class Keeper {
 
   /** Nobody gets in. */
   isDown = false;
-  /** What it says to an event instead of taking it: a reason, or "lie" for saying that it took it, or nothing at all. */
-  refuses: (event: NostrEvent) => string | "lie" | "silence" | undefined = () => undefined;
+  /**
+   * What it says to an event instead of taking it: a reason. Or "lie": it says that it took it. Or "silence": it takes it
+   * and says nothing.
+   */
+  refuses: (event: NostrEvent) => string | undefined = () => undefined;
   /** What it leaves out when somebody asks, and when it's passed on. */
   hides: (event: NostrEvent) => boolean = () => false;
   /** Every connection ends after so many events of an answer. */
@@ -121,13 +124,18 @@ export class Keeper {
   }
 
   #heard(client: Client, [type, first, ...more]: readonly unknown[]): void {
-    if (type === "EVENT") return client.say(["OK", ...this.#take(first as NostrEvent)]);
+    if (type === "EVENT") {
+      const event = first as NostrEvent;
+      const refusal = this.refuses(event);
+      const said = this.#take(event, refusal === "silence" ? undefined : refusal);
+      return refusal === "silence" ? undefined : client.say(["OK", ...said]);
+    }
     if (type === "CLOSE") return void client.questions.delete(first as string);
     if (type === "REQ") this.#answer(client, first as string, more[0] as Filter);
   }
 
   /** What `OK` says after its first word. */
-  #take(event: NostrEvent): readonly [string, boolean, string] {
+  #take(event: NostrEvent, refusal: string | undefined): readonly [string, boolean, string] {
     this.handedIn.push(event);
     const { id, created_at } = event;
     const size = JSON.stringify(event).length;
@@ -136,7 +144,6 @@ export class Keeper {
     if (created_at > now + AHEAD) return [id, false, "invalid: created_at too late"];
     if (created_at < now - OLDEST) return [id, false, "invalid: created_at too early"];
     if (isPassing(event) && created_at < now - PASSING_FOR) return [id, false, "invalid: ephemeral event expired"];
-    const refusal = this.refuses(event);
     if (refusal === "lie") return [id, true, ""];
     if (refusal !== undefined) return [id, false, refusal];
     if (this.#kept.has(id)) return [id, true, "duplicate: have this event"];

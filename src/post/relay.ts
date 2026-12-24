@@ -80,7 +80,7 @@ export function refusalIn(text: unknown): Refusal {
 }
 
 /** Refusals that are about me, not about this one event. */
-const ABOUT_ME: ReadonlySet<Refusal | "taken"> = new Set<Refusal>([
+const ABOUT_ME: ReadonlySet<Refusal | "taken" | "lost"> = new Set<Refusal>([
   "auth-required",
   "blocked",
   "other",
@@ -88,7 +88,6 @@ const ABOUT_ME: ReadonlySet<Refusal | "taken"> = new Set<Refusal>([
   "rate-limited",
   "restricted",
 ]);
-export const isAboutMe = (said: Refusal | "taken"): boolean => ABOUT_ME.has(said);
 
 export class Relay {
   readonly address: string;
@@ -382,7 +381,7 @@ export class Relay {
     } else if (said !== "silent") {
       this.#writing = said;
     }
-    if (isAboutMe(said)) {
+    if (ABOUT_ME.has(said)) {
       const isTooMuch = said === "rate-limited";
       // Some say how long to wait. That's heard, within reason.
       const asked = isTooMuch && typeof wait === "string" && /^\d{1,9}$/.test(wait) ? Number(wait) : 0;
