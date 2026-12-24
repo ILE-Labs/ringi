@@ -383,7 +383,11 @@ export class Post {
         this.#lists.begin();
       }
     }
-    if (now - this.#notedAt >= NOTE_READ) this.#noteRead();
+    if (now - this.#notedAt >= NOTE_READ) {
+      // Nobody waits for ever for a key that isn't in, also when nothing else comes.
+      this.look();
+      this.#noteRead();
+    }
     const standings = JSON.stringify(this.relays);
     if (standings !== this.#standings) this.#outside.changed();
     this.#standings = standings;
