@@ -1,6 +1,6 @@
 // Every state that the group's page can show, by name: for the words, for the screens and for the pictures.
 
-import type { Answer, Unexplained } from "../../src/group/answer.ts";
+import type { Answer, Request, Unexplained } from "../../src/group/answer.ts";
 import type { Facts } from "../../src/program/group.ts";
 import { CKB, PAYEE, addressOf } from "../chain.ts";
 import { idOf, messageKey } from "../group/items.ts";
@@ -46,7 +46,7 @@ const server = request(SERVER, {
 const three = [lantern, docs, server];
 
 const ended = { turn: null, missing: 0 } as const;
-const strange = (changes: Partial<Unexplained> = {}): Unexplained => ({
+export const strange = (changes: Partial<Unexplained> = {}): Unexplained => ({
   payment: hashOf(9),
   block: { number: 23_490_000n, hash: hashOf(0xb1), time: at(11, "16:40") },
   depth: 10_000n,
@@ -68,6 +68,9 @@ const [first, second] = [
   once({ correctedBy: [idOf(0x4b4b)], state: "corrected", turn: null, refusals: [no(LIN, at(10, "18:20"), "Their post names another address.")] }),
   request(0x4b4b, { content: { ...TEAM, amount: 450_000n * CKB, earlier: [idOf(0x3f2a)] }, time: at(11, "08:15"), turn: turn([[KAI, at(11, "08:15")], [LIN, at(11, "08:15")]], [SAM]) }),
 ];
+/** One payment ends all of these. */
+const together = (...all: readonly Request[]): Request[] => all.map((each) => Object.assign({}, each, { sameAs: all.filter((other) => other !== each).map(({ id }) => id) }));
+const twice = together(once({}), request(0x5c5c, { content: { ...TEAM, purpose: "Lantern, second half of November" }, seat: KAI, time: at(11), turn: turn([[KAI, at(11)], [LIN, at(11)]], [SAM]) }));
 
 /** By who reads it: "Lin: their turn". */
 export const SCENES: Readonly<Record<string, SceneOf>> = {
@@ -80,16 +83,16 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Rui, refused and over": scene(answerFor(RUI, [once({ state: "refused", turn: null, refusals }), request(0x1234, { ...ended, state: "over" })])),
   "Kai, all that's on its way": scene(
     answerFor(KAI, [
-      request(0x11, { signing: both, missing: 0, turn: turn([]) }),
-      request(0x12, { signing: { ...both, payment: hashOf(2) }, missing: 0, turn: turn([]) }),
-      request(0x13, { ...ended, paid: paid(3, idOf(0x13), at(12, "14:01"), 3n) }),
+      request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([]) }),
+      request(0x12, { content: { purpose: "Paint" }, signing: { ...both, payment: hashOf(2) }, missing: 0, turn: turn([]) }),
+      request(0x13, { content: { purpose: "Lamps" }, ...ended, paid: paid(3, idOf(0x13), at(12, "14:01"), 3n) }),
       request(0x14, { turn: turn([[KAI, at(12, "11:30")], [LIN, at(12, "11:30")]], [SAM]) }),
       { ...first, canStillLand: true, signing: both },
     ]),
     null,
     { sent: new Map([[hashOf(2), at(12, "14:03")]]), atNeuron: [fileFor(0x14)] },
   ),
-  "Sam, more than one page can show": scene(answerFor(SAM, Array.from({ length: 1_234 }, (_, i) => request(0x1000 + i, { ...ended, state: "landed", paid: paid(3, idOf(0x1000 + i), at(3, "09:12"), 20_000n) })))),
+  "Sam, more than one page can show": scene(answerFor(SAM, Array.from({ length: 1_234 }, (_, i) => request(0x1000 + i, { ...ended, state: "landed", paid: paid(3, idOf(0x1000 + i), at(3, "09:12") - i * 60_000, 20_000n) })))),
   "Kai, one of two with that name": scene(
     ((answer) => ({ ...answer, group: { ...answer.group, members: members(["Kai", "kai ", "You", "Rui"]) } }))(answerFor(KAI, [once({})])),
   ),
@@ -229,6 +232,14 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Lin, taken back while it's in Neuron": scene(answerFor(LIN, [once({ ...ended, state: "taken back", takenBack: { seat: RUI, time: at(11), why: null } })]), 0x3f2a, { atNeuron: [fileFor(0x3f2a)] }),
   "Lin, somebody has to look first while it's in Neuron": scene(answerFor(LIN, [{ ...lantern, offer: explain }], { unexplained: [strange()] }), 0x3f2a, { atNeuron: [fileFor(0x3f2a, true)] }),
   "Lin, somebody has to look first": scene(answerFor(LIN, [{ ...lantern, offer: explain }], { unexplained: [strange()] }), 0x3f2a),
+  "Lin, one payment ends two requests": scene(answerFor(LIN, twice)),
+  "Lin, one of two requests that one payment ends": scene(answerFor(LIN, twice), 0x3f2a),
+  "Kai, one of three requests that one payment ends": scene(answerFor(KAI, together(...twice, request(0x6d6d, { content: { ...TEAM, purpose: "Lantern" } }))), 0x3f2a),
+  "Rui, another version can still be paid": scene(answerFor(RUI, [{ ...second, offer: waiting("wait.elsewhere") }, first]), 0x4b4b, { own: new Set([idOf(0x4b4b)]) }),
+  "Rui, nothing goes on before they take it back": scene(answerFor(RUI, [{ ...second, offer: waiting("wait.version-removed") }])),
+  "Rui, what they have to take back": scene(answerFor(RUI, [{ ...second, offer: waiting("wait.version-removed") }]), 0x4b4b),
+  "Lin, an earlier version hasn't come yet": scene(answerFor(LIN, [{ ...second, offer: waiting("wait.version") }]), 0x4b4b),
+  "Lin, only Rui can end it": scene(answerFor(LIN, [{ ...second, offer: waiting("wait.version-removed") }]), 0x4b4b),
   "Lin, not enough money": scene(
     answerFor(LIN, [once({ offer: waiting("money.not-enough", { amounts: { least: 61n * CKB, has: 45_000n * CKB, most: 44_938n * CKB, exactly: 44_999_99999400n } }) })]),
     0x3f2a,
@@ -246,6 +257,10 @@ export const WAITS: readonly (readonly [reason: string, amounts?: object])[] = [
   ["wait.on-its-way"],
   ["wait.ended"],
   ["wait.gone"],
+  ["wait.elsewhere"],
+  ["wait.version"],
+  ["wait.version-newer"],
+  ["wait.version-removed"],
   ["wait.transactions"],
   ["me.full"],
   ["money.too-new"],

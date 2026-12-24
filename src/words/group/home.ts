@@ -6,9 +6,9 @@ import { LIMITS } from "../../group/limits.ts";
 import type { Alarm, Block, Card, Fresh, Say, Words } from "../../program/calls.ts";
 import { ckb, grouped } from "../numbers.ts";
 import { addressOf } from "./address.ts";
-import { backupText, blockText, isCurrent, isOffered, neuronFor, purposeOf, sealsOf, type Scene } from "./scene.ts";
+import { backupText, blockText, isCurrent, isOffered, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, say, theirs } from "./text.ts";
-import { waitText } from "./waits.ts";
+import { isStuck, waitText } from "./waits.ts";
 
 /** Longer lists than that are cut. The rules put what still needs somebody first. */
 const MOST = 50;
@@ -25,15 +25,16 @@ const TITLES: Record<Kind, string> = {
 
 function kindOf(request: Request, { answer: { me } }: Scene): Kind {
   const { state, seat, turn, canStillLand } = request;
+  const isMine = seat === me.seat && !me.isRemoved;
   switch (state) {
     case "landed":
       return "landed";
     case "open":
-      return turn?.me === "asked" && isOffered(request) ? "yours" : "others";
+      return (turn?.me === "asked" && isOffered(request)) || (isStuck(request) && isMine) ? "yours" : "others";
     case "refused":
     case "over":
       // Whoever asked can correct it, ask anew or take it back.
-      return seat === me.seat && !me.isRemoved ? "yours" : "ended";
+      return isMine ? "yours" : "ended";
     default:
       return canStillLand ? "others" : "ended";
   }
@@ -57,7 +58,7 @@ function standOf(request: Request, scene: Scene): Words | null {
     return [sent === undefined ? "Enough have signed: Ringi is sending it" : `Sent ${when.moment(sent)}`];
   }
   if (offer?.do === "explain") return ["Waits until somebody has looked at the payment above"];
-  if (offer?.do === "wait") return [waitText(offer)];
+  if (offer?.do === "wait") return [`${waitText(offer)}${isStuck(request) && people.isMe(request.seat) ? ": take it back and ask anew" : ""}`];
   if (neuronFor(request, scene).isRight) return ["The file lies in “Sign here”: sign it in Neuron"];
   return null;
 }
@@ -72,11 +73,12 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
   const { id, content, state, paid } = request;
   const { facts, when } = scene;
   const isLive = state === "open" && paid === null;
-  const [stand, backup] = [standOf(request, scene), backupText(request, scene)];
+  const [stand, backup, same] = [standOf(request, scene), backupText(request, scene), isLive ? sameText(request, scene, true) : null];
   const due = content.due === undefined ? null : `Needed by ${when.date(content.due).text}`;
   const notes: Words[] = [
     ...(stand === null ? [] : [stand]),
     ...(isLive && due !== null ? [[due]] : []),
+    ...(same === null ? [] : [same]),
     ...(facts.onlyHere.has(id) ? [["Not with the others yet: leave Ringi open"]] : []),
   ];
   return {
@@ -87,7 +89,7 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
     tags: isLive && request.signing?.isComplete !== true && isNewAddress(content.payee, scene) ? ["New address"] : [],
     seals: kind === "landed" ? [] : [...sealsOf(request, scene), ...(isLive && backup !== null ? [{ kind: "free", letter: "", text: backup } as const] : [])],
     notes,
-    button: kind === "yours" && state === "open" ? "Check and sign" : "Open",
+    button: kind === "yours" && state === "open" && isOffered(request) ? "Check and sign" : "Open",
   };
 }
 

@@ -8,7 +8,7 @@ import { ckb } from "../numbers.ts";
 import type { PlainWords } from "../plain.ts";
 import { addressOf } from "./address.ts";
 import { neuronWords } from "./neuron.ts";
-import { backupText, blockText, isOffered, isStopped, neuronFor, purposeOf, sealsOf, type Scene } from "./scene.ts";
+import { backupText, blockText, isOffered, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, plain, say, theirs } from "./text.ts";
 import { waitWords } from "./waits.ts";
 
@@ -344,6 +344,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
   const { file, isRight } = neuronFor(request, scene);
   const toSign = signable(request, offered);
   const isHere = scene.facts.onlyHere.has(request.id);
+  const same = request.state === "open" && request.paid === null ? sameText(request, scene) : null;
   // The rules call only a payment of exactly this amount to exactly this address the request's own.
   const isPaid = request.paid?.version === request.id;
   return {
@@ -354,6 +355,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
       ...fileSays(request, offered, scene),
       ...(isHere ? [careful(["The others don't have your part of this yet: no relay has given it back. Leave Ringi open, and it goes on trying."])] : []),
       ...says,
+      ...(same === null ? [] : [careful(same)]),
     ],
     instead: insteadOf(request),
     paid: isPaid ? { title: `${ckb(request.content.amount)} to this address`, address: addressOf(request.content.payee) } : null,

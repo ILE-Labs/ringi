@@ -29,6 +29,7 @@ const ASK: Readonly<Record<string, string>> = {
   "ask.no-seat": "This Ringi isn't in the group, so nobody would see what it asks for. Nothing was sent.",
   "ask.nodes": "Not right now: Ringi needs both public nodes to say which of the group's money comes first, and not both answer. Try again in a minute. Nothing was sent.",
   "ask.not-own": "Only the Ringi that asked for this can correct it, and that's another one. Take this request back, and ask anew. Nothing was sent.",
+  "ask.elsewhere": "This can't be corrected any more: its versions start from different money, so two of them could be paid. Take it back, and ask anew. Nothing was sent.",
   "ask.paid": "This is on the chain already, so there's nothing to correct any more. Nothing was sent.",
   "me.full": `This Ringi has written ${grouped(LIMITS.itemsOfKey)} messages, the most that one can. Whoever set up the group can let it in once more. Nothing was sent.`,
 };

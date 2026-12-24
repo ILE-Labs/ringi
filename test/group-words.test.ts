@@ -15,7 +15,7 @@ import { cantAsk, lookWords, mistakeOf, notLoaded, readForm, sceneOf, shannonsIn
 import { plain, theirs } from "../src/words/group/text.ts";
 import { waitText } from "../src/words/group/waits.ts";
 import { ckb } from "../src/words/numbers.ts";
-import { FACTS, KAI, LIN, NOW, RUI, answerFor, at, fileFor, hashOf, members, no, paid, request } from "./screens/answers.ts";
+import { FACTS, KAI, LIN, NOW, RUI, answerFor, at, fileFor, hashOf, members, no, paid, request, waiting } from "./screens/answers.ts";
 import { SCENES, lantern, type SceneOf } from "./screens/scenes.ts";
 import { sentencesIn } from "./screens/sentences.ts";
 import { allText, viewFor } from "./screens/text.ts";
@@ -80,6 +80,28 @@ function evilAnswer(seat: number, requests: readonly Request[]): Answer {
   const { group, ...rest } = answerFor(seat, requests);
   return { ...rest, group: { ...group, name: EVIL, members: members([EVIL, `${EVIL}2`, `3${EVIL}`, `4${EVIL}`]) } };
 }
+
+test("whoever asked can take a request back as long as nothing is on the chain, whatever it waits for", () => {
+  const RUIS = [...Object.keys(RULES), "wait.elsewhere", "wait.version", "wait.version-removed"].filter((reason) => reason.startsWith("wait."));
+  for (const reason of RUIS) {
+    const asked = request(1, { offer: waiting(reason) });
+    const opened = (reader: number, own: boolean) =>
+      viewFor({ answer: answerFor(reader, [asked]), facts: { ...FACTS, own: new Set(own ? [asked.id] : []) }, open: asked.id }).opened ?? assert.fail();
+    for (const own of [true, false]) assert.equal(opened(RUI, own).can.takeBack, true, reason);
+    assert.equal(opened(LIN, false).can.takeBack, false);
+    // Only they can end some of these. Whoever reads it is told so, or who that is.
+    const says = (reader: number) => plain(opened(reader, true).says.flatMap(({ text }) => text));
+    const isTheirs = ["wait.elsewhere", "wait.version", "wait.version-removed"].includes(reason);
+    assert.equal(/\btake it back and ask anew\./i.test(says(RUI)), isTheirs, reason);
+    assert.equal(says(LIN).includes("Rui has to take it back and ask anew."), isTheirs, reason);
+  }
+  // If nothing else can end it, it's their turn, and the button leads to where they can take it back.
+  const first = (reader: number, reason: string) => viewFor({ answer: answerFor(reader, [request(1, { offer: waiting(reason) })]), facts: FACTS, open: null }).blocks.find(({ cards }) => cards.length > 0);
+  assert.deepEqual([first(RUI, "wait.version-removed")?.kind, first(RUI, "wait.version-removed")?.cards[0]?.button], ["yours", "Open"]);
+  for (const [reader, reason] of [[LIN, "wait.version-removed"], [RUI, "wait.version"], [RUI, "wait.elsewhere"], [KAI, "wait.no-node"]] as const) {
+    assert.equal(first(reader, reason)?.kind, "others", reason);
+  }
+});
 
 test("whatever a person wrote stays apart from Ringi's words, cut to its limit, and hides nothing", () => {
   const states: Partial<Request>[] = [

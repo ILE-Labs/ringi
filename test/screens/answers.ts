@@ -79,10 +79,14 @@ export type Changes = Partial<Omit<Request, "id" | "content" | "offer">> & {
   readonly offer?: Offer | null;
 };
 
+/** No other open request is for the same. */
+const ALONE = { sameAs: [] as readonly string[] };
+
 /** Rui asked on 9 December. Nobody has signed, and it's Kai's and Lin's turn, unless it says otherwise. */
 export function request(number: number, { content, offer, ...changes }: Changes = {}): Request {
   const id = idOf(number);
   return {
+    ...ALONE,
     id,
     content: { rules: 1, payee: addressOf(PAYEE), amount: 100n * CKB, purpose: "Hall for the meeting", first: cellAt(1), earlier: [], ...content },
     seat: RUI,

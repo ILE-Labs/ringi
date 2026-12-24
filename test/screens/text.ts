@@ -192,7 +192,7 @@ export function allText(): string {
     words.STARTING,
     words.noAnswer({ reason: "group.absent", sentence: "" }),
     words.noAnswer({ reason: "group.failed", sentence: "This program failed to work this out." }),
-    ...["ask.no-money", "ask.no-seat", "ask.nodes", "ask.not-own", "ask.paid", "me.full", "wait.nodes-apart", "unheard-of"].map((reason) => words.cantAsk({ reason, sentence: "The rules' own sentence." })),
+    ...["ask.no-money", "ask.no-seat", "ask.nodes", "ask.not-own", "ask.elsewhere", "ask.paid", "me.full", "wait.nodes-apart", "unheard-of"].map((reason) => words.cantAsk({ reason, sentence: "The rules' own sentence." })),
     words.DRAFT_GONE,
     words.notKept(cannot("disk")),
     words.byHandNotKept(cannot("disk")),

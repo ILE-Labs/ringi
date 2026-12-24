@@ -5,7 +5,7 @@ import { LIMITS } from "../../group/limits.ts";
 import type { Seal, Words } from "../../program/calls.ts";
 import type { Facts } from "../../program/group.ts";
 import type { People } from "./people.ts";
-import { say, theirs } from "./text.ts";
+import { listed, say, theirs } from "./text.ts";
 import type { When } from "./when.ts";
 
 export interface Scene {
@@ -54,6 +54,20 @@ export function sealsOf(request: Request, scene: Scene): Seal[] {
     // Nobody is told how long they've been waited for while they can't do anything.
     ...(turn?.asked ?? []).map(({ seat, since }) => seal("asked", seat, isStopped(request) ? say`Next: ${people.who(seat)}` : turnText(seat, since, scene))),
   ];
+}
+
+/**
+ * "Rui asked for the same: “Paint”. One payment ends both." Null if no other open request is for the same address and
+ * the same amount, from the same money. For the list, without what each of them is for: they stand there themselves.
+ */
+export function sameText(request: Request, { answer, people }: Scene, isForList = false): Words | null {
+  const { sameAs = [] } = request as Request & { readonly sameAs?: readonly string[] };
+  const others = answer.requests.filter(({ id }) => sameAs.includes(id));
+  const [first = -1, ...more] = new Set(others.map(({ seat }) => seat));
+  if (others.length === 0) return null;
+  const who = more.length === 0 ? people.Who(first) : people.all([first, ...more]);
+  const what = isForList ? "" : say`: ${listed(others.slice(0, 5).map((other) => say`“${purposeOf(other)}”`))}`;
+  return say`${who} asked for the same${what}. One payment ends ${others.length === 1 ? "both" : "all of them"}.`;
 }
 
 /** "Sam is the backup" */
