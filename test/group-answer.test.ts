@@ -6,11 +6,11 @@ import { test } from "node:test";
 
 import { read } from "../src/engine/index.ts";
 import type { Hex, OutPoint } from "../src/engine/index.ts";
-import type { Answer, Known, State } from "../src/group/answer.ts";
+import type { Answer, Known, Request, State } from "../src/group/answer.ts";
 import { beforeAsking, finished, paidBefore, workOut } from "../src/group/index.ts";
 import { nameOf, type NodeSays } from "../src/group/path.ts";
 import { ENGINE, type Engine } from "../src/group/signatures.ts";
-import { singleKey } from "./build.ts";
+import { keyHash, singleKey } from "./build.ts";
 import { CKB, PAYEE, addressOf } from "./chain.ts";
 import { MINUTE, idOf, itemAs, requestContent } from "./group/items.ts";
 import { hidingCells } from "./group/nodes.ts";
@@ -74,16 +74,20 @@ test("the answer says what the group is, who speaks for whom, and what this prog
   });
 });
 
-test("a program without a key is told everything, and offered nothing to sign", () => {
+test("a program without a key of the group's is told everything, and offered nothing to sign", () => {
   const { kai, lin, helper } = group(500);
   const hall = kai.asks();
-  const seen = () => {
-    const { signing, missing, turn, offer } = helper.of(hall);
-    return [signing?.signed.length ?? 0, missing, turn?.me, offer];
-  };
-  assert.deepEqual(seen(), [0, 2, null, null]);
+  const seen = () =>
+    [null, keyHash(99)].map((signer) => {
+      helper.look();
+      const answer = workOut({ ...helper.known(), me: { key: helper.key, signer, byHand: [] } });
+      assert(answer.outcome === "worked out" && !answer.me.canSign);
+      const { signing, missing, turn, offer } = answer.requests[0] as Request;
+      return [signing?.signed.length ?? 0, missing, turn?.me, offer];
+    });
+  assert.deepEqual(seen(), [[0, 2, null, null], [0, 2, null, null]]);
   lin.signs(hall);
-  assert.deepEqual(seen(), [1, 1, null, null]);
+  assert.deepEqual(seen(), [[1, 1, null, null], [1, 1, null, null]]);
   // What stands in everybody's way is said here too.
   const large = kai.asks({ amount: ckb(9_000) });
   const { offer } = helper.of(large);
@@ -118,6 +122,33 @@ test("the group's money is what every node that answers lists, and nothing that 
   assert.deepEqual([kai.look().balance, kai.look().nodes], [null, { answered: 0, tip: null }]);
 });
 
+test("the answer asks for every transaction that it takes to make what's offered and what's complete", () => {
+  const { stage, kai, lin, sam } = group(200);
+  stage.fund(200);
+  const [one, two] = stage.cells.map(({ tx_hash }) => tx_hash) as [Hex, Hex];
+  assert.notEqual(one, two);
+  const large = kai.asks({ amount: ckb(300) });
+  // Money that came from somebody else isn't among the group's own payments. The large request takes both cells.
+  const asked = (ringi: Ringi, changes: Partial<Known> = {}) => {
+    const answer = workOut({ ...ringi.known(), transactions: new Map(), ...changes });
+    assert(answer.outcome === "worked out");
+    const { offer } = answer.requests.find(({ id }) => id === large.id) ?? {};
+    return [offer?.do, answer.send.length, answer.wanted];
+  };
+  const both = [one, two].sort();
+  assert.deepEqual(asked(lin), ["build", 0, both]);
+  const half = new Map([...stage.chain.transactions].filter(([hash]) => hash !== two));
+  assert.deepEqual(asked(lin, { transactions: half }), ["build", 0, [two]]);
+  assert.deepEqual(asked(lin, { transactions: stage.chain.transactions }), ["build", 0, []]);
+  // Whoever kept in mind that the signatures are right still needs them to sign, and to send.
+  lin.signs(large);
+  sam.look();
+  assert.deepEqual(asked(sam), ["sign", 0, both]);
+  sam.signs(large);
+  kai.look();
+  assert.deepEqual(asked(kai), [undefined, 1, both]);
+});
+
 test("without the group's first item there's no answer, and it says so", () => {
   const { stage, kai } = group(500);
   const known = kai.known();
@@ -125,6 +156,21 @@ test("without the group's first item there's no answer, and it says so", () => {
     const answer = workOut({ ...known, items });
     assert.deepEqual([answer.outcome, answer.outcome === "can't" ? answer.reason : null], ["can't", "group.absent"]);
   }
+});
+
+test("a payment that came after a request's own isn't the one that came first", () => {
+  const { stage, kai, lin, sam } = group(500);
+  const [hall, lamps] = [kai.asks(), kai.asks({ payee: NOA, amount: ckb(70) })];
+  const paid = [hall, lamps].map((request) => {
+    for (const ringi of [lin, sam]) ringi.signs(request);
+    const [payment] = sam.sends();
+    stage.land();
+    return payment;
+  });
+  const first = () => [hall, lamps].map((request) => [kai.of(request).paid?.payment, kai.of(request).cameFirst?.payment]);
+  assert.deepEqual(first(), [[paid[0], undefined], [paid[1], paid[0]]]);
+  stage.chain.mine(30);
+  assert.deepEqual(first(), [[paid[0], undefined], [paid[1], paid[0]]]);
 });
 
 test("nobody can change an answer, not even the program that got it", () => {

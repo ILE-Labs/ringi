@@ -11,6 +11,7 @@ import { nameOf, type Past } from "./path.ts";
 import { because, whyOf } from "./reasons.ts";
 import { remembered } from "./remember.ts";
 import { sceneOf, type Scene } from "./scene.ts";
+import { earlierFor } from "./signatures.ts";
 import { storyOf, type Story } from "./story.ts";
 
 /** The order in which they're told: what still needs somebody comes first. */
@@ -77,6 +78,17 @@ function ignoredOf({ group, requests, noesTo }: Scene): Ignored[] {
   ].sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
+/** The transactions that aren't here, though a payment that's offered or complete can't be made without them. */
+function absentFor({ requests, send }: Pick<Answer, "requests" | "send">, { transactions }: Known, { chain }: Scene): Hex[] {
+  const offered = requests.flatMap(({ offer }) => {
+    if (offer?.do === "build") return offer.cells.map(({ out_point }) => out_point);
+    return offer?.do === "sign" ? offer.cells : [];
+  });
+  const cells = [...offered, ...send.flatMap((each) => each.cells)];
+  const here = earlierFor(cells, transactions, chain.views);
+  return cells.map(({ tx_hash }) => tx_hash).filter((hash) => !here.has(hash));
+}
+
 /** Nobody who gets the answer can change it for somebody else. */
 export function frozen<T>(value: T): T {
   if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
@@ -88,6 +100,7 @@ function answerOf(known: Known, scene: Scene): Answer {
   const { group, chain, me, signatures } = scene;
   const stories = scene.requests.families.map((family) => storyOf(family, scene));
   const requests = withOthers(stories).sort(byRank);
+  const send = stories.flatMap((story) => story.send).sort((a, b) => (a.payment + a.version < b.payment + b.version ? -1 : 1));
 
   // One payment can stop several requests: it's told once.
   const strange = new Map<Hex, { readonly past: Past; readonly stops: string[] }>();
@@ -111,8 +124,8 @@ function answerOf(known: Known, scene: Scene): Answer {
     balance: balanceOf(scene),
     requests,
     unexplained: told.sort((a, b) => Number(a.block.number - b.block.number) || (a.payment < b.payment ? -1 : 1)),
-    send: stories.flatMap(({ send }) => send).sort((a, b) => (a.payment + a.version < b.payment + b.version ? -1 : 1)),
-    wanted: [...signatures.wanted].sort(),
+    send,
+    wanted: [...new Set([...signatures.wanted, ...absentFor({ requests, send }, known, scene)])].sort(),
     remember: [...remember.keys()].sort().map((name) => remember.get(name) as Missing),
     ignored: ignoredOf(scene),
   };

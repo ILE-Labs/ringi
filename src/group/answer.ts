@@ -186,7 +186,7 @@ export interface Sign {
   readonly cells: readonly OutPoint[];
 }
 
-/** Sign first: `build` makes the payment from the request and these cells. */
+/** Sign first: `build` makes the payment from the request and these cells, with the transactions that made them. */
 export interface Build {
   readonly do: "build";
   readonly request: PaymentRequest;
@@ -309,7 +309,10 @@ export interface Answer {
   readonly requests: readonly Request[];
   readonly unexplained: readonly Unexplained[];
   readonly send: readonly ToSend[];
-  /** Transactions without which a signature can't be checked: fetch them, and ask again. */
+  /**
+   * Transactions without which a signature can't be checked, or a payment that's offered or complete can't be made:
+   * fetch them, and ask again.
+   */
   readonly wanted: readonly Hex[];
   /** What to hand in as `missing` at the next look. */
   readonly remember: readonly Missing[];
