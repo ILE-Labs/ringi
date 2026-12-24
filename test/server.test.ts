@@ -450,14 +450,19 @@ test("one command, one link, one file, and a second start gets in again", async 
 });
 
 test("the disk, the network and other programs are used in these places only", () => {
-  // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes. The program itself doesn't use that part yet,
-  // nor the one for Neuron, nor the store. So it still asks nobody on the network, and reads and writes no other file.
+  // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes. What runs a group uses that part, the one for
+  // Neuron and the store, and nobody starts it yet: so the program as it's started asks nobody on the network, and reads
+  // and writes no other file.
+  const RUNS_A_GROUP = /^program[\\/](?:memory|notes|outside|payments|run|sending|signing)\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith(".ts")) continue;
     const text = readFileSync(new URL(file.replaceAll("\\", "/"), folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
-    if (!/^(?:chain|neuron|store)/.test(file)) assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron|store)\//, file);
+    if (!/^(?:chain|neuron|store)/.test(file) && !RUNS_A_GROUP.test(file)) {
+      assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron|store)\//, file);
+      if (file.startsWith("program")) assert.doesNotMatch(text, /from "\.\/run\.ts"/, file);
+    }
     for (const [use] of text.matchAll(/\b(?:readFileSync|spawn|request|fetch|connect|createServer)\([^,)]*/g)) {
       found.push(`${file.replaceAll("\\", "/")}: ${use}`);
     }
@@ -490,6 +495,9 @@ test("the disk, the network and other programs are used in these places only", (
     "program/page.ts: node:fs",
     "program/page.ts: node:module",
     "program/page.ts: readFileSync(new URL(`..${path}`",
+    "program/payments.ts: node:fs",
+    "program/payments.ts: node:path",
+    "program/run.ts: node:path",
     "program/server.ts: createServer((message",
     "program/server.ts: node:crypto",
     "program/server.ts: node:http",

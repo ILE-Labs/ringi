@@ -1,0 +1,269 @@
+// Runs one group on this computer: looks at the chain and asks the other members' programs, hands both to the group's
+// rules, and does what they say, and nothing else. Whatever is said or done here is on the disk first.
+//
+// This is the one place where the parts meet: the store, the chain, the rules, Neuron and the others. Nothing in here
+// decides whose turn it is, what may be signed, or what became of a payment.
+
+import { join } from "node:path";
+
+import type { Both, History } from "../chain/index.ts";
+import { readItem, writeItem } from "../group/index.ts";
+import type { Answer, Draft, Item, Missing, Newer, NodeSays, Written } from "../group/index.ts";
+import { publicKeyOf } from "../nostr/event.ts";
+import { openStore, type Note, type Store } from "../store/index.ts";
+import type { Cannot, Facts, GroupProgram, Kept, Trouble } from "./group.ts";
+import { Memory } from "./memory.ts";
+import { backNote, byHandNote, missingNote, readNotes } from "./notes.ts";
+import type { Outside } from "./outside.ts";
+import { PaymentFiles } from "./payments.ts";
+import { Sending } from "./sending.ts";
+import { Signing } from "./signing.ts";
+
+/** So often the rules may ask for more transactions within one look. */
+const ROUNDS = 6;
+const KEPT: Kept = Object.freeze({ outcome: "kept" });
+
+export interface Running {
+  readonly outcome: "running";
+  /** What the page's desk gets. */
+  readonly program: GroupProgram;
+  /** Looks at the chain, asks the others, and does what's to be done now. One at a time: a second call waits for the first. */
+  readonly look: () => Promise<void>;
+  /** Whether something is open, so that the next look should come soon. */
+  readonly isBusy: () => boolean;
+  /** All items on this computer's disk, for the others. */
+  readonly texts: () => string[];
+  /** Ends it, once everything that has begun is on the disk. */
+  readonly close: () => Promise<void>;
+}
+
+export interface Where {
+  /** The folder with all groups. */
+  readonly data: string;
+  /** The group's id. */
+  readonly group: string;
+  /** Makes the group's folder if there's none: for whoever has just joined. */
+  readonly create?: boolean;
+}
+
+export async function runGroup({ data, group, create = false }: Where, outside: Outside): Promise<Running | Cannot> {
+  const { nodes, others, clocks, disk, engine } = outside;
+  const read: (Item | Newer)[] = [];
+  const idOf = (text: string): string | null => {
+    const answer = readItem(text);
+    if (answer.outcome === "refused") return null;
+    read.push(answer.item);
+    return answer.item.id;
+  };
+  const opened = await openStore(data, group, idOf, { create, ...(disk === undefined ? {} : { disk }) });
+  if (opened.outcome === "can't") return opened;
+  const store: Store = opened;
+  const memory = new Memory(group, publicKeyOf(store.key()), engine);
+  for (const item of read) memory.items.set(item.id, item);
+  const notes = readNotes(store.notes);
+  for (const payment of notes.byHand) memory.byHand.add(payment);
+  memory.missing = notes.missing;
+  /** This program's own items that somebody else has shown to have. */
+  const back = new Set(notes.back);
+
+  let said: Both<History> | undefined;
+  let hasLooked = false;
+  let looked: number | null = null;
+  let heard: number | null = null;
+  let isDeaf = false;
+  let notSaved: Cannot | null = null;
+  let isClosed = false;
+  let own: ReadonlySet<string> = new Set();
+  let onlyHere: ReadonlySet<string> = new Set();
+
+  const note: Store["note"] = async (all: readonly Note[]) => {
+    const answer = await store.note(all);
+    notSaved = answer.outcome === "can't" ? answer : null;
+    return answer;
+  };
+
+  /** Everything from here to the next `await` is one step, so `facts` never sees a half of it. */
+  function workOut(): Answer | null {
+    const answer = memory.workOut();
+    own = memory.own();
+    const unheard = [...memory.items.values()].filter((item) => memory.isOwn(item) && !back.has(item.id));
+    onlyHere = new Set(unheard.flatMap(requestsOf));
+    return answer.outcome === "worked out" ? answer : null;
+  }
+
+  const isSame = (a: readonly Missing[], b: readonly Missing[]): boolean =>
+    JSON.stringify(missingNote(a).value) === JSON.stringify(missingNote(b).value);
+
+  /** Works it out, and fetches the transactions that the rules want for it, until they want no more. */
+  async function settle(): Promise<Answer | null> {
+    let answer = workOut();
+    for (let round = 0; answer !== null && round < ROUNDS; round += 1) {
+      if (!isSame(answer.remember, memory.missing)) {
+        memory.missing = answer.remember;
+        await note([missingNote(answer.remember)]);
+      }
+      const wanted = answer.wanted.filter((hash) => !memory.transactions.has(hash));
+      if (wanted.length === 0) break;
+      const { transactions } = await nodes.transactionsOf(wanted);
+      if (transactions.size === 0) break;
+      for (const [hash, transaction] of transactions) memory.transactions.set(hash, transaction);
+      answer = workOut();
+    }
+    return answer;
+  }
+
+  /** Items that came from the others: on the disk first, and then they count. */
+  async function take(texts: readonly string[]): Promise<void> {
+    const fresh = new Map<string, { readonly text: string; readonly item: Item | Newer }>();
+    const shown: string[] = [];
+    for (const text of texts) {
+      const answer = readItem(text);
+      if (answer.outcome === "refused") continue;
+      const { item } = answer;
+      if (item.group !== group && item.id !== group) continue;
+      if (memory.isOwn(item) && !back.has(item.id)) shown.push(item.id);
+      if (!memory.items.has(item.id)) fresh.set(item.id, { text, item });
+    }
+    if (fresh.size === 0 && shown.length === 0) return;
+    const items = [...fresh].map(([id, { text }]) => ({ id, text }));
+    const kept = await store.add(items, shown.map(backNote));
+    notSaved = kept.outcome === "can't" ? kept : null;
+    if (kept.outcome === "can't") return;
+    for (const [id, { item }] of fresh) memory.items.set(id, item);
+    for (const id of shown) back.add(id);
+  }
+
+  /** Keeps an item of this program's own, counts it in, and only then gives it to the others. */
+  async function add({ item, text }: Written): Promise<Kept | Cannot> {
+    const kept = await store.add([{ id: item.id, text }]);
+    if (kept.outcome === "can't") return kept;
+    memory.items.set(item.id, item);
+    workOut();
+    void others.give(text);
+    soon();
+    return KEPT;
+  }
+
+  const write = (draft: Draft) => writeItem(draft, store.key(), clocks.now());
+
+  const files = new PaymentFiles(join(data, group), disk);
+  const sending = new Sending(memory, outside, files);
+  const signing = new Signing(memory, outside, {
+    note,
+    sign: async (content) => {
+      const written = write({ type: "signature", group, content });
+      if (written.outcome === "refused") return { outcome: "can't", reason: written.reason, sentence: written.sentence };
+      const kept = await add(written);
+      return kept.outcome === "can't" ? kept : null;
+    },
+  });
+
+  async function askOthers(): Promise<void> {
+    const texts = await others.ask();
+    isDeaf = texts === null;
+    if (texts === null) return;
+    await take(texts);
+    heard = clocks.now();
+    // What nobody has shown to have may have got lost on its way.
+    for (const [id, text] of store.items) {
+      const item = memory.items.get(id);
+      if (item !== undefined && memory.isOwn(item) && !back.has(id)) void others.give(text);
+    }
+  }
+
+  async function askChain(): Promise<void> {
+    const answer = memory.workOut();
+    if (answer.outcome === "can't") return;
+    said = await nodes.historyAt(answer.group.lock, said);
+    const [one, two] = said.map((each): NodeSays | null => (each.ok ? each : null));
+    memory.nodes = [one ?? null, two ?? null];
+    if (one !== null && two !== null) looked = clocks.now();
+  }
+
+  async function lookOnce(): Promise<void> {
+    await askOthers();
+    await askChain();
+    let answer = await settle();
+    hasLooked = true;
+    await signing.resume(notes.given);
+    await signing.askNodes();
+    answer = memory.answer?.outcome === "worked out" ? memory.answer : answer;
+    if (answer !== null) await sending.all(answer.send);
+  }
+
+  let looking: Promise<void> | null = null;
+  const look = (): Promise<void> => (looking ??= isClosed ? Promise.resolve() : lookOnce().finally(() => (looking = null)));
+  /** Something was written here, and it may be what a payment was waiting for. */
+  const soon = (): void => {
+    const { answer } = memory;
+    if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) void sending.all(answer.send);
+  };
+
+  const program: GroupProgram = {
+    facts: (): Facts => ({
+      answer: hasLooked ? memory.answer : null,
+      looked,
+      heard,
+      sent: new Map(sending.waiting),
+      own,
+      onlyHere,
+      atNeuron: signing.atNeuron(),
+      troubles: troublesOf(memory.nodes, hasLooked, isDeaf, notSaved ?? sending.trouble),
+    }),
+    before: (wish) => memory.before(wish),
+    paidBefore: (address) => memory.paidBefore(address),
+    tryOut: (item) => memory.tryOut(item),
+    write: (type, content) => write({ type, group, content } as Draft) as ReturnType<GroupProgram["write"]>,
+    add,
+    byHand: async (payment) => {
+      const kept = await note([byHandNote(payment)]);
+      if (kept.outcome === "can't") return kept;
+      memory.byHand.add(payment);
+      workOut();
+      return KEPT;
+    },
+    make: (offer) => signing.make(offer),
+    place: (request, made) => signing.place(request, made),
+    load: (request, file) => signing.load(request, file),
+  };
+
+  return Object.freeze({
+    outcome: "running",
+    program,
+    look,
+    isBusy: () => {
+      const { answer } = memory;
+      const isOpen = answer?.outcome === "worked out" && answer.requests.some(({ state }) => state === "open" || state === "refused");
+      return isOpen || signing.isWaiting;
+    },
+    texts: () => Array.from(store.items, ([, text]) => text),
+    close: async () => {
+      isClosed = true;
+      signing.close();
+      await looking;
+      await store.close();
+    },
+  });
+}
+
+/** The requests that an item says something about. */
+function requestsOf(item: Item | Newer): string[] {
+  if (item.type === "request") return [item.id];
+  return item.type === "signature" || item.type === "refused" ? [item.content.request] : [];
+}
+
+function troublesOf(nodes: Memory["nodes"], hasLooked: boolean, isDeaf: boolean, notSaved: Cannot | null): Trouble[] {
+  const silent = nodes.filter((node) => node === null).length;
+  return [
+    ...(notSaved === null ? [] : [{ about: "files", reason: notSaved.reason, sentence: notSaved.sentence } as const]),
+    ...(!hasLooked || silent === 0
+      ? []
+      : [
+          silent === 2
+            ? ({ about: "nodes", reason: "nodes.silent", sentence: "Neither of the two public nodes answers, so Ringi can't see the group's money. It keeps asking." } as const)
+            : ({ about: "nodes", reason: "nodes.one", sentence: "One of the two public nodes doesn't answer. Until it does, nothing counts as landed." } as const),
+        ]),
+    ...(isDeaf ? [{ about: "relays", reason: "relays.silent", sentence: "The others can't be reached right now, so nothing from here gets to them. Ringi keeps trying." } as const] : []),
+  ];
+}
+

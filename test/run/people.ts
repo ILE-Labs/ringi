@@ -1,0 +1,182 @@
+// Several members of one group, each with a program of their own that runs it (`src/program/run.ts`), on mock nodes and
+// with folders on this computer's disk. They sign with test keys.
+
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { TestContext } from "node:test";
+
+import type { Nodes } from "../../src/chain/index.ts";
+import { read, type GroupSettings, type Payment } from "../../src/engine/index.ts";
+import type { Hex } from "../../src/engine/sheet.ts";
+import { copyWith } from "../../src/neuron/index.ts";
+import { publicKeyOf } from "../../src/nostr/event.ts";
+import type { Cannot, GroupProgram, Made } from "../../src/program/group.ts";
+import { CLOCKS, nodesWith, type Others, type Outside } from "../../src/program/outside.ts";
+import { runGroup, type Running } from "../../src/program/run.ts";
+import { createStore, openStore } from "../../src/store/index.ts";
+import { readItem, type Request, type Wish } from "../../src/group/index.ts";
+import { keyHash, sign } from "../build.ts";
+import { PAYEE, addressOf, groupOf, keyOf } from "../chain.ts";
+import { ROOMY } from "../chain/servers.ts";
+import { AT, groupContent, written, secretOf } from "../group/items.ts";
+import { writeItem } from "../../src/group/index.ts";
+
+/** Anything as text, for messages. */
+export const told = (value: unknown): string => JSON.stringify(value, (_, each) => (typeof each === "bigint" ? `${each}` : each));
+
+const idOf = (text: string): string | null => {
+  const read = readItem(text);
+  return read.outcome === "refused" ? null : read.item.id;
+};
+
+/** One member: their folder, their key, and their program while it runs. */
+export interface Person {
+  readonly name: string;
+  readonly seat: number;
+  readonly data: string;
+  readonly signHere: string;
+  readonly signer: Hex;
+  running: Running | null;
+}
+
+export interface People {
+  readonly group: string;
+  readonly settings: GroupSettings;
+  readonly people: readonly Person[];
+  /** Starts somebody's program, with something else in place of what's outside if a test wants that. */
+  readonly start: (person: Person, change?: (outside: Outside) => Outside) => Promise<Running>;
+  /** Starts everybody. */
+  readonly all: () => Promise<Running[]>;
+}
+
+/** What the others have: everything that the running programs have on their disks. */
+const othersOf = (people: readonly Person[], self: Person): Others => ({
+  give: async () => {},
+  ask: async () => {
+    const running = people.flatMap((person) => (person === self || person.running === null ? [] : [person.running]));
+    return running.length === 0 ? null : running.flatMap((each) => each.texts());
+  },
+});
+
+/** Sets up a group: the first one makes it and lets the others in, and everybody has a folder with the same items. */
+export async function peopleOf(t: TestContext, nodes: Nodes, settings: GroupSettings = groupOf()): Promise<People> {
+  const home = await mkdtemp(join(tmpdir(), "ringi-run-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const signers = settings.config.public_key_hashes;
+  const people = signers.map((signer, seat): Person => {
+    const name = ["Ada", "Ben", "Cleo", "Dan"][seat] ?? `Member ${seat}`;
+    return { name, seat, data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer, running: null };
+  });
+  const content = groupContent(settings);
+  let first = "";
+  const creator = people[0] as Person;
+  let secret: Uint8Array = new Uint8Array();
+  const store = await createStore(creator.data, idOf, (key) => {
+    secret = key;
+    const made = writeItem({ type: "group", group: null, content }, key, AT);
+    assert(made.outcome === "written");
+    first = made.text;
+    return { id: made.item.id, text: made.text };
+  });
+  assert(store.outcome === "opened", told(store));
+  const group = [...store.items.keys()][0] as string;
+  const texts = [first];
+  const stores = [store];
+  for (const { data } of people.slice(1)) {
+    const other = await openStore(data, group, idOf, { create: true });
+    assert(other.outcome === "opened", told(other));
+    stores.push(other);
+  }
+  for (const [seat, each] of stores.entries()) {
+    const made = writeItem({ type: "joined", group, content: { seat, key: publicKeyOf(each.key()) } }, secret, AT + 1);
+    assert(made.outcome === "written");
+    texts.push(made.text);
+  }
+  for (const each of stores) {
+    const kept = await each.add(texts.map((text) => ({ id: idOf(text) as string, text })));
+    assert.equal(kept.outcome, "saved");
+    await each.close();
+  }
+  const start: People["start"] = async (person, change = (outside) => outside) => {
+    const outside = change({
+      nodes: nodesWith({ nodes, limits: ROOMY }),
+      others: othersOf(people, person),
+      clocks: CLOCKS,
+      signHere: person.signHere,
+      usual: async () => [],
+      filePause: 20,
+    });
+    const running = await runGroup({ data: person.data, group }, outside);
+    assert(running.outcome === "running", told(running));
+    person.running = running;
+    t.after(async () => {
+      if (person.running === running) await running.close();
+    });
+    return running;
+  };
+  return { group, settings, people, start, all: () => Promise.all(people.map((person) => start(person))) };
+}
+
+/** Takes what has to work. */
+export function good<T extends { readonly outcome: string }>(answer: T): Exclude<T, Cannot> {
+  assert.notEqual(answer.outcome, "can't", told(answer));
+  return answer as Exclude<T, Cannot>;
+}
+
+/** Asks for a payment, as the page does it. */
+export async function ask(program: GroupProgram, changes: Partial<Wish> = {}, purpose = "Hall for the meeting"): Promise<string> {
+  const wish: Wish = { payee: addressOf(PAYEE), amount: 100_00000000n, link: null, corrects: null, ...changes };
+  const can = program.before(wish);
+  assert(can.outcome === "can ask", told(can));
+  const { payee, amount } = wish;
+  const made = program.write("request", { rules: 1, payee, amount, purpose, first: can.first, earlier: can.earlier });
+  assert(made.outcome === "written", told(made));
+  good(await program.add(made));
+  return made.item.id;
+}
+
+export function requestIn(program: GroupProgram, id: string): Request {
+  const { answer } = program.facts();
+  assert(answer?.outcome === "worked out", told(answer));
+  const request = answer.requests.find((each) => each.id === id);
+  assert(request !== undefined, "the request is there");
+  return request;
+}
+
+export function paymentIn(made: Made): Payment {
+  const accepted = read(made.file);
+  assert(accepted.outcome === "accepted", told(accepted));
+  return accepted.payment;
+}
+
+/** The payment's file with this member's signature, made by test code that knows nothing of Ringi. */
+export function signedFile(made: Made, signer: Hex): Uint8Array {
+  const payment = paymentIn(made);
+  const [group] = payment.groups;
+  assert(group !== undefined && group.kind !== null);
+  return copyWith(payment, [{ group: group.lockHash, signer, signature: sign(group.message, keyOf(signer)) }]);
+}
+
+/** Makes what's offered and signs it, and hands the file back as somebody would who chose it by hand. */
+export async function signByFile(person: Person, id: string): Promise<Made> {
+  const { program } = person.running as Running;
+  const { offer } = requestIn(program, id);
+  assert(offer?.do === "sign" || offer?.do === "build", `${person.name} can sign: ${told(offer)}`);
+  const made = good(await program.make(offer));
+  assert.equal(made.outcome, "made");
+  good(await program.load(id, signedFile(made as Made, person.signer)));
+  return made as Made;
+}
+
+/** What a member sees, as text: everybody has to see the same. Amounts and blocks are written out. */
+export const seen = (program: GroupProgram): string => {
+  const { answer } = program.facts();
+  if (answer?.outcome !== "worked out") return told(answer);
+  const { requests, balance, unexplained } = answer;
+  const same = requests.map(({ offer: _, turn, ...request }) => ({ ...request, turn: turn === null ? null : { ...turn, me: null } }));
+  return told({ requests: same, balance, unexplained });
+};
+
+export { keyHash, secretOf, written };
