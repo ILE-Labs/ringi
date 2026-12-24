@@ -62,8 +62,9 @@ test("nothing typed gets lost, and the keyboard stays where it is, however often
   // A button that's drawn anew, because it's in a list that has changed, has the keyboard again.
   await press(LABELS.back);
   await tab.run(`document.getElementById("open-${id}").focus()`);
+  assert.match(await text(), /Kai said no/);
   stage.replace(id, { refusals: [] });
-  await sees("Kai's turn");
+  await tab.until('!document.body.textContent.includes("said no")');
   assert.equal(await focus(), "Check and sign");
 
   // Whoever leaves the page and comes back finds what they've typed, and so does whoever has asked for something else.

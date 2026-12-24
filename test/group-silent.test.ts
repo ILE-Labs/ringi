@@ -41,6 +41,7 @@ const BROKEN = {
   "a field too few": ["return changed((body) => delete body[Object.keys(body).at(-1)])", strange],
   "a wrong type": ["return changed((body) => (body[Object.keys(body).at(-1)] = 7))", strange],
   "a field too many": ["return changed((body) => (body.more = 1))", strange],
+  "an error's number": ["return new Response((await mended(where, { ...options, signal: undefined })).body, { status: 500 })", strange],
 } as const;
 const CLOSED = ['return new Response("", { status: 401 })', closed] as const;
 
