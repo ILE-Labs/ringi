@@ -39,6 +39,8 @@ export class TestChain {
   readonly transactions = new Map<Hex, RawTransaction>();
   readonly #hash: (tx: RawTransaction) => Hex;
   #made = 0;
+  /** What a node says at each block, for one group: many ask the same. */
+  readonly #said = new Map<bigint, NodeSays>();
 
   /** Tests that play thousands of groups use a quicker hash. */
   constructor(hash: (tx: RawTransaction) => Hex = transactionHash) {
@@ -97,6 +99,7 @@ export class TestChain {
 
   /** The chain drops its newest blocks. What was in them comes back, and can land again. */
   undo(count: number): RawTransaction[] {
+    this.#said.clear();
     const dropped = this.#blocks.splice(this.#blocks.length - count, count);
     const kept = this.#blocks.splice(1);
     this.#there = new Map();
@@ -121,6 +124,8 @@ export class TestChain {
    * whatever these payments spend, though they aren't in a block yet.
    */
   says(lock: Script, tip = this.tip, waiting: readonly RawTransaction[] = []): NodeSays {
+    const known = waiting.length === 0 ? this.#said.get(tip) : undefined;
+    if (known !== undefined) return known;
     const cells = new Map<string, LiveCell>();
     const past: Past[] = [];
     for (const { number, hash, time, landed } of this.#blocks.slice(0, Number(tip) + 1)) {
@@ -141,6 +146,8 @@ export class TestChain {
     const all = [...cells.values()];
     const isListed = ({ out_point, output, data }: LiveCell): boolean =>
       output.type === null && data === "0x" && !taken.has(nameOf(out_point));
-    return { tip, cells: all.filter(isListed), there: all.map(({ out_point }) => out_point), past };
+    const said = { tip, cells: all.filter(isListed), there: all.map(({ out_point }) => out_point), past };
+    if (waiting.length === 0) this.#said.set(tip, said);
+    return said;
   }
 }

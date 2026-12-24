@@ -123,6 +123,9 @@ test("a signature that isn't theirs counts for nothing, whatever the item says",
     assert.equal(checker.isMembers(item), false, name);
     assert.equal(checker.isRight(item, request), false, name);
   }
+  // A member can sign anything with their own key, also a payment out of nothing. It's for no request.
+  const empty = { ...good, cells: [], signature: sign(ENGINE.messageOf(settings, made.payment, 0), keyOf(good.signer)) };
+  assert.equal(checker.isRight(itemAs(41, 1, "signature", empty), request), false);
   // Nobody can make others build payments with signatures that they made up.
   assert.equal(asked.rebuild, 0);
   // The other valid form of a signature comes from the same key: the engine writes it into the file in its one form.

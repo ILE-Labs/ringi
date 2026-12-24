@@ -4,12 +4,12 @@
 import { choose, rebuild } from "../engine/index.ts";
 import { messagesOf } from "../engine/message.ts";
 import type { GroupSettings } from "../engine/request.ts";
-import type { Hex, RawTransaction, Transaction } from "../engine/sheet.ts";
+import type { Hex, OutPoint, RawTransaction, Transaction } from "../engine/sheet.ts";
 import { recoverSigner } from "../engine/signatures.ts";
 import type { Known } from "./answer.ts";
 import type { Item } from "./items.ts";
 import type { Membership } from "./members.ts";
-import { nameOf, type Chain } from "./path.ts";
+import { nameOf, type Chain, type View } from "./path.ts";
 import { paymentRequestOf } from "./requests.ts";
 import { groupIn } from "./signers.ts";
 
@@ -43,6 +43,20 @@ function messageOf(settings: GroupSettings, hash: Hex, cells: number): Hex {
 
 export const ENGINE: Engine = { choose, rebuild, messageOf, signerOf: recoverSigner };
 
+/** The transactions that made these cells, as far as they're here: some are payments of the group's own past. */
+export function earlierFor(
+  cells: readonly OutPoint[],
+  transactions: Known["transactions"],
+  views: readonly View[],
+): Map<Hex, RawTransaction> {
+  const found = cells.flatMap(({ tx_hash }) => {
+    const past = views.map(({ byHash }) => byHash.get(tx_hash)).find((each) => each !== undefined);
+    const transaction = past?.transaction ?? transactions.get(tx_hash);
+    return transaction === undefined ? [] : [[tx_hash, transaction] as const];
+  });
+  return new Map(found);
+}
+
 export interface Signatures {
   /**
    * Whether the member who's named has signed a payment with this hash. It costs little, so it comes before everything
@@ -73,26 +87,17 @@ export function signaturesOf(
     if (known !== undefined) return known !== "forged";
     const { signer, signature, payment, cells } = content;
     const isGenuine =
-      cells.length > 0 &&
       keys.has(signer) &&
       engine.signerOf(engine.messageOf({ lock, config }, payment, cells.length), signature) === signer;
     checked.set(id, isGenuine ? "genuine" : "forged");
     return isGenuine;
   };
 
-  /** A payment of the group's own past, or one that the program has. */
-  const earlierOne = (hash: Hex): RawTransaction | undefined =>
-    views.map(({ byHash }) => byHash.get(hash)?.transaction).find((each) => each !== undefined) ?? transactions.get(hash);
-
   /** The hash of the payment that a request makes from these cells. Null if it makes none. */
   const paymentOf = (request: Item<"request">, { cells }: Item<"signature">["content"]): Hex | null | "missing" => {
     const [first] = cells;
     if (first === undefined) return null;
-    const earlier = new Map<Hex, RawTransaction>();
-    for (const { tx_hash } of cells) {
-      const transaction = earlierOne(tx_hash);
-      if (transaction !== undefined) earlier.set(tx_hash, transaction);
-    }
+    const earlier = earlierFor(cells, transactions, views);
     const absent = cells.filter(({ tx_hash }) => !earlier.has(tx_hash));
     if (absent.length === 0) {
       const built = engine.rebuild(paymentRequestOf(request, group, first), cells, earlier);

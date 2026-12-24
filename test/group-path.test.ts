@@ -112,7 +112,13 @@ test("two nodes have a path at the same place, or they don't", () => {
 
 test("a payment is settled when both nodes have it in the same block, 24 deep by the one behind", () => {
   const history = [past(10, 20, [FIRST], [paid, back])];
-  const at = (...nodes: (NodeSays | null)[]) => sightingOf(hashOf(10), chainOf(nodes));
+  const at = (...nodes: (NodeSays | null)[]) => {
+    const seen = sightingOf(hashOf(10), chainOf(nodes));
+    if (seen === null) return null;
+    const { past: told, ...sighting } = seen;
+    assert.equal(told.block, sighting.block);
+    return sighting;
+  };
   const node = (tip: number, told = history) => nodeSays(tip, { past: told });
   const [{ block }] = history as [(typeof history)[0]];
   assert.deepEqual(at(node(44), node(44)), { block, depth: 24n, byBoth: true, isSettled: true });

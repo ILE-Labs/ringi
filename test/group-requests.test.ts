@@ -31,7 +31,7 @@ const families = (...items: (Item | Newer)[]) =>
     family.map(({ id, isCorrected }) => `${Number(`0x${id}`)}${isCorrected ? "*" : ""}`).join(" "),
   );
 const ignored = (...items: (Item | Newer)[]) =>
-  Object.fromEntries([...found(...items).ignored].map(([id, reason]) => [Number(`0x${id}`), reason]));
+  Object.fromEntries([...found(...items).ignored].map(([id, { reason }]) => [Number(`0x${id}`), reason]));
 
 test("a request stands alone until its own program corrects it", () => {
   assert.deepEqual(families(request(1, 2), request(2, 2), request(3, 3)), ["1", "2", "3"]);

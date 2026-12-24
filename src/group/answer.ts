@@ -210,6 +210,8 @@ export interface Request {
   /** Who asked, and when, as they say. */
   readonly seat: number;
   readonly time: number;
+  /** The message key of the program that wrote it: the only one that can correct it. */
+  readonly key: string;
   /** The id of the first version, which is the same in all of them. */
   readonly story: string;
   /** The versions that take the place of this one, the latest last. */
@@ -226,7 +228,10 @@ export interface Request {
   readonly turn: Turn | null;
   /** Set as soon as one node has it in a block. The state is "landed" only once it's settled. */
   readonly paid: Paid | null;
-  /** True if a payment for it has enough signatures and can land, though the request is taken back or corrected. */
+  /**
+   * True if a payment for it has enough signatures and can land, though the request is taken back, corrected or landed
+   * already. This program doesn't send it, but it can't stop it either.
+   */
   readonly canStillLand: boolean;
   /**
    * The last payment that came before this request's own and spent the money that it would have spent. Signatures from
@@ -285,7 +290,7 @@ export interface Answer {
     /** The newest block, by the one that's further behind. Null if none has answered. */
     readonly tip: bigint | null;
   };
-  /** The group's money, as far as every node that has answered lists it. Null if none has. */
+  /** The group's money, as far as every node that has answered lists it: the least that they agree on. Null if none has. */
   readonly balance: bigint | null;
   /**
    * Every version of every request that counts. The open ones first, those with the most signatures before the others,
@@ -349,8 +354,11 @@ export interface CanAsk {
   readonly paidBefore: readonly PaidBefore[];
   /** The requests that asked for the same payee or named the same link, the lowest id first. */
   readonly askedBefore: readonly { readonly request: string; readonly samePayee: boolean; readonly sameLink: boolean }[];
-  /** Why it couldn't be paid at this moment, if that's so: not enough money, or too new. It can be asked all the same. */
-  readonly now: Why | null;
+  /**
+   * Why it couldn't be paid at this moment, if that's so: not enough money, or too new. Then `block` is the number of
+   * the one with which it could, if that's known. It can be asked all the same.
+   */
+  readonly now: (Why & { readonly block: bigint | null }) | null;
 }
 
 /** Not at this moment: one of the nodes is silent, or they don't agree. */

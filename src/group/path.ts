@@ -112,6 +112,7 @@ export const isSamePlace = (a: Path, b: Path): boolean =>
 
 /** What's known of a payment that at least one node has in a block. */
 export interface Sighting {
+  readonly past: Past;
   readonly block: Block;
   /** How many blocks lie on top of its own, by the node that's further behind. */
   readonly depth: bigint;
@@ -134,14 +135,19 @@ export function chainOf(nodes: readonly (NodeSays | null)[]): Chain {
   return { views, tip: tips.reduce((a, b) => (a < b ? a : b), tips[0] ?? 0n) };
 }
 
+/** The later block first. Nothing here may depend on which of the nodes was asked first, whatever a wrong one says. */
+const byLateness = (a: Past, b: Past): number =>
+  Number(b.block.number - a.block.number) ||
+  (a.block.hash < b.block.hash ? -1 : a.block.hash > b.block.hash ? 1 : b.place - a.place || b.block.time - a.block.time);
+
 /** Where the chain has a payment. Null if no node knows of it. */
 export function sightingOf(hash: Hex, { views, tip }: Chain): Sighting | null {
   const seen = views.flatMap(({ byHash }) => byHash.get(hash) ?? []);
   // Two nodes with different blocks: the later one, so that nothing looks deeper than it may be.
-  const [last] = seen.toSorted((a, b) => Number(b.block.number - a.block.number) || (a.block.hash < b.block.hash ? -1 : 1));
+  const [last] = seen.toSorted(byLateness);
   if (last === undefined) return null;
   const { block } = last;
   const byBoth = seen.length === 2 && seen.every((each) => each.block.hash === block.hash);
   const depth = tip > block.number ? tip - block.number : 0n;
-  return { block, depth, byBoth, isSettled: byBoth && depth >= DEPTH };
+  return { past: last, block, depth, byBoth, isSettled: byBoth && depth >= DEPTH };
 }

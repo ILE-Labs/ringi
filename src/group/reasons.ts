@@ -41,6 +41,34 @@ export const REASONS = {
   "counts.other-seat": "This program speaks for another seat already.",
   "counts.creator-stays": "Whoever set up the group can't be taken out of it.",
   "counts.not-own": "Only the program that asked for a payment can correct the request, and another one made what this corrects.",
+  "counts.no-key": "Only somebody who can sign, or whoever asked, can say no.",
+  // Why nothing that this program writes is of any use to the others.
+  "me.full":
+    "This program has written as many items as one can, and the others take no more from it. Whoever set the group up can let it in again, with a new key.",
+  // Why nothing can be signed at this moment.
+  "wait.no-node": "Neither of the two nodes answers, so nobody knows where the group's money is now.",
+  "wait.one-node":
+    "Only one of the two nodes answers, and it takes both to say that something has landed, or that it's over.",
+  "wait.nodes-apart": "The two nodes don't say the same of the group's payments: one of them may be behind.",
+  "wait.node-wrong": "What a node says of the group's payments contradicts itself.",
+  "wait.in-block": "A payment for this is in a block. It has landed once 24 more blocks lie on top of that one.",
+  "wait.ended":
+    "A payment has used up the money that this request started from. If that stays, the request is over.",
+  "wait.gone":
+    "The money that this request started from isn't there, though nothing has spent it. The chain may have dropped its block, and it can still come back.",
+  "wait.on-its-way": "A payment that spends the same money is on its way.",
+  "wait.transactions": "Some earlier transactions aren't here yet, and without them a signature can't be checked.",
+  // Why a request that a signature names doesn't explain a payment.
+  "named.absent": "The request that this was signed for isn't here yet.",
+  "named.other-payment": "The request that the signature names makes another payment than this one.",
+  // Why nothing can be asked, or not at this moment.
+  "ask.no-seat": "This program isn't in the group, or not yet, so nobody would see what it asks for.",
+  "ask.no-money": "The group has no money, so there's nothing that a request could start from.",
+  "ask.nodes": "It takes both nodes to say which of the group's money is the oldest, and not both of them answer.",
+  "ask.not-own": "Only the program that asked for a payment can correct the request.",
+  "ask.paid": "A payment for this request is on the chain already.",
+  // Why there's no answer at all.
+  "group.absent": "The item that says what the group is isn't here yet.",
   // Not a rule at all: something went wrong in here.
   "group.failed": "This program failed to work this out.",
 } as const;
@@ -84,6 +112,9 @@ export interface Why {
   /** For an amount that doesn't work: those that would. */
   readonly amounts?: Amounts;
 }
+
+/** One of our own reasons, with its sentence. */
+export const because = (reason: OwnReason): Why => Object.freeze({ reason, sentence: REASONS[reason] });
 
 /** Whatever went wrong, there's a reason for it. */
 export function whyOf(error: unknown): Why {
