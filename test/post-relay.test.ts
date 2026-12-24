@@ -378,12 +378,18 @@ test("a relay that sends without end has to wait, and then it's hung up on", asy
 });
 
 test("events that cost work and are of no use wear the patience out sooner, useful ones don't", async () => {
-  for (const [cost, most] of [
-    [CHECKED, PATIENCE / CHECKED],
-    [0, Infinity],
+  const enough = PATIENCE / CHECKED;
+  for (const [useful, most] of [
+    ["none", enough],
+    ["all", Infinity],
+    ["one in a thousand", Infinity],
   ] as const) {
     const at = await played();
-    const about = listener(() => cost);
+    let count = 0;
+    const about = listener(() => {
+      count += 1;
+      return useful === "all" || (useful !== "none" && count % 1_000 === 0) ? 0 : CHECKED;
+    });
     at.relay.ask({ limit: 9 }, about);
     at.call().say("EOSE", "1");
     for (let count = 0; count < 10_000 && !at.call().isCut; count += 50) {

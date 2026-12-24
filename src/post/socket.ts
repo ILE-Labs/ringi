@@ -78,8 +78,8 @@ export function dialWith(limits: SocketLimits, areTests = false): Dial {
     socket.on("message", (data, isBinary) => heard(isBinary ? "" : data.toString()));
     socket.on("ping", () => heard(""));
     socket.on("pong", () => heard(""));
-    // After an error the library still reads on, until the other side has closed too.
-    socket.on("error", () => socket.terminate());
+    // Whatever goes wrong ends in `close` too, a second later at most, and nothing is heard in between.
+    socket.on("error", () => {});
     socket.on("close", end);
 
     const whenOpen = (what: () => void) => () => {

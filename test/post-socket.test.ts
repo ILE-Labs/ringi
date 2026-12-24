@@ -212,9 +212,9 @@ test("what a relay does wrong on an open connection ends it, with little in memo
       socket.write(frame("[", 1, true));
       endlessly(socket, () => some(frame(" ".repeat(100), 0, true)));
     },
-    "a message in ever more empty pieces": ({ socket }) => {
+    "a message in too many empty pieces": ({ socket }) => {
       socket.write(frame("[", 1, true));
-      endlessly(socket, () => some(frame("", 0, true)));
+      for (let i = 0; i < LITTLE.pieces; i += 1) socket.write(frame("", 0, true));
     },
     "a message in too many bits and pieces": ({ socket }) => {
       const whole = frame(JSON.stringify(["NOTICE", "x".repeat(30_000)]));
@@ -240,10 +240,11 @@ test("what a relay does wrong on an open connection ends it, with little in memo
     "an end in the middle of a message": ({ socket }) => void socket.end(frame("x".repeat(1_000)).subarray(0, 100)),
   };
   for (const [what, behave] of Object.entries(ways)) {
-    const relay = await stand((client) => {
+    const behaveOnce = (client: Client) => {
       honest(client);
       behave(client);
-    });
+    };
+    const relay = await stand(behaveOnce, { lingers: true });
     // At its usual pace Ringi would take this connection for dead after a hundred seconds. It ends at once.
     const { told } = meet(relay.address, undefined, CLOCK);
     const before = megabytes();

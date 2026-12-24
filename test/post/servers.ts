@@ -86,6 +86,8 @@ export interface More {
   readonly greet?: (socket: Socket) => void;
   /** Instead of the right answer to the request for a connection. */
   readonly answer?: (socket: Socket, head: string) => void;
+  /** Doesn't close its side when the client has closed theirs. */
+  readonly lingers?: boolean;
   /** Speaks TLS, with a certificate that nobody vouches for. */
   readonly secure?: boolean;
 }
@@ -119,7 +121,9 @@ export async function stand(behave: (client: Client) => void, more: More = {}): 
       });
     });
   };
-  const server = more.secure ? createSecureServer(NOBODYS, meet) : createServer(meet);
+  const server = more.secure
+    ? createSecureServer(NOBODYS, meet)
+    : createServer({ allowHalfOpen: more.lingers ?? false }, meet);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
   const close = () =>
