@@ -1,15 +1,16 @@
 // What has happened at an address, as two nodes tell it: the whole of it, from one moment, proved as far as it can be,
-// and the second time only what's new. What's right is worked out from the mock's chain, in another way than the code's.
+// and the second time only what's new. `right` in `chain/life.ts` says what they have to say.
 
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import type { Both, Said, Trouble } from "../src/chain/nodes.ts";
+import type { Both, Trouble } from "../src/chain/nodes.ts";
 import { LIMITS } from "../src/chain/nodes.ts";
 import { historyAt, type History } from "../src/chain/past.ts";
 import { headerHash } from "../src/engine/hash.ts";
-import type { CellOutput, Hex, OutPoint, Script, Transaction } from "../src/engine/sheet.ts";
+import type { CellOutput, Hex, Transaction } from "../src/engine/sheet.ts";
 import { UNKNOWN_LOCK, repeat, singleKey } from "./build.ts";
+import { TOKEN, historyIn, right } from "./chain/life.ts";
 import { Chain, hex, idOf, type MockNode } from "./chain/node.ts";
 import { CALM, closeAll, inTime, say, type Call } from "./chain/servers.ts";
 import { GROUP, USELESS, coin, money, pay, to, two } from "./chain/story.ts";
@@ -18,40 +19,6 @@ afterEach(closeAll);
 
 type Json = any;
 const limits = CALM;
-const sameScript = (a: Script, b: Script) =>
-  a.code_hash === b.code_hash && a.hash_type === b.hash_type && a.args === b.args;
-
-/** What a node has to say of an address when its chain goes up to this height. */
-function right(chain: Chain, height = chain.height, lock = GROUP): History {
-  const { made, spent, seen } = chain.cells(height);
-  const name = ({ tx_hash, index }: OutPoint) => `${tx_hash}:${Number(index)}`;
-  const isOurs = ({ lock: its }: CellOutput) => sameScript(its, lock);
-  const there = [...made]
-    .filter(([point, { output }]) => isOurs(output) && !spent.has(point))
-    .map(([point, { output, data, at: [block, place, index] }]) => ({
-      out_point: { tx_hash: point.split(":")[0] as Hex, index: hex(index) },
-      ...{ output, data, block: BigInt(block), place },
-    }));
-  const past = [...seen].filter(([, { tx }]) =>
-    tx.inputs.some(({ previous_output }) => made.has(name(previous_output)) && isOurs(made.get(name(previous_output))!.output)));
-  return {
-    tip: BigInt(height),
-    cells: there.filter(({ output, data }) => output.type === null && data === "0x"),
-    there: there.map(({ out_point }) => out_point),
-    past: past.map(([hash, { tx, block, place }]) => {
-      const { witnesses, ...transaction } = tx;
-      const { hash: its, header } = chain.blocks[block]!;
-      return { hash, transaction, block: { number: BigInt(block), hash: its, time: Number(header.timestamp) }, place };
-    }),
-  };
-}
-
-/** What a node said, without its name. */
-function historyIn(said: Said<History>): History {
-  assert.ok(said.ok, `trouble: ${said.ok ? "" : said.trouble}`);
-  const { tip, cells, there, past } = said;
-  return { tip, cells, there, past };
-}
 const troubles = (said: Both<History>) => said.map((each) => (each.ok ? "" : each.trouble));
 
 /** What Ringi asked a node since the last time. */
@@ -77,8 +44,6 @@ function whenever(node: MockNode, happens: (nth: number) => unknown): void {
   };
 }
 
-/** A type that nobody has a program for: the mock doesn't mind. */
-const TOKEN = { type: { code_hash: repeat("33", 32), hash_type: "data2", args: "0x07" } } as const;
 /** The same payment with other outputs. */
 const giving = (payment: Transaction, ...outputs: CellOutput[]): Transaction => ({
   ...{ ...payment, outputs },
