@@ -6,7 +6,7 @@ import { randomInt } from "node:crypto";
 
 import { schnorr } from "@noble/curves/secp256k1.js";
 
-import { isGenuine, sign, type NostrEvent } from "./event.ts";
+import { isGenuine, sign, type NostrEvent } from "../nostr/event.ts";
 import { AS_OLD_AS, SMALLEST_TEXT } from "./limits.ts";
 import { decrypt, encrypt, sharedKey, type Decrypted } from "./nip44.ts";
 

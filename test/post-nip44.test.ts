@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
-import { publicKeyOf } from "../src/post/event.ts";
+import { publicKeyOf } from "../src/nostr/event.ts";
 import { MOST_TEXT } from "../src/post/limits.ts";
 import { canEncrypt, decrypt, encrypt, messageKeys, paddedLength, sharedKey } from "../src/post/nip44.ts";
 

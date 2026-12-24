@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 
-import { isGenuine, publicKeyOf, readEvent, sign, type NostrEvent } from "../src/post/event.ts";
+import { isGenuine, publicKeyOf, readEvent, sign, type NostrEvent } from "../src/nostr/event.ts";
 import { AS_OLD_AS, MOST_TEXT } from "../src/post/limits.ts";
 import { KEPT, PASSING, open, wrap } from "../src/post/wrap.ts";
 
