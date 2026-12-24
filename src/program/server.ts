@@ -10,7 +10,8 @@ import { BUSY, TOO_LARGE } from "../words/refusals.ts";
 import type { Check } from "./checker.ts";
 import { pageFiles, type PageFile } from "./page.ts";
 
-export const DEFAULT_PORT = 38472;
+/** Nobody has registered it, and it lies below those that Linux, macOS and Windows hand out at random. */
+export const DEFAULT_PORT = 24472;
 /** The ports after the first that are tried before any free one. */
 const MORE_PORTS = 9;
 const ADDRESS = "127.0.0.1";
