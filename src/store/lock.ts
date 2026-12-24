@@ -8,8 +8,9 @@
 // as it's open (its manual, open(2), O_EXLOCK).
 //
 // What this can't see: a program on another computer, when the folder lies on a network drive; a copy of the folder
-// that some service keeps alike on several computers; on Linux, a program in a container with a network of its own.
-// That's why `lines.ts` also looks, before it writes, whether a file is as it left it.
+// that some service keeps alike on several computers; on Linux, a program in a container with a network of its own; on
+// macOS, that somebody has deleted the file `lock` while Ringi runs. That's why `lines.ts` also looks, before it
+// writes, whether a file is as it left it.
 //
 // On Linux and Windows somebody else on the same computer could take the name first. Then Ringi says that the folder
 // is in use, and nothing worse comes of it.
