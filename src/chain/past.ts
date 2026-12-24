@@ -30,7 +30,7 @@ import {
 } from "./form.ts";
 import { placeOf } from "./look.ts";
 import { FIRST_BLOCK, NodeTrouble, SETTLED, type Both } from "./nodes.ts";
-import { both, hashAt, type Errand, type Options, type Talk } from "./talk.ts";
+import { both, hashAt, sameBlock, type Errand, type Options, type Talk } from "./talk.ts";
 import { fetching } from "./transactions.ts";
 
 /** A block, and the time that its header names, in milliseconds since 1970. */
@@ -135,13 +135,14 @@ async function addLines(talk: Talk, lock: Script, base: Block, lines: Line[]): P
   const range = { block_range: [hexOf(base.number + 1n), hexOf(2n ** 64n - 1n)] };
   // By transaction: then a page never ends in the middle of one (`util/indexer/src/service.rs`).
   const search = { ...searchFor(lock, range), group_by_transaction: true };
+  const known = lines.length;
   let after: readonly Hex[] = [];
   let tip: Block | null = null;
   for (;;) {
     const from: Block = tip ?? base;
     const page: Question = { method: "get_transactions", params: [search, "asc", hexOf(size), ...after] };
-    const replies = await talk.ask([LIST_TIP, page, hashAt(from.number < 0n ? 0n : from.number)]);
-    const [listed, some, still] = replies.map(resultOf);
+    const replies = await talk.ask([LIST_TIP, page, hashAt(from.number < 0n ? 0n : from.number), LIST_TIP]);
+    const [listed, some, still, then] = replies.map(resultOf);
     const newest = listTip(listed);
     if (still !== from.hash || newest.number < from.number) {
       if (tip === null) return null;
@@ -160,7 +161,11 @@ async function addLines(talk: Talk, lock: Script, base: Block, lines: Line[]): P
     }
     const touched = lines.reduce((sum, { spends, makes }) => sum + spends.length + makes.length, 0);
     if (touched > CELLS_EACH * entries) throw new NodeTrouble("too-large");
-    if (objects.length < size) return tip;
+    if (objects.length < size) {
+      // When nothing is new, nothing more is asked. So the list must have been the same before the page and after it.
+      if (lines.length === known && !sameBlock(tip, listTip(then))) throw changed();
+      return tip;
+    }
     if (lines.length >= entries) throw new NodeTrouble("too-large");
     after = [last_cursor];
   }
@@ -234,13 +239,17 @@ const datedBlock = (id: Hex, take: (block: DatedBlock) => void): Errand => ({
   },
 });
 
-/** Fetches what's still missing to prove these payments: their blocks' headers, and for each a transaction it spent. */
+/**
+ * Fetches what's still missing to prove these payments: their blocks' headers, and for each a transaction it spent. The
+ * newest block counts here too: when others have taken its place, an honest node may have lost what it's asked for.
+ */
 async function fetchProofs(
   talk: Talk,
   payments: readonly Line[],
   blocks: ReadonlyMap<Hex, Hex>,
   facts: Facts,
   lock: Script,
+  tip: Block,
 ): Promise<void> {
   const makers = new Set<Hex>();
   for (const { hash: id, spends } of payments) {
@@ -249,10 +258,11 @@ async function fetchProofs(
     if (from[0] !== undefined && !from.some((maker) => facts.made.has(maker) || makers.has(maker))) makers.add(from[0]);
   }
   const headers = new Set([...blocks.values()].filter((id) => !facts.blocks.has(id)));
-  await talk.run([
+  const errands = [
     ...[...headers].map((id) => datedBlock(id, (block) => facts.blocks.set(id, block))),
     ...[...makers].map((id) => fetching(id, (transaction) => facts.made.set(id, withLock(transaction, lock)))),
-  ]);
+  ];
+  await talk.run(errands, tip);
 }
 
 const isSame = (some: readonly number[], others: readonly number[]): boolean => some.join() === others.join();
@@ -305,7 +315,7 @@ async function lookOnce(talk: Talk, lock: Script, memory: Memory): Promise<Histo
     memory.facts = facts;
     const payments = lines.slice(kept).filter(({ spends }) => spends.length > 0);
     const blocks = await blocksOf(talk, payments, facts, lock, tip);
-    await fetchProofs(talk, payments, blocks, facts, lock);
+    await fetchProofs(talk, payments, blocks, facts, lock, tip);
     const there = playThrough(lines, facts);
     if (!cells.every(({ out_point }) => there.has(pointKey(out_point)))) throw nonsense();
     const past = [

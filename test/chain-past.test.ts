@@ -26,7 +26,8 @@ function asked(node: MockNode): Call[][] {
   return node.came.splice(0).map(({ calls }) => calls.slice(1));
 }
 const methods = (requests: Call[][]) => requests.map((calls) => calls.map(({ method }) => method));
-const QUICK = [["get_indexer_tip", "get_transactions", "get_block_hash"]];
+const LIST = ["get_indexer_tip", "get_transactions", "get_block_hash", "get_indexer_tip"];
+const QUICK = [LIST];
 
 /** How many requests a first look at this chain takes. */
 async function requestsFor(chain: Chain): Promise<number> {
@@ -85,10 +86,9 @@ test("both nodes tell all of it: the cells that are there, and every payment, ol
 
   // 8 transactions touch the address: 2 pages of 4, and one with nothing on it. Then the cells, the 4 payments, and 3
   // headers with 2 earlier transactions: the second payment and the last are proved by what they spend of the others.
-  const list = ["get_indexer_tip", "get_transactions", "get_block_hash"];
   const payments = [...Array(4).fill("get_transaction"), "get_block_hash"];
-  const proofs = [...Array(3).fill("get_header"), ...Array(2).fill("get_transaction")];
-  const wantedMethods = [list, list, list, ["get_indexer_tip", "get_cells", "get_transactions", "get_block_hash"], payments, proofs];
+  const proofs = [...Array(3).fill("get_header"), ...Array(2).fill("get_transaction"), "get_block_hash"];
+  const wantedMethods = [LIST, LIST, LIST, ["get_indexer_tip", "get_cells", "get_transactions", "get_block_hash"], payments, proofs];
   assert.deepEqual([methods(asked(one)), methods(asked(other))], [wantedMethods, wantedMethods]);
 
   for (const lock of [UNKNOWN_LOCK, singleKey(3), singleKey(9), { ...GROUP, args: "0x" as const }]) {
@@ -126,13 +126,13 @@ test("the second look asks for what's new only, and nothing whole twice", async 
   assert.deepEqual(await look(), [...QUICK, CELLS], "money came in");
   const [next, after] = [pay([coin(last, 1)], 20), pay([coin(deposit, 0)], 30)];
   chain.land(next);
-  const PAYMENT = ["get_transaction", "get_block_hash"];
-  assert.deepEqual(await look(), [...QUICK, CELLS, PAYMENT, ["get_header"]], "a payment, from the change of an earlier one");
+  const [PAYMENT, PROOF] = [["get_transaction", "get_block_hash"], ["get_header", "get_block_hash"]];
+  assert.deepEqual(await look(), [...QUICK, CELLS, PAYMENT, PROOF], "a payment, from the change of an earlier one");
   chain.mine(2).land(after, money([240]));
-  assert.deepEqual(await look(), [...QUICK, CELLS, PAYMENT, ["get_header", "get_transaction"]], "a payment from new money");
+  assert.deepEqual(await look(), [...QUICK, CELLS, PAYMENT, ["get_header", "get_transaction", "get_block_hash"]], "a payment from new money");
   // Both in one block: its header comes once.
   chain.land(pay([coin(next, 1)], 20), pay([coin(after, 1)], 20));
-  assert.deepEqual(await look(), [...QUICK, CELLS, ["get_transaction", ...PAYMENT], ["get_header"]]);
+  assert.deepEqual(await look(), [...QUICK, CELLS, ["get_transaction", ...PAYMENT], PROOF]);
   for (let i = 0; i < 50; i++) assert.deepEqual(await look(), QUICK);
   assert.ok([...whole.values()].every((times) => times === 1), `asked for more than once: ${[...whole.values()]}`);
   assert.ok(other.came.length > 0);
@@ -212,7 +212,7 @@ test("a look during which something changes is started again, and given up when 
   };
   for (const [what, happen] of Object.entries(happens)) {
     // 5 transactions, so 2 pages. Then 2 pages of cells, the payments, and what proves them.
-    for (const nth of [1, 2, 3, 4]) {
+    for (const nth of [1, 2, 3, 4, 5]) {
       const chain = start();
       const { one, nodes } = await two(chain, chain.copy());
       whenever(one, (request) => request === nth && happen(chain, one));
@@ -548,6 +548,41 @@ test("a node that's silent for a while goes on where it was, and so does a first
   assert.deepEqual(whole.map(historyIn), [right(long), right(long)]);
   const fetched = asked(weak).flat().filter(({ method, params }) => method === "get_transaction" && params[1] === "0x2");
   assert.equal(fetched.length, 50, "only what's still missing comes whole");
+});
+
+test("a look that finds nothing new is one question, and still from one moment", async () => {
+  const { chain, start, third } = story();
+  const { one, nodes } = await two(chain, chain.copy());
+  const options = { nodes, limits: { ...limits, page: 20 } };
+  const first = await historyAt(GROUP, undefined, options);
+  asked(one);
+  chain.mine(2).land(pay([coin(third, 1)], 10));
+  // The list ends with that payment. Then its block and the two before are undone, and only then the list is read.
+  let isUndone = false;
+  one.lie = (call, answer) => {
+    if (call.method === "get_indexer_tip" && !isUndone) chain.undo(chain.height - 3, [[]]);
+    isUndone ||= call.method === "get_indexer_tip";
+    return answer;
+  };
+  const [again] = await historyAt(GROUP, first, options);
+  assert.deepEqual(historyIn(again), right(chain));
+  assert.equal(historyIn(again).past.length, 3);
+  assert.ok(again.ok && again.there.length > 0 && start.outputs.length === 2);
+});
+
+test("a list that has fallen behind since the last look: the answer is what that list knows", async () => {
+  // Behind one name there can be several machines. All have the same blocks, and one has read fewer of them.
+  const its = story();
+  const { chain } = its;
+  const { one, nodes } = await two(chain);
+  const options = { nodes, limits: { ...limits, page: 20 } };
+  const first = await historyAt(GROUP, undefined, options);
+  const heights = [chain.height - 1, 6, 5, 4, 3, 1];
+  for (const height of heights) {
+    one.eyes.listBehind = chain.height - height;
+    const said = await historyAt(GROUP, first, options);
+    assert.deepEqual(said.map(historyIn), [right(chain, height), right(chain)], `the list ends at block ${height}`);
+  }
 });
 
 test("what can't have come in since the last look isn't believed either", async () => {

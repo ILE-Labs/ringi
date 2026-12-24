@@ -3,6 +3,7 @@
 // look they build on. And what a node that lies gets believed may be old or lack something, but the hashes hold.
 
 import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 
 import type { Both, Limits, Said, Trouble } from "../../src/chain/nodes.ts";
 import { historyAt, type History } from "../../src/chain/past.ts";
@@ -10,7 +11,7 @@ import { headerHash, transactionHash } from "../../src/engine/hash.ts";
 import type { CellOutput, Header, Hex, OutPoint, Script, Transaction } from "../../src/engine/sheet.ts";
 import { UNKNOWN_LOCK, repeat, singleKey } from "../build.ts";
 import type { Random } from "../random.ts";
-import { Chain, hex, idOf } from "./node.ts";
+import { Chain, hex, idOf, type MockNode } from "./node.ts";
 import { CALM, closeAll, type Call } from "./servers.ts";
 import { CKB, GROUP, money, two, type Coin } from "./story.ts";
 
@@ -224,6 +225,8 @@ export interface Course {
   /** How many looks the honest nodes answered, and how many of them with one small request. */
   looks: number;
   quick: number;
+  /** How often one of them couldn't, because its blocks changed again and again meanwhile. */
+  unsettled: number;
   /** The payments of the longest past. */
   most: number;
   /** What a liar's answers came to: "believed", or the trouble. */
@@ -231,24 +234,45 @@ export interface Course {
 }
 
 /** Lives one life to its end, and throws as soon as a look doesn't say what's so. */
-export async function live(random: Random, isLiar: boolean): Promise<Course> {
+export async function live(random: Random, isLiar: boolean, isRestless = false): Promise<Course> {
   const chain = new Chain();
   // Sometimes the second node has a chain of its own, from some block on.
   const own = random.chance(0.5) ? chain.copy() : chain;
   const { one, other, nodes } = await two(chain, own);
   const record = new Record();
-  const limits: Limits = { ...CALM, bytes: 1024 * 1024, page: random.pick([1, 2, 3, 5, 50]), entries: 1000, kept: 1024 * 1024, looks: random.pick([2, 4, 100]) };
+  // With many small pages and blocks that never rest, no look would come to an end.
+  const page = random.pick(isRestless ? [20, 50] : [1, 2, 3, 5, 50]);
+  const looks = random.pick([2, 4, 100]);
+  const limits: Limits = { ...CALM, secondsInAll: 100, bytes: 1024 * 1024, page, entries: 1000, kept: 1024 * 1024, looks };
   const mocks = isLiar ? [other] : [one, other];
   for (const mock of [one, other]) mock.eyes.hidesWaiting = random.chance(0.3);
   if (isLiar) one.lie = liar(random, record);
 
-  const course: Course = { looks: 0, quick: 0, most: 0, liar: new Map() };
+  const course: Course = { looks: 0, quick: 0, unsettled: 0, most: 0, liar: new Map() };
   const answers: (Both<History> | undefined)[] = [undefined];
+  /** What each node could truly say, at one moment or another of this look. */
+  const truths = new Map<MockNode, History[]>();
+  const truth = ({ eyes: { chain, behind, listBehind } }: MockNode) =>
+    right(chain, Math.max(0, Math.max(0, chain.height - behind) - listBehind));
+  if (isRestless) {
+    // Between two questions, also of one request, blocks come or are undone. The answer was given before.
+    for (const mock of mocks) {
+      mock.lie = (_, answer) => {
+        if (random.chance(0.02)) {
+          goOn(random, mock.eyes.chain);
+          for (const [each, all] of truths) all.push(truth(each));
+          record.add(mock.eyes.chain);
+        }
+        return answer;
+      };
+    }
+  }
   const look = async (earlier: Both<History> | undefined): Promise<void> => {
     for (const mock of [one, other]) {
       mock.came.length = 0;
       mock.eyes.behind = random.pick([0, 0, 0, 1, 2]);
       mock.eyes.listBehind = random.pick([0, 0, 0, 1, 3]);
+      truths.set(mock, [truth(mock)]);
     }
     const said = await historyAt(GROUP, earlier, { nodes: random.chance(0.9) ? nodes : [nodes[1], nodes[0]], limits });
     for (const each of said) {
@@ -259,12 +283,17 @@ export async function live(random: Random, isLiar: boolean): Promise<Course> {
         if (each.ok) isInOrder(historyIn(each), record);
         continue;
       }
-      const { chain, behind, listBehind, hidesWaiting } = mock.eyes;
-      const wanted = right(chain, Math.max(0, Math.max(0, chain.height - behind) - listBehind));
+      const all = truths.get(mock)!;
+      if (all.length > 1 && !each.ok && each.trouble === "unsettled") {
+        course.unsettled += 1;
+        continue;
+      }
       const answer = historyIn(each);
       // What a waiting payment spends may be left out of the list of cells, and only of that.
-      if (hidesWaiting) assert.deepEqual({ ...answer, cells: [] }, { ...wanted, cells: [] });
-      else assert.deepEqual(answer, wanted);
+      const { hidesWaiting } = mock.eyes;
+      const seen = (history: History) => (hidesWaiting ? { ...history, cells: [] } : history);
+      const wanted = all.find((history) => isDeepStrictEqual(seen(answer), seen(history))) ?? all.at(-1)!;
+      assert.deepEqual(seen(answer), seen(wanted));
       isInOrder(answer, record);
       course.looks += 1;
       course.quick += mock.came.length === 1 ? 1 : 0;
