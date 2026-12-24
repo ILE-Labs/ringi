@@ -212,6 +212,18 @@ test("a line that's one byte too long is a bad line, though nothing else is wron
   await store.close();
 });
 
+test("a line with bytes that aren't text is a bad line, also when the caller's reader wouldn't notice", async () => {
+  for (const wrong of BYTES.notUtf8) {
+    const { disk, files } = await newGroup();
+    wrong.copy(files.items, files.items.indexOf("xxxx"));
+    disk.put(pathOf("items"), files.items);
+    const store = await openStore(DATA, GROUP, (text) => JSON.parse(text).id, { disk });
+    assert.ok(store.outcome === "opened");
+    assert.deepEqual([store.damage, store.items.size], [[{ file: "items", cut: 0, bad: 1, lines: [1] }], 9]);
+    await store.close();
+  }
+});
+
 test("a line that the caller's reader fails on is a bad line, and the rest is still read", async () => {
   const { disk } = await newGroup();
   const strange = (text: string): string | null => {
