@@ -81,6 +81,30 @@ test("nothing is open: whoever starts gets what they lack, gives what only they 
   assert.deepEqual(at.mail(), []);
 });
 
+test("open for one of two: whoever has more says so, though nothing is open for them any more", async () => {
+  const at = new Group(2, { isOpen: false }).start();
+  const [lin, kai] = at.members as [Member, Member];
+  await at.pass(MINUTE);
+  const request = kai.write({ type: "request" });
+  await at.pass(MINUTE);
+  assert.deepEqual(lin.open, [request.id]);
+  // Kai takes it back. Every relay gives that back to Kai, and loses it before Lin has read it.
+  lin.isOffline = true;
+  at.keepers.forEach((keeper) => keeper.hangUp());
+  await at.pass(5 * SECOND);
+  const end = kai.write({ type: "end", names: [request.id] });
+  await at.pass(MINUTE);
+  assert.deepEqual(kai.post!.shown(end.id).sent, [lin.key]);
+  at.keepers.forEach((keeper) => keeper.forget());
+  lin.isOffline = false;
+  await at.pass(15 * MINUTE);
+  assert.ok(lin.disk.items.has(end.id), "Lin still sees an open request");
+  await at.pass(45 * MINUTE);
+  at.mail();
+  await at.pass(3 * HOUR);
+  assert.deepEqual(at.mail(), []);
+});
+
 test("only what a member tells this group now is looked at, and only a few questions at once", async () => {
   const at = new Group(4, { joined: 3 });
   const [lin, kai, max, stranger] = at.members as [Member, Member, Member, Member];

@@ -229,7 +229,7 @@ export class Lists {
   }
 
   #told(list: List, other: Other): void {
-    const { owed } = this.#around;
+    const { isOpen, owed } = this.#around;
     other.listAt = list.time;
     // Mine tells them whom to leave out.
     if (!this.#isComparable(list)) return this.#answer(list.from, other);
@@ -237,8 +237,9 @@ export class Lists {
     const { same, different } = compare(this.#heldAt(list.time, list.full), list);
     owed.shows(list.from, same);
     if (different.length === 0) other.tells = NONE;
-    // They lack something, and only my list tells them: whoever has just started hasn't heard my last one.
-    if (list.isFirst && different.some(({ mine, theirs }) => mine > theirs)) this.#answer(list.from, other);
+    // They lack something, and only my list tells them. Whoever has just started hasn't heard my last one, and if nothing
+    // is open for me, there's no next one: it may be the very end of a request that they still see open.
+    if ((list.isFirst || !isOpen()) && different.some(({ mine, theirs }) => mine > theirs)) this.#answer(list.from, other);
     this.#ask();
   }
 
