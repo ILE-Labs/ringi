@@ -13,8 +13,9 @@ export class Disk {
   takes = 2;
   /** Nothing can be written: it's full. */
   isFull = false;
-  /** How many notes were written. */
+  /** How many notes were written, and how many items. */
   written = 0;
+  added = 0;
   #program = 0;
 
   constructor(clock: Clock, random: () => number = () => 0.5) {
@@ -37,7 +38,11 @@ export class Disk {
     return {
       items: this.items,
       notes: this.notes,
-      add: (items) => write(() => items.forEach(({ id, text }) => this.items.set(id, text))),
+      add: (items) =>
+        write(() => {
+          for (const { id, text } of items) this.items.set(id, text);
+          this.added += items.length;
+        }),
       note: (notes) =>
         write(() => {
           for (const { name, value } of notes) {

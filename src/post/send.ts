@@ -2,7 +2,7 @@
 // they took it, and don't have it afterwards. What isn't there yet is tried again, slower and slower.
 
 import { readEvent, type NostrEvent } from "../nostr/event.ts";
-import { Later, type Clock } from "./clock.ts";
+import { CHANCE, Later, type Clock } from "./clock.ts";
 import {
   AHEAD,
   FRESH,
@@ -97,6 +97,7 @@ interface Counter {
 export class Sending {
   readonly #clock: Clock;
   readonly #time: () => number | undefined;
+  readonly #random: () => number;
   readonly #later: Later;
   readonly #counters: readonly Counter[];
   readonly #jobs = new Map<string, Job>();
@@ -104,9 +105,10 @@ export class Sending {
   /** The jobs that have a wrap, the oldest first: only so many are held. */
   readonly #wrapped = new Set<Job>();
 
-  constructor(relays: readonly Relay[], clock: Clock, time: () => number | undefined) {
+  constructor(relays: readonly Relay[], clock: Clock, time: () => number | undefined, random = CHANCE) {
     this.#clock = clock;
     this.#time = time;
+    this.#random = random;
     this.#later = new Later(clock);
     this.#counters = relays.map((relay) => ({
       relay,
@@ -208,9 +210,9 @@ export class Sending {
   }
 
   /** Nothing if it can't be: not every 32 bytes are a key, and whoever let somebody in may have written anything. */
-  #wrap(...of: Parameters<typeof wrap>): NostrEvent | undefined {
+  #wrap(text: string, reader: string, time: number, kind: typeof KEPT | typeof PASSING): NostrEvent | undefined {
     try {
-      return wrap(...of);
+      return wrap(text, reader, time, kind, this.#random);
     } catch {
       return undefined;
     }

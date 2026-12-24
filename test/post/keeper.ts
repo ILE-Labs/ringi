@@ -53,7 +53,8 @@ export class Keeper {
   readonly address: string;
   readonly #clock: Clock;
   readonly #date: () => number;
-  readonly #delay: () => number;
+  /** How long everything takes on its way, there and back, in milliseconds. */
+  delay: () => number;
   readonly #clients = new Set<Client>();
   /** In the order in which they came. */
   readonly #kept = new Map<string, NostrEvent>();
@@ -87,7 +88,7 @@ export class Keeper {
     this.address = address;
     this.#clock = clock;
     this.#date = date;
-    this.#delay = delay;
+    this.delay = delay;
   }
 
   /** Everything that it has, in the order in which it came. */
@@ -97,6 +98,11 @@ export class Keeper {
 
   put(...events: readonly NostrEvent[]): void {
     for (const event of events) this.#kept.set(event.id, event);
+  }
+
+  /** Takes an event from somebody who isn't one of the programs here, and passes it on. */
+  hand(event: NostrEvent): void {
+    this.#take(event, undefined);
   }
 
   /** Loses all it had. */
@@ -192,7 +198,7 @@ export class Keeper {
     const lane = () => {
       let free = 0;
       return (what: () => void) => {
-        free = Math.max(free, this.#clock.now() + this.#delay());
+        free = Math.max(free, this.#clock.now() + this.delay());
         this.#clock.after(free - this.#clock.now(), what);
       };
     };

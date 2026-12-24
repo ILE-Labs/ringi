@@ -1,6 +1,11 @@
-// The time for waiting, and the work that has to wait its turn.
+// The time for waiting, the work that has to wait its turn, and chance: tests bring their own.
+
+import { randomInt } from "node:crypto";
 
 import { SLICE } from "./limits.ts";
+
+/** Between 0 and 1, and nobody can foresee it. */
+export const CHANCE = (): number => randomInt(2 ** 32) / 2 ** 32;
 
 export interface Clock {
   /** Milliseconds, from any moment on. It never goes back, whatever happens to the computer's date. */

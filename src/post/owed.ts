@@ -3,7 +3,7 @@
 // shown as sent stays so, also after a power cut.
 
 import { Later, type Clock } from "./clock.ts";
-import { AS_LONG_AS, LACKING, MOST_AT_ONCE, NEWCOMER, NOTE_PROGRESS, doubled } from "./limits.ts";
+import { AS_LONG_AS, ASK, LACKING, MOST_AT_ONCE, NEWCOMER, NOTE_PROGRESS, doubled } from "./limits.ts";
 import type { Notebook } from "./notebook.ts";
 import type { Item, Json } from "./outside.ts";
 import { NO_HURRY, REPAIR, URGENT, type Errand, type Sending } from "./send.ts";
@@ -52,7 +52,16 @@ interface Repair {
   by: number | undefined;
 }
 
+/** What a key lacked. */
+interface Lacking {
+  /** By item. */
+  readonly repairs: Map<string, Repair>;
+  /** The items that no relay has given back yet. */
+  readonly open: Set<string>;
+}
+
 const nameOf = (id: string, key: string): string => `${id} ${key}`;
+const repairOf = (id: string, key: string): string => `repair ${id} ${key}`;
 const fieldsOf = (value: Json): readonly (readonly [string, Json])[] =>
   typeof value === "object" && value !== null && !Array.isArray(value) ? Object.entries(value) : [];
 const textsOf = (value: Json): readonly string[] =>
@@ -71,7 +80,7 @@ export class Owed {
   readonly #everything = new Map<string, Everything | "sent">();
   /** Whose progress will be noted soon, and how to call that off. */
   readonly #toNote = new Map<string, () => void>();
-  readonly #repairs = new Map<string, Repair>();
+  readonly #lacking = new Map<string, Lacking>();
 
   constructor(around: Around) {
     this.#around = around;
@@ -131,6 +140,7 @@ export class Owed {
     for (const key of before) {
       if (this.#readers.has(key)) continue;
       sending.dropAll(key);
+      this.#lacking.delete(key);
       if (this.#everything.delete(key)) this.#noteAll(key);
     }
     // Whoever let them in sends them everything, and soon they say themselves what they have.
@@ -238,23 +248,29 @@ export class Owed {
 
   /**
    * An item that a key lacks. If it lacked it before, it takes a while until it goes there again: whoever always says that
-   * they lack something doesn't keep this computer busy. Says whether it goes there now.
+   * they lack something doesn't keep this computer busy. And only so many are on their way to one key, so that nobody else
+   * has to wait long for theirs. Says whether it goes there now.
    */
   repair(id: string, key: string): boolean {
     const { clock, items, sending, text } = this.#around;
     const item = items.get(id);
-    const name = nameOf(id, key);
-    const before = this.#repairs.get(name);
-    if (item === undefined || (before !== undefined && clock.now() < before.notBefore)) return false;
+    const lacking = this.#lacking.get(key) ?? { repairs: new Map<string, Repair>(), open: new Set<string>() };
+    this.#lacking.set(key, lacking);
+    const before = lacking.repairs.get(id);
+    if (item === undefined || lacking.open.size >= ASK.items) return false;
+    if (before !== undefined && clock.now() < before.notBefore) return false;
     const times = before === undefined ? 0 : before.times + 1;
     const repair: Repair = { times, notBefore: clock.now() + doubled(LACKING, times), by: undefined };
-    this.#repairs.set(name, repair);
+    lacking.repairs.set(id, repair);
+    lacking.open.add(id);
     const back = (relay: number) => {
       repair.by = relay;
+      lacking.open.delete(id);
       this.#cameBack(item, key, relay);
     };
-    const errand = { name, reader: key, text: () => text(id), rank: REPAIR, isOnce: true, until: 0, there: [], back };
-    sending.add([{ ...errand, avoid: before?.by }]);
+    // Not the same errand as the first one: that may still wait for a relay that's away.
+    const errand = { name: repairOf(id, key), reader: key, text: () => text(id), rank: REPAIR, isOnce: true, until: 0 };
+    sending.add([{ ...errand, there: [], avoid: before?.by, back }]);
     return true;
   }
 
@@ -287,7 +303,9 @@ export class Owed {
     for (const id of news) {
       has.add(id);
       sending.drop(nameOf(id, key));
-      this.#repairs.delete(nameOf(id, key));
+      sending.drop(repairOf(id, key));
+      this.#lacking.get(key)?.repairs.delete(id);
+      this.#lacking.get(key)?.open.delete(id);
       if (items.get(id)!.key === me) notebook.write(`has ${id}`, () => [...this.shown(id).has]);
     }
     this.#isThere(key, news);

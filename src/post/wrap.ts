@@ -2,11 +2,10 @@
 // https://github.com/nostr-protocol/nips/blob/master/59.md. The text, a signed event, goes straight into the wrap. The
 // seal that NIP-59 has in between is for unsigned ones.
 
-import { randomInt } from "node:crypto";
-
 import { schnorr } from "@noble/curves/secp256k1.js";
 
 import { isGenuine, sign, type NostrEvent } from "../nostr/event.ts";
+import { CHANCE } from "./clock.ts";
 import { AS_OLD_AS, SMALLEST_TEXT } from "./limits.ts";
 import { decrypt, encrypt, sharedKey, type Decrypted } from "./nip44.ts";
 
@@ -22,7 +21,13 @@ export type Opened = Decrypted | { readonly trouble: "not-mine" | "forged" };
  * spaces behind it mean nothing: they bring small texts to one size. Throws for a text that `encrypt` doesn't take, and
  * for a reader that isn't a key.
  */
-export function wrap(text: string, reader: string, time: number, kind: typeof KEPT | typeof PASSING): NostrEvent {
+export function wrap(
+  text: string,
+  reader: string,
+  time: number,
+  kind: typeof KEPT | typeof PASSING,
+  random = CHANCE,
+): NostrEvent {
   // A new key each time: a relay can't tell which wraps come from the same person.
   const once = schnorr.utils.randomSecretKey();
   const isKept = kind === KEPT;
@@ -31,7 +36,7 @@ export function wrap(text: string, reader: string, time: number, kind: typeof KE
     {
       kind,
       // Relays throw away a passing one that's older than a minute, so its time is the one given.
-      created_at: isKept ? time - randomInt(AS_OLD_AS) : time,
+      created_at: isKept ? time - Math.floor(random() * AS_OLD_AS) : time,
       tags: [["p", reader]],
       content: encrypt(text + " ".repeat(spaces), sharedKey(once, reader)),
     },

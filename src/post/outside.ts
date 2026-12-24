@@ -24,10 +24,10 @@ export interface Outcome {
 
 /** Where items are kept, and notes that are for this computer only. What was added is there at the next start. */
 export interface Store {
-  /** The texts of the items by their ids, in the order in which they were written. Only what's on the disk. */
-  readonly items: ReadonlyMap<string, string>;
+  /** The texts of the items by their ids. Only what's on the disk. */
+  readonly items: { readonly get: (id: string) => string | undefined };
   /** The newest note of each name. */
-  readonly notes: ReadonlyMap<string, Json>;
+  readonly notes: { readonly get: (name: string) => Json | undefined };
   readonly add: (items: readonly { readonly id: string; readonly text: string }[]) => Promise<Outcome>;
   /** Null takes a note away. */
   readonly note: (notes: readonly { readonly name: string; readonly value: Json }[]) => Promise<Outcome>;
@@ -45,8 +45,13 @@ export interface Outside {
   readonly items: Iterable<Item>;
   /** Reads a text that anybody may have sent: an item, checked with its signature, or anything else. */
   readonly read: (text: string) => { readonly item: Item } | { readonly outcome: "refused" };
-  /** Whether an item of this group is taken now: not by its content, but by whose it is. `later`: they may still join. */
+  /**
+   * Whether an item is taken now: not by its content, but by whose it is, and only if it's this group's. `later`: its key
+   * may still join.
+   */
   readonly takes: (item: Item) => "yes" | "later" | "no";
+  /** The most items that one key can have. More of them aren't taken. */
+  readonly itemsOfKey: number;
   /** The message keys that count now. Mine may be among them. */
   readonly keys: () => readonly string[];
   /** The newest block's time, in seconds, once a node has said it. */
@@ -68,7 +73,7 @@ export interface Outside {
   readonly clock?: Clock;
   /** This computer's date, in seconds. */
   readonly date?: () => number;
-  /** Between 0 and 1. */
+  /** Between 0 and 1. With one that begins at the same place, everything happens in the same order again. */
   readonly random?: () => number;
 }
 
