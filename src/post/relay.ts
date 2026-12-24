@@ -111,7 +111,8 @@ export class Relay {
   #at = 0;
   #characters = 0;
   #isHeld = false;
-  #patience = PATIENCE;
+  readonly #mostPatience: number;
+  #patience: number;
   #wasUseful = false;
 
   #questions = new Map<string, Question>();
@@ -127,12 +128,13 @@ export class Relay {
   #writing: Refusal | undefined;
   #misses = 0;
 
-  constructor(address: string, dial: Dial, clock: Clock, desk: Desk, random: () => number) {
+  constructor(address: string, dial: Dial, clock: Clock, desk: Desk, random: () => number, patience = PATIENCE) {
     this.address = address;
     this.#dial = dial;
     this.#clock = clock;
     this.#desk = desk;
     this.#random = random;
+    this.#mostPatience = this.#patience = patience;
   }
 
   start(owner: Owner): void {
@@ -225,7 +227,7 @@ export class Relay {
     // What it said before is worth nothing any more once it isn't there at all.
     if (!this.#isOpen || this.#reading === "silent") this.#reading = this.#writing = undefined;
     this.#wasUseful = false;
-    this.#patience = PATIENCE;
+    this.#patience = this.#mostPatience;
     this.#forget();
     this.#owner?.lost();
     if (this.#owner === undefined) return;
@@ -272,7 +274,7 @@ export class Relay {
     const cost = this.#read(text);
     if (cost === 0) {
       this.#wasUseful = true;
-      this.#patience = PATIENCE;
+      this.#patience = this.#mostPatience;
     } else {
       this.#patience -= cost + Math.floor(text.length / 1_000);
       if (this.#patience <= 0) {

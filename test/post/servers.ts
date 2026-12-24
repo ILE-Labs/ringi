@@ -1,5 +1,7 @@
 // Relays on this computer, down to the bytes on the wire: they hang, break off, send without end, or send rubbish.
 
+import "./only-here.ts";
+
 import { createHash } from "node:crypto";
 import { createServer, type AddressInfo, type Socket } from "node:net";
 import { createServer as createSecureServer } from "node:tls";

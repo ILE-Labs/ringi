@@ -6,6 +6,7 @@ import { after, afterEach, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { CLOCK, Desk } from "../src/post/clock.ts";
+import { PATIENCE } from "../src/post/limits.ts";
 import { Relay, type Standing } from "../src/post/relay.ts";
 import { dial, dialWith, isRelay } from "../src/post/socket.ts";
 import type { NostrEvent } from "../src/nostr/event.ts";
@@ -24,9 +25,14 @@ interface Met {
 }
 
 /** Connects to a relay and asks it one question. */
-function meet(address: string, next: () => NostrEvent | undefined = () => undefined, clock = faster(FAST)): Met {
+function meet(
+  address: string,
+  next: () => NostrEvent | undefined = () => undefined,
+  clock = faster(FAST),
+  patience = PATIENCE,
+): Met {
   const told: string[] = [];
-  const relay = new Relay(address, dialWith(LITTLE, true), clock, new Desk(clock), () => 0.5);
+  const relay = new Relay(address, dialWith(LITTLE, true), clock, new Desk(clock), () => 0.5, patience);
   relay.start({
     opened: () => {
       told.push("opened");
@@ -86,26 +92,25 @@ test("the request for a connection says nothing of whoever makes it, and offers 
 
 test("only encrypted connections: whoever made the group chose the relays", async () => {
   for (const address of [
-    "wss://nos.lol",
-    "wss://nostr.mom/",
+    "wss://relay.example",
     "wss://relay.example:4848/path?a=b",
     "wss://[2001:db8::1]/",
   ]) {
     assert.ok(isRelay(address), address);
   }
   const wrong = [
-    "ws://nos.lol/",
+    "ws://relay.example/",
     "ws://127.0.0.1:8114/",
     "ws://localhost/",
-    "https://nos.lol/",
+    "https://relay.example/",
     "http://127.0.0.1/",
     "file:///etc/passwd",
     "ws+unix:///run/user/1000/bus:/",
     "wss://",
-    "wss://name:word@nos.lol/",
-    "wss://name@nos.lol/",
-    "wss://nos.lol/#part",
-    "nos.lol",
+    "wss://name:word@relay.example/",
+    "wss://name@relay.example/",
+    "wss://relay.example/#part",
+    "relay.example",
     "",
     "\u0000",
   ];
@@ -239,7 +244,8 @@ test("what a relay does wrong on an open connection ends it, with little in memo
       honest(client);
       behave(client);
     });
-    const { told } = meet(relay.address);
+    // At its usual pace Ringi would take this connection for dead after a hundred seconds. It ends at once.
+    const { told } = meet(relay.address, undefined, CLOCK);
     const before = megabytes();
     await until(() => told.includes("lost"), what);
     assert.deepEqual(told.slice(0, 4), ["opened", 'event {"id":"a"}', "end", "lost"], what);
@@ -256,10 +262,10 @@ test("a relay that sends for ever, whatever it is, is hung up on", async () => {
     bytes: some(frame("abc", 2)),
   })) {
     const relay = await stand(({ socket }) => endlessly(socket, () => bytes));
-    const { told, standing } = meet(relay.address, undefined, CLOCK);
+    // With a tenth of the usual patience, so that it's over sooner.
+    const { told, standing } = meet(relay.address, undefined, CLOCK, PATIENCE / 10);
     const before = megabytes();
-    // It's 250,000 messages: a second or two here, and the computer may be busy.
-    await until(() => told.includes("lost"), what, 40);
+    await until(() => told.includes("lost"), what, 20);
     // Pings are answered, and the relay never reads that: this ends it sooner.
     assert.ok(what === "pings" || standing().state === "refuses", `${what}: ${JSON.stringify(standing())}`);
     assert.ok(megabytes() - before < 100, `${what}: ${megabytes() - before} MB`);
