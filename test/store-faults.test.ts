@@ -340,6 +340,27 @@ test("what's only in the system's memory isn't given back at a start before it's
   }
 });
 
+test("what a start doesn't show doesn't come back after it either", async () => {
+  const disk = new MemoryDisk(new Random(1));
+  const first = await open(DATA, disk);
+  await first.add([item(1)]);
+  await first.close();
+  let flushes = 0;
+  const front = between(disk, (call, path) => {
+    if (call !== "sync" || !path.endsWith("items")) return null;
+    flushes += 1;
+    // The first one is the start's own. The next one puts the item on the disk, but says that it failed. And the one
+    // after that is for cutting the item off: it's given up, so only the system's memory shows the file without it.
+    return flushes === 1 ? null : { error: failure("EIO"), part: flushes === 2 ? 1 : 0 };
+  });
+  assert.equal((await (await open(DATA, front)).add([item(2)])).outcome, "can't");
+  assert.equal(flushes, 3);
+  const next = disk.afterKill();
+  assert.deepEqual(textsIn(await open(DATA, next)), [item(1).text]);
+  const last = await open(DATA, next.afterPowerCut());
+  assert.deepEqual([textsIn(last), last.damage], [[item(1).text], []]);
+});
+
 test("a disk that takes only a few bytes at a time gets all of them, and one that takes none is said to fail", async () => {
   const disk = new MemoryDisk(new Random(1));
   let most = 7;
