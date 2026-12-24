@@ -11,7 +11,7 @@ import type { OutPoint } from "../src/engine/index.ts";
 import { singleKey } from "./build.ts";
 import { CKB, PAYEE, addressOf } from "./chain.ts";
 import { cellAt, itemAs, requestContent } from "./group/items.ts";
-import { hidingCells } from "./group/nodes.ts";
+import { eitherWay, hidingCells, notListing } from "./group/nodes.ts";
 import { Ringi, Stage, people } from "./group/stage.ts";
 
 const NOA = addressOf(singleKey(201));
@@ -62,12 +62,17 @@ test("asking takes both nodes, and money", () => {
 
 test("what couldn't be paid now can be asked for all the same, and it says why", () => {
   const { stage, kai } = group(300);
+  const hall = kai.asks();
   const { now } = kai.beforeAsking({ amount: ckb(290) });
   assert.equal(now?.reason, "money.left-over");
   assert.equal(now?.block, null);
   assert.equal(kai.beforeAsking({ amount: ckb(9_000) }).now?.reason, "money.not-enough");
   assert.equal(kai.asks({ amount: ckb(9_000) }).content.amount, ckb(9_000));
-  void stage;
+  // A payment that spends the same cell is on its way, by what one of the nodes says.
+  for (const nodes of eitherWay(stage.says(), notListing(stage.says(), () => true))) {
+    kai.nodes = () => nodes;
+    assert.equal(kai.beforeAsking({ corrects: hall.id }).now?.reason, "wait.on-its-way");
+  }
 });
 
 test("nobody can ask for what could never be paid", () => {
@@ -149,6 +154,7 @@ test(`"the same, or one more?" is asked for a correction too, and for a payment 
   // Corrected to the same, Kai's request would read "landed" at once, though nobody has paid it.
   const { same, oneMore } = kai.beforeAsking({ corrects: lamps.id });
   assert.deepEqual([same, oneMore], [[{ payment }], ckb(100) + 1n]);
+  assert.equal(kai.beforeAsking({ corrects: lamps.id, amount: ckb(100) - 1n }).oneMore, ckb(100) + 1n, "nor would one more");
   assert.deepEqual(kai.beforeAsking().same, [], "a new one starts behind it");
 });
 
@@ -184,6 +190,20 @@ test("a correction starts where the version before did, and stays on its path", 
   const again = kai.asks({ corrects: hall, amount: ckb(90) });
   assert.deepEqual(again.content.first, hall.content.first);
   assert.equal(lin.of(again).offer?.do, "build");
+});
+
+test("a correction waits while the nodes have the request at different places", () => {
+  const { stage, kai, lin, sam, reasonOf } = group(500, 300);
+  const [lamps, hall] = [kai.asks({ payee: NOA, amount: ckb(70) }), kai.asks()];
+  for (const ringi of [lin, sam]) ringi.signs(lamps);
+  kai.sends();
+  stage.land(3);
+  for (const nodes of eitherWay(stage.says(), stage.says(stage.chain.tip - 4n))) {
+    kai.nodes = () => nodes;
+    assert.equal(reasonOf(kai, { corrects: hall.id, amount: ckb(90) }), "wait: wait.nodes-apart");
+  }
+  kai.nodes = () => [stage.says(), stage.says()];
+  assert.deepEqual(kai.beforeAsking({ corrects: hall.id, amount: ckb(90) }).first, hall.content.first);
 });
 
 test("a correction starts with the oldest cell once that path has ended, and not a block earlier", () => {

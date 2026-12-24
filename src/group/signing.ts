@@ -34,9 +34,8 @@ export interface Candidates {
 const isStanding = (cell: OutPoint, { at, isThere }: Path): boolean =>
   at !== null && isThere && nameOf(cell) === nameOf(at);
 
-/** Whether all of these cells are there by this node, and one of them is where the path stands. */
-const isAlive = (cells: readonly OutPoint[], { there }: View, path: Path): boolean =>
-  cells.some((cell) => isStanding(cell, path)) && cells.every((cell) => there.has(nameOf(cell)));
+/** Whether all of these cells are there by this node. */
+const isAlive = (cells: readonly OutPoint[], { there }: View): boolean => cells.every((cell) => there.has(nameOf(cell)));
 
 export function candidatesFor(
   version: Version,
@@ -50,7 +49,7 @@ export function candidatesFor(
   for (const items of Map.groupBy(named, ({ content }) => nameFor(content)).values()) {
     const [{ content: { payment, cells } }] = items as [Item<"signature">];
     // What can't land isn't even looked at: a member could name cells that never come.
-    const alive = paths.filter((path, node) => isAlive(cells, views[node] as View, path));
+    const alive = paths.filter((_, node) => isAlive(cells, views[node] as View));
     const first = cells.find((cell) => alive.some((path) => isStanding(cell, path)));
     if (first === undefined) continue;
     const isSure = alive.length === views.length;

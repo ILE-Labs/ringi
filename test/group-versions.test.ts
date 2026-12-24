@@ -150,10 +150,32 @@ test("a correction goes where the others can still be paid, and not to a cell th
   stage.chain.undo(1);
   stage.chain.mine(2);
   kai.look();
-  const { first } = kai.beforeAsking(again);
-  assert.deepEqual(first, cells[1]);
+  const { first, now } = kai.beforeAsking(again);
+  assert.deepEqual([first, now?.reason, now?.block], [cells[1], "wait.elsewhere", stage.chain.tip + 24n]);
   const three = kai.asks({ corrects: two, amount: ckb(80) });
   assert.equal(offered(lin.of(three))[0], "wait.elsewhere");
+
+  // The other way round: the later version is the one whose cell has gone.
+  const other = group();
+  const [gone] = other.stage.chain.pay({ lock: other.stage.settings.lock, shannons: ckb(400) }) as [OutPoint];
+  const older = other.kai.asks();
+  const later = other.strays(gone, [older]);
+  other.stage.chain.undo(1);
+  other.stage.chain.mine(2);
+  other.kai.look();
+  assert.deepEqual(other.kai.beforeAsking({ ...again, corrects: later.id }).first, other.cells[0]);
+});
+
+test("two corrections that don't name each other are one request, and neither is called another one", () => {
+  const { cells, kai, lin, strays } = group();
+  const one = kai.asks();
+  const both = [strays(cells[0], [one]), strays(cells[0], [one])];
+  assert.notEqual(both[0]?.id, both[1]?.id);
+  for (const each of both) {
+    const { state, sameAs, story, offer } = lin.of(each);
+    assert.deepEqual([state, sameAs, story, offer?.do], ["open", [], one.id, "build"]);
+  }
+  assert.deepEqual(lin.of(one).correctedBy, both.map(({ id }) => id).sort());
 });
 
 test("a correction that starts from other money is like any other if it only starts further on, on the same path", () => {

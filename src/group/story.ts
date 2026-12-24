@@ -68,7 +68,7 @@ export function storyOf(family: readonly Version[], scene: Scene): Story {
     const canBeEnough = signers.isEnough(new Set(signers.usable.filter((key) => !refused.has(key))));
 
     const since = goneSince(version, scene);
-    if (since !== null && !route.isLanded) remember.push({ cell: item.content.first, since });
+    if (since !== null) remember.push({ cell: item.content.first, since });
     const state: State = route.isLanded
       ? "landed"
       : own !== undefined

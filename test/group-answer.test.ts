@@ -116,6 +116,9 @@ test("the group's money is what every node that answers lists, and nothing that 
   const less = (): NodeSays => hidingCells(stage.says(), (point) => nameOf(point) === nameOf(first));
   kai.nodes = () => [stage.says(), less()];
   assert.equal(kai.look().balance, ckb(300));
+  // Each of them hides something else: there's nothing that both of them list.
+  kai.nodes = () => [less(), hidingCells(stage.says(), (point) => nameOf(point) !== nameOf(first))];
+  assert.equal(kai.look().balance, 0n);
   kai.nodes = () => [stage.says(), null];
   assert.deepEqual([kai.look().balance, kai.look().nodes], [ckb(800), { answered: 1, tip: stage.chain.tip }]);
   kai.nodes = () => [null, null];
@@ -246,6 +249,19 @@ test("what still needs somebody comes first, in every answer", () => {
     }
   }
   assert.deepEqual(seen, new Set(order));
+});
+
+test("of what has landed, the newest comes first", () => {
+  const { stage, kai, lin, sam } = group(900);
+  const landed = [70, 71, 72, 73, 74].map((amount) => {
+    const request = kai.asks({ amount: ckb(amount) });
+    for (const ringi of [lin, sam]) ringi.signs(request);
+    sam.sends();
+    stage.land();
+    return request.id;
+  });
+  assert.notDeepEqual(landed, landed.toSorted().reverse(), "their ids are in no order");
+  assert.deepEqual(kai.look().requests.map(({ id }) => id), landed.toReversed());
 });
 
 /** Things that no honest program hands in. */

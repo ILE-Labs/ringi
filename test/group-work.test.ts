@@ -7,6 +7,7 @@ import { test } from "node:test";
 import type { Hex, OutPoint } from "../src/engine/index.ts";
 import type { Offer, Request, ToSend } from "../src/group/answer.ts";
 import { workOut } from "../src/group/index.ts";
+import type { Item } from "../src/group/items.ts";
 import { nameOf } from "../src/group/path.ts";
 import { singleKey } from "./build.ts";
 import { CKB, PAYEE, addressOf, groupOf } from "./chain.ts";
@@ -219,7 +220,7 @@ test("of versions that a payment pays alike, it has paid the one that was signed
 
   const three = kai.asks({ payee: addressOf(NOA) });
   for (const ringi of [lin, sam]) ringi.signs(three);
-  const four = kai.asks({ corrects: three, purpose: "Chairs" }, []);
+  const four = kai.asks({ corrects: three, payee: addressOf(NOA), purpose: "Chairs" }, []);
   lin.sends();
   stage.land();
   assert.deepEqual([three, four].map((each) => kai.of(each).paid?.version), [three.id, three.id]);
@@ -278,6 +279,15 @@ test("a correction takes the place of the version before, and one payment ends t
     assert.deepEqual([kai.of(version).state, kai.of(version).paid?.version], ["landed", second.id]);
     assert.deepEqual(kai.of(version).paid?.together, []);
   }
+});
+
+test("a request names all its corrections, the latest last", () => {
+  const { kai, lin } = group(500);
+  const versions = [kai.asks()];
+  for (let i = 1; i < 6; i++) versions.push(kai.asks({ corrects: versions[i - 1] as Item, amount: ckb(100 + i) }));
+  const ids = versions.map(({ id }) => id);
+  assert.notDeepEqual(ids, ids.toSorted(), "their ids are in no order");
+  assert.deepEqual(versions.map((each) => lin.of(each).correctedBy), ids.map((_, i) => ids.slice(i + 1)));
 });
 
 test("a correction comes too late if the earlier version is paid already", () => {
@@ -344,6 +354,10 @@ test("a payment that nothing explains stops everything until somebody has said t
     stops: [hall.id],
   });
   assert.equal(block.number, stage.chain.tip - 24n);
+  // It's asked once, for all the requests that wait for it.
+  const chairs = sam.asks({ first: hall.content.first, amount: ckb(90) }, []);
+  assert.deepEqual(sam.look().unexplained.map(({ stops }) => stops), [[hall.id, chairs.id].sort()]);
+  sam.items.delete(chairs.id);
   // Everybody decides that for themselves.
   lin.byHand.push(payment);
   assert.deepEqual(seen(lin.of(hall)), ["open", "build", 2]);
@@ -368,7 +382,7 @@ test("a payment that nothing explains isn't asked about once nobody waits for it
   stage.land(24);
   assert.equal(kai.look().unexplained.length, 1);
   kai.refuses(hall);
-  assert.equal(kai.of(hall).state, "taken back");
+  assert.deepEqual([kai.of(hall).state, kai.of(hall).refusals], ["taken back", []]);
   assert.deepEqual(kai.look().unexplained, []);
 });
 
@@ -445,6 +459,17 @@ test("a payment that nothing explains isn't explained by a signature that somebo
   lin.writes("signature", { request: lamps.id, cells, payment, signer, signature });
   assert.deepEqual(seen(kai.of(hall)), ["open", "explain", 2]);
   assert.deepEqual(kai.look().unexplained[0]?.named, [], "nor does it say that Lin has signed it");
+});
+
+test("a payment that nothing explains isn't put off by a signature with cells that nobody has ever seen", () => {
+  const { stage, kai, lin, hall, payment } = byHand();
+  stage.land();
+  // Lin did sign it, and could make everybody wait for transactions that there aren't.
+  const signature = stage.tools.sign(stage.tools.engine.messageOf(stage.settings, payment, 1), lin.signer as Hex);
+  const cells = [{ tx_hash: hashOf(7), index: "0x0" as Hex }];
+  lin.writes("signature", { request: hall.id, cells, payment, signer: lin.signer as Hex, signature });
+  const { wanted, unexplained } = kai.look();
+  assert.deepEqual([wanted, unexplained.map((each) => each.payment), seen(kai.of(hall))], [[], [payment], ["open", "explain", 2]]);
 });
 
 test("a payment that nothing explains says so when the request that was signed for doesn't count", () => {
@@ -669,6 +694,61 @@ test("a payment whose cells are gone doesn't count, and one that a node can't co
   assert.deepEqual([kai.of(hall).signing, seen(kai.of(hall))], [null, ["open", "build", 3]]);
 });
 
+test("a payment that both nodes can confirm comes before one with more signatures that one of them can't", () => {
+  const { stage, kai, lin, sam, rui, hall, signsWithoutSecond } = apart();
+  const { payment, cells } = kai.signs(hall, []).content;
+  assert.equal(lin.signs(hall, []).content.payment, payment);
+  const other = signsWithoutSecond(sam);
+  stage.tellAll();
+  assert.equal(rui.of(hall).signing?.payment, payment);
+  const second = cells[1] as OutPoint;
+  const without = () => hidingCells(stage.says(), (point) => nameOf(point) === nameOf(second));
+  for (const nodes of eitherWay(stage.says(), without())) {
+    rui.nodes = () => nodes;
+    const { signing, offer } = rui.of(hall);
+    assert.deepEqual([signing?.payment, offer?.do, offer?.do === "sign" ? offer.payment : null], [other, "sign", other]);
+  }
+});
+
+test("a signature counts only if it's the member's own, for this payment and for this request", () => {
+  const { kai, lin, sam } = group(500);
+  const [hall, lamps] = [kai.asks(), kai.asks({ payee: addressOf(NOA), amount: ckb(70) })];
+  const right = lin.signs(hall, []).content;
+  const other = lin.signs(lamps, []).content;
+  const signer = lin.signer as Hex;
+  sam.writes("signature", { ...right, signature: `0x${"5a".repeat(65)}` });
+  sam.writes("signature", { ...right, signature: other.signature });
+  sam.writes("signature", { ...right, signer: sam.signer as Hex });
+  sam.writes("signature", { ...other, request: hall.id });
+  sam.writes("signature", { ...right, request: lamps.id });
+  for (const each of [hall, lamps]) {
+    const { signing, missing, offer } = kai.of(each);
+    assert.deepEqual([signing, missing, offer?.do], [null, 2, "build"]);
+  }
+  // Whoever passes it on, a signature proves itself.
+  sam.writes("signature", right);
+  assert.deepEqual([seatsOf(kai.of(hall).signing?.signed), kai.of(hall).missing], [[1], 1]);
+  assert.deepEqual(kai.of(hall).signing?.signed.map((each) => each.signer), [signer]);
+});
+
+test("nobody can make the others wait for a transaction behind a cell that only one of the nodes shows", () => {
+  const { stage, kai, lin, sam } = group(500);
+  const hall = kai.asks();
+  const made = { tx_hash: hashOf(9), index: "0x0" as Hex };
+  const cells = [hall.content.first, made];
+  const payment = hashOf(8);
+  const signature = stage.tools.sign(stage.tools.engine.messageOf(stage.settings, payment, 2), sam.signer as Hex);
+  sam.writes("signature", { request: hall.id, cells, payment, signer: sam.signer as Hex, signature });
+  const says = stage.says();
+  for (const nodes of eitherWay(says, { ...says, there: [...says.there, made] })) {
+    lin.nodes = () => nodes;
+    const answer = workOut(lin.known());
+    assert(answer.outcome === "worked out");
+    assert.deepEqual(seen(answer.requests[0] as Request), ["open", "build", 2]);
+    assert(answer.wanted.includes(made.tx_hash), "it asks for it all the same: the other node may be behind");
+  }
+});
+
 test("nobody is asked to sign first while there are signatures here that can't be checked yet", () => {
   const { kai, lin, sam } = group(500);
   const hall = kai.asks();
@@ -788,6 +868,10 @@ test("a no takes the request back if it's from whoever asked, on any of their co
   const no = other.refuses(hall, "Kim was paid in May");
   const back = lin.of(hall);
   assert.deepEqual([back.state, back.offer, back.canStillLand, back.refusals], ["taken back", null, true, []]);
+  const again = helper.asks({ corrects: hall, amount: ckb(90) }, []);
+  lin.hears(again);
+  assert.deepEqual([lin.of(hall).state, lin.of(again).state], ["taken back", "open"], "corrected or not");
+  lin.items.delete(again.id);
   assert.deepEqual(back.takenBack, { seat: 3, time: no.time, why: "Kim was paid in May" });
   assert.deepEqual([lin.look().send, lin.look().ignored], [[], []], "nobody sends what they know was taken back");
   // Somebody who hadn't heard of it has sent it all the same: what's paid is paid.
