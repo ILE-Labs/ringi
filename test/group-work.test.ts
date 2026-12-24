@@ -4,13 +4,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { Hex } from "../src/engine/index.ts";
-import type { Offer, Request } from "../src/group/answer.ts";
+import type { Hex, OutPoint } from "../src/engine/index.ts";
+import type { Offer, Request, ToSend } from "../src/group/answer.ts";
 import { workOut } from "../src/group/index.ts";
+import { nameOf } from "../src/group/path.ts";
 import { singleKey } from "./build.ts";
 import { CKB, PAYEE, addressOf, groupOf } from "./chain.ts";
-import { withPayment } from "./group/nodes.ts";
-import { Stage, people, type Ringi } from "./group/stage.ts";
+import { hidingCells, notListing, withPayment } from "./group/nodes.ts";
+import { Ringi, Stage, people } from "./group/stage.ts";
 
 const KIM = PAYEE;
 const NOA = singleKey(201);
@@ -211,16 +212,39 @@ describe("what's told as landed", () => {
     const { stage, kai, lin, sam } = group(500);
     // Two people ask at the same moment: neither can know.
     const [hall, chairs] = [kai.asks({}, []), lin.asks({ purpose: "Chairs" }, [])];
+    const lamps = kai.asks({ payee: addressOf(NOA) }, []);
     stage.tellAll();
+    assert.deepEqual([hall, chairs, lamps].map((each) => sam.of(each).sameAs), [[chairs.id], [hall.id], []]);
     for (const ringi of [kai, sam]) ringi.signs(chairs);
+    assert.equal(sam.of(hall).offer?.do, "build", "the same payment, for the other request");
     sam.sends();
     stage.land();
+    assert.deepEqual([hall, chairs, lamps].map((each) => sam.of(each).sameAs), [[], [], []]);
     for (const [request, together] of [[hall, []], [chairs, []]] as const) {
       const { state, paid } = sam.of(request);
       assert.equal(state, "landed");
       assert.equal(paid?.version, request.id);
       assert.deepEqual(paid?.together, [request === hall ? chairs.id : hall.id, ...together]);
     }
+  });
+});
+
+describe("another request for the same payee and amount", () => {
+  it("isn't called the same if one payment may not end both", () => {
+    const { stage, kai, lin, sam } = group(500, 300);
+    const hall = kai.asks({}, []);
+    // Sam asks later, when another payment has moved the money: from the oldest cell of that day.
+    const lamps = kai.asks({ payee: addressOf(NOA), amount: ckb(70) });
+    for (const ringi of [lin, sam]) ringi.signs(lamps);
+    sam.sends();
+    stage.land();
+    const chairs = sam.asks({ purpose: "Chairs" }, []);
+    assert.notDeepEqual(chairs.content.first, hall.content.first);
+    stage.tellAll();
+    assert.deepEqual([lin.of(hall).sameAs, lin.of(chairs).sameAs], [[], []]);
+    // Neither is a version of one's own.
+    const again = kai.asks({ corrects: hall, purpose: "Hall, with chairs" });
+    assert.deepEqual(lin.of(again).sameAs, []);
   });
 });
 
@@ -527,30 +551,193 @@ describe("a first cell that isn't there", () => {
 });
 
 describe("signing what others have signed", () => {
-  it("counts the payment with the most signatures, then the one with the lower hash", () => {
+  /** Three of four have to sign. The request takes two of the three cells: the first one, and one of the others. */
+  const apart = () => {
     const stage = new Stage({ settings: groupOf("multisig-v2", 0, 3, [11, 12, 13, 14]) });
     stage.fund(150, 300, 300);
-    const [kai, lin, sam, rui] = people(stage);
-    assert(rui !== undefined);
+    const [kai, lin, sam, rui] = people(stage) as [Ringi, Ringi, Ringi, Ringi];
     const hall = kai.asks();
-    const says = stage.says();
-    // Three of them, each with another idea of the cells, sign before they hear of each other.
-    const offers = [says.cells.slice(0, 2), [says.cells[0], says.cells[2]], says.cells].map((cells) => {
-      const node = { ...says, cells: cells as typeof says.cells };
-      return () => [node, node] as const;
-    });
-    const wide = kai.asks({ amount: ckb(90) + 7n, purpose: "nothing" }, []);
-    void wide;
-    const signed = [kai, lin, sam].map((ringi, i) => {
-      ringi.nodes = offers[i] as typeof ringi.nodes;
+    /** They sign before they hear of anybody else, and their nodes don't list the second cell. */
+    const signsWithoutSecond = (ringi: Ringi) => {
+      const second = stage.cells[1] as OutPoint;
+      ringi.nodes = () => {
+        const says = hidingCells(stage.says(), (point) => nameOf(point) === nameOf(second));
+        return [says, says];
+      };
       const item = ringi.signs(hall, []);
       ringi.nodes = () => [stage.says(), stage.says()];
-      return item;
-    });
+      return item.content.payment;
+    };
+    return { stage, kai, lin, sam, rui, hall, signsWithoutSecond };
+  };
+
+  it("counts the payment with the most signatures", () => {
+    const { stage, kai, lin, sam, rui, hall, signsWithoutSecond } = apart();
+    const { payment: one } = kai.signs(hall, []).content;
+    const other = signsWithoutSecond(lin);
+    assert.equal(signsWithoutSecond(sam), other);
+    assert.notEqual(one, other);
     stage.tellAll();
-    const payments = [...new Set(signed.map(({ content }) => content.payment))].sort();
-    assert.equal(payments.length, 2, "with a hundred to spare, two cells are enough for each of them");
-    const twice = payments.find((hash) => signed.filter(({ content }) => content.payment === hash).length === 2);
-    assert.equal(rui.of(hall).signing?.payment, twice);
+    for (const ringi of [kai, rui]) {
+      const { signing, offer, missing } = ringi.of(hall);
+      assert.deepEqual([signing?.payment, seatsOf(signing?.signed), missing], [other, [1, 2], 1]);
+      assert(offer?.do === "sign", "Kai can sign this one too: only one of the two can land");
+      assert.equal(offer.payment, other);
+      assert.deepEqual(offer.cells, signing?.cells);
+      assert.deepEqual(offer.request.first, hall.content.first);
+    }
+    assert.equal(lin.of(hall).offer, null);
+  });
+
+  it("counts the one with the lower hash if they have the same number", () => {
+    const { stage, kai, lin, sam, rui, hall, signsWithoutSecond } = apart();
+    const payments = [kai.signs(hall, []).content.payment, signsWithoutSecond(lin)];
+    stage.tellAll();
+    for (const ringi of [kai, lin, sam, rui]) assert.equal(ringi.of(hall).signing?.payment, payments.toSorted()[0]);
+  });
+
+  it("counts none whose cells are gone, and shows one that only one node can't confirm without offering it", () => {
+    const { stage, kai, sam, hall } = apart();
+    const { cells, payment } = kai.signs(hall).content;
+    const second = cells[1] as OutPoint;
+    const without = () => hidingCells(stage.says(), (point) => nameOf(point) === nameOf(second));
+    sam.nodes = () => [without(), stage.says()];
+    const between = sam.of(hall);
+    assert.equal(between.signing?.payment, payment, "it can still land");
+    assert.equal(between.offer?.do, "build", "but one of the nodes may have made that cell up");
+    sam.nodes = () => [without(), without()];
+    assert.deepEqual([sam.of(hall).signing, sam.of(hall).missing], [null, 3]);
+    // Somebody spends the second cell by hand. The first one, where the path stands, is still there.
+    stage.paysByHand([second], { lock: NOA, shannons: ckb(300) });
+    stage.land();
+    assert.deepEqual([kai.of(hall).signing, seen(kai.of(hall))], [null, ["open", "build", 3]]);
+  });
+
+  it("counts none that doesn't spend the cell where the path stands", () => {
+    const { stage, kai, sam, hall } = apart();
+    const [, second, third] = stage.cells as [OutPoint, OutPoint, OutPoint];
+    const request = { group: stage.settings, payee: hall.content.payee, amount: hall.content.amount, first: second };
+    const cells = [second, third];
+    const { payment, signature } = kai.signatureOn(request, cells);
+    kai.writes("signature", { request: hall.id, cells, payment, signer: kai.signer as Hex, signature });
+    assert.deepEqual([sam.of(hall).signing, seen(sam.of(hall))], [null, ["open", "build", 3]]);
+  });
+
+  it("sends a finished payment also when only one of the nodes has all its cells", () => {
+    const { stage, kai, lin, sam } = group(150, 300);
+    const hall = kai.asks();
+    for (const ringi of [lin, sam]) ringi.signs(hall);
+    const second = stage.cells[1] as OutPoint;
+    kai.nodes = () => [hidingCells(stage.says(), (point) => nameOf(point) === nameOf(second)), stage.says()];
+    assert.equal(kai.sends().length, 1);
+    assert.equal(stage.land().length, 1);
+  });
+
+  it("offers nothing new while a payment for the same money is on its way", () => {
+    const { stage, kai, lin, sam } = group(500);
+    const [hall, lamps] = [kai.asks(), kai.asks({ payee: addressOf(NOA), amount: ckb(70) })];
+    for (const ringi of [lin, sam]) ringi.signs(hall);
+    // One of the nodes leaves out of its cells whatever a waiting payment spends.
+    const [first] = stage.cells as [OutPoint];
+    kai.nodes = () => [stage.says(), notListing(stage.says(), (point) => nameOf(point) === nameOf(first))];
+    assert.deepEqual(seen(kai.of(lamps)), ["open", "wait.on-its-way", 2]);
+    assert.deepEqual(seen(kai.of(hall)), ["open", null, 0], "its own payment is still there");
+    assert.equal(kai.look().send.length, 1);
+    // Hiding cells for ever makes nothing "over".
+    stage.chain.mine(60);
+    assert.deepEqual([kai.of(lamps).state, kai.of(hall).state, kai.missing], ["open", "open", []]);
   });
 });
+
+describe("a no", () => {
+  it("refuses a request once those who are left aren't enough", () => {
+    const { stage, kai, lin, sam } = group(500);
+    const hall = kai.asks();
+    const no = lin.refuses(hall, "Too expensive");
+    const one = sam.of(hall);
+    assert.equal(one.state, "open");
+    assert.deepEqual(one.refusals, [{ seat: 1, signer: lin.signer, time: no.time, why: "Too expensive", counts: true }]);
+    sam.refuses(hall);
+    for (const ringi of [kai, lin, sam]) assert.deepEqual([ringi.of(hall).state, ringi.of(hall).turn], ["refused", null]);
+    assert.equal(kai.of(hall).offer, null, "there's nothing left to do for Kai");
+    // Both of the others can think again.
+    assert.equal(lin.of(hall).offer?.do, "build");
+    lin.signs(hall);
+    const again = sam.of(hall);
+    assert.deepEqual([again.state, again.missing, again.refusals.map(({ counts }) => counts)], ["open", 1, [false, true]]);
+    sam.signs(hall);
+    sam.sends();
+    stage.land();
+    assert.equal(kai.of(hall).state, "landed");
+  });
+
+  it("is enough from somebody who has to sign", () => {
+    const stage = new Stage({ settings: groupOf("multisig-v2", 1, 2, [11, 12, 13, 14]) });
+    stage.fund(500);
+    const [kai, lin, sam] = people(stage);
+    const hall = lin.asks();
+    sam.refuses(hall);
+    assert.equal(lin.of(hall).state, "open");
+    kai.refuses(hall);
+    assert.equal(lin.of(hall).state, "refused");
+  });
+
+  it("doesn't count while the same member's signature can still land, and counts again when it can't", () => {
+    const { stage, kai, lin, sam } = group(500);
+    const [hall, lamps] = [kai.asks(), kai.asks({ payee: addressOf(NOA), amount: ckb(70) })];
+    lin.signs(hall);
+    const no = lin.refuses(hall, "I was wrong");
+    const { state, refusals, missing } = sam.of(hall);
+    assert.deepEqual([state, missing, refusals], ["open", 1, [{ seat: 1, signer: lin.signer, time: no.time, why: "I was wrong", counts: false }]]);
+    for (const ringi of [kai, sam]) ringi.signs(lamps);
+    kai.sends();
+    stage.land();
+    assert.deepEqual([sam.of(hall).missing, sam.of(hall).refusals[0]?.counts], [2, true]);
+  });
+
+  it("counts for the version that it names, and only from somebody who can sign", () => {
+    const stage = new Stage({ helpers: 1 });
+    stage.fund(500);
+    const [kai, lin, sam, helper] = people(stage) as [Ringi, Ringi, Ringi, Ringi];
+    const first = kai.asks();
+    lin.refuses(first);
+    sam.refuses(first);
+    const second = kai.asks({ corrects: first, amount: ckb(90) });
+    assert.deepEqual([kai.of(first).state, kai.of(second).state], ["corrected", "open"]);
+    const no = helper.refuses(second);
+    assert.deepEqual([kai.of(second).refusals, kai.of(second).state], [[], "open"]);
+    assert.deepEqual(kai.look().ignored.map(({ id, reason }) => [id, reason]), [[no.id, "counts.no-key"]]);
+  });
+
+  it("takes the request back if it's from whoever asked, on any of their computers", () => {
+    const stage = new Stage({ helpers: 1 });
+    stage.fund(500);
+    const [kai, lin, sam, helper] = people(stage) as [Ringi, Ringi, Ringi, Ringi];
+    const hall = helper.asks();
+    for (const ringi of [lin, sam]) ringi.signs(hall, [lin, sam]);
+    assert.equal(lin.look().send.length, 1);
+    const other = new Ringi(stage, 9, helper.seat);
+    stage.ringis.push(other);
+    kai.writes("joined", { seat: helper.seat, key: other.key });
+    stage.tellAll();
+    const no = other.refuses(hall, "Kim was paid in May");
+    const back = lin.of(hall);
+    assert.deepEqual([back.state, back.offer, back.canStillLand], ["taken back", null, true]);
+    assert.deepEqual(back.takenBack, { seat: 3, time: no.time, why: "Kim was paid in May" });
+    assert.deepEqual([lin.look().send, lin.look().ignored], [[], []], "nobody sends what they know was taken back");
+    // Somebody who hadn't heard of it has sent it all the same: what's paid is paid.
+    stage.pool.push(stage.tools.finish(sendOf(sam, hall.id), sam.known()));
+    stage.land();
+    assert.deepEqual([lin.of(hall).state, lin.of(hall).takenBack?.time, lin.of(hall).canStillLand], ["landed", no.time, false]);
+  });
+});
+
+/** What somebody would send for a request who hasn't heard that it was taken back. */
+function sendOf(ringi: Ringi, request: string): ToSend {
+  const known = ringi.known();
+  const answer = workOut({ ...known, items: known.items.filter(({ type }) => type !== "refused") });
+  assert(answer.outcome === "worked out");
+  const found = answer.send.find(({ version }) => version === request);
+  assert(found !== undefined);
+  return found;
+}

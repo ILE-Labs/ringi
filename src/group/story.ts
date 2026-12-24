@@ -20,6 +20,8 @@ export interface Story {
   readonly remember: readonly Missing[];
   /** The payments that nothing explains, if one of the versions waits for that. */
   readonly unexplained: readonly Past[];
+  /** By the version's id: the cell that its next payment has to spend, if every node that answers has it there. */
+  readonly standing: ReadonlyMap<string, string>;
 }
 
 /** By time, and those of one moment in an order that has nothing to do with how they came. */
@@ -188,12 +190,13 @@ export function storyOf(family: readonly Version[], scene: Scene): Story {
       key: item.key,
       story,
       correctedBy: laterThan(id, family),
+      sameAs: [],
       state,
       takenBack: own === undefined ? null : noOf(own.no, own.by),
       refusals,
       signing: best === undefined ? null : signingOf(best, paid, scene),
       missing: paid === null ? signers.missingWith(signed) : 0,
-      turn: state === "open" && paid === null ? turnFor(version, signed, counted, cameFirst, scene) : null,
+      turn: state === "open" && paid === null ? turnFor(version, best, counted, cameFirst, scene) : null,
       paid,
       canStillLand: state !== "open" && complete.length > 0,
       cameFirst,
@@ -201,7 +204,11 @@ export function storyOf(family: readonly Version[], scene: Scene): Story {
     };
   });
   const isWaited = requests.some(({ state }) => state === "open" || state === "refused");
-  return { requests, send, remember, unexplained: isWaited ? unexplained : [] };
+  const standing = new Map<string, string>();
+  for (const [id, [path]] of route.isApart ? [] : route.paths) {
+    if (path !== undefined && path.at !== null && path.isThere) standing.set(id, nameOf(path.at));
+  }
+  return { requests, send, remember, unexplained: isWaited ? unexplained : [], standing };
 }
 
 /** The versions that name this one, the latest last: that's the one that names the most. */
@@ -231,17 +238,21 @@ function toSend({ id, item }: Version, { payment, cells, first, items, signed }:
 
 function turnFor(
   { id, item, seat }: Version,
-  signed: ReadonlySet<Hex>,
+  best: Candidate | undefined,
   refusals: readonly Refusal[],
   cameFirst: Request["cameFirst"],
-  { signers, seatOf, me }: Scene,
+  scene: Scene,
 ): Turn {
+  const { signers, seatOf, me } = scene;
   const moved = cameFirst?.block.time ?? 0;
   const start: Since =
     moved > item.time ? { time: moved, from: "block", seat: null } : { time: item.time, from: "request", seat };
-  // The oldest first, so the first no of each stays.
-  const noes = refusals.filter(({ signer }, i) => refusals.findIndex((each) => each.signer === signer) === i);
-  const { asked, backup } = turnOf(signers.orderFor(id), signers, signed, noes, start);
+  const acts = [
+    ...signedBy(best?.items ?? [], scene).map((each) => ({ ...each, isNo: false })),
+    // The oldest comes first, so somebody's second no changes nothing.
+    ...refusals.map(({ signer, seat, time }) => ({ signer, seat, time, isNo: true })),
+  ];
+  const { asked, backup } = turnOf(signers.orderFor(id), signers, acts, start);
   const seated = <T extends { readonly signer: Hex }>(each: T) => ({ seat: seatOf.get(each.signer) as number, ...each });
   const isMe = ({ signer }: { readonly signer: Hex }): boolean => signer === me.signer && !me.isRemoved;
   const [askedToo, backupToo] = [asked.map(seated), backup.map((signer) => seated({ signer }))];

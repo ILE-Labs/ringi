@@ -216,6 +216,12 @@ export interface Request {
   readonly story: string;
   /** The versions that take the place of this one, the latest last. */
   readonly correctedBy: readonly string[];
+  /**
+   * If it's open: the other open requests that its payment would end too, the lowest id first. They're for the same
+   * payee and the same amount, and their next payment has to spend the same cell, so only one of them can land. Mostly
+   * it's the very same payment that's offered for each, also to somebody who has signed it for one of them.
+   */
+  readonly sameAs: readonly string[];
   readonly state: State;
   readonly takenBack: No | null;
   /** Every no of somebody who could sign, the oldest first. */

@@ -5,13 +5,13 @@ import type { LiveCell } from "../engine/cells.ts";
 import { isPlain, sumOf } from "../engine/choose.ts";
 import { NETWORK } from "../engine/request.ts";
 import type { Hex, Script } from "../engine/sheet.ts";
-import type { Answer, Group, Ignored, Known, Missing, NoAnswer, Request, State } from "./answer.ts";
+import type { Answer, Group, Ignored, Known, Missing, NoAnswer, Paid, Request, State } from "./answer.ts";
 import { unexplained } from "./explain.ts";
 import { nameOf, type Past } from "./path.ts";
 import { because, whyOf } from "./reasons.ts";
 import { remembered } from "./remember.ts";
 import { sceneOf, type Scene } from "./scene.ts";
-import { storyOf } from "./story.ts";
+import { storyOf, type Story } from "./story.ts";
 
 /** The order in which they're told: what still needs somebody comes first. */
 const ORDER: readonly State[] = ["open", "refused", "over", "landed", "taken back", "corrected"];
@@ -27,20 +27,26 @@ function byRank(a: Request, b: Request): number {
   );
 }
 
-/** Each request with the others that the same payment has ended. */
-function withOthers(families: readonly (readonly Request[])[]): Request[] {
-  const ended = new Map<Hex, Set<string>>();
-  for (const { paid } of families.flat()) {
-    if (paid !== null) ended.set(paid.payment, (ended.get(paid.payment) ?? new Set()).add(paid.version));
-  }
-  return families.flatMap((family) =>
-    family.map((request): Request => {
-      const { paid } = request;
-      if (paid === null) return request;
-      const together = [...(ended.get(paid.payment) ?? [])].filter((id) => id !== paid.version).sort();
-      return { ...request, paid: { ...paid, together } };
-    }),
-  );
+/** Each request with the others that the same payment has ended, or would end. */
+function withOthers(stories: readonly Story[]): Request[] {
+  const all = stories.flatMap(({ requests }) => requests);
+  const own = new Map(stories.flatMap((story) => story.requests.map(({ id }) => [id, story])));
+  const ended = Map.groupBy(all, ({ paid }) => paid?.payment);
+  const standing = new Map(stories.flatMap((story) => [...story.standing]));
+  // From another cell on, there may be another payment. One lock has one address only: the engine reads no other.
+  const nextOf = ({ id, state, content: { payee, amount } }: Request): string | null =>
+    state === "open" && standing.has(id) ? `${standing.get(id)} ${amount} ${payee}` : null;
+  const next = Map.groupBy(all, nextOf);
+  return all.map((request): Request => {
+    const { id, paid } = request;
+    const key = nextOf(request);
+    const same = key === null ? [] : (next.get(key) ?? []).filter((other) => own.get(other.id) !== own.get(id));
+    const sameAs = same.map((other) => other.id).sort();
+    if (paid === null) return { ...request, sameAs };
+    const versions = new Set(ended.get(paid.payment)?.map((other) => (other.paid as Paid).version));
+    versions.delete(paid.version);
+    return { ...request, sameAs, paid: { ...paid, together: [...versions].sort() } };
+  });
 }
 
 const addressOf = remembered((lock: Script) => encodeAddress(lock, NETWORK));
@@ -81,7 +87,7 @@ export function frozen<T>(value: T): T {
 function answerOf(known: Known, scene: Scene): Answer {
   const { group, chain, me, signatures } = scene;
   const stories = scene.requests.families.map((family) => storyOf(family, scene));
-  const requests = withOthers(stories.map((story) => story.requests)).sort(byRank);
+  const requests = withOthers(stories).sort(byRank);
 
   // One payment can stop several requests: it's told once.
   const strange = new Map<Hex, { readonly past: Past; readonly stops: string[] }>();
