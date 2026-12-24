@@ -136,7 +136,7 @@ test("whoever sets up a group gets the key first, for the item that names the gr
   const again = await open(data, {}, group);
   assert.deepEqual([textsIn(again), again.key(), again.damage], [texts, given, []]);
   await again.close();
-  // Whatever goes wrong in between, nothing is made.
+  // What goes wrong with the caller's own item comes out as it is, and nothing is made.
   await assert.rejects(createStore(data, read, () => { throw new Error("no name yet"); }), /^Error: no name yet$/);
   assert.equal(whyNot(await createStore(data, read, () => ({ id: "../elsewhere", text: "x" }))), "group.unfit");
   assert.deepEqual(await readdir(data), [group]);
@@ -409,7 +409,7 @@ test("the key is never shown: not by printing the store, not in a reason", async
 test("a copy of the folder is as good as the folder, once it's closed to others", async (t) => {
   const { data, folder } = await newGroup(t);
   // Whatever the folder's name is, for example that of somebody's home.
-  const other = join(data, "..", "Lin's $HOME; `echo` \"copy\"");
+  const other = join(data, "..", "Lin's $HOME; `echo` & copy");
   await cp(folder, join(other, GROUP), { recursive: true });
   if (isWindows) {
     await chmod(join(other, GROUP), 0o700);
@@ -483,7 +483,7 @@ test("notes that don't count any more are left out at a start", async (t) => {
   await last.close();
 });
 
-test("a full disk: it's said, what was there stays, and there's room again after that", { skip: isWindows }, async (t) => {
+test("a full disk: it's said, what was there stays, and it goes on once there's room", { skip: isWindows }, async (t) => {
   const { data, folder } = await newPlace(t);
   // So many blocks of 512 or 1,024 bytes may a file of this process have, and then writing fails.
   const script = 'ulimit -S -f 64; exec "$0" "$@"';
@@ -493,7 +493,7 @@ test("a full disk: it's said, what was there stays, and there's room again after
   const { saved, full, roomy, after } = JSON.parse(stdout);
   assert.ok(saved >= 6, `${saved} items`);
   assert.deepEqual([full.reason, full.file, full.code], ["disk.full", "items", "EFBIG"]);
-  // Not every system lets a program take the limit away again.
+  // Only Linux takes the limit away from a program that runs. Elsewhere it's the next start that has room.
   if (roomy) assert.deepEqual(after, SAVED);
   t.diagnostic(`${saved} items of 5 kB went in${roomy ? ", and the next one when there was room" : ""}`);
   const count = saved + (roomy ? 1 : 0);
@@ -501,6 +501,7 @@ test("a full disk: it's said, what was there stays, and there's room again after
   assert.deepEqual([textsIn(store), store.damage], [items(1, count, 5000).map(({ text }) => text), []]);
   assert.equal(store.notes.get("last"), count);
   assert.equal((await stat(join(folder, "items"))).size, count * 5001);
+  assert.deepEqual(await store.add([item(count + 1, 5000)]), SAVED);
   await store.close();
 });
 

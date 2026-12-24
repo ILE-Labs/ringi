@@ -169,9 +169,11 @@ export const openStore = (
 
 /**
  * Makes the folder of a group that's new to everybody. The group is named by the id of its first item, and nobody can
- * sign that one without a key. So the key is made before the folder: `first` gets it, and gives the item.
+ * sign that one without a key. So the key is made before the folder: `first` gets it, and gives the item. If `first`
+ * throws, this throws the same: it's the caller's own failure and none of the disk, and nothing was made yet.
  *
- * If the program ends in the middle, the next start may find a group with a key and without items. Nobody knows of it.
+ * If the program ends in the middle, or the item can't be saved, the next start may find a group with a key and without
+ * items. Nobody knows of it.
  */
 export async function createStore(
   data: string,

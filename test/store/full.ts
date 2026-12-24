@@ -16,7 +16,7 @@ while (answer.outcome === "saved") {
   saved += 1;
   answer = await add(saved + 1);
 }
-// Now there's room again.
+// Now there's room again. Only Linux has this program.
 const { status } = spawnSync("prlimit", ["--fsize=unlimited", "--pid", String(process.pid)]);
 const roomy = status === 0;
 console.log(JSON.stringify({ saved, full: answer, roomy, after: roomy ? await add(saved + 1) : null }));
