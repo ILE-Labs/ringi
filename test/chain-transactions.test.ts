@@ -4,13 +4,15 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
 import { LIMITS } from "../src/chain/nodes.ts";
-import { transactionsOf } from "../src/chain/transactions.ts";
+import { signedCopies, transactionsOf } from "../src/chain/transactions.ts";
 import { transactionHash } from "../src/engine/hash.ts";
 import type { Hex, Transaction } from "../src/engine/sheet.ts";
+import { readFromChain } from "../src/neuron/chain.ts";
 import { repeat, singleKey } from "./build.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
 import { LITTLE, ROOMY, closeAll, say } from "./chain/servers.ts";
 import { GROUP, USELESS, coin, money, pay, to, two } from "./chain/story.ts";
+import { NEURON, SENT, paymentIn, valueIn } from "./neuron/real.ts";
 
 afterEach(closeAll);
 
@@ -146,3 +148,85 @@ for (const [what, { trouble, make }] of Object.entries(USELESS)) {
     assert.ok(performance.now() - start < 1500);
   });
 }
+
+test("a payment comes back with its witnesses as each node has it: waiting, in a block, or not at all", async () => {
+  const start = money([200, 210, 220]);
+  const [waiting, landed, other] = [0, 1, 2].map((i) => ({ ...pay([coin(start, i)], 100), witnesses: [repeat(`a${i}`, 65)] }));
+  const chain = new Chain().land(start);
+  const behind = chain.copy();
+  chain.land(landed!).mine(30).send(waiting!);
+  behind.send(landed!);
+  const { one, other: two_, nodes } = await two(chain, behind);
+  for (const [tx, has] of [[waiting!, [true, false]], [landed!, [true, true]], [other!, [false, false]]] as const) {
+    const said = await signedCopies(transactionHash(tx), { nodes, limits });
+    const copies = said.map((each) => (each.ok ? each.transaction : each.trouble));
+    assert.deepEqual(copies, has.map((isThere) => (isThere ? { ...tx, hash: transactionHash(tx) } : null)));
+    assert.deepEqual(said.map(({ node }) => node), nodes);
+  }
+  for (const node of [one, two_]) {
+    assert.deepEqual(node.came.map(({ calls }) => calls.map(({ method }) => method)), Array(3).fill(["get_block_hash", "get_transaction"]));
+  }
+});
+
+test("a payment that comes back with its witnesses is an object or null, whatever a node sends", async () => {
+  const tx = money([200]);
+  const { one, nodes } = await two(new Chain().land(tx));
+  const status = { status: "committed", block_number: "0x1", block_hash: repeat("12", 32), tx_index: "0x1" };
+  for (const result of [null, 5, "0x", [], {}, ...["0x1234", 7, true, [], [tx]].map((transaction) => ({ transaction, tx_status: status }))]) {
+    one.lie = to("get_transaction", () => result);
+    const said = await signedCopies(transactionHash(tx), { nodes, limits });
+    assert.deepEqual(troubles(said), ["nonsense", ""], JSON.stringify(result));
+    assert.ok(said[1].ok && said[1].transaction !== null, "the other node is heard");
+  }
+  for (const transaction of [null, {}, { version: 7 }]) {
+    one.lie = to("get_transaction", () => ({ transaction }));
+    const [said] = await signedCopies(transactionHash(tx), { nodes, limits });
+    assert.deepEqual(said.ok && said.transaction, transaction, "nothing in it is checked here");
+  }
+  one.lie = to("get_transaction", (answer) => ({ ...answer, transaction: { ...answer.transaction, witnesses: [repeat("ab", LITTLE.bytes / 2)] } }));
+  assert.deepEqual(troubles(await signedCopies(transactionHash(tx), { nodes, limits })), ["too-large", ""]);
+});
+
+for (const [what, { trouble, make }] of Object.entries(USELESS)) {
+  test(`a payment with its witnesses, while one node ${what}: ${trouble}, in time, after one question`, async () => {
+    const start = performance.now();
+    const tx = money([200]);
+    const { one, nodes } = await two(new Chain().land(tx));
+    make(one);
+    const said = await signedCopies(transactionHash(tx), { nodes, limits });
+    assert.deepEqual(troubles(said), [trouble, ""]);
+    assert.ok(said[1].ok && said[1].transaction !== null);
+    assert.ok(one.came.length <= 1);
+    const seconds = (performance.now() - start) / 1000;
+    assert.ok(seconds < LITTLE.seconds + 0.5, `it took ${seconds} seconds`);
+  });
+}
+
+test("the signature that Neuron only sent is found in the node's copy, and a changed one isn't", async () => {
+  for (const name of SENT) {
+    const payment = paymentIn(name);
+    const { hash: _, ...sent } = valueIn(`${name}/sent.json`);
+    const [waits, landed] = [new Chain(), new Chain().mine(3).land(sent).mine(2)];
+    waits.pool.set(transactionHash(sent), { tx: sent, age: 0 });
+    const { one, nodes } = await two(waits, landed);
+    const read = async () =>
+      (await signedCopies(payment.transactionHash, { nodes, limits })).map((said) => {
+        const answer = readFromChain(said.ok ? said.transaction : said.trouble, payment);
+        return answer.outcome === "nothing" ? answer.reason : answer.signatures.map(({ signer }) => signer);
+      });
+    assert.deepEqual(await read(), [[NEURON], [NEURON]], name);
+    const lies: Record<string, (transaction: any) => unknown> = {
+      "chain.wrong-signature": (tx) =>
+        void (tx.witnesses[0] = tx.witnesses[0].replace(/.$/, (digit: string) => (digit === "0" ? "1" : "0"))),
+      "chain.other-payment": (tx) => void (tx.outputs[0].capacity = "0x174876e800"),
+      "chain.foreign": () => null,
+    };
+    for (const [reason, lie] of Object.entries(lies)) {
+      one.lie = to("get_transaction", (answer) => {
+        const transaction = structuredClone(answer.transaction);
+        return { ...answer, transaction: lie(transaction) === null ? null : transaction };
+      });
+      assert.deepEqual(await read(), [reason, [NEURON]], `${name}: ${reason}`);
+    }
+  }
+});

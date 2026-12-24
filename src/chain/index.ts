@@ -11,10 +11,12 @@
 //
 // What has happened at an address (`historyAt`), each node says on its own. It says which payment came after which, and
 // which cells are there. It doesn't say what follows from that: whoever uses it compares the two answers.
+//
+// A payment with its witnesses (`signedCopies`) is what a node sent, and nothing more: check each signature in it.
 
 export { plainCellsAt } from "./cells.ts";
 export { historyAt, type DatedBlock, type History, type Past } from "./past.ts";
-export { transactionsOf, type Found } from "./transactions.ts";
+export { signedCopies, transactionsOf, type Found } from "./transactions.ts";
 export { look, lookAtCells, watch, type Look, type Now, type Place, type View, type Watching } from "./look.ts";
 export { send, type Refusal, type Sent, type SentTo } from "./send.ts";
 export type { Block } from "./form.ts";
