@@ -1,0 +1,127 @@
+// Real programs, killed at random moments, and two of them at once.
+
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { once } from "node:events";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { test, type TestContext } from "node:test";
+import { setTimeout } from "node:timers/promises";
+
+import { openStore } from "../src/store/index.ts";
+import { numbered, read } from "./store/items.ts";
+import { textsIn } from "./store/told.ts";
+
+const KILLS = Number(process.env["RINGI_KILLS"] ?? 30);
+const RACES = Number(process.env["RINGI_RACES"] ?? 200);
+/** So often in the same folder. Then a new one: otherwise most of the time would go into reading old items. */
+const KILLS_PER_GROUP = 10;
+/** Small items, usual ones, and large ones: then many at once are megabytes, and a kill can hit the middle of a write. */
+const SIZES = [300, 6000, 40_000];
+
+const groupOf = (number: number): string => number.toString(16).padStart(64, "0");
+
+async function newFolder(t: TestContext): Promise<string> {
+  const folder = await mkdtemp(join(tmpdir(), "ringi-store-"));
+  t.after(() => rm(folder, { recursive: true }));
+  return folder;
+}
+
+function run(program: string, ...args: string[]): ChildProcess {
+  return spawn(process.execPath, [new URL(`./store/${program}`, import.meta.url).pathname, ...args], {
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+}
+
+test(`a program killed ${KILLS} times while it writes: all that was answered is there, whole, once, in order`, async (t) => {
+  const data = await newFolder(t);
+  const count = { cut: 0, untold: 0, opening: 0, items: 0 };
+  let told = 0;
+  let key: Uint8Array | null = null;
+  for (let kill = 0; kill < KILLS; kill += 1) {
+    if (kill % KILLS_PER_GROUP === 0) [told, key] = [0, null];
+    const number = Math.floor(kill / KILLS_PER_GROUP);
+    const group = groupOf(number);
+    const size = SIZES[number % SIZES.length] ?? 0;
+    const program = run("writer.ts", data, group, String(size));
+    let text = "";
+    program.stdout?.setEncoding("utf8").on("data", (part) => (text += part));
+    const ended = once(program, "close");
+    // Mostly while it writes, and now and then while it still opens the folder.
+    if (Math.random() < 0.8) await once(program.stdout!, "data");
+    await setTimeout(Math.random() * 80);
+    program.kill("SIGKILL");
+    await ended;
+    // Its last words may have been cut off.
+    const words = text.slice(0, text.lastIndexOf("\n") + 1).trimEnd().split("\n");
+    if (text === "") count.opening += 1;
+    else for (const word of words) assert.match(word, /^saved \d+$/);
+    told = Math.max(told, ...words.map((word) => Number(word.split(" ")[1] ?? 0)));
+
+    // The next start gets in by itself, and everything is there.
+    const store = await openStore(data, group, read, { create: true });
+    assert.ok(store.outcome === "opened", JSON.stringify(store));
+    const texts = textsIn(store);
+    assert.ok(texts.length >= told, `${told} items were told, and ${texts.length} are there`);
+    assert.ok(texts.every((each, i) => each === numbered(i + 1, size).text), "each is whole, once, in its place");
+    for (let each = 3; each <= texts.length; each += 3) assert.equal(store.notes.get(`about ${each}`), each);
+    for (const { bad, cut } of store.damage) {
+      assert.equal(bad, 0);
+      if (cut > 0) count.cut += 1;
+    }
+    key ??= store.key();
+    assert.deepEqual(store.key(), key);
+    count.untold += texts.length - told;
+    count.items += texts.length;
+    told = texts.length;
+    await store.close();
+  }
+  t.diagnostic(
+    `${count.cut} half lines cut off, ${count.untold} items there that nobody had been told of, ` +
+      `${count.opening} killed before the folder was open, ${count.items} items checked`,
+  );
+  assert.ok(count.untold > 0, "some were killed between the writing and the answer");
+});
+
+test(`two programs start in the same instant, ${RACES} times: exactly one gets in`, async (t) => {
+  const data = await newFolder(t);
+  const rivals = [run("rival.ts"), run("rival.ts")].map((program) => {
+    t.after(() => program.kill("SIGKILL"));
+    const lines = createInterface({ input: program.stdout! })[Symbol.asyncIterator]();
+    return async (line: string): Promise<string> => {
+      program.stdin?.write(`${line}\n`);
+      return (await lines.next()).value;
+    };
+  });
+  const tellBoth = (line: string) => Promise.all(rivals.map((tell) => tell(line)));
+  await tellBoth("");
+  const wins = [0, 0];
+  for (let race = 0; race < RACES; race += 1) {
+    // Every second time there's no folder yet, and both want to make it.
+    const group = groupOf(Math.floor(race / 2));
+    const at = performance.timeOrigin + performance.now() + 8;
+    const answers = await tellBoth(JSON.stringify({ at, data, group }));
+    assert.deepEqual(answers.toSorted(), ["folder.in-use", "opened"], `race ${race}`);
+    wins[answers.indexOf("opened")]! += 1;
+    await tellBoth("");
+  }
+  t.diagnostic(`the first one got in ${wins[0]} times, the second one ${wins[1]} times`);
+});
+
+test("a program that was killed doesn't keep the next one out, and one that runs does", async (t) => {
+  const data = await newFolder(t);
+  const program = run("writer.ts", data, groupOf(1), "3000");
+  t.after(() => program.kill("SIGKILL"));
+  const ended = once(program, "close");
+  await once(program.stdout!.setEncoding("utf8"), "data");
+  const answer = await openStore(data, groupOf(1), read);
+  assert.ok(answer.outcome === "can't" && answer.reason === "folder.in-use", JSON.stringify(answer));
+  program.kill("SIGKILL");
+  program.stdout!.resume();
+  await ended;
+  const store = await openStore(data, groupOf(1), read);
+  assert.ok(store.outcome === "opened", JSON.stringify(store));
+  await store.close();
+});

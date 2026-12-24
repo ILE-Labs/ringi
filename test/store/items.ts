@@ -7,9 +7,6 @@ import type { Item } from "../../src/store/index.ts";
 const idOf = (body: string): string => createHash("sha256").update(body).digest("hex");
 const textOf = (body: string): string => JSON.stringify({ id: idOf(body), body });
 
-/** The least room that an item takes: its form, its id and its number. */
-export const LEAST = 100;
-
 /** The item with this number, so many bytes long. */
 export function item(number: number, size = 200, filler = "x"): Item {
   const begin = `${number} ${filler}`;
@@ -19,6 +16,9 @@ export function item(number: number, size = 200, filler = "x"): Item {
 
 export const items = (from: number, count: number, size?: number): Item[] =>
   Array.from({ length: count }, (_, i) => item(from + i, size));
+
+/** The item with this number: always of the same size, up to `most` bytes, and not of the size of its neighbours. */
+export const numbered = (number: number, most: number): Item => item(number, 100 + ((number * 7919) % (most - 100)));
 
 /** Gives an item's id, and null for everything else. */
 export function read(text: string): string | null {
