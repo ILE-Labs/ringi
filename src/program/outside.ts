@@ -53,6 +53,8 @@ export interface Outside {
   readonly signHere: string;
   /** The other folders in which Neuron's window may open. */
   readonly usual: () => Promise<readonly string[]>;
+  /** One line for whoever looks for a fault in Ringi. Never what's in an item, and never a key. */
+  readonly log?: (line: string) => void;
   /** Milliseconds between two looks for Neuron's file. */
   readonly filePause?: number;
   /** For tests only, which bring their own. */

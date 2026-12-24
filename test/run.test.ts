@@ -171,7 +171,6 @@ test("a request is taken back while its file waits in 'Sign here': the file goes
   const { paid } = requestIn(other.program, id);
   assert.deepEqual(paid?.signed.map(({ seat }) => seat), [0], "everybody sees who signed it after all");
   assert.deepEqual(answerOf(ben).unexplained, []);
-  assert.equal(again.isBusy(), false);
 });
 
 test("while a node is silent, what has landed stays landed, and nothing is asked, signed or sent anew", async (t) => {

@@ -15,6 +15,7 @@ import { openStore, type Note, type Store } from "../store/index.ts";
 import { ClockCheck } from "./clock.ts";
 import type { Cannot, Facts, GroupProgram, Kept, Trouble } from "./group.ts";
 import { stillKnown } from "./known.ts";
+import type { Pace } from "./loop.ts";
 import { Memory } from "./memory.ts";
 import { backNote, byHandNote, missingNote, readNotes } from "./notes.ts";
 import type { Outside } from "./outside.ts";
@@ -26,16 +27,29 @@ import { Signing } from "./signing.ts";
 const SLICE = 25;
 /** So often the rules may ask for more transactions within one look. */
 const ROUNDS = 6;
+/** For so many milliseconds after something was written or has come in, more is likely to follow. */
+const FRESH = 5 * 60_000;
 const KEPT: Kept = Object.freeze({ outcome: "kept" });
+
+const FAILED: Trouble = Object.freeze({
+  about: "nodes",
+  reason: "look.failed",
+  sentence: "Something went wrong while Ringi looked. It tries again.",
+});
 
 export interface Running {
   readonly outcome: "running";
   /** What the page's desk gets. */
   readonly program: GroupProgram;
-  /** Looks at the chain, asks the others, and does what's to be done now. One at a time: a second call waits for the first. */
+  /**
+   * Looks at the chain, asks the others, and does what's to be done now. One at a time: a second call waits for the
+   * first. It never throws: what nobody has thought of is told as a trouble, and the next look tries again.
+   */
   readonly look: () => Promise<void>;
-  /** Whether something is open, so that the next look should come soon. */
-  readonly isBusy: () => boolean;
+  /** How soon the next look should come. */
+  readonly pace: () => Pace;
+  /** Items that come from the others at any moment. It comes back when `facts` counts them in. */
+  readonly take: (texts: readonly string[]) => Promise<void>;
   /** All items on this computer's disk, for the others. */
   readonly texts: () => string[];
   /** Ends it, once everything that has begun is on the disk. */
@@ -78,10 +92,17 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   let isDeaf = false;
   let notSaved: Cannot | null = null;
   let isClosed = false;
+  let hasFailed = false;
+  /** When something was last written here or came in, by the clock that never jumps. */
+  let news = clocks.passed();
   /** What was last handed out. What had landed stays there while a node is silent. */
   let shown: Answer | NoAnswer | null = null;
   let own: ReadonlySet<string> = new Set();
   let onlyHere: ReadonlySet<string> = new Set();
+
+  /** For what nobody waits for: a fault in it mustn't end the program. */
+  const aside = (work: Promise<unknown>): void => void work.catch((error: unknown) => failed(error));
+  const failed = (error: unknown): void => outside.log?.(`a fault in Ringi: ${error instanceof Error ? error.stack : String(error)}`);
 
   const note: Store["note"] = async (all: readonly Note[]) => {
     const answer = await store.note(all);
@@ -134,7 +155,9 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       }
       const id = /"id":"([0-9a-f]{64})"/.exec(text)?.[1];
       if (id !== undefined && store.items.get(id) === text) {
-        if (memory.isOwn(memory.items.get(id) as Item) && !back.has(id)) theirs.push(id);
+        // It may have come a moment ago, and not count yet. Then it isn't one of this program's own.
+        const held = memory.items.get(id);
+        if (held !== undefined && memory.isOwn(held) && !back.has(id)) theirs.push(id);
         continue;
       }
       const answer = readItem(text);
@@ -151,6 +174,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     if (kept.outcome === "can't") return;
     await memory.prepare([...fresh.values()].map(({ item }) => item), nextTurn);
     for (const [id, { item }] of fresh) memory.items.set(id, item);
+    if (fresh.size > 0) news = clocks.passed();
     for (const id of theirs) back.add(id);
   }
 
@@ -160,7 +184,8 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     if (kept.outcome === "can't") return kept;
     memory.items.set(item.id, item);
     workOut();
-    void others.give(text);
+    news = clocks.passed();
+    aside(others.give(text));
     soon();
     return KEPT;
   }
@@ -189,14 +214,16 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     // What nobody has shown to have may have got lost on its way.
     for (const [id, text] of store.items) {
       const item = memory.items.get(id);
-      if (item !== undefined && memory.isOwn(item) && !back.has(id)) void others.give(text);
+      if (item !== undefined && memory.isOwn(item) && !back.has(id)) aside(others.give(text));
     }
   }
 
   async function askChain(): Promise<void> {
-    const answer = memory.workOut();
-    if (answer.outcome === "can't") return;
-    said = await nodes.historyAt(answer.group.lock, said);
+    // Whoever has just joined may not have it yet. No later version of the group can change its lock. So this doesn't
+    // depend on the rules' last answer: if they fail once, the chain is asked all the same, and they get another try.
+    const first = memory.items.get(group);
+    if (first?.type !== "group") return;
+    said = await nodes.historyAt(first.content.lock, said);
     const [one, two] = said.map((each): NodeSays | null => (each.ok ? each : null));
     memory.nodes = [one ?? null, two ?? null];
     if (one !== null && two !== null) looked = clocks.now();
@@ -217,11 +244,22 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   }
 
   let looking: Promise<void> | null = null;
-  const look = (): Promise<void> => (looking ??= isClosed ? Promise.resolve() : lookOnce().finally(() => (looking = null)));
+  const look = (): Promise<void> =>
+    (looking ??= isClosed
+      ? Promise.resolve()
+      : lookOnce()
+          .then(
+            () => (hasFailed = false),
+            (error: unknown) => {
+              hasFailed = true;
+              failed(error);
+            },
+          )
+          .then(() => void (looking = null)));
   /** Something was written here, and it may be what a payment was waiting for. */
   const soon = (): void => {
     const { answer } = memory;
-    if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) void sending.all(answer.send, true);
+    if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) aside(sending.all(answer.send, true));
   };
 
   const program: GroupProgram = {
@@ -233,7 +271,10 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       own,
       onlyHere,
       atNeuron: signing.atNeuron(),
-      troubles: troublesOf(memory.nodes, hasLooked, isDeaf, clock.trouble, notSaved ?? sending.trouble),
+      troubles: [
+        ...(hasFailed ? [FAILED] : []),
+        ...troublesOf(memory.nodes, hasLooked, isDeaf, clock.trouble, notSaved ?? sending.trouble),
+      ],
     }),
     before: (wish) => memory.before(wish),
     paidBefore: (address) => memory.paidBefore(address),
@@ -244,6 +285,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       const kept = await note([byHandNote(payment)]);
       if (kept.outcome === "can't") return kept;
       memory.byHand.add(payment);
+      news = clocks.passed();
       workOut();
       return KEPT;
     },
@@ -256,10 +298,17 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     outcome: "running",
     program,
     look,
-    isBusy: () => {
+    take: async (texts: readonly string[]) => {
+      await take(texts);
+      await settle();
+      soon();
+    },
+    pace: (): Pace => {
       const { answer } = memory;
-      const isOpen = answer?.outcome === "worked out" && answer.requests.some(({ state }) => state === "open" || state === "refused");
-      return isOpen || signing.isWaiting;
+      const requests = answer?.outcome === "worked out" ? answer.requests : [];
+      const isOnItsWay = requests.some(({ paid, signing }) => (paid === null ? signing?.isComplete === true : !paid.isSettled));
+      if (isOnItsWay || signing.isWaiting || clocks.passed() - news < FRESH) return "soon";
+      return requests.some(({ state }) => state === "open" || state === "refused") ? "later" : "seldom";
     },
     texts: () => Array.from(store.items, ([, text]) => text),
     close: async () => {

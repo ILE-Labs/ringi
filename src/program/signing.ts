@@ -168,7 +168,8 @@ export class Signing {
     this.#open.get(given.payment)?.stop.abort();
     const open: Open = { given, payment, stop: new AbortController(), notes: [] };
     this.#open.set(given.payment, open);
-    if (given.placed !== null) void this.#search(open, given.placed);
+    // Without the search, both nodes and a file chosen by hand are left.
+    if (given.placed !== null) this.#search(open, given.placed).catch((error: unknown) => this.#outside.log?.(`the search for Neuron's file has ended: ${error}`));
   }
 
   /** Looks for the file that Neuron saves, until the signature is there or the payment is over. */

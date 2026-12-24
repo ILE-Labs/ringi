@@ -1,0 +1,133 @@
+// One look after the other: one that fails doesn't end anything, items come at any moment, and what it costs the nodes.
+
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
+
+import { ENGINE } from "../src/group/signatures.ts";
+import { keepLooking } from "../src/program/loop.ts";
+import { CLOCKS } from "../src/program/outside.ts";
+import { groupOf } from "./chain.ts";
+import { Chain, type MockNode } from "./chain/node.ts";
+import { closeAll } from "./chain/servers.ts";
+import { money, two } from "./chain/story.ts";
+import { ask, peopleOf, requestIn, signByFile, type Person } from "./run/people.ts";
+
+after(closeAll);
+
+const settings = groupOf();
+const oneCell = () => new Chain().land(money([1000], settings.lock)).mine(30);
+
+test("a look that fails is told, and doesn't end the looking", async (t) => {
+  const chain = oneCell();
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const lines: string[] = [];
+  let [looks, isBroken, isRuleBroken] = [0, false, false];
+  const running = await start(people[0]!, (outside) => ({
+    ...outside,
+    log: (line) => void lines.push(line),
+    nodes: {
+      ...outside.nodes,
+      historyAt: async (...asked) => {
+        looks += 1;
+        if (isBroken) throw new Error("nobody has thought of this");
+        return outside.nodes.historyAt(...asked);
+      },
+    },
+    engine: {
+      ...ENGINE,
+      choose: (...asked) => {
+        if (isRuleBroken) throw new Error("nor of this");
+        return ENGINE.choose(...asked);
+      },
+    },
+  }));
+  const over = new AbortController();
+  t.after(() => over.abort());
+  const ended = keepLooking(running, CLOCKS, over.signal, { soon: 5, later: 5, seldom: 5 });
+  const twice = async (): Promise<void> => {
+    const until = looks + 2;
+    while (looks < until) await sleep(5);
+    await running.look();
+  };
+  // There's nobody else in this test, so the others can't be reached either.
+  const troubles = () => running.program.facts().troubles.filter(({ about }) => about !== "relays");
+  const reasons = () => troubles().map(({ reason, sentence }) => `${reason}: ${sentence}`);
+  await twice();
+  assert.deepEqual(reasons(), []);
+  isBroken = true;
+  await twice();
+  assert.deepEqual(reasons(), ["look.failed: Something went wrong while Ringi looked. It tries again."]);
+  assert.ok(running.program.facts().answer !== null, "what was known stays");
+  isBroken = false;
+  await twice();
+  assert.deepEqual(reasons(), []);
+  assert.ok(lines.length >= 1 && lines.every((line) => line.includes("nobody has thought of this")), "a line for whoever looks for the fault");
+
+  const id = await ask(running.program);
+  isRuleBroken = true;
+  await twice();
+  const { answer } = running.program.facts();
+  assert.ok(answer?.outcome === "can't" && answer.reason === "group.failed", "the rules say that they failed");
+  isRuleBroken = false;
+  await twice();
+  assert.equal(requestIn(running.program, id).offer?.do, "build", "and at the next look it goes on");
+  over.abort();
+  await ended;
+});
+
+test("the same items twice at the same moment, while the first are still being counted in", async (t) => {
+  const chain = oneCell();
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const [one, other] = [await start(ada), await start(ben)];
+  await one.look();
+  const id = await ask(one.program);
+  await signByFile(ada, id);
+  await other.look();
+  const texts = one.texts();
+  await Promise.all([other.take(texts), other.take(texts.toReversed()), other.take(texts), one.take(other.texts())]);
+  assert.equal(requestIn(other.program, id).signing?.signed.length, 1);
+  assert.equal(new Set(other.texts()).size, other.texts().length, "each is kept once");
+  assert.deepEqual([...one.program.facts().onlyHere], [], "what came back is known to be with the others");
+});
+
+test("what a look costs each node: one request while nothing is new, and two while a payment is on its way", async (t) => {
+  const chain = oneCell();
+  const { one, other, nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const running = await start(ada);
+  const costOf = async (work: () => Promise<unknown>): Promise<string> => {
+    const count = ({ came }: MockNode) => [came.length, came.reduce((all, { calls }) => all + calls.length, 0)] as const;
+    const before = [count(one), count(other)];
+    await work();
+    const [a, b] = [count(one), count(other)].map(([requests, calls], i) => `${requests - before[i]![0]} requests, ${calls - before[i]![1]} questions`);
+    assert.equal(a, b, "both are asked the same");
+    return a as string;
+  };
+  const costs: Record<string, string> = { "the first look": await costOf(running.look) };
+  costs["nothing open"] = await costOf(running.look);
+  const id = await ask(running.program);
+  await signByFile(ada, id);
+  costs["waiting for people"] = await costOf(running.look);
+  const second = await start(ben, (outside) => ({ ...outside, nodes: { ...outside.nodes } }));
+  await second.look();
+  await signByFile(ben, id);
+  await second.look();
+  await second.close();
+  ben.running = null;
+  const third = await start(ben);
+  await third.look();
+  costs["on its way"] = await costOf(third.look);
+  chain.mine(3);
+  costs["just landed"] = await costOf(third.look);
+  costs["waiting for 24 blocks"] = await costOf(third.look);
+  for (const [when, cost] of Object.entries(costs)) t.diagnostic(`${when}: ${cost} for each node`);
+  assert.match(costs["nothing open"]!, /^1 requests/);
+  assert.match(costs["waiting for people"]!, /^1 requests/);
+  assert.match(costs["on its way"]!, /^2 requests/);
+  assert.match(costs["waiting for 24 blocks"]!, /^1 requests/);
+});
