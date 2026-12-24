@@ -38,6 +38,9 @@ test("nothing moves on the first page while one node is silent, or both, and not
       const signed = (view: View) => view.blocks.flatMap(({ cards }) => cards.flatMap(({ seals }) => seals.filter(({ kind }) => kind !== "asked" && kind !== "free")));
       assert.deepEqual(signed(see(answer)), signed(see(before)));
     }
+    // Nothing but what's offered is different without a node, however long that takes.
+    const said = (answer: Answer | null) => answer?.requests.map(({ offer: _, ...rest }) => rest);
+    for (const answer of [none, stillNone]) assert.deepEqual(said(answer), said(before));
     assert.deepEqual(none?.requests.filter(({ offer }) => offer?.do === "sign" || offer?.do === "build"), []);
     assert.ok(see(none).blocks.flatMap(({ cards }) => cards).every(({ button }) => button === "Open"));
     // One node is enough to sign by: the rules say so.
@@ -59,9 +62,9 @@ test("a node that's behind the other one takes nothing off the chain", () => {
 
 test("without any node, what whoever asked says counts, and nothing more is concluded", () => {
   const before = answerFor(LIN, every);
-  const now = (id: string, changes: Partial<Request>): Request => {
-    const said = answerFor(LIN, every.map((each) => (each.id === id ? { ...each, ...changes } : each)));
-    return stillKnown(before, silenced(said, 0), [])?.requests.find((each) => each.id === id) ?? assert.fail();
+  const now = (id: string, changes: Partial<Request>, reader: number = LIN): Request => {
+    const said = answerFor(reader, every.map((each) => (each.id === id ? { ...each, ...changes } : each)));
+    return stillKnown(answerFor(reader, every), silenced(said, 0), [])?.requests.find((each) => each.id === id) ?? assert.fail();
   };
   const [open] = ALL as [Request];
   const taken = { seat: RUI, time: at(12), why: null };
@@ -70,8 +73,12 @@ test("without any node, what whoever asked says counts, and nothing more is conc
   const landed = every.find(({ state }) => state === "landed") ?? assert.fail();
   assert.equal(now(landed.id, { takenBack: taken }).state, "landed");
   // One more no may be one too many. Without the signatures nobody can say so: Sam's own doesn't count any more.
-  const more = now(again.id, { refusals: [...again.refusals, no(KAI, at(12), null)] });
+  const more = now(again.id, { refusals: [...again.refusals, no(KAI, at(12), null)] }, RUI);
   assert.deepEqual([more.state, more.turn, more.refusals.length, more.signing], ["open", null, 3, again.signing]);
+  // By the rules it's refused, so they tell Rui nothing, not even to wait. The page says what's the matter all the same.
+  assert.equal(more.offer, null);
+  const { opened } = viewFor({ answer: { ...before, nodes: { answered: 0, tip: null }, requests: [more] }, facts: FACTS, open: again.id });
+  assert.equal(plain(opened?.heading ?? []), "Nothing can be signed right now");
   // What came meanwhile may have been paid already.
   const fresh = stillKnown(before, silenced(answerFor(LIN, [...every, request(0x99)]), 0), [])?.requests.find(({ id }) => id === request(0x99).id);
   assert.deepEqual([fresh?.state, fresh?.turn], ["open", null]);
