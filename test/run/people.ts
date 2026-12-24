@@ -10,14 +10,14 @@ import type { TestContext } from "node:test";
 
 import type { Nodes } from "../../src/chain/index.ts";
 import { read, type GroupSettings, type Payment } from "../../src/engine/index.ts";
-import type { Hex } from "../../src/engine/sheet.ts";
+import type { Hex, OutPoint } from "../../src/engine/sheet.ts";
 import { copyWith } from "../../src/neuron/index.ts";
 import { publicKeyOf } from "../../src/nostr/event.ts";
 import type { Cannot, GroupProgram, Made } from "../../src/program/group.ts";
 import { nodesWith, type Clocks, type Others, type Outside } from "../../src/program/outside.ts";
 import { runGroup, type Running } from "../../src/program/run.ts";
 import { createStore, openStore, type Disk } from "../../src/store/index.ts";
-import { readItem, writeItem, type Request, type Wish } from "../../src/group/index.ts";
+import { readItem, writeItem, type Draft, type Request, type Wish } from "../../src/group/index.ts";
 import { transactionHash } from "../../src/engine/hash.ts";
 import { sign } from "../build.ts";
 import { PAYEE, addressOf, groupOf, keyOf } from "../chain.ts";
@@ -42,6 +42,8 @@ export interface Person {
   readonly data: string;
   readonly signHere: string;
   readonly signer: Hex;
+  /** Their program's message key, for tests in which somebody writes what no Ringi would. */
+  key: Uint8Array;
   /** A disk of their own in this program's memory, if a test wants to pull its plug. */
   disk: Disk | undefined;
   running: Running | null;
@@ -87,7 +89,7 @@ export async function peopleOf(
   const signers = settings.config.public_key_hashes;
   const people = signers.map((signer, seat): Person => {
     const name = ["Ada", "Ben", "Cleo", "Dan"][seat] ?? `Member ${seat}`;
-    return { name, seat, data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer, disk: diskFor(seat), running: null };
+    return { name, seat, data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer, key: new Uint8Array(), disk: diskFor(seat), running: null };
   });
   const content = groupContent(settings);
   let first = "";
@@ -110,6 +112,7 @@ export async function peopleOf(
     stores.push(other);
   }
   for (const [seat, each] of stores.entries()) {
+    (people[seat] as Person).key = each.key();
     const made = writeItem({ type: "joined", group, content: { seat, key: publicKeyOf(each.key()) } }, secret, AT + 1);
     assert(made.outcome === "written");
     texts.push(made.text);
@@ -157,6 +160,21 @@ export async function ask(program: GroupProgram, changes: Partial<Wish> = {}, pu
   good(await program.add(made));
   return made.item.id;
 }
+
+/** An item that this member's message key has signed, whatever it says, as text. */
+export function itemBy({ key }: Person, draft: Draft, time = AT + 60_000): string {
+  const made = writeItem(draft, key, time);
+  assert(made.outcome === "written", told(made));
+  return made.text;
+}
+
+/** So many signatures in this member's name that nobody's key has made. */
+export const madeUp = (person: Person, group: string, request: string, count: number, cells: readonly OutPoint[]): string[] =>
+  Array.from({ length: count }, (_, i) => {
+    const signature: Hex = `0x${"7".repeat(120)}${(i + 1).toString(16).padStart(8, "0")}00`;
+    const payment: Hex = `0x${(i % 7).toString(16).padStart(64, "5")}`;
+    return itemBy(person, { type: "signature", group, content: { request, cells: [...cells], payment, signer: person.signer, signature } });
+  });
 
 export function requestIn(program: GroupProgram, id: string): Request {
   const { answer } = program.facts();

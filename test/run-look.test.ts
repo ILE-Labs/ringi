@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { setTimeout as sleep } from "node:timers/promises";
+import { setImmediate as nextTurn, setTimeout as sleep } from "node:timers/promises";
 
 import { ENGINE } from "../src/group/signatures.ts";
 import { keepLooking } from "../src/program/loop.ts";
@@ -11,7 +11,7 @@ import { groupOf } from "./chain.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { money, two } from "./chain/story.ts";
-import { ask, peopleOf, requestIn, signByFile, type Person } from "./run/people.ts";
+import { ask, madeUp, peopleOf, requestIn, signByFile, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -77,20 +77,31 @@ test("a look that fails is told, and doesn't end the looking", async (t) => {
   await ended;
 });
 
-test("the same items twice at the same moment, while the first are still being counted in", async (t) => {
+test("the same items again and again, while the first are still being counted in", async (t) => {
   const chain = oneCell();
   const { nodes } = await two(chain);
-  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const { people, start, group } = await peopleOf(t, chain, nodes, settings);
   const [ada, ben] = people as [Person, Person];
   const [one, other] = [await start(ada), await start(ben)];
   await one.look();
   const id = await ask(one.program);
   await signByFile(ada, id);
   await other.look();
-  const texts = one.texts();
-  await Promise.all([other.take(texts), other.take(texts.toReversed()), other.take(texts), one.take(other.texts())]);
-  assert.equal(requestIn(other.program, id).signing?.signed.length, 1);
-  assert.equal(new Set(other.texts()).size, other.texts().length, "each is kept once");
+  // To check so many takes a few pauses, and in each of them more can come.
+  const { content } = requestIn(one.program, id);
+  const texts = [...one.texts(), ...madeUp(ada, group, id, 150, [content.first])];
+  let isDone = false;
+  const first = other.take(texts).then(() => (isDone = true));
+  let more = 0;
+  for (; !isDone; more += 1) {
+    await nextTurn();
+    await other.take(more % 2 === 0 ? texts : texts.toReversed());
+  }
+  await first;
+  assert.ok(more > 0);
+  assert.equal(requestIn(other.program, id).signing?.signed.length, 1, "only the real signature counts");
+  assert.equal(other.texts().length, new Set([...one.texts(), ...texts]).size, "each is kept once");
+  await one.take(other.texts());
   assert.deepEqual([...one.program.facts().onlyHere], [], "what came back is known to be with the others");
 });
 
