@@ -450,14 +450,14 @@ test("one command, one link, one file, and a second start gets in again", async 
 });
 
 test("the disk, the network and other programs are used in these places only", () => {
-  // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes. The program itself uses neither that part
-  // nor the one for Neuron yet. So it still asks nobody on the network, and reads and writes no other file.
+  // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes. The program itself doesn't use that part yet,
+  // nor the one for Neuron, nor the store. So it still asks nobody on the network, and reads and writes no other file.
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith(".ts")) continue;
     const text = readFileSync(new URL(file.replaceAll("\\", "/"), folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
-    if (!/^(?:chain|neuron)/.test(file)) assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron)\//, file);
+    if (!/^(?:chain|neuron|store)/.test(file)) assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron|store)\//, file);
     for (const [use] of text.matchAll(/\b(?:readFileSync|spawn|request|fetch|connect|createServer)\([^,)]*/g)) {
       found.push(`${file.replaceAll("\\", "/")}: ${use}`);
     }
@@ -494,5 +494,20 @@ test("the disk, the network and other programs are used in these places only", (
     "program/server.ts: node:net",
     "program/server.ts: node:os",
     "program/server.ts: request({ host: ADDRESS",
+    "store/disk.ts: node:fs",
+    "store/disk.ts: node:fs/promises",
+    "store/folder.ts: node:fs",
+    "store/folder.ts: node:path",
+    "store/key.ts: node:crypto",
+    "store/key.ts: node:fs",
+    "store/key.ts: node:path",
+    "store/lines.ts: node:buffer",
+    "store/lines.ts: node:fs",
+    "store/lock.ts: createServer(",
+    "store/lock.ts: node:fs",
+    "store/lock.ts: node:net",
+    "store/lock.ts: node:path",
+    "store/notes.ts: node:crypto",
+    "store/store.ts: node:path",
   ]);
 });
