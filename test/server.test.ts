@@ -480,6 +480,7 @@ test("the disk, the network and other programs are used in these places only", (
     "neuron/usual.ts: node:os",
     "neuron/usual.ts: node:path",
     'page/page.ts: fetch("/api/check"',
+    "page/talk.ts: fetch(`/api/${name}${search}`",
     "program/browser.ts: node:child_process",
     "program/browser.ts: spawn(command",
     "program/checker.ts: node:child_process",

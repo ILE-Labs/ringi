@@ -1,5 +1,6 @@
 // Ringi's own small web server. Only this computer reaches it, and only the browser that Ringi opened gets in: any
-// other page, program or computer is refused. It serves its own page and checks files; there's nothing else to ask.
+// other page, program or computer is refused. It serves its own pages, checks files, and passes on what the group's page
+// asks (`calls.ts`); there's nothing else to ask.
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, request, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -7,8 +8,10 @@ import type { AddressInfo } from "node:net";
 import { userInfo } from "node:os";
 
 import { BUSY, TOO_LARGE } from "../words/refusals.ts";
+import type { Calls } from "./calls.ts";
 import type { Check } from "./checker.ts";
 import { pageFiles, type PageFile } from "./page.ts";
+import { QUESTIONS } from "./shapes.ts";
 
 /** Nobody has registered it, and it lies below those that Linux, macOS and Windows hand out at random. */
 export const DEFAULT_PORT = 24472;
@@ -17,11 +20,15 @@ const MORE_PORTS = 9;
 const ADDRESS = "127.0.0.1";
 const LAUNCH_SECONDS = 60;
 const FILE_BYTES = 5 * 1024 * 1024;
+/** Of a question from the group's page. All that a person can say in one of them is much smaller. */
+const QUESTION_BYTES = 64 * 1024;
 /** Files that are checked at the same time, at most. */
 const CHECKS = 2;
 
 export interface ServerOptions {
   readonly check: Check;
+  /** What the group's page asks. Without it there's only the page that checks files. */
+  readonly calls?: Calls;
   /** Shows a page to whoever started Ringi. The link works once, for a minute. */
   readonly open: (link: string) => void;
   readonly port?: number;
@@ -144,22 +151,22 @@ async function opensAgain(port: number, owner: string): Promise<boolean> {
   return (await ask(port, AGAIN_PATH, "POST", { [AGAIN_HEADER]: "1" }))?.status === 204;
 }
 
-/** The whole body, or null when it's larger than a file may be. The bytes stay as they came, however they were split. */
-async function bodyOf(message: IncomingMessage): Promise<Uint8Array | null> {
-  if (Number(message.headers["content-length"] ?? 0) > FILE_BYTES) return null;
+/** The whole body, or null when it's larger than it may be. The bytes stay as they came, however they were split. */
+async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Array | null> {
+  if (Number(message.headers["content-length"] ?? 0) > most) return null;
   const parts: Buffer[] = [];
   let size = 0;
   for await (const part of message as AsyncIterable<Buffer>) {
     size += part.length;
-    if (size > FILE_BYTES) return null;
+    if (size > most) return null;
     parts.push(part);
   }
   return Buffer.concat(parts);
 }
 
 export async function startServer(options: ServerOptions): Promise<Started | Running> {
-  const { check, open, port: wanted = DEFAULT_PORT, owner = currentUser(), log = () => {} } = options;
-  const files = pageFiles();
+  const { check, calls, open, port: wanted = DEFAULT_PORT, owner = currentUser(), log = () => {} } = options;
+  const files = pageFiles(calls !== undefined);
   const instance = secret(8);
   const token = secret(32);
   const launches = new Map<string, number>();
@@ -247,6 +254,7 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
       // No form on any page can send this type.
       if (!isRead && headers["content-type"] !== "application/octet-stream") return deny(response, 415, "wrong type");
       if (method === "POST" && pathname === "/api/check") return checkFile(message, response);
+      if (method === "POST" && calls !== undefined) return answerCall(calls, pathname.slice("/api/".length), searchParams, message, response);
     }
     return deny(response, 404, "not here");
   }
@@ -258,12 +266,34 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     const gone = new AbortController();
     response.on("close", () => gone.abort());
     try {
-      const file = await bodyOf(message);
+      const file = await bodyOf(message, FILE_BYTES);
       if (file === null) return send(response, 413, JSON_TYPE, JSON.stringify(TOO_LARGE), { Connection: "close" });
       send(response, 200, JSON_TYPE, await check(file, gone.signal));
     } finally {
       checks -= 1;
     }
+  }
+
+  /** One of the page's calls. What has another form than its question is refused before anything is done with it. */
+  async function answerCall(calls: Calls, name: string, search: URLSearchParams, message: IncomingMessage, response: ServerResponse) {
+    const isCall = (name: string): name is keyof Calls => Object.hasOwn(QUESTIONS, name);
+    if (!isCall(name)) return deny(response, 404, "not here");
+    const body = await bodyOf(message, name === "load" ? FILE_BYTES : QUESTION_BYTES);
+    if (body === null) {
+      response.setHeader("Connection", "close");
+      return deny(response, 413, "too large");
+    }
+    let question: unknown = Object.fromEntries(search);
+    if (name !== "load") {
+      try {
+        question = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
+      } catch {
+        question = null;
+      }
+    }
+    if (!QUESTIONS[name](question)) return deny(response, 400, "no such question");
+    const call = calls[name] as (question: unknown, file: Uint8Array) => Promise<unknown>;
+    send(response, 200, JSON_TYPE, JSON.stringify(await call(question, body)));
   }
 
   const server = createServer((message, response) => {

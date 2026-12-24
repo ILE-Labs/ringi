@@ -20,11 +20,23 @@ const TYPES = [
   ["/page/icon.svg", "image/svg+xml"],
   ["/page/page.ts", "text/javascript; charset=utf-8"],
   ["/page/compare.ts", "text/javascript; charset=utf-8"],
+  ["/page/dom.ts", "text/javascript; charset=utf-8"],
+  ["/page/group.ts", "text/javascript; charset=utf-8"],
+  ["/page/home.ts", "text/javascript; charset=utf-8"],
+  ["/page/ask.ts", "text/javascript; charset=utf-8"],
+  ["/page/payment.ts", "text/javascript; charset=utf-8"],
+  ["/page/press.ts", "text/javascript; charset=utf-8"],
+  ["/page/renew.ts", "text/javascript; charset=utf-8"],
+  ["/page/talk.ts", "text/javascript; charset=utf-8"],
+  ["/program/shapes.ts", "text/javascript; charset=utf-8"],
+  ["/words/labels.ts", "text/javascript; charset=utf-8"],
   ["/words/refusals.ts", "text/javascript; charset=utf-8"],
 ] as const;
 
-export function pageFiles() {
-  const page = read("/page/index.html");
+/** With a group, its page comes first, and the one for files is at `/check`. */
+export function pageFiles(hasGroup: boolean) {
+  const pages = new Map([[hasGroup ? "/check" : "/", read("/page/index.html")]]);
+  if (hasGroup) pages.set("/", read("/page/group.html"));
   const files = new Map(
     TYPES.map(([path, type]): [string, PageFile] => {
       const text = read(path);
@@ -35,7 +47,9 @@ export function pageFiles() {
     /** For a browser that Ringi didn't open. */
     closed: html(read("/page/closed.html")),
     /** What a path stands for in the browser that Ringi opened. */
-    open: (path: string, token: string): PageFile | undefined =>
-      path === "/" ? html(page.replace("TOKEN", token)) : files.get(path),
+    open: (path: string, token: string): PageFile | undefined => {
+      const page = pages.get(path);
+      return page === undefined ? files.get(path) : html(page.replace("TOKEN", token));
+    },
   };
 }

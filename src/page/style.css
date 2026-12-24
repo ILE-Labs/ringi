@@ -90,8 +90,8 @@ input:focus-visible + label {
   outline-offset: 2px;
 }
 
-/* The result's heading has the focus so that a screen reader goes on from there. Nobody can press it. */
-h2:focus {
+/* A heading has the focus so that a screen reader goes on from there. Nobody can press it. */
+:is(h1, h2, .sure):focus {
   outline: none;
 }
 
@@ -288,6 +288,18 @@ td {
 
 /* On a narrow screen the value goes below, so that no amount is broken in two. */
 @media (max-width: 30rem) {
+  .fields .field {
+    grid-column: 1 / -1;
+  }
+
+  dl {
+    display: block;
+  }
+
+  dd {
+    margin-bottom: 0.4rem;
+  }
+
   tr,
   th,
   td,
@@ -343,4 +355,516 @@ summary {
 footer {
   padding-bottom: 3rem;
   color: var(--soft);
+}
+
+/* The group's page. */
+[hidden] {
+  display: none !important;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:focus-visible + label.button {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+
+#group {
+  flex: 1 1 auto;
+}
+
+#group bdi {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#me {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+#band {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0.7rem max(1rem, 50vw - 25rem);
+  background: var(--care);
+  color: #fff;
+  font-weight: 700;
+}
+
+#band p {
+  margin: 0;
+}
+
+/* What was true a while ago has no colour, and nothing on it can be pressed. */
+.old main {
+  filter: grayscale(1);
+}
+
+#me p:empty {
+  display: none;
+}
+
+button[aria-disabled="true"] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink);
+  cursor: default;
+}
+
+button.main {
+  padding: 0.65rem 1.4rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+button.main[aria-disabled="true"] {
+  background: transparent;
+  color: var(--ink);
+}
+
+button.back {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+button.back::before {
+  content: "← " / "";
+}
+
+label.button {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+a {
+  color: var(--ink);
+}
+
+.told:not(:empty) {
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.4rem;
+  background: #fff;
+  font-weight: 700;
+}
+
+.code {
+  font: 1rem/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  overflow-wrap: anywhere;
+}
+
+bdi {
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.home {
+  position: relative;
+}
+
+.home .start {
+  float: right;
+  margin: 0.25rem 0 0.75rem 1rem;
+}
+
+.home .start + .blocks section:first-child > :not(h2) {
+  clear: right;
+}
+
+.home h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.45rem;
+}
+
+.home .first h2 {
+  margin-top: 0;
+}
+
+.home .first h3 {
+  margin-top: 0.9rem;
+}
+
+.blocks section:first-child h2 {
+  margin-top: 0.75rem;
+}
+
+.cards .card {
+  margin: 0 0 1rem;
+}
+
+.yours .cards .card {
+  border: 2px solid var(--ink);
+}
+
+.what,
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  justify-content: space-between;
+  align-items: end;
+}
+
+.what {
+  margin-bottom: 0.4rem;
+}
+
+.what h3 {
+  flex: 1 1 12rem;
+}
+
+.foot button {
+  margin-left: auto;
+}
+
+.amount {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  align-items: center;
+  margin: -0.3rem 0 0.8rem;
+  color: var(--soft);
+}
+
+.to:empty,
+.seals:empty,
+.notes:empty,
+.lines:empty {
+  display: none;
+}
+
+.label-tag {
+  padding: 0.05rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.seals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.75rem;
+}
+
+.seals li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.seals .asked {
+  font-weight: 700;
+}
+
+.seals .free {
+  color: var(--soft);
+}
+
+.seal {
+  flex: none;
+  font-weight: 700;
+}
+
+.free .seal {
+  border-style: dotted;
+}
+
+.refused .seal {
+  border: 2px solid var(--ink);
+}
+
+.notes {
+  margin: 0;
+}
+
+.notes li {
+  font-weight: 700;
+}
+
+/* What's over takes less room. */
+.landed .card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+}
+
+.landed .what {
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+
+.landed .what h3 {
+  flex: 0 1 auto;
+  font-size: inherit;
+}
+
+.landed .what h3::before {
+  content: "✓ " / "";
+}
+
+.landed .amount {
+  color: var(--soft);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.landed .to {
+  flex: 1 1 auto;
+  margin: 0 0 0 -1rem;
+}
+
+.landed .foot {
+  flex: 1 1 15rem;
+  align-items: center;
+}
+
+.landed .notes li {
+  font-weight: 400;
+}
+
+/* The form. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 2rem;
+}
+
+.field {
+  grid-column: 1 / -1;
+  margin: 0.7rem 0;
+}
+
+.field.amount,
+.field.due {
+  grid-column: auto;
+}
+
+.field label,
+section > label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+}
+
+.field label .soft {
+  font-weight: 400;
+}
+
+.field p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+input:not([type="file"]) {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  border: 2px solid #6d685d;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea:not(.code, #pasted) {
+  font: inherit;
+}
+
+.field.amount {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.field textarea {
+  margin-bottom: 0;
+}
+
+.field p:not(:empty) {
+  margin-top: 0.3rem;
+}
+
+.mistake:not(:empty) {
+  padding: 0.3rem 0;
+  color: var(--seal);
+  font-weight: 700;
+}
+
+.mistake:not(:empty)::before {
+  content: "✗ " / "";
+}
+
+[aria-invalid="true"] {
+  border: 3px solid var(--seal) !important;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.6rem;
+}
+
+dt {
+  color: var(--soft);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* One payment. */
+.title {
+  margin: 0.75rem 0 0;
+  color: var(--soft);
+  font-size: 1.1rem;
+}
+
+.title + h1 {
+  margin-top: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
+
+/* The buttons take the whole width, and so does the story, unless there's room for it beside what was asked. */
+.pair > :empty {
+  display: none;
+}
+
+.pair > .actions,
+.pair > :not(:empty) + .actions + *,
+.pair > :not(:empty) + :not(:empty) + .actions + * {
+  grid-column: 1 / -1;
+}
+
+.pair > :empty + .actions[hidden] + * {
+  grid-column: auto;
+}
+
+.pair .small {
+  margin: 0.6rem 0 0;
+}
+
+.pair .seals {
+  display: block;
+}
+
+.pair .seals li {
+  margin-bottom: 0.6rem;
+}
+
+.sure {
+  margin: 0.75rem 0;
+}
+
+.steps {
+  margin: 0 0 0.6rem;
+  padding-left: 1.6rem;
+}
+
+.steps li {
+  margin-bottom: 0.6rem;
+}
+
+.steps li::marker {
+  font-weight: 700;
+}
+
+.steps p {
+  margin-bottom: 0.3rem;
+}
+
+.shows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-bottom: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--paper);
+}
+
+.story {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story li {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.35rem 0;
+}
+
+.story li > div {
+  flex: 1 1 auto;
+}
+
+.story p {
+  margin: 0;
+}
+
+.story .when {
+  flex: none;
+  color: var(--soft);
+}
+
+.story .seal {
+  border: 2px solid var(--ink);
+}
+
+.story .signed .seal {
+  border-color: var(--seal);
+}
+
+.story .landed .seal {
+  background: var(--ink);
+  color: #fff;
 }

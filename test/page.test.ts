@@ -63,23 +63,42 @@ test("an address is the same only when every character is", () => {
 
 test("the page's own files hold no code in HTML, no way to make HTML, no outside address and no place for a key", () => {
   const names = readdirSync(new URL("../src/page/", import.meta.url));
-  assert.deepEqual(names.sort(), ["closed.html", "compare.ts", "icon.svg", "index.html", "page.ts", "style.css", "tsconfig.json"]);
-  for (const name of ["index.html", "closed.html", "icon.svg"]) {
-    const text = read(name).replace('xmlns="http://www.w3.org/2000/svg"', "");
+  assert.deepEqual(names.sort(), [
+    ...["ask.ts", "closed.html", "compare.ts", "dom.ts", "group.html", "group.ts", "home.ts", "icon.svg", "index.html"],
+    ...["page.ts", "payment.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
+  ]);
+  // The one link in Ringi's own files goes from the group's page to the one for files.
+  const link = '<a href="/check">Open a payment file</a>';
+  assert.equal(read("group.html").split(link).length, 2);
+  for (const name of names.filter((each) => /\.(html|svg)$/.test(each))) {
+    const text = read(name).replace('xmlns="http://www.w3.org/2000/svg"', "").replace(name === "group.html" ? link : "none", "");
     assert.doesNotMatch(text, /\son\w+\s*=|\sstyle\s*=|<style|javascript:|\/\/|<(form|iframe|object|embed|base|a)\b/i, name);
     for (const [, inside] of text.matchAll(/<script[^>]*>(.*?)<\/script>/gs)) assert.equal(inside, "", name);
   }
   assert.doesNotMatch(read("style.css"), /url\(|@import|@font-face/);
   const entries = (text: string) => [...text.matchAll(/<(?:input|textarea|select)[^>]*>|contenteditable/g)].map(([entry]) => entry);
   assert.deepEqual(entries(read("index.html")), ['<input id="file" type="file" accept=".json,application/json" aria-describedby="about" />']);
-  assert.deepEqual(entries(read("closed.html")), []);
+  for (const name of ["closed.html", "group.html"]) assert.deepEqual(entries(read(name)), [], name);
 
-  const code = `${read("page.ts")}\n${read("compare.ts")}`.replace(/^\s*(\/\/|\/?\*).*$/gm, "");
+  const scripts = names.filter((name) => name.endsWith(".ts"));
+  const codeOf = (name: string) => read(name).replace(/^\s*(\/\/|\/?\*).*$/gm, "");
+  const code = scripts.map(codeOf).join("\n");
   const ways =
     /innerHTML|outerHTML|insertAdjacent|setHTML|\bwrite\b|DOMParser|parseFrom|Fragment|srcdoc|\beval\b|Function|\bimport\(|\.(src|href|action)\b|setAttribute\("(?!aria-|role)|(local|session)Storage|indexedDB|cookie|Beacon|Socket|EventSource|XMLHttp|window|location|console|contentEditable/;
   assert.doesNotMatch(code, ways);
-  assert.deepEqual([...code.matchAll(/fetch\((.*?),/g)].map(([, where]) => where), ['"/api/check"']);
-  assert.deepEqual([...code.matchAll(/make\("(input|textarea|select|form|a|img|script|iframe|style|link)"/g)].map(([, name]) => name), ["textarea"]);
+  assert.doesNotMatch(code, /\bWorker|postMessage|Notification|readText|\bnavigator\.(?!clipboard\.writeText\()|\bhistory\.(?!state|pushState\()/);
+  const all = (pattern: RegExp) => scripts.flatMap((name) => [...codeOf(name).matchAll(pattern)].map(([, what]) => `${name}: ${what}`));
+  assert.deepEqual(all(/\bfetch\((.*?),/g), ['page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
+  // Nothing opens but the link that whoever asked has written, and it learns nothing about where it was.
+  assert.deepEqual(all(/(?<![.\w])open\((.*?)\)/g), ['payment.ts: link, "_blank", "noopener,noreferrer"']);
+  // Every place where something can be typed or chosen. None of them is for a password.
+  assert.deepEqual(all(/make\("(input|textarea|select|form|a|img|script|iframe|style|link)"/g), [
+    ...["ask.ts: textarea", "ask.ts: input", "page.ts: textarea", "payment.ts: textarea", "payment.ts: input"],
+  ]);
+  assert.deepEqual(all(/(?<!event)\.type = (.*?);/g), [
+    ...['ask.ts: kind === "day" ? "date" : "text"', 'dom.ts: "button"', 'payment.ts: "file"', 'press.ts: "button"'],
+  ]);
+  assert.doesNotMatch(code, /createElement(?!\(name\))|password|passphrase|mnemonic|private/i);
 });
 
 const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false, timeout: 120_000 };
