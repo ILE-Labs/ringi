@@ -469,3 +469,37 @@ test("23. whoever has to sign in any case is waited for, and nobody else can tak
   assert.deepEqual([statesOf(sam, hall), paidTo(stage)], [["landed"], [ckb(100)]]);
   agrees(stage);
 });
+
+// Two versions of a request that start from different money. Ringi never writes the second one like this, but whoever
+// asks can. Both payments would land: they share no cell.
+
+test("24. a correction from other money isn't signed while the version before can still be paid", () => {
+  const { stage, kai, lin, sam, others } = group([500, 300], { settings: groupOf("multisig-v2", 0, 2, [11, 12, 13, 14]) });
+  const [rui] = others as [Ringi];
+  const [, second] = stage.cells as [OutPoint, OutPoint];
+  const one = kai.asks();
+  // Lin and Sam sign it and send it. The other two haven't heard of that when Kai corrects the amount.
+  for (const ringi of [lin, sam]) ringi.signs(one, [lin, sam]);
+  sam.sends();
+  const two = kai.writes("request", requestContent({ amount: ckb(90), first: second, earlier: [one.id] }));
+  goesOn(stage, [kai, rui]);
+  goesOn(stage, [kai, rui]);
+  assert.deepEqual(paidTo(stage), [ckb(100)]);
+  agrees(stage);
+  assert.deepEqual(statesOf(sam, one, two), ["landed", "landed"]);
+});
+
+test("25. a correction isn't signed by somebody who hasn't got the version before: another member may be paying that one", () => {
+  const { stage, kai, lin, sam } = group([500, 300], { settings: groupOf("multisig-v2", 0, 1, [11, 12, 13]) });
+  const [, second] = stage.cells as [OutPoint, OutPoint];
+  // One signature is enough. Lin gives it, and Sam has heard of nothing yet.
+  const one = kai.asks({}, [lin]);
+  lin.signs(one, []);
+  lin.sends();
+  const two = kai.writes("request", requestContent({ amount: ckb(90), first: second, earlier: [one.id] }));
+  goesOn(stage, [sam]);
+  goesOn(stage, [sam]);
+  assert.deepEqual(paidTo(stage), [ckb(100)]);
+  agrees(stage);
+  assert.deepEqual(statesOf(sam, one, two), ["landed", "landed"]);
+});
