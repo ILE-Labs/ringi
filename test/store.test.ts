@@ -246,10 +246,11 @@ test("one program at a time, and the next one gets in when the first is done", a
   for (const options of [{}, { create: true }]) {
     assert.equal(whyNot(await openStore(data, GROUP, read, options)), "folder.in-use");
   }
-  // What's still being written is finished first.
-  const last = first.add([item(1)]);
+  // What's still being written is finished before the next one gets in.
+  const answers: unknown[] = [];
+  void first.add([item(1)]).then((answer) => answers.push(answer));
   await Promise.all([first.close(), first.close()]);
-  assert.deepEqual(await last, SAVED);
+  assert.deepEqual(answers, [SAVED]);
   assert.equal(whyNot(await first.add([item(2)])), "store.closed");
   assert.equal(whyNot(await first.note([{ name: "late", value: true }])), "store.closed");
   const second = await open(data);
