@@ -2,24 +2,11 @@
 // If two could, they could remove each other, and "who's in?" would have no answer.
 
 import { isSameScript } from "../engine/request.ts";
-import type { Hex } from "../engine/sheet.ts";
+import type { Member } from "./answer.ts";
 import type { Item, Newer } from "./items.ts";
 import { LIMITS } from "./limits.ts";
 import type { OwnReason } from "./reasons.ts";
 import { TYPES, type Contents, type Seat } from "./types.ts";
-
-/** Somebody's place in the group, and the programs that speak for it. */
-export interface Member {
-  /** Its place in the list of seats, which is what an item names it by. */
-  readonly seat: number;
-  readonly name: string;
-  /** The hash of the key that signs for it. Null for a seat that can only ask. */
-  readonly signer: Hex | null;
-  /** How the group's chat knows this person. */
-  readonly chat: string | null;
-  /** The message keys of its programs. None: nobody has joined yet, or they were all taken out. */
-  readonly keys: readonly string[];
-}
 
 export interface Membership {
   /** The newest version of the group. */

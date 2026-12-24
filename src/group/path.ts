@@ -141,7 +141,7 @@ export function sightingOf(hash: Hex, { views, tip }: Chain): Sighting | null {
   const [last] = seen.toSorted((a, b) => Number(b.block.number - a.block.number) || (a.block.hash < b.block.hash ? -1 : 1));
   if (last === undefined) return null;
   const { block } = last;
-  const byBoth = seen.length === 2 && seen.every((each) => each.block.number === block.number && each.block.hash === block.hash);
+  const byBoth = seen.length === 2 && seen.every((each) => each.block.hash === block.hash);
   const depth = tip > block.number ? tip - block.number : 0n;
   return { block, depth, byBoth, isSettled: byBoth && depth >= DEPTH };
 }

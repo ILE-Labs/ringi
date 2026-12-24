@@ -225,17 +225,17 @@ test("whatever is wrong with a draft, the answer names the field and the reason"
     ["text.long seats.0.name", "group", { seats: [{ ...seats[0], name: "x".repeat(41) }, ...seats.slice(1)] }],
     ["text.empty seats.3.name", "group", { seats: [...seats.slice(0, 3), { name: "" }] }],
     // Links, relays, days.
-    ["text.long link", "request", { link: `https://example.org/${"x".repeat(281)}` }],
-    ["link.form link", "request", { link: "http://example.org/" }],
-    ["link.form link", "request", { link: "example.org" }],
-    ["link.form link", "request", { link: "https://example.org" }],
-    ["link.form link", "request", { link: "https://EXAMPLE.org/" }],
-    ["link.form link", "request", { link: "https://example.org/a b" }],
-    ["link.form link", "request", { link: "https://bank.example@example.org/" }],
-    ["link.form link", "request", { link: "https://:word@example.org/" }],
-    ["link.form link", "request", { link: "https://exämple.org/" }],
+    ["text.long link", "request", { link: `https://shop.example/${"x".repeat(281)}` }],
+    ["link.form link", "request", { link: "http://shop.example/" }],
+    ["link.form link", "request", { link: "shop.example" }],
+    ["link.form link", "request", { link: "https://shop.example" }],
+    ["link.form link", "request", { link: "https://SHOP.example/" }],
+    ["link.form link", "request", { link: "https://shop.example/a b" }],
+    ["link.form link", "request", { link: "https://bank.example@shop.example/" }],
+    ["link.form link", "request", { link: "https://:word@shop.example/" }],
+    ["link.form link", "request", { link: "https://shöp.example/" }],
     ["link.form link", "request", { link: "javascript:alert(1)" }],
-    ["text.characters link", "request", { link: "https://example.org/\u202egro" }],
+    ["text.characters link", "request", { link: "https://shop.example/\u202egro" }],
     ["link.form chat", "group", { chat: "wss://chat.example/" }],
     ["relay.form relays.1", "group", { relays: ["wss://a.example/", "https://b.example/"] }],
     ["relay.form relays.0", "group", { relays: ["wss://a.example"] }],
@@ -333,7 +333,7 @@ test("a limit says how much there may be", () => {
 test("texts are counted in characters, and may be as long as their limit", () => {
   // Each of these is two units of JavaScript's own strings, and four bytes.
   const text = (length: number) => "🌍".repeat(length);
-  const link = `https://example.org/${"x".repeat(280)}`;
+  const link = `https://shop.example/${"x".repeat(279)}`;
   assert.equal(link.length, 300);
   const longest = { purpose: text(80), recipient: text(60), note: text(200), link };
   assert.deepEqual(written({ ...DRAFTS.request, content: requestContent(longest) }, 1).item.content, requestContent(longest));

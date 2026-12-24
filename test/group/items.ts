@@ -74,7 +74,7 @@ export const DRAFTS: { readonly [T in ItemType]: Extract<Draft, { type: T }> } =
     content: requestContent({
       recipient: "Café Übersee",
       note: 'Second half. "Thanks"',
-      link: "https://example.org/bill?no=3",
+      link: "https://shop.example/bill?no=3",
       due: "2027-01-14",
       earlier: [idOf(4)],
     }),

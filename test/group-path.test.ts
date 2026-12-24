@@ -82,6 +82,11 @@ test("a node that contradicts itself gets an answer all the same, and the same o
   for (const history of [twice, twice.toReversed()]) {
     assert.deepEqual(hashes(from(nodeSays(50, { past: history }))), [hashOf(10)]);
   }
+  // The same payment in two blocks: the first one.
+  const again = [past(10, 25, [FIRST], [paid, back]), past(10, 20, [FIRST], [paid, back])];
+  for (const history of [again, again.toReversed()]) {
+    assert.equal(sightingOf(hashOf(10), chainOf([nodeSays(50, { past: history }), null]))?.block.number, 20n);
+  }
   // Hashes that nobody checked can lead in a circle.
   const circle = [past(10, 20, [FIRST, cellOf(11)], [back]), past(11, 21, [cellOf(10)], [back])];
   const path = from(nodeSays(50, { past: circle }));
