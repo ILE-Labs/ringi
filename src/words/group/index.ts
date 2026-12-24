@@ -1,0 +1,45 @@
+// Everything that Ringi says about a group and its payments, from what the rules have worked out. The page and the desk
+// add no word of their own.
+
+import type { Answer, PaidBefore } from "../../group/answer.ts";
+import { LIMITS } from "../../group/limits.ts";
+import type { Opened, Say, View } from "../../program/calls.ts";
+import type { Facts } from "../../program/group.ts";
+import { ckb } from "../numbers.ts";
+import { alarmsOf, blocksOf, freshOf, meText, noticesOf, ruleOf } from "./home.ts";
+import { peopleOf } from "./people.ts";
+import type { Scene } from "./scene.ts";
+import { theirs } from "./text.ts";
+import { whenOf } from "./when.ts";
+
+export { beforeWords, lookWords, mistakeOf, readForm, readWhy, sameWords, shannonsIn, type Typed } from "./asking.ts";
+export * from "./noes.ts";
+export { NOT_OFFERED, canOf, openedOf, type Offered } from "./opened.ts";
+export type { Scene } from "./scene.ts";
+export { whenOf } from "./when.ts";
+
+export const sceneOf = (
+  answer: Answer,
+  facts: Facts,
+  paidBefore: (address: string) => readonly PaidBefore[],
+  now: number,
+  zone?: string,
+): Scene => ({ answer, facts, paidBefore, people: peopleOf(answer), when: whenOf(now, zone) });
+
+export function viewOf(scene: Scene, opened: Opened | null): View {
+  const { answer, facts } = scene;
+  const troubles = facts.troubles.slice(0, 5).map(({ sentence }): Say => ({ tone: "careful", text: [sentence] }));
+  return {
+    outcome: "view",
+    group: [theirs(answer.group.name, LIMITS.name)],
+    rule: ruleOf(scene),
+    me: meText(scene),
+    fresh: freshOf(scene),
+    says: [...noticesOf(scene), ...troubles],
+    alarms: alarmsOf(scene),
+    blocks: blocksOf(scene),
+    balance: answer.balance === null ? "Ringi can't say yet how much is in the wallet" : `In the wallet: ${ckb(answer.balance)}`,
+    canAsk: answer.me.seat !== null && !answer.me.isRemoved,
+    opened,
+  };
+}

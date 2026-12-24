@@ -1,0 +1,1415 @@
+=== Lin, nothing asked yet
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  Nobody has asked for a payment yet. Everybody in the group can.
+In the wallet: 0 CKB
+
+=== Lin, one for them, one for others, one landed
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Your turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+# Waiting for others
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L You signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Rui, the same without a key
+‹Treasury› | 2 of 3 sign | You are ‹Rui›, no key needed | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L ‹Lin› signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Sam, the same as the backup
+‹Treasury› | 2 of 3 sign | You are ‹Sam› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Check and sign]
+    (X) L ‹Lin› signed, 8 Dec
+    ( ) S Your turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    You're the backup
+    Needed by 14 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Kai, who has signed
+‹Treasury› | 2 of 3 sign | You are ‹Kai› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K You signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L ‹Lin› signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    You're the backup
+    Needed by 15 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Rui, refused and over
+‹Treasury› | 2 of 3 sign | You are ‹Rui›, no key needed | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    (-) L ‹Lin› said no, 10 Dec
+    (-) S ‹Sam› said no, 11 Dec
+    Refused: there can't be enough signatures any more
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Over: the money that it started from is spent
+In the wallet: 12,400,000 CKB
+
+=== Kai, all that's on its way
+‹Treasury› | 2 of 3 sign | You are ‹Kai› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Hall for the meeting›  100 CKB  <New address>  [Check and sign]
+    ( ) K Your turn (since 11:30 today)
+    ( ) L ‹Lin›'s turn (since 11:30 today)
+    The file lies in “Sign here”: sign it in Neuron
+    ‹Sam› is the backup
+# Waiting for others
+  ‹Hall for the meeting›  100 CKB  <New address>  [Open]
+    (X) K You signed, 10 Dec
+    (X) L ‹Lin› signed, 12 Dec
+    Enough have signed: Ringi is sending it
+  ‹Hall for the meeting›  100 CKB  <New address>  [Open]
+    (X) K You signed, 10 Dec
+    (X) L ‹Lin› signed, 12 Dec
+    Sent 12 Dec, 14:03
+  ‹Hall for the meeting›  100 CKB  [Open]
+    (X) K You signed, 10 Dec
+    (X) L ‹Lin› signed, 12 Dec
+    In a block, 3 of 24
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    (X) K You signed, 10 Dec
+    (X) L ‹Lin› signed, 12 Dec
+    Corrected, but it can still land
+In the wallet: 12,400,000 CKB
+
+=== Sam, more than one page can show
+‹Treasury› | 2 of 3 sign | You are ‹Sam› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  Nothing waits for you.
+# Landed
+  These are 50 of 1,234.
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Landed 3 Dec, 09:12
+(106 lines)
+
+=== Kai, one of two with that name
+‹Treasury› | 2 of 3 sign | You are ‹Kai› (number 1 in the group) | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    ( ) K Your turn: 3 days (since 9 Dec)
+    ( ) K ‹kai› (number 2 in the group)'s turn: 3 days (since 9 Dec)
+    “‹You›” is the backup
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, what won't be paid
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Hall for the meeting›  100 CKB  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    (X) L You signed, 12 Dec
+    Taken back by ‹Rui›, 12 Dec, but it can still land
+# Not paid
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    (-) K ‹Kai› said no, 10 Dec
+    (-) S ‹Sam› said no, 11 Dec
+    Refused: there can't be enough signatures any more
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Over: the money that it started from is spent
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Taken back by ‹Rui›, 11 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, a payment that nothing explains
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+! Somebody has to look at this payment
+  On 11 Dec, 16:40 money left the group, and no request here explains it.
+  No signature for it is here.
+  Until it's cleared up, nothing can be signed for “‹Lantern wallet, milestone 2›”.
+  500 CKB to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+  * Its request may not be here yet
+    Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
+  * Somebody may have paid it outside Ringi
+    Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: you
+    Waits until somebody has looked at the payment above
+    ‹Sam› is the backup
+    Needed by 14 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Lin, one that Kai signed for a request that isn't here
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+! Somebody has to look at this payment
+  On 11 Dec, 16:40 money left the group, and no request here explains it. It's still new: in a block, 5 of 24.
+  ‹Kai› and ‹Sam› signed it in Ringi, for a request that hasn't come here yet.
+  Until it's cleared up, nothing can be signed for “‹Lantern wallet, milestone 2›”.
+  500 CKB to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+  * Its request may not be here yet
+    Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
+  * Somebody may have paid it outside Ringi
+    Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: you
+    Waits until somebody has looked at the payment above
+    ‹Sam› is the backup
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, two that others signed for other requests
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+! Somebody has to look at this payment
+  On 11 Dec, 16:40 the group's money was moved within the group, and no request here explains it.
+  ‹Kai› signed it in Ringi, for a request that asks for something else.
+  * Its request may not be here yet
+    Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
+  * Somebody may have paid it outside Ringi
+    Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+! Somebody has to look at this payment
+  On 11 Dec, 16:40 money left the group, and no request here explains it.
+  ‹Sam› signed it in Ringi, for a request that doesn't count here.
+  Until it's cleared up, nothing can be signed for “‹Lantern wallet, milestone 2›”.
+  500 CKB to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+  * Its request may not be here yet
+    Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
+  * Somebody may have paid it outside Ringi
+    Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: you
+    Waits until somebody has looked at the payment above
+    ‹Sam› is the backup
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, taken out of the group
+‹Treasury› | 2 of 3 sign | This Ringi was taken out of the group | Up to date, 14:05
+CAREFUL This Ringi was taken out of the group. Nothing can be asked for or signed here any more.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L ‹Lin› signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Rui, not let in yet
+‹Treasury› | 2 of 3 sign | This Ringi isn't in the group yet | Up to date, 14:05
+CAREFUL Whoever set up the group hasn't let this Ringi in yet. Until then it only shows what's there.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L ‹Lin› signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Lin, whose key the old lock doesn't take
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+CAREFUL The group's old kind of address doesn't take your signature, so somebody else has to sign.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) S ‹Sam›'s turn: 2 days (since 10 Dec)
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) S ‹Sam› signed, 8 Dec
+    ( ) K ‹Kai›'s turn: 4 days (since 8 Dec)
+    Needed by 15 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, Kai's items are full, and somebody has a newer Ringi
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+CAREFUL Ringi takes nothing new from ‹Kai›: 2,000 messages from one member are the most. What's missing here can be there on another screen.
+CAREFUL Somebody in the group has a newer Ringi, and this one doesn't understand all that it says. Get the newest one too.
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Your turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+# Waiting for others
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L You signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+# Landed
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+In the wallet: 12,400,000 CKB
+
+=== Lin, one node is silent
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:50. Only one of the two public nodes answers. | [Ask for a payment]
+CAREFUL The public node testnet.example doesn't answer.
+# Your turn
+  Nothing that Ringi knows of waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: you
+    Only one of the two public nodes answers
+    ‹Sam› is the backup
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, both nodes are silent
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 11 Dec, 13:50. Neither of the two public nodes answers. | [Ask for a payment]
+# Your turn
+  Nothing that Ringi knows of waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: you
+    Neither of the two public nodes answers
+    ‹Sam› is the backup
+    Needed by 14 Dec
+Ringi can't say yet how much is in the wallet
+
+=== Lin, no relay answers
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:20. None of the group's relays answers, so news from the others can be missing. | [Ask for a payment]
+CAREFUL No relay can be reached, so nothing goes to the others. Look whether this computer is online.
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Your turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+    Not with the others yet: leave Ringi open
+In the wallet: 12,400,000 CKB
+
+=== Lin, nothing was ever looked at
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached both public nodes since it was started. | [Ask for a payment]
+# Your turn
+  No request has come here yet.
+In the wallet: 12,400,000 CKB
+
+=== Lin, no relay ever answered
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached any of the group's relays since it was started. | [Ask for a payment]
+# Your turn
+  No request has come here yet.
+In the wallet: 12,400,000 CKB
+
+=== Lin, the program sleeps
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:20 | [Ask for a payment]
+# Your turn
+  No request has come here yet.
+In the wallet: 12,400,000 CKB
+
+=== Lin, Kai has signed
+== Check before you sign
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Your turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, nobody has signed
+== Check before you sign
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
+=== Sam, as the backup
+== Check before you sign
+It's the turn of ‹Kai› and ‹Lin›. You're the backup, and can sign as well.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L ‹Lin›'s turn: 3 days (since 9 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+To copy: Kai and Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Sign in Neuron] [Don't sign, say why]
+
+=== Sam, the backup of one
+== Check before you sign
+It's ‹Lin›'s turn. You're the backup, and can sign as well.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, after Kai's no
+== Check before you sign
+CAREFUL ‹Kai› said no: “‹The review isn't published yet.›”
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(-) K ‹Kai› said no, 10 Dec
+( ) L Your turn: 3 days (since 9 Dec)
+( ) S ‹Sam›'s turn: 2 days (since 10 Dec)
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› said no, 10 Dec, 10:02: “‹The review isn't published yet.›”
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, who said no
+== Check before you sign
+You said no on 10 Dec. You can think again and sign it.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(-) L You said no, 10 Dec
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) S ‹Sam›'s turn: 2 days (since 10 Dec)
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 10:02: “‹The review isn't published yet.›”
+To copy: Kai and Sam, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Sign in Neuron]
+
+=== Lin, now in Neuron
+== Now sign it in Neuron
+First payment to this address (new)
+1. Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.
+2. Find the line with your group's address, which ends in cfzs4. There, press “More”, then “Approve”.
+3. Choose the file payment-1a2b3c4d.json in the folder “Ringi, Sign here”.
+4. Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.
+5. Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file.
+Ringi is waiting for your signature, and says so as soon as it finds it.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, now in Neuron, as the last one
+== Now sign it in Neuron
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+1. Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.
+2. Find the line with your group's address, which ends in cfzs4. There, press “More”, then “Approve”.
+3. Choose the file payment-1a2b3c4d.json in the folder “Ringi, Sign here”.
+4. Press “Sign & Broadcast”, type your password, and press “Confirm”. Neuron sends the payment.
+Ringi is waiting for the payment, and says so as soon as it sees it.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Your turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, Neuron saved the wrong things
+== Now sign it in Neuron
+First payment to this address (new)
+1. Open Neuron. In its menu, choose “Tools”, then “Multisig Addresses”.
+2. Find the line with your group's address, which ends in cfzs4. There, press “More”, then “Approve”.
+3. Choose the file payment-1a2b3c4d.json in the folder “Ringi, Sign here”.
+4. Press “Sign & Export”, type your password, and press “Sign & export”. Not “Export Tx”: that one saves no signature.
+5. Press “Save”, then “Confirm”. It doesn't matter where: Ringi finds the file.
+CAREFUL The file ‹transaction_1733900000001.json› has no signature in it. In Neuron, press “Sign & export” and not “Export Tx”.
+CAREFUL The file ‹transaction_1733900000002.json› is for another payment. Choose this one's file in Neuron, and sign that.
+CAREFUL The file ‹notes.json› isn't a payment that Neuron has saved.
+Ringi is waiting for your signature, and says so as soon as it finds it.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, another payment got a signature meanwhile
+== Check before you sign
+STOP This has changed since you put the file into “Sign here”. Don't sign ‹payment-1a2b3c4d.json› in Neuron any more: look at the payment here once more.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Your turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Sign in Neuron] [Don't sign, say why]
+
+=== Kai, waiting for Lin
+== Waiting for ‹Lin›
+You've signed. Nothing is left for you to do. ‹Sam› is the backup.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K You signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+
+
+=== Rui, waiting for Lin
+== Waiting for ‹Lin›
+Nothing is left for you to do. ‹Sam› is the backup.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by you, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Take it back] [Correct it]
+
+=== Rui, on another computer
+== Waiting for ‹Lin›
+Nothing is left for you to do. ‹Sam› is the backup.
+You asked for this in another Ringi of yours. To correct it, open that one.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by you, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Take it back]
+
+=== Rui, nobody has it yet
+== Waiting for ‹Kai› and ‹Lin›
+CAREFUL The others don't have your part of this yet: no relay has given it back. Leave Ringi open, and it goes on trying.
+Nothing is left for you to do. ‹Sam› is the backup.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L ‹Lin›'s turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by you, 9 Dec, 10:02
+To copy: Kai and Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Take it back] [Correct it]
+
+=== Lin, enough have signed
+== Enough have signed
+Ringi is sending the payment. Nobody has to do anything.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+
+
+=== Lin, sent
+== Sent
+Enough have signed, and the payment is on its way. This page says when it has landed.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> Sent, 12 Dec, 09:32
+
+
+=== Lin, in a block
+== In a block, 3 of 24
+It counts as landed when 24 more blocks lie on top of its own. That takes a few minutes, and nobody has to do anything.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> In a block, 3 of 24, 12 Dec, 14:01
+
+
+=== Lin, in a block at one node, and another payment is signed
+== In a block, 3 of 24
+It counts as landed when 24 more blocks lie on top of its own. That takes a few minutes, and nobody has to do anything.
+CAREFUL Only one of the two public nodes says so until now.
+No signature for it is here: it was signed outside Ringi, or the news of it hasn't come yet.
+There are signatures on another payment for the same request. Ringi doesn't send that one.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+> Asked by ‹Rui›, 9 Dec, 10:02
+> In a block, 3 of 24, 12 Dec, 14:01
+
+
+=== Lin, landed
+== Landed
+The money has arrived. Nothing is left to do.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> Landed, 12 Dec, 13:41
+
+
+=== Lin, landed together with Rui's
+== Landed
+The money has arrived. Nothing is left to do.
+CAREFUL One payment ended this and ‹Rui›'s request “‹Lantern wallet, milestone 2›” together. Whoever still needs the other one asks for it again.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern, for the review›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Same address.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by you, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> Landed, 12 Dec, 13:41
+
+
+=== Rui, taken back and landed
+== Landed
+The money has arrived. Nothing is left to do.
+CAREFUL You took it back, but enough had signed it already.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L ‹Lin› signed, 12 Dec
+> Asked by you, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> ‹Lin› signed, 12 Dec, 09:31
+> Taken back by you, 12 Dec, 09:00: “‹They found other money.›”
+> Landed, 12 Dec, 13:41
+
+
+=== Lin, an earlier version was paid
+== Another version was paid
+One payment is for all versions of a request, so this one isn't paid as well.
+[Open the version that was paid]
+-- Written by ‹Rui›, not checked
+Corrected by ‹Rui›, 11 Dec, 08:15
+Amount: 450,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 18:20: “‹Their post names another address.›”
+> Corrected by ‹Rui›: the amount, 11 Dec, 08:15
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> Landed, 12 Dec, 13:41
+
+
+=== Lin, an earlier version is in a block
+== Another version is in a block
+One payment is for all versions of a request, so this one isn't paid as well.
+[Open the version that was paid]
+-- Written by ‹Rui›, not checked
+Corrected by ‹Rui›, 11 Dec, 08:15
+Amount: 450,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 18:20: “‹Their post names another address.›”
+> Corrected by ‹Rui›: the amount, 11 Dec, 08:15
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> In a block, 3 of 24, 12 Dec, 14:01
+
+
+=== Lin, corrected in everything
+== Check before you sign
+CAREFUL ‹Rui› corrected this request. What's different from the version before: the amount, the address, who gets it, what it's for, the link, the day and the note.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Corrected by ‹Rui›, 11 Dec, 08:15
+What for: ‹Lantern, milestone 3›
+Who gets it: ‹Mira›
+Needed by: 11 Dec: that day is over
+Note: “‹Another one.›”
+link https://talk.example/t/other
+( ) K ‹Kai›'s turn: 1 day (since 11 Dec)
+( ) L Your turn: 1 day (since 11 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 18:20: “‹Their post names another address.›”
+> Corrected by ‹Rui›: the amount, the address, who gets it, what it's for, the link, the day and the note, 11 Dec, 08:15
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, corrected in nothing
+== Check before you sign
+CAREFUL ‹Rui› corrected this request. Nothing that it says is different.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Corrected by ‹Rui›, 11 Dec, 08:15
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 1 day (since 11 Dec)
+( ) L Your turn: 1 day (since 11 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 18:20: “‹Their post names another address.›”
+> Corrected by ‹Rui›, 11 Dec, 08:15
+[Sign in Neuron] [Don't sign, say why]
+
+=== Rui, nobody is asked
+== Waiting for signatures
+Nothing is left for you to do.
+You asked for this in another Ringi of yours. To correct it, open that one.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+> Asked by you, 9 Dec, 10:02
+[Take it back]
+
+=== Lin, corrected since
+== Corrected
+‹Rui› corrected this request. Only the new version counts.
+[Open the new version]
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(-) L You said no, 10 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 18:20: “‹Their post names another address.›”
+> Corrected by ‹Rui›: the amount, 11 Dec, 08:15
+
+
+=== Lin, the corrected one
+== Check before you sign
+CAREFUL ‹Rui› corrected this request. What's different from the version before: the amount.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Corrected by ‹Rui›, 11 Dec, 08:15
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 1 day (since 11 Dec)
+( ) L Your turn: 1 day (since 11 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 18:20: “‹Their post names another address.›”
+> Corrected by ‹Rui›: the amount, 11 Dec, 08:15
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, corrected, but it can still land
+== Corrected
+‹Rui› corrected this request. Only the new version counts.
+CAREFUL Enough had signed it before, so it can still land.
+[Open the new version]
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 10 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 10 Dec, 18:20
+> Corrected by ‹Rui›: the amount, 11 Dec, 08:15
+
+
+=== Rui, refused
+== Refused
+‹Lin› and ‹Sam› said no, so there can't be enough signatures any more. You can correct it or take it back.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(-) L ‹Lin› said no, 10 Dec
+(-) S ‹Sam› said no, 11 Dec
+> Asked by you, 9 Dec, 10:02
+> ‹Lin› said no, 10 Dec, 18:20: “‹The review isn't published yet.›”
+> ‹Sam› said no, 11 Dec, 10:02
+[Take it back] [Correct it]
+
+=== Rui, refused, on another computer
+== Refused
+‹Lin› and ‹Sam› said no, so there can't be enough signatures any more. You can take it back and ask anew, or correct it in the Ringi that asked for it.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(-) L ‹Lin› said no, 10 Dec
+(-) S ‹Sam› said no, 11 Dec
+> Asked by you, 9 Dec, 10:02
+> ‹Lin› said no, 10 Dec, 18:20: “‹The review isn't published yet.›”
+> ‹Sam› said no, 11 Dec, 10:02
+[Take it back]
+
+=== Kai, refused by others
+== Refused
+‹Lin› and ‹Sam› said no, so there can't be enough signatures any more. ‹Rui› can correct it or take it back.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(-) L ‹Lin› said no, 10 Dec
+(-) S ‹Sam› said no, 11 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Lin› said no, 10 Dec, 18:20: “‹The review isn't published yet.›”
+> ‹Sam› said no, 11 Dec, 10:02
+
+
+=== Lin, who refused it and can think again
+== Check before you sign
+You said no on 10 Dec. You can think again and sign it.
+CAREFUL ‹Sam› said no, and gave no reason.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(-) L You said no, 10 Dec
+(-) S ‹Sam› said no, 11 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 18:20: “‹The review isn't published yet.›”
+> ‹Sam› said no, 11 Dec, 10:02
+[Sign in Neuron]
+
+=== Rui, over
+== Over
+The money that this request started from is spent, and nothing of it came back to the group. So it can't be paid any more. You can ask for it anew, or take it back.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+> Asked by you, 9 Dec, 10:02
+> Over
+[Take it back] [Ask anew]
+
+=== Lin, over
+== Over
+The money that this request started from is spent, and nothing of it came back to the group. So it can't be paid any more. ‹Rui› can ask for it anew, or take it back.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+> Asked by ‹Rui›, 9 Dec, 10:02
+> Over
+
+
+=== Lin, taken back
+== Taken back
+‹Rui› took it back on 11 Dec: “‹They found other money.›”
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+> Asked by ‹Rui›, 9 Dec, 10:02
+> Taken back by ‹Rui›, 11 Dec, 10:02: “‹They found other money.›”
+
+
+=== Lin, taken back, but it can still land
+== Taken back
+‹Rui› took it back on 12 Dec.
+CAREFUL Enough had signed it before, so it can still land.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+(X) L You signed, 12 Dec
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> Taken back by ‹Rui›, 12 Dec, 09:40
+
+
+=== Lin, another payment came first
+== Check before you sign
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) L Your turn: 1 day (since 11 Dec)
+( ) S ‹Sam›'s turn: 1 day (since 11 Dec)
+    K ‹Kai› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> Another payment came first: signatures from before it don't count any more, 11 Dec, 20:00
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, taken back while it's in Neuron
+== Taken back
+STOP Don't sign ‹payment-1a2b3c4d.json› in Neuron any more.
+‹Rui› took it back on 11 Dec.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+> Asked by ‹Rui›, 9 Dec, 10:02
+> Taken back by ‹Rui›, 11 Dec, 10:02
+
+
+=== Lin, somebody has to look first while it's in Neuron
+== Another payment comes first
+STOP Don't sign ‹payment-1a2b3c4d.json› in Neuron for now. This page says when you can.
+CAREFUL Money left the group, and nothing here explains it. On the first page it says what was paid. Until it's cleared up, nothing can be signed for this request.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Next: you
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Don't sign, say why]
+
+=== Lin, somebody has to look first
+== Another payment comes first
+CAREFUL Money left the group, and nothing here explains it. On the first page it says what was paid. Until it's cleared up, nothing can be signed for this request.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Next: you
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Don't sign, say why]
+
+=== Lin, not enough money
+== Nothing can be signed right now
+The group doesn't have enough money for this. Ringi goes on by itself when there's more. The group has 45,000 CKB to spend now. One payment can pay at most 44,938 CKB of it, or exactly 44,999.999994 CKB, which leaves nothing. ‹Rui› can correct the amount.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+( ) K Next: ‹Kai›
+( ) L Next: you
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Don't sign, say why]
+
+=== Lin, the payment isn't the one that was asked for
+== Check before you sign
+STOP Don't sign this. It isn't the payment that ‹Rui› asked for. Tell the others.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Don't sign, say why]
+
+=== Lin, the payment can't be put together
+== Nothing can be signed right now
+CAREFUL Ringi can't put this payment together now. The program's own sentence for earlier.missing.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Don't sign, say why]
+
+=== Lin, Neuron doesn't know this kind of group
+== Neuron can't sign this
+CAREFUL This group has CKB's multisig lock of 2024, and Neuron doesn't know that one.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Don't sign, say why]
+
+=== What the group has paid this address before
+First payment to this address
+Paid once before, on 3 Dec
+Paid 3 times before, last on 3 Dec
+Only one of the two public nodes says that this address was paid before
+
+=== Nothing can be signed right now: in the list, on its page, and before asking
+Neither of the two public nodes answers
+  Neither of the two public nodes answers. So nobody knows where the group's money is now. Ringi keeps asking.
+  Neither of the two public nodes answers.
+Only one of the two public nodes answers
+  Only one of the two public nodes answers. Ringi believes neither of them alone, and keeps asking.
+  Only one of the two public nodes answers.
+What one of the two public nodes says can't be right
+  What one of the two public nodes says can't be right. Ringi keeps asking.
+  What one of the two public nodes says can't be right.
+The two public nodes don't say the same
+  The two public nodes don't say the same. One of them may be behind. Ringi waits until they agree.
+  The two public nodes don't say the same.
+The two public nodes don't say the same
+  The two public nodes don't say the same. One of them may be behind. Ringi waits until they agree.
+  The two public nodes don't say the same.
+The two public nodes don't say the same
+  The two public nodes don't say the same. One of them may be behind. Ringi waits until they agree.
+  The two public nodes don't say the same.
+Another payment is on its way first
+  Another payment is on its way first. It spends the same money. Ringi goes on by itself once that one has landed.
+  Another payment is on its way first.
+Another payment has used up the money for this
+  Another payment has used up the money for this. If that stays so, this request is over in a few minutes, and has to be asked anew.
+  Another payment has used up the money for this.
+The money for this isn't there right now
+  The money for this isn't there right now. The chain has taken back its newest blocks, and the money can still come back. Ringi waits a few minutes.
+  The money for this isn't there right now.
+Ringi is still checking the signatures
+  Ringi is still checking the signatures. That takes a moment.
+  Ringi is still checking the signatures.
+This Ringi has said as much as it can
+  This Ringi has said as much as it can. The others take no more than 2,000 messages from it. Whoever set up the group can let it in once more.
+  This Ringi has said as much as it can.
+Some of the group's money came in just now
+  Some of the group's money came in just now. Ringi goes on by itself in a few minutes, when it's safe to spend.
+  Some of the group's money came in just now.
+The group doesn't have enough money for this
+  The group doesn't have enough money for this. Ringi goes on by itself when there's more. The group has 200 CKB to spend now. One payment can pay exactly 199.999994 CKB, which leaves nothing. You can correct the amount.
+  The group doesn't have enough money for this. The group has 200 CKB to spend now. One payment can pay exactly 199.999994 CKB, which leaves nothing.
+This would leave too little to keep
+  This would leave too little to keep. The chain keeps no such small amount. The group has 200 CKB to spend now. One payment can pay at most 138 CKB of it. You can correct the amount.
+  This would leave too little to keep. The group has 200 CKB to spend now. One payment can pay at most 138 CKB of it.
+The group's money lies in too many small pieces for this
+  The group's money lies in too many small pieces for this. One payment can take 100 of them at most. The group has 45,000 CKB to spend now. One payment can pay at most 9,000 CKB of it. You can correct the amount.
+  The group's money lies in too many small pieces for this. The group has 45,000 CKB to spend now. One payment can pay at most 9,000 CKB of it.
+The group's money lies in pieces that are too large for this
+  The group's money lies in pieces that are too large for this. The payment's file would be too large to check. The group has 45,000 CKB to spend now. You can correct the amount.
+  The group's money lies in pieces that are too large for this. The group has 45,000 CKB to spend now.
+The rules' own sentence for money.unheard-of.
+  The rules' own sentence for money.unheard-of.
+  The rules' own sentence for money.unheard-of.
+
+=== Files that Neuron saved
+The file ‹a.json› is too large to be a payment.
+The file ‹a.json› isn't complete. If Neuron has finished with it, save it in Neuron once more.
+The file ‹a.json› isn't a payment that Neuron has saved.
+The file ‹a.json› is for a payment of another group. Choose this one's file in Neuron, and sign that.
+The file ‹a.json› is for another payment. Choose this one's file in Neuron, and sign that.
+The file ‹a.json› was changed or damaged. Save it in Neuron once more.
+The file ‹a.json› has no signature in it. In Neuron, press “Sign & export” and not “Export Tx”.
+The file ‹a.json› doesn't have your signature in it. In Neuron, press “Sign & export” and not “Export Tx”.
+The file ‹a.json› has a signature that isn't a member's, so it doesn't count. Sign once more, with the wallet that belongs to this group.
+The file ‹a.json› can't be read right now. If it stays like this, save it in Neuron once more.
+Ringi found no signature in that file.
+
+=== Rules of other groups
+1 signs
+All 3 sign
+2 of 3 sign, ‹Kai› in any case
+3 of 4 sign, ‹Kai› and you in any case
+
+=== Asking: an empty form
+purpose: Say in a few words what it's for. The others read this first.
+payee: Paste the address that gets the money. Take it from the payee's own page or message.
+amount: Write how much, in CKB.
+
+=== Asking: mistakes that the form shows
+purpose: That's 81 characters. 80 is the most.
+recipient: There's a line break or a character in it that nobody sees. Write it in one line, with plain letters.
+link: This isn't a whole link. Copy it from the browser: it starts with https://
+amount: Write the amount in figures, like 1500 or 0.5, with a point and not a comma before the smaller part.
+due: Choose a day, or leave this empty.
+due: That day is over. Choose a later one, or leave this empty.
+
+=== Asking: mistakes that the rules find
+payee: This isn't a whole CKB address: a character is wrong or missing. Copy it once more.
+payee: This address has an old form that doesn't catch every mistake. Ask for the new one: it starts with ckt1 too, and is longer.
+payee: This address is for mainnet, and this Ringi pays on testnet only. Ask for one that starts with ckt1.
+payee: This address only works on mainnet, and this Ringi pays on testnet only. Ask for another one.
+payee: This is the group's own address. Paste the address of whoever gets the money.
+payee: This address has a waiting time in it: the money couldn't be used before that. Ask for another one.
+payee: This address is broken: the money would be lost. Ask for another one.
+payee: This address is broken: the money would be lost. Ask for another one.
+amount: Write more than zero.
+amount: Write more than zero.
+amount: There isn't that much CKB. Look at the amount once more.
+amount: This address can't get less than 61 CKB: the chain keeps no smaller amount there.
+note: The rules' own sentence for text.long.
+ask.no-money: not about a field
+
+=== Asking: the look, first payment to an address
+Pay 100 CKB
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+What for: ‹Hall for the meeting›
+Who gets it: ‹the Lantern team›
+Link to their own post: ‹https://talk.example/t/1›
+Needed by: 14 Jan 2027
+Note: “‹Thanks!›”
+CAREFUL First payment to this address. The signers will be asked to check it.
+‹Kai› and ‹Lin› are asked to check it and sign. ‹Sam› is the backup. Nothing moves until 2 of the 3 who can sign have done so.
+
+=== Asking: the look, with everything that there is to know
+Pay 100 CKB
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+What for: ‹Hall for the meeting›
+CAREFUL This computer's clock is 3 hours behind. Set it right first: the others see the wrong time otherwise.
+Paid 3 times before, last on 3 Dec.
+CAREFUL This address was in another request: “‹Lantern wallet, milestone 2›”, asked by you on 9 Dec, still open.
+CAREFUL This link was in another request: “‹Lantern wallet, milestone 2›”, asked by you on 9 Dec, still open.
+CAREFUL It can be asked for, but not be paid yet. The group doesn't have enough money for this. The group has 45,000 CKB to spend now. One payment can pay at most 44,938 CKB of it.
+‹Kai› and ‹Lin› are asked to check it and sign. ‹Sam› is the backup. Nothing moves until 2 of the 3 who can sign have done so.
+
+=== Asking: who's told, when Lin asks
+‹Kai› is asked to check it and sign. ‹Sam› and you are the backup. Nothing moves until 2 of the 3 who can sign have done so.
+You are asked to check it and sign. ‹Kai› is the backup. Nothing moves until 2 of the 3 who can sign have done so.
+‹Kai› and you are asked to check it and sign. Nothing moves until 2 of the 3 who can sign have done so.
+‹Kai› is asked to check it and sign. You're the backup. Nothing moves until 2 of the 3 who can sign have done so.
+Everybody in the group sees it here.
+‹Kai› and you are asked to check it and sign. ‹Sam› is the backup. Nothing moves until one of those who can sign has done so.
+‹Kai› and you are asked to check it and sign. ‹Sam› is the backup. Nothing moves until everybody who can sign has done so.
+
+=== Asking: the same, or one more?
+The same address and the same amount are here already. One payment would end both, so Ringi has to know: is it the same, or one more?
+* “‹Lantern wallet, milestone 2›”, asked by you on 9 Dec, still open
+* A payment that's in a block already
+* Another request
+One more asks for 100.00000001 CKB: a tiny bit more, so that the two can be told apart and both get paid.
+
+=== It doesn't work
+Ringi has just started, and looks where everything stands. That takes a few seconds.
+Ringi doesn't know yet what this group is. Leave it open, and ask whoever set up the group to open theirs.
+Ringi can't say where everything stands. This program failed to work this out. Nothing was sent or changed.
+The group has no money yet, and a request has to start from some of it. Ask once some has come in. Nothing was sent.
+This Ringi isn't in the group, so nobody would see what it asks for. Nothing was sent.
+Not right now: Ringi needs both public nodes to say which of the group's money comes first, and not both answer. Try again in a minute. Nothing was sent.
+Only the Ringi that asked for this can correct it, and that's another one. Take this request back, and ask anew. Nothing was sent.
+This is on the chain already, so there's nothing to correct any more. Nothing was sent.
+This Ringi has written 2,000 messages, the most that one can. Whoever set up the group can let it in once more. Nothing was sent.
+This can't be asked for right now. The two public nodes don't say the same. Nothing was sent.
+This can't be asked for right now. The rules' own sentence. Nothing was sent.
+This was put together too long ago. Go back, look at it once more, and ask then. Nothing was sent.
+Ringi couldn't save this on your computer, so nothing was sent. The program's own sentence for disk.
+Ringi couldn't save this on your computer, so nothing has changed. The program's own sentence for disk.
+Ringi can't put this payment together now, so there's no file for Neuron. The program's own sentence for node.
+Ringi couldn't put the file into “Sign here”. The program's own sentence for folder.unusable.
+The file ‹a.json› has no signature in it. In Neuron, press “Sign & export” and not “Export Tx”. Nothing was signed.
+The program's own sentence for request.ended. Nothing was signed.
+This request isn't here any more. Nothing was sent.
+Something has changed in the meantime, and this isn't possible any more. The page shows how it stands now. Nothing was sent.
+Something went wrong in Ringi, and it can't say whether this was done. Look at the page once more before you press anything again.
+
+=== Reasons
+Say why, in a few words. Whoever asked needs it to go on.
+fine: 
+That's 201 characters. 200 is the most.
+There's a line break or a character in it that nobody sees. Write it in one line, with plain letters.

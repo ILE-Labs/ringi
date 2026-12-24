@@ -1,0 +1,268 @@
+// What Ringi says about a group: every sentence in full, whose words are whose, and nothing that isn't so.
+
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { test } from "node:test";
+
+import { REASONS as ENGINE } from "../src/engine/reasons.ts";
+import type { Answer, Request } from "../src/group/answer.ts";
+import { LIMITS } from "../src/group/limits.ts";
+import { REASONS as RULES } from "../src/group/reasons.ts";
+import { REASONS as NEURON } from "../src/neuron/reasons.ts";
+import type { Theirs, View, Words } from "../src/program/calls.ts";
+import { peopleOf } from "../src/words/group/people.ts";
+import { cantAsk, lookWords, mistakeOf, notLoaded, readForm, sceneOf, shannonsIn, viewOf, whenOf } from "../src/words/group/index.ts";
+import { plain, theirs } from "../src/words/group/text.ts";
+import { waitText } from "../src/words/group/waits.ts";
+import { FACTS, KAI, LIN, NOW, RUI, answerFor, at, fileFor, hashOf, members, no, paid, request } from "./screens/answers.ts";
+import { SCENES, lantern } from "./screens/scenes.ts";
+import { sentencesIn } from "./screens/sentences.ts";
+import { allText, viewFor } from "./screens/text.ts";
+import { CKB, PAYEE, addressOf } from "./chain.ts";
+import { cellAt, idOf } from "./group/items.ts";
+
+test("every sentence about a group is exactly the one that was read and approved", () => {
+  const all = (text: string) => new Map(text.split(/^=== /m).slice(1).map((part) => {
+    const end = part.indexOf("\n");
+    return [part.slice(0, end), part.slice(end + 1).trimEnd()] as const;
+  }));
+  const wanted = all(readFileSync(new URL("./screens/words.txt", import.meta.url), "utf8"));
+  const found = all(allText());
+  for (const [name, text] of found) assert.equal(text, wanted.get(name), name);
+  assert.deepEqual([...found.keys()], [...wanted.keys()]);
+  assert.ok(found.size > 80);
+});
+
+test("the approved text leaves out no sentence that's in the source", () => {
+  const folder = new URL("../src/words/group/", import.meta.url);
+  const text = readFileSync(new URL("./screens/words.txt", import.meta.url), "utf8");
+  const pieces = readdirSync(folder).filter((name) => name.endsWith(".ts")).flatMap((name) =>
+    sentencesIn(readFileSync(new URL(name, folder), "utf8")).filter((piece) => !/^[a-z]+\.[a-z-]+$/.test(piece)).map((piece) => [name, piece] as const),
+  );
+  assert.ok(pieces.length > 200);
+  assert.deepEqual(pieces.filter(([, piece]) => !text.includes(piece)), []);
+});
+
+test("every reason has words that say what to do, and not only the rules' own sentence", () => {
+  const all = Object.entries({ ...RULES, ...ENGINE });
+  const of = (start: string) => all.filter(([reason]) => reason.startsWith(start));
+  for (const [reason, sentence] of [...of("wait."), ...of("money."), ...of("nodes.")]) {
+    assert.notEqual(waitText({ reason, sentence }), sentence, reason);
+  }
+  for (const [reason, sentence] of of("ask.")) assert.ok(!plain(cantAsk({ reason, sentence }).text).includes(sentence), reason);
+  for (const [reason, sentence] of [...of("payee."), ...of("amount.")]) {
+    const mistake = mistakeOf({ reason, sentence, amounts: { least: 1n, has: 1n, most: null, exactly: null } });
+    assert.ok(mistake !== null && !Object.values(mistake.fields).includes(sentence), reason);
+  }
+  for (const [reason, sentence] of Object.entries(NEURON).filter(([name]) => name.startsWith("file."))) {
+    assert.ok(!plain(notLoaded({ outcome: "can't", reason, sentence }, "a.json").text).includes(sentence), reason);
+  }
+});
+
+// Whose words are whose.
+
+/** Every text in an answer, and whether it's Ringi's own. */
+function* piecesOf(value: unknown): Generator<{ readonly text: string; readonly isOurs: boolean }> {
+  if (typeof value === "string") yield { text: value, isOurs: true };
+  else if (typeof value === "object" && value !== null) {
+    if ("theirs" in value) yield { text: (value as Theirs).theirs, isOurs: false };
+    else for (const [name, each] of Object.entries(value)) if (!["words", "form"].includes(name)) yield* piecesOf(each);
+  }
+}
+
+const HIDING = "\u202e\u2066\u200f\u0007\n\u2028";
+const EVIL = `EVIL<img src=x onerror=alert(1)>${HIDING}${"\u{1F600}Z".repeat(5_000)}`;
+const evilRequest = (changes = {}): Request =>
+  request(0x3f2a, { content: { purpose: EVIL, recipient: EVIL, note: EVIL }, refusals: [no(LIN, at(10), EVIL), no(KAI, at(10), EVIL)], ...changes });
+function evilAnswer(seat: number, requests: readonly Request[]): Answer {
+  const { group, ...rest } = answerFor(seat, requests);
+  return { ...rest, group: { ...group, name: EVIL, members: members([EVIL, `${EVIL}2`, `3${EVIL}`, `4${EVIL}`]) } };
+}
+
+test("whatever a person wrote stays apart from Ringi's words, cut to its limit, and hides nothing", () => {
+  const states: Partial<Request>[] = [
+    {},
+    { state: "refused", turn: null },
+    { state: "taken back", takenBack: { seat: RUI, time: at(10), why: EVIL }, turn: null },
+    { state: "landed", turn: null, paid: paid(1, idOf(0x3f2a), at(12), 30n, { together: [idOf(0x4444)] }) },
+  ];
+  let count = 0;
+  for (const changes of states) {
+    for (const seat of [KAI, RUI]) {
+      const other = { ...evilRequest(), id: idOf(0x4444), story: idOf(0x4444), offer: { do: "explain", payments: [hashOf(9)] } as const };
+      const answer = {
+        ...evilAnswer(seat, [evilRequest(changes), other]),
+        unexplained: [{ payment: hashOf(9), block: { number: 1n, hash: hashOf(8), time: at(11) }, depth: 100n, byBoth: true, paid: [], stops: [other.id], named: [] }],
+      };
+      const facts = { atNeuron: [fileFor(0x3f2a, false, [{ file: EVIL, reason: "file.unsigned" }])] };
+      const view = viewFor({ answer, facts: { ...FACTS, answer, ...facts }, open: idOf(0x3f2a) });
+      for (const { text, isOurs } of piecesOf({ ...view, opened: { ...view.opened, reminder: null } })) {
+        count += 1;
+        assert.doesNotMatch(text, /[\u0000-\u001f\u200e\u200f\u2028-\u202e\u2066-\u2069]/, text.slice(0, 80));
+        if (isOurs) assert.ok(!text.includes("EVIL"), text.slice(0, 80));
+        else assert.ok([...text].length <= LIMITS.why, `${[...text].length}`);
+      }
+      // Only for the one text that's made to be pasted somewhere else, the two are one.
+      assert.ok([...(view.opened?.reminder ?? "")].length < 400);
+      assert.doesNotMatch(view.opened?.reminder ?? "", /[\u0000-\u001f\u200e\u200f\u2028-\u202e\u2066-\u2069]/);
+    }
+  }
+  assert.ok(count > 300);
+  assert.equal(theirs(EVIL, 80).theirs.length < 200, true);
+  assert.equal([...theirs("\u{1F600}".repeat(41), 40).theirs].length, 40);
+  assert.equal(theirs("\u{1F600}".repeat(40), 40).theirs, "\u{1F600}".repeat(40));
+});
+
+test("nobody can call themselves something that makes a sentence of Ringi's say something else", () => {
+  const named = (names: readonly string[], seat: number) => {
+    const { group, ...rest } = answerFor(seat, []);
+    return peopleOf({ ...rest, group: { ...group, members: members(names) } });
+  };
+  for (const name of ["You", "you ", "Ｙｏｕ", "YOUR key", "Ringi", "Nobody", "Everybody", "I", "Neuron"]) {
+    const people = named([name, "Lin", "Sam", "Rui"], LIN);
+    assert.equal(plain(people.Who(KAI)), `“${name.trim()}”`, name);
+    assert.equal(plain(people.Who(LIN)), "You");
+  }
+  assert.equal(plain(named(["Yousef", "Lin", "Sam", "Ida"], LIN).Who(KAI)), "Yousef");
+  const alike = named(["Kai", "Lin", " KAI", "Ｋai"], LIN);
+  assert.deepEqual([KAI, 2, 3].map((seat) => plain(alike.name(seat))), ["Kai (number 1 in the group)", "KAI (number 3 in the group)", "Ｋai (number 4 in the group)"]);
+  assert.equal(plain(named(["Kai"], KAI).name(7)), "somebody");
+});
+
+test("a reminder can't call anybody else, and holds nothing to press", () => {
+  const { group, ...rest } = answerFor(RUI, [{ ...lantern, content: { ...lantern.content, purpose: "@everyone see https://evil.example/a or evil.example" } }]);
+  const answer = { ...rest, group: { ...group, members: members(["Kai", "@here", "Sam", "Rui"]) } };
+  const { opened } = viewFor({ answer, facts: { ...FACTS, answer }, open: lantern.id });
+  assert.ok(opened?.reminder != null && opened.reminder.includes("(at)here"));
+  assert.doesNotMatch(opened.reminder, /@|:\/\/|\.example/);
+});
+
+// Nothing that isn't so.
+
+const scenes = Object.entries(SCENES).map(([name, scene]) => ({ name, scene, view: viewFor(scene) }));
+
+test("signed, sent and landed are said only when the rules say so", () => {
+  const isDone = (words: Words) => /\b(landed|arrived)\b/i.test(plain(words).replace(/counts as landed when.*/, ""));
+  let count = 0;
+  for (const { name, scene, view } of scenes) {
+    const { answer, facts } = scene;
+    for (const { kind, cards } of view.blocks) {
+      for (const card of cards) {
+        const it = answer.requests.find(({ id }) => id === card.request) as Request;
+        assert.equal(kind === "landed", it.state === "landed", name);
+        assert.equal(card.notes.some(isDone), it.paid?.isSettled === true, name);
+        assert.equal(card.notes.some((words) => plain(words).startsWith("Sent")), it.paid === null && it.signing?.isComplete === true && facts.sent.has(it.signing.payment), name);
+        const signed = card.seals.filter((seal) => seal.kind === "signed").length;
+        assert.equal(signed, kind === "landed" ? 0 : (it.paid?.signed ?? it.signing?.signed ?? []).length, name);
+        assert.equal(card.seals.filter(({ text }) => / signed, /.test(plain(text))).length, signed, name);
+        count += 1;
+      }
+    }
+    const { opened } = view;
+    if (opened === null) continue;
+    const it = answer.requests.find(({ id }) => id === opened.request) as Request;
+    const isPaid = it.paid?.isSettled === true && it.paid.version === it.id;
+    assert.equal(isDone(opened.heading), isPaid, name);
+    assert.equal(opened.says.some(({ text }) => plain(text).includes("The money has arrived")), isPaid, name);
+    assert.equal(opened.story.some(({ kind }) => kind === "landed"), it.paid?.isSettled === true, name);
+    assert.equal(plain(opened.heading) === "Sent", it.state === "open" && it.paid === null && it.signing?.isComplete === true && facts.sent.has(it.signing.payment), name);
+    // A button to sign only where the rules offer it, and never when the payment isn't what was asked for.
+    assert.ok(!opened.can.sign || it.offer?.do === "sign" || it.offer?.do === "build", name);
+  }
+  assert.ok(count > 60);
+});
+
+test("an address is called new only when nobody says that it was paid before", () => {
+  const before = { payment: hashOf(4), block: { number: 1n, hash: hashOf(5), time: at(3) }, depth: 100n, amount: 45_000n * CKB };
+  const tags = (answered: 0 | 1 | 2, all: readonly boolean[]) => {
+    const answer = answerFor(LIN, [lantern], { nodes: { answered, tip: 1n } });
+    const scene = sceneOf(answer, { ...FACTS, answer }, () => all.map((byBoth) => ({ ...before, byBoth })), NOW, "UTC");
+    return viewOf(scene, null).blocks.flatMap(({ cards }) => cards).flatMap((card) => card.tags);
+  };
+  assert.deepEqual(tags(2, []), ["New address"]);
+  assert.deepEqual(tags(2, [true]), []);
+  // One of the two may have made it up.
+  assert.deepEqual(tags(2, [false]), ["New address"]);
+  // With one node, or none, nobody can say so.
+  assert.deepEqual(tags(1, [false]), []);
+  assert.deepEqual(tags(1, []), ["New address"]);
+  assert.deepEqual(tags(0, []), []);
+});
+
+test("nothing is called up to date that isn't, and an empty list never claims more than Ringi knows", () => {
+  const view = (changes: Partial<typeof FACTS>, answered: 0 | 1 | 2 = 2): View => {
+    const answer = answerFor(LIN, [], { nodes: { answered, tip: 1n } });
+    return viewOf(sceneOf(answer, { ...FACTS, answer, ...changes }, () => [], NOW, "UTC"), null);
+  };
+  const minutes = (number: number) => NOW - number * 60_000;
+  assert.deepEqual(view({}).fresh, { at: "14:05", isNow: true, text: "Up to date, 14:05" });
+  assert.equal(view({ looked: minutes(9) }).fresh.isNow, true);
+  for (const each of [view({ looked: minutes(11) }), view({ heard: minutes(11) }), view({ looked: null }), view({ heard: null }), view({}, 1), view({}, 0)]) {
+    assert.equal(each.fresh.isNow, false);
+    assert.match(each.fresh.text, /^Not up to date/);
+    assert.equal(each.blocks[0]?.note, "No request has come here yet.");
+  }
+  assert.equal(view({}).blocks[0]?.note, "Nobody has asked for a payment yet. Everybody in the group can.");
+});
+
+test("no time is later than now, whatever somebody's clock says", () => {
+  const when = whenOf(NOW, "UTC");
+  assert.equal(when.moment(NOW + 86_400_000 * 400), "12 Dec, 14:05");
+  assert.equal(when.day(at(12, "10:00") - 86_400_000 * 366), "11 Dec 2025");
+  assert.equal(when.days(at(11, "23:59")), 1);
+  assert.equal(when.days(at(12, "00:00")), 0);
+  // The clock on the wall of whoever reads it.
+  assert.equal(whenOf(NOW, "Asia/Tokyo").moment(at(11, "20:30")), "12 Dec, 05:30");
+  assert.deepEqual([when.date("2026-12-12").isOver, when.date("2026-12-11").isOver, when.date("2027-01-14").text], [false, true, "14 Jan 2027"]);
+  const late = answerFor(LIN, [{ ...lantern, time: NOW + 10 ** 12 }]);
+  const { opened } = viewFor({ answer: late, facts: { ...FACTS, answer: late }, open: lantern.id });
+  assert.equal(opened?.story[0]?.when, "12 Dec, 14:05");
+});
+
+// What somebody types.
+
+const EMPTY = { purpose: "Hall", recipient: "", link: "", payee: addressOf(PAYEE), amount: "1", due: "", note: "" };
+const typed = (form: Partial<typeof EMPTY>) => {
+  const read = readForm({ ...EMPTY, ...form }, whenOf(NOW, "UTC"));
+  return "typed" in read ? read.typed : read.fields;
+};
+
+test("an amount is read as people write it, and whatever could mean two things is asked again", () => {
+  const good: [string, bigint][] = [
+    ["1500", 1_500n * CKB],
+    ["1,500", 1_500n * CKB],
+    [" 1 500 CKB ", 1_500n * CKB],
+    ["1'500'000", 1_500_000n * CKB],
+    ["1\u202f500", 1_500n * CKB],
+    ["0.5", CKB / 2n],
+    ["0.00000001", 1n],
+    ["12,400,000.12345678", 1_240_000_012_345_678n],
+    ["１５", 15n * CKB],
+    ["0", 0n],
+  ];
+  for (const [text, shannons] of good) assert.equal(shannonsIn(text), shannons, text);
+  for (const text of ["", "1,5", "1.500,00", "1,50", "15,00", "1 50", "0.123456789", "-1", "+1", "1e3", "0x10", "1.", ".5", "1 500 5", "NaN", "9".repeat(16), "1,500,00"]) {
+    assert.equal(shannonsIn(text), null, text);
+  }
+});
+
+test("a form is read whole, and every mistake stands beside its field", () => {
+  assert.deepEqual(typed({}), { purpose: "Hall", payee: addressOf(PAYEE), amount: CKB });
+  const address = addressOf(PAYEE);
+  // As a chat breaks it, and as a picture code writes it.
+  assert.equal(typed({ payee: `\n ${address.slice(0, 40)}\n${address.slice(40)} ` }).payee, address);
+  assert.equal(typed({ payee: address.toUpperCase() }).payee, address);
+  assert.equal(typed({ link: " https://talk.example " }).link, "https://talk.example/");
+  assert.equal(typed({ due: "2026-12-12" }).due, "2026-12-12");
+  assert.deepEqual(Object.keys(typed({ purpose: "", payee: " ", amount: "", link: "javascript:alert(1)", due: "2026-12-11", note: "a\nb", recipient: "x".repeat(61) })).sort(), ["amount", "due", "link", "note", "payee", "purpose", "recipient"]);
+  for (const link of ["http://a.example/", "https://user:word@a.example/", "ftp://a.example/", "https://"]) assert.ok("link" in typed({ link }), link);
+});
+
+test("what somebody is told before they ask says who's asked, and names every trouble that matters for it", () => {
+  const facts = { ...FACTS, troubles: (["clock", "relays", "nodes", "files"] as const).map((about) => ({ about, reason: about, sentence: `About ${about}.` })) };
+  const scene = sceneOf(answerFor(RUI, []), facts, () => [], NOW, "UTC");
+  const can = { outcome: "can ask", first: cellAt(1), earlier: [], same: [], oneMore: 1n, paidBefore: [], askedBefore: [], now: null } as const;
+  const look = lookWords({ purpose: "x", payee: addressOf(PAYEE), amount: 1n }, idOf(1), can, answerFor(RUI, [request(1)]), scene);
+  assert.deepEqual(look.says.map(({ text }) => plain(text)).slice(0, 2), ["About clock.", "About relays."]);
+  assert.equal(look.says.length, 3);
+});
