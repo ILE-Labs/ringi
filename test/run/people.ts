@@ -16,7 +16,7 @@ import { publicKeyOf } from "../../src/nostr/event.ts";
 import type { Cannot, GroupProgram, Made } from "../../src/program/group.ts";
 import { nodesWith, type Clocks, type Others, type Outside } from "../../src/program/outside.ts";
 import { runGroup, type Running } from "../../src/program/run.ts";
-import { createStore, openStore } from "../../src/store/index.ts";
+import { createStore, openStore, type Disk } from "../../src/store/index.ts";
 import { readItem, writeItem, type Request, type Wish } from "../../src/group/index.ts";
 import { transactionHash } from "../../src/engine/hash.ts";
 import { sign } from "../build.ts";
@@ -42,6 +42,8 @@ export interface Person {
   readonly data: string;
   readonly signHere: string;
   readonly signer: Hex;
+  /** A disk of their own in this program's memory, if a test wants to pull its plug. */
+  disk: Disk | undefined;
   running: Running | null;
 }
 
@@ -64,6 +66,8 @@ const othersOf = (people: readonly Person[], self: Person): Others => ({
   },
 });
 
+const on = ({ disk }: Person): { readonly disk?: Disk } => (disk === undefined ? {} : { disk });
+
 /** A clock that's right: a few seconds after the newest block of this chain. */
 export const clocksWith = (chain: Chain): Clocks => ({
   now: () => Number(chain.blocks.at(-1)?.header.timestamp) + 4000,
@@ -71,13 +75,19 @@ export const clocksWith = (chain: Chain): Clocks => ({
 });
 
 /** Sets up a group: the first one makes it and lets the others in, and everybody has a folder with the same items. */
-export async function peopleOf(t: TestContext, chain: Chain, nodes: Nodes, settings: GroupSettings = groupOf()): Promise<People> {
+export async function peopleOf(
+  t: TestContext,
+  chain: Chain,
+  nodes: Nodes,
+  settings: GroupSettings = groupOf(),
+  diskFor: (seat: number) => Disk | undefined = () => undefined,
+): Promise<People> {
   const home = await mkdtemp(join(tmpdir(), "ringi-run-"));
   t.after(() => rm(home, { recursive: true, force: true }));
   const signers = settings.config.public_key_hashes;
   const people = signers.map((signer, seat): Person => {
     const name = ["Ada", "Ben", "Cleo", "Dan"][seat] ?? `Member ${seat}`;
-    return { name, seat, data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer, running: null };
+    return { name, seat, data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer, disk: diskFor(seat), running: null };
   });
   const content = groupContent(settings);
   let first = "";
@@ -89,13 +99,13 @@ export async function peopleOf(t: TestContext, chain: Chain, nodes: Nodes, setti
     assert(made.outcome === "written");
     first = made.text;
     return { id: made.item.id, text: made.text };
-  });
+  }, on(creator));
   assert(store.outcome === "opened", told(store));
   const group = [...store.items.keys()][0] as string;
   const texts = [first];
   const stores = [store];
-  for (const { data } of people.slice(1)) {
-    const other = await openStore(data, group, idOf, { create: true });
+  for (const person of people.slice(1)) {
+    const other = await openStore(person.data, group, idOf, { create: true, ...on(person) });
     assert(other.outcome === "opened", told(other));
     stores.push(other);
   }
@@ -117,6 +127,7 @@ export async function peopleOf(t: TestContext, chain: Chain, nodes: Nodes, setti
       signHere: person.signHere,
       usual: async () => [],
       filePause: 20,
+      ...on(person),
     });
     const running = await runGroup({ data: person.data, group }, outside);
     assert(running.outcome === "running", told(running));
