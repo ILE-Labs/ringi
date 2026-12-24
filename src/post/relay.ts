@@ -2,7 +2,7 @@
 // how it behaves. Nothing that it sends can stop the program, and what it says in words is compared, never shown.
 
 import type { NostrEvent } from "../nostr/event.ts";
-import type { Clock, Desk } from "./clock.ts";
+import { Later, type Clock, type Desk } from "./clock.ts";
 import {
   AGAIN,
   ANSWER,
@@ -80,7 +80,7 @@ export function refusalIn(text: unknown): Refusal {
 }
 
 /** Refusals that are about me, not about this one event. */
-const ABOUT_ME: ReadonlySet<Refusal | "taken" | "lost"> = new Set<Refusal>([
+const ABOUT_ME: ReadonlySet<Refusal | "taken"> = new Set<Refusal>([
   "auth-required",
   "blocked",
   "other",
@@ -88,6 +88,7 @@ const ABOUT_ME: ReadonlySet<Refusal | "taken" | "lost"> = new Set<Refusal>([
   "rate-limited",
   "restricted",
 ]);
+export const isAboutMe = (said: Refusal | "taken"): boolean => ABOUT_ME.has(said);
 
 export class Relay {
   readonly address: string;
@@ -104,7 +105,8 @@ export class Relay {
   #aliveAt = 0;
   /** Connections in a row that came to nothing. */
   #fails = 0;
-  #stops = new Set<() => void>();
+  /** What's still to be done, unless the connection is over by then. */
+  readonly #later: Later;
 
   /** What came and wasn't worked through yet: from `#at` on. Taking the first one off a long list would be slow. */
   #texts: string[] = [];
@@ -132,6 +134,7 @@ export class Relay {
     this.address = address;
     this.#dial = dial;
     this.#clock = clock;
+    this.#later = new Later(clock);
     this.#desk = desk;
     this.#random = random;
     this.#mostPatience = this.#patience = patience;
@@ -168,21 +171,8 @@ export class Relay {
 
   // The connection
 
-  /** Something later, unless the connection is over by then. */
-  #after(milliseconds: number, what: () => void): () => void {
-    const stop = this.#clock.after(milliseconds, () => {
-      this.#stops.delete(stop);
-      what();
-    });
-    this.#stops.add(stop);
-    return () => {
-      this.#stops.delete(stop);
-      stop();
-    };
-  }
-
   #call(): void {
-    const stopWaiting = this.#after(OPENING, () => {
+    const stopWaiting = this.#later.after(OPENING, () => {
       line.cut();
       this.#lost();
     });
@@ -207,8 +197,7 @@ export class Relay {
 
   /** Forgets everything that belongs to this connection. */
   #forget(): void {
-    for (const stop of this.#stops) stop();
-    this.#stops.clear();
+    this.#later.clear();
     this.#line = undefined;
     this.#isOpen = this.#isClosed = this.#isHeld = this.#isPacing = this.#isAnswering = false;
     this.#texts = [];
@@ -231,7 +220,7 @@ export class Relay {
     this.#forget();
     this.#owner?.lost();
     if (this.#owner === undefined) return;
-    this.#after(doubled(AGAIN, this.#fails) * (0.5 + this.#random()), () => this.#call());
+    this.#later.after(doubled(AGAIN, this.#fails) * (0.5 + this.#random()), () => this.#call());
   }
 
   /** Hangs up. */
@@ -242,7 +231,7 @@ export class Relay {
 
   /** A connection can be dead without anybody saying so: the computer slept, or the network changed. */
   #watch(): void {
-    this.#after(QUIET / 3, () => {
+    this.#later.after(QUIET / 3, () => {
       const quiet = this.#clock.now() - this.#aliveAt;
       if (this.#isHeld) this.#aliveAt = this.#clock.now();
       else if (quiet >= DEAD) return this.#cut();
@@ -350,7 +339,7 @@ export class Relay {
   /** The answer has to begin, or to go on, in time. */
   #expect(name: string, question: Question): void {
     question.stop();
-    question.stop = this.#after(ANSWER, () => this.#end(name, question, "silent"));
+    question.stop = this.#later.after(ANSWER, () => this.#end(name, question, "silent"));
   }
 
   #end(name: string, question: Question, reason: Refusal): void {
@@ -369,13 +358,13 @@ export class Relay {
     const handing = rest > 0 ? undefined : this.#owner?.next();
     if (rest <= 0 && handing === undefined) return;
     this.#isPacing = true;
-    this.#after(Math.max(rest, EVERY), () => {
+    this.#later.after(Math.max(rest, EVERY), () => {
       this.#isPacing = false;
       this.wake();
     });
     if (handing === undefined) return;
     const { event, done } = handing;
-    const stop = this.#after(REPLY, () => void this.#replied(event.id, "silent"));
+    const stop = this.#later.after(REPLY, () => void this.#replied(event.id, "silent"));
     this.#handed.set(event.id, (said) => {
       stop();
       done(said);
@@ -393,7 +382,7 @@ export class Relay {
     } else if (said !== "silent") {
       this.#writing = said;
     }
-    if (ABOUT_ME.has(said)) {
+    if (isAboutMe(said)) {
       const isTooMuch = said === "rate-limited";
       // Some say how long to wait. That's heard, within reason.
       const asked = isTooMuch && typeof wait === "string" && /^\d{1,9}$/.test(wait) ? Number(wait) : 0;

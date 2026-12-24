@@ -55,6 +55,55 @@ export const WAITING = { texts: 64, characters: 2_097_152 };
 export const PATIENCE = 250_000;
 export const CHECKED = 100;
 
+/** Whether a relay has what it took is asked soon after, for so many at once, and once more after a little while. */
+export const LOOK_SOON = 1_000;
+export const LOOK_AGAIN = 3_000;
+export const BATCH = 20;
+/** The pause before a relay gets the same text again: doubled each time, up to the most. */
+export const LATER = { first: 10_000, most: 60 * 60_000 };
+/** A wrap is handed in for so long after it was made. Whoever reads goes back only so far: see `SPARE`. */
+export const FRESH = 12 * 60 * 60_000;
+/** The most wraps that are held here at once: of 6 kB each, seldom of 55. */
+export const WRAPS = 200;
+/** An item that one relay has is still offered to the others for so long, in seconds. */
+export const AS_LONG_AS = 3 * 24 * 60 * 60;
+/** Somebody who's new gets everything from whoever let them in. After so long the others send theirs too. */
+export const NEWCOMER = 2 * 60_000;
+/** The pause before an item goes once more to a key that still lacks it: doubled each time, up to the most. */
+export const LACKING = { first: 60_000, most: 24 * 60 * 60_000 };
+/** Notes are written together, so long after the first of them. If that failed, once more after a minute. */
+export const NOTE_SOON = 100;
+export const NOTE_AGAIN = 60_000;
+/** What's only for those who listen now is worth nothing after so long. */
+export const STALE = 60_000;
+/**
+ * What relays only pass on is dated a little ahead, in seconds: the newest block can be some minutes old. strfry takes it
+ * from one minute behind to fifteen ahead.
+ */
+export const AHEAD = 5 * 60;
+
+/** How many wraps are asked for at once: what strfry gives at most, whatever is asked for. */
+export const PAGE = 500;
+/** More wraps with one and the same time nobody honest has: then the older ones are asked for, or it would never end. */
+export const AT_ONE_TIME = 5_000;
+/** So many wraps of no use in a row, and Ringi waits before it asks for older ones: that's two minutes of work. */
+export const USELESS = { wraps: 20_000, rest: 60 * 60_000 };
+/** The pause after a question that a relay didn't answer: doubled each time, up to the most. */
+export const NO_ANSWER = { first: 60_000, most: 60 * 60_000 };
+/** Everything is asked for anew after so long, and not sooner than so long after the last time. */
+export const RENEW = 6 * 60 * 60_000;
+export const SOONEST = 10 * 60_000;
+/**
+ * How far back reading begins, in seconds, from the moment up to which everything was read: a wrap says that it's up to
+ * two days older than it is, it may have lain here for half a day before it was handed in, and half a day is to spare.
+ */
+export const SPARE = 3 * 24 * 60 * 60;
+/** Every so often Ringi looks at the time outside. If it's gone on by more than so many seconds, the computer slept. */
+export const WATCH = 60_000;
+export const JUMP = 10 * 60;
+/** Lists of the last ten minutes, in seconds: strfry still has those that are dated a few minutes ahead. */
+export const JUST_NOW = 10 * 60;
+
 /** Ringi works for this long, then it rests as long as it worked: half of one core at most, whatever relays send. */
 export const SLICE = 20;
 

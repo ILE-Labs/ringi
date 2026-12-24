@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CLOCK, Desk } from "../src/post/clock.ts";
+import { CLOCK, Desk, Later } from "../src/post/clock.ts";
 import { SLICE } from "../src/post/limits.ts";
 import { Time } from "./post/time.ts";
 
@@ -39,6 +39,29 @@ test("one of each in turn, and as much rest as work", async () => {
   desk.add(worker("something new", 1, 1));
   await time.pass(60_000);
   assert.equal(did.length, length + 1);
+});
+
+test("what's still to be done can all be called off at once", async () => {
+  const time = new Time();
+  const later = new Later(time);
+  const did: string[] = [];
+  later.after(10, () => did.push("ten"));
+  const stop = later.after(20, () => did.push("twenty"));
+  const end = later.add(() => did.push("ended"));
+  later.after(30, () => did.push("thirty"));
+  await time.pass(10);
+  stop();
+  end();
+  end();
+  await time.pass(10);
+  assert.deepEqual(did, ["ten", "ended"]);
+  later.add(() => did.push("and this"));
+  later.clear();
+  await time.pass(60);
+  assert.deepEqual(did, ["ten", "ended", "and this"]);
+  later.after(1, () => did.push("again"));
+  await time.pass(1);
+  assert.equal(did.at(-1), "again");
 });
 
 test("the usual clock never goes back, and can be told not to", async () => {

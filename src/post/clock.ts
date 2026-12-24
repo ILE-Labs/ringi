@@ -17,6 +17,40 @@ export const CLOCK: Clock = {
   },
 };
 
+/** What's still to be done later, or to be ended: it can all be called off at once. */
+export class Later {
+  readonly #clock: Clock;
+  readonly #stops = new Set<() => void>();
+
+  constructor(clock: Clock) {
+    this.#clock = clock;
+  }
+
+  /** Does something later, unless what this gives back is called before, or `clear`. */
+  after(milliseconds: number, what: () => void): () => void {
+    const stop = this.add(
+      this.#clock.after(milliseconds, () => {
+        this.#stops.delete(stop);
+        what();
+      }),
+    );
+    return stop;
+  }
+
+  /** Something that `clear` has to end. What this gives back ends it before. */
+  add(end: () => void): () => void {
+    const stop = () => {
+      if (this.#stops.delete(stop)) end();
+    };
+    this.#stops.add(stop);
+    return stop;
+  }
+
+  clear(): void {
+    for (const stop of [...this.#stops]) stop();
+  }
+}
+
 /** Somebody whose work comes in pieces. */
 export interface Worker {
   /** Does one piece, and says whether there's more. */
