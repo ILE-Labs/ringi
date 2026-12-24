@@ -29,6 +29,20 @@ export interface Facts {
   readonly onlyHere: ReadonlySet<string>;
   /** The files that lie in "Sign here" and wait for this member's signature. */
   readonly atNeuron: readonly AtNeuron[];
+  /** Whatever is in the way now, the worst first. Nothing: all is well. */
+  readonly troubles: readonly Trouble[];
+}
+
+export interface Trouble {
+  /**
+   * Where it matters. `nodes`: one of the two doesn't answer, or neither. `relays`: none can be reached, so nothing that
+   * this member does gets to the others. `clock`: this computer's clock is far off, so what's written now gets a wrong
+   * time. `files`: some of this program's own files were damaged, as it found out at its start.
+   */
+  readonly about: "nodes" | "relays" | "clock" | "files";
+  readonly reason: string;
+  /** What's wrong, and what to do. The page shows it as it is. */
+  readonly sentence: string;
 }
 
 export interface AtNeuron {
@@ -48,6 +62,11 @@ export interface Cannot {
   readonly outcome: "can't";
   readonly reason: string;
   readonly sentence: string;
+}
+
+/** It's on this computer's disk, and it's still there after a crash. */
+export interface Kept {
+  readonly outcome: "kept";
 }
 
 export interface Made {
@@ -75,19 +94,26 @@ export interface GroupProgram {
   /** `writeItem` with this program's message key and its clock. Nothing is kept yet. */
   readonly write: <T extends "request" | "refused">(type: T, content: Contents[T]) => Written | Refusal;
 
-  // What a press does. Each comes back when `facts` counts it in, so that the next press already knows of it.
+  // What a press does. Each comes back when `facts` counts it in, so that the next press already knows of it. After a
+  // press the page says what the answer here was, and nothing else: "kept" may only be said of what's on the disk.
 
-  /** Keeps the item on the disk, and gives it to the others. */
-  readonly add: (item: Written) => Promise<void>;
+  /** Keeps the item on the disk, and then gives it to the others. If it can't be kept, nobody gets it. */
+  readonly add: (item: Written) => Promise<Kept | Cannot>;
   /** Keeps in mind that this payment was made by hand. */
-  readonly byHand: (payment: Hex) => Promise<void>;
+  readonly byHand: (payment: Hex) => Promise<Kept | Cannot>;
   /**
    * Makes the payment that's offered, after both nodes were asked once more for every cell that it spends. The same
    * offer gives the same bytes. It writes nothing.
    */
   readonly make: (offer: Sign | Build) => Promise<Made | Cannot>;
-  /** Writes Neuron's file into "Sign here", and waits for the signature. The same one twice is still one file. */
+  /**
+   * Writes Neuron's file into "Sign here", and waits for the signature. The same one twice is still one file. Not when
+   * the request has landed, was refused, corrected or taken back in the meantime.
+   */
   readonly place: (request: string, made: Made) => Promise<{ readonly outcome: "placed" } | Cannot>;
-  /** Takes the signature out of a file that somebody chose by hand, exactly as if it had been found. */
+  /**
+   * Takes the signature out of a file that somebody chose by hand, exactly as if it had been found. Not when the request
+   * has ended in the meantime, as above: then there's nothing left to sign.
+   */
   readonly load: (request: string, file: Uint8Array) => Promise<{ readonly outcome: "signed" } | Cannot>;
 }

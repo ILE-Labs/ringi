@@ -44,11 +44,11 @@ export interface View {
   /** The group's name. */
   readonly group: Words;
   /** "2 of 3 sign" */
-  readonly rule: string;
+  readonly rule: Words;
   /** "You are Lin" */
   readonly me: Words;
   readonly fresh: Fresh;
-  /** What everybody here has to know first: this Ringi was taken out of the group, a member's items are full. */
+  /** What everybody here has to know first: this Ringi was taken out of the group, no relay can be reached. */
   readonly says: readonly Say[];
   readonly alarms: readonly Alarm[];
   /** "Your turn", "Waiting for others", "Landed", "Ended without a payment", in this order. */
@@ -120,6 +120,8 @@ export interface Opened {
   readonly heading: Words;
   /** Where it stands, and what's expected of whoever reads this. */
   readonly says: readonly Say[];
+  /** The version of the same request that counts instead of this one, with the words for the button that opens it. */
+  readonly instead: { readonly request: string; readonly button: string } | null;
   readonly asked: Asked;
   /** Null as long as there's no payment to look at: nobody has signed, and this member can't. */
   readonly payment: Payment | null;
@@ -128,11 +130,15 @@ export interface Opened {
   readonly neuron: AtNeuron | null;
   readonly seals: readonly Seal[];
   readonly story: readonly Step[];
+  /** To copy into the group's chat for those whose turn it is: names, purpose and amount, and nothing to press. */
+  readonly reminder: string | null;
   readonly can: Can;
 }
 
 /** What whoever asked has written. Nobody has checked any of it. */
 export interface Asked {
+  /** "Written by Rui, not checked" */
+  readonly title: Words;
   /** "Asked by Rui, 9 Dec, 10:02" */
   readonly by: Words;
   readonly rows: readonly { readonly name: string; readonly text: Words }[];
@@ -181,9 +187,17 @@ export interface Can {
   readonly refuse: boolean;
   /** Take back what they asked for. */
   readonly takeBack: boolean;
-  /** Correct it, or ask for it anew after it has ended: the form as they filled it in. */
-  readonly correct: Form | null;
-  readonly askAnew: Form | null;
+  readonly change: Change | null;
+}
+
+/** Correct a request, or ask for it anew when it's over. */
+export interface Change {
+  /** "Correct it", "Ask anew" */
+  readonly button: string;
+  /** The form, as it was filled in. */
+  readonly form: Form;
+  /** For `look`. */
+  readonly corrects: string | null;
 }
 
 // Asking for a payment.
