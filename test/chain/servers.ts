@@ -52,7 +52,7 @@ export interface Stand {
 }
 
 /** A certificate for 127.0.0.1 that nobody vouches for, with its key. They're good for nothing but these tests. */
-const NOBODYS = {
+export const NOBODYS = {
   key: createPrivateKey({
     key: Buffer.from(
       "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgyrP7AH7QdDWiGet5VI4gwwuY32Bjw0ey2X81IdDfP4KhRANCAATULqD51DpOcQ4N" +

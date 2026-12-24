@@ -470,7 +470,7 @@ test("the disk, the network and other programs are used in these places only", (
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
-    if (!file.endsWith(".ts")) continue;
+    if (!file.endsWith(".ts") || file.endsWith(".d.ts")) continue;
     const text = readFileSync(new URL(file.replaceAll("\\", "/"), folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
     if (!/^(?:chain|neuron|post|store)/.test(file) && !RUNS_A_GROUP.test(file)) {
       assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron|post|store)\//, file);
@@ -500,6 +500,7 @@ test("the disk, the network and other programs are used in these places only", (
     'page/page.ts: fetch("/api/check"',
     "page/talk.ts: fetch(`/api/${name}${search}`",
     "post/nip44.ts: node:crypto",
+    "post/socket.ts: ws",
     "post/wrap.ts: node:crypto",
     "program/browser.ts: node:child_process",
     "program/browser.ts: spawn(command",
