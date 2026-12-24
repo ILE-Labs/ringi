@@ -310,14 +310,14 @@ test("a payment with hundreds of cells is looked at in parts", async () => {
   assert.deepEqual(await now(), { state: "spent", by: transactionHash(rival), block, depth: 0n, settled: false });
 });
 
-test("a payment with hundreds of cells gets more time than one with a few", async () => {
-  const start = money(Array.from({ length: 250 }, () => 100));
+test("a payment with many cells gets more time than one with a few", async () => {
+  const start = money(Array.from({ length: 150 }, () => 100));
   const chain = new Chain().land(start).mine(24);
   const payment = pay(start.outputs.map((_, i) => coin(start, i)), 100);
   const { one, nodes } = await two(chain, chain.copy());
-  one.how = (socket, right) => void setTimeout(() => say(socket, right), 150);
-  const seen = await look(payment, { nodes, limits: { ...ROOMY, secondsInAll: 0.35 } });
-  assert.deepEqual(views(seen), ["free", "free"], "4 questions of 0.15 seconds each");
+  one.how = (socket, right) => void setTimeout(() => say(socket, right), 1000);
+  const seen = await look(payment, { nodes, limits: { ...ROOMY, secondsInAll: 1.05 } });
+  assert.deepEqual(views(seen), ["free", "free"], "3 questions of a second each");
 });
 
 test("whoever spent the money is found behind strangers' small cells, up to the limit", async () => {
