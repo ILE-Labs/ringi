@@ -5,6 +5,7 @@
 // decides whose turn it is, what may be signed, or what became of a payment.
 
 import { join } from "node:path";
+import { setImmediate as nextTurn } from "node:timers/promises";
 
 import type { Both, History } from "../chain/index.ts";
 import { readItem, writeItem } from "../group/index.ts";
@@ -21,6 +22,8 @@ import { PaymentFiles } from "./payments.ts";
 import { Sending } from "./sending.ts";
 import { Signing } from "./signing.ts";
 
+/** Milliseconds of work without a pause, while many items are read. */
+const SLICE = 25;
 /** So often the rules may ask for more transactions within one look. */
 const ROUNDS = 6;
 const KEPT: Kept = Object.freeze({ outcome: "kept" });
@@ -122,7 +125,18 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   async function take(texts: readonly string[]): Promise<void> {
     const fresh = new Map<string, { readonly text: string; readonly item: Item | Newer }>();
     const theirs: string[] = [];
+    let since = performance.now();
     for (const text of texts) {
+      // Each one's signature is checked, and thousands can come at once. The page has to stay quick meanwhile.
+      if (performance.now() - since > SLICE) {
+        await nextTurn();
+        since = performance.now();
+      }
+      const id = /"id":"([0-9a-f]{64})"/.exec(text)?.[1];
+      if (id !== undefined && store.items.get(id) === text) {
+        if (memory.isOwn(memory.items.get(id) as Item) && !back.has(id)) theirs.push(id);
+        continue;
+      }
       const answer = readItem(text);
       if (answer.outcome === "refused") continue;
       const { item } = answer;
@@ -135,6 +149,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     const kept = await store.add(items, theirs.map(backNote));
     notSaved = kept.outcome === "can't" ? kept : null;
     if (kept.outcome === "can't") return;
+    await memory.prepare([...fresh.values()].map(({ item }) => item), nextTurn);
     for (const [id, { item }] of fresh) memory.items.set(id, item);
     for (const id of theirs) back.add(id);
   }
@@ -163,7 +178,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       const kept = await add(written);
       return kept.outcome === "can't" ? kept : null;
     },
-  });
+  }, notes.given);
 
   async function askOthers(): Promise<void> {
     const texts = await others.ask();
@@ -189,12 +204,14 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
 
   async function lookOnce(): Promise<void> {
     await askOthers();
+    if (!hasLooked) await memory.prepare([], nextTurn);
     await askChain();
     await clock.check();
     let answer = await settle();
     hasLooked = true;
-    await signing.resume(notes.given);
+    await signing.resume();
     await signing.askNodes();
+    if (memory.nodes.every((node) => node !== null)) await signing.tend();
     answer = memory.answer?.outcome === "worked out" ? memory.answer : answer;
     if (answer !== null) await sending.all(answer.send, answer.nodes.answered > 0);
   }

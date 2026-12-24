@@ -453,7 +453,7 @@ test("the disk, the network and other programs are used in these places only", (
   // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes. What runs a group uses that part, the one for
   // Neuron and the store, and nobody starts it yet: so the program as it's started asks nobody on the network, and reads
   // and writes no other file.
-  const RUNS_A_GROUP = /^program[\\/](?:clock|memory|notes|outside|payments|run|sending|signing)\.ts$/;
+  const RUNS_A_GROUP = /^program[\\/](?:clock|loop|memory|notes|outside|payments|run|sending|signing)\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
@@ -492,12 +492,14 @@ test("the disk, the network and other programs are used in these places only", (
     "program/checker.ts: node:url",
     "program/checker.ts: spawn(process.execPath",
     "program/desk.ts: node:crypto",
+    "program/loop.ts: node:timers/promises",
     "program/page.ts: node:fs",
     "program/page.ts: node:module",
     "program/page.ts: readFileSync(new URL(`..${path}`",
     "program/payments.ts: node:fs",
     "program/payments.ts: node:path",
     "program/run.ts: node:path",
+    "program/run.ts: node:timers/promises",
     "program/server.ts: createServer((message",
     "program/server.ts: node:crypto",
     "program/server.ts: node:http",

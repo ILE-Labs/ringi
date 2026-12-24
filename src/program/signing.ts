@@ -60,11 +60,14 @@ export class Signing {
   readonly #outside: Outside;
   readonly #keeping: Keeping;
   readonly #open = new Map<Hex, Open>();
+  /** What was open when the program ended, until each payment is made again. */
+  #left: readonly Given[];
 
-  constructor(memory: Memory, outside: Outside, keeping: Keeping) {
+  constructor(memory: Memory, outside: Outside, keeping: Keeping, left: readonly Given[]) {
     this.#memory = memory;
     this.#outside = outside;
     this.#keeping = keeping;
+    this.#left = left;
   }
 
   async make(offer: Sign | Build): Promise<Made | Cannot> {
@@ -142,7 +145,7 @@ export class Signing {
     const accepted = read(made.file);
     if (accepted.outcome === "refused" || accepted.payment.transactionHash !== made.payment) return UNFIT;
     const { payment } = accepted;
-    const given: Given = { payment: made.payment, request: id, cells: cellsOf(payment), placed: null, isLast: made.neuron.last };
+    const given: Given = { payment: made.payment, request: id, cells: cellsOf(payment), placed: null, isOver: false, isLast: made.neuron.last };
     // The note comes first. With it, the signature is waited for even if everything ends right after the file is there.
     const noted = await this.#keeping.note([givenNote(given)]);
     if (noted.outcome === "can't") return noted;
@@ -180,13 +183,16 @@ export class Signing {
     }
   }
 
-  /** Goes on with what was open when the program ended. */
-  async resume(all: readonly Given[]): Promise<void> {
-    for (const given of all) {
+  /** Goes on with what was open when the program ended. What can't be made again yet waits for the next look. */
+  async resume(): Promise<void> {
+    const left: Given[] = [];
+    for (const given of this.#left) {
       if (this.#open.has(given.payment)) continue;
       const payment = await this.#paymentOf(given);
-      if (payment !== null) this.#wait(given, payment);
+      if (payment === null) left.push(given);
+      else this.#wait(given, payment);
     }
+    this.#left = left;
   }
 
   /** The payment, made again from its request and its cells. Null as long as something for it is missing. */
@@ -212,6 +218,25 @@ export class Signing {
         if (read?.outcome !== "signed") continue;
         const own = read.signatures.find(({ signer }) => signer === this.#memory.signer);
         if (own !== undefined && (await this.#signed(given, own.signature)) === null) break;
+      }
+    }
+  }
+
+  /**
+   * After a look at which both nodes have answered: takes away the files that nobody is to sign any more, and stops
+   * waiting where no signature can come, or none is needed.
+   */
+  async tend(): Promise<void> {
+    for (const open of [...this.#open.values()]) {
+      const { given } = open;
+      const { payment, request, placed, isOver } = given;
+      const now = this.#memory.requestOf(request);
+      const isOther = now?.offer?.do === "sign" && now.offer.payment !== payment;
+      if (this.#memory.hasSigned(payment, request) || this.#memory.isPast(given)) await this.#done(payment);
+      else if (!isOver && (isEnded(now) || isOther)) {
+        if (placed !== null) await removeFile(placed);
+        open.given = { ...given, isOver: true };
+        await this.#keeping.note([givenNote(open.given)]);
       }
     }
   }
@@ -253,7 +278,7 @@ export class Signing {
     const built = await this.#built(offer);
     if (built.outcome === "can't" || open.some(({ payment }) => payment.transactionHash === built.payment.transactionHash)) return open;
     const { payment } = built;
-    const given: Given = { payment: payment.transactionHash, request: id, cells: cellsOf(payment), placed: null, isLast: false };
+    const given: Given = { payment: payment.transactionHash, request: id, cells: cellsOf(payment), placed: null, isOver: false, isLast: false };
     return [...open, { given, payment }];
   }
 
@@ -273,14 +298,14 @@ export class Signing {
 
   /** The files that lie in "Sign here" and wait for this member. */
   atNeuron(): readonly AtNeuron[] {
-    return [...this.#open.values()].flatMap(({ given: { payment, request, placed, isLast }, notes }): AtNeuron[] => {
-      if (placed === null) return [];
+    return [...this.#open.values()].flatMap(({ given: { payment, request, placed, isOver, isLast }, notes }): AtNeuron[] => {
+      if (placed === null || isOver) return [];
       return [{ request, payment, file: placed.path.split(/[\\/]/).at(-1) ?? "", folder: this.#outside.signHere, isLast, notes }];
     });
   }
 
   get isWaiting(): boolean {
-    return this.#open.size > 0;
+    return this.#open.size + this.#left.length > 0;
   }
 
   close(): void {

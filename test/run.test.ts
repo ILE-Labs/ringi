@@ -139,6 +139,41 @@ test("Ringi was closed right after Neuron had sent the payment: at the next star
   assert.deepEqual(again.program.facts().atNeuron, []);
 });
 
+test("a request is taken back while its file waits in 'Sign here': the file goes, and a signature made all the same is found", async (t) => {
+  const pair = groupOf("multisig-v2", 0, 1, [11, 12]);
+  const chain = new Chain().land(money([1000], pair.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, all, start } = await peopleOf(t, chain, nodes, pair);
+  const [ada, ben] = people as [Person, Person];
+  const [one, other] = await all();
+  assert(one && other);
+  await other.look();
+  const id = await ask(other.program);
+  await one.look();
+  await placeFor(ada, id);
+  const opened = openFor(ada, id, pair, chain);
+  const no = other.program.write("refused", { request: id });
+  assert(no.outcome === "written");
+  await other.program.add(no);
+  await one.look();
+  assert.equal(requestIn(one.program, id).state, "taken back");
+  assert.deepEqual([one.program.facts().atNeuron, readdirSync(ada.signHere)], [[], []], "nobody is asked to sign it any more");
+  assert.equal((await one.program.load(id, new Uint8Array())).outcome, "can't");
+
+  // Neuron had it open already. Ringi starts once more before the member presses the button.
+  await one.close();
+  const again = await start(ada);
+  await again.look();
+  chain.send(opened.confirm());
+  chain.mine(3);
+  await again.look();
+  await other.look();
+  const { paid } = requestIn(other.program, id);
+  assert.deepEqual(paid?.signed.map(({ seat }) => seat), [0], "everybody sees who signed it after all");
+  assert.deepEqual(answerOf(ben).unexplained, []);
+  assert.equal(again.isBusy(), false);
+});
+
 test("while a node is silent, what has landed stays landed, and nothing is asked, signed or sent anew", async (t) => {
   const chain = new Chain().land(money([1000], settings.lock)).mine(30);
   const { one, nodes } = await two(chain);

@@ -12,8 +12,13 @@ export interface Given {
   /** The version of the request that it's for, and what it spends: that's enough to make it again. */
   readonly request: string;
   readonly cells: readonly OutPoint[];
-  /** The file in "Sign here". Null if there's none, or none any more. */
+  /** The file that was written into "Sign here". Null if there was none. */
   readonly placed: Placed | null;
+  /**
+   * The request has ended, so nobody is to sign this any more, and the file was taken away. But Neuron may have had it
+   * open already. So the signature is looked for all the same, for as long as the payment can still land.
+   */
+  readonly isOver: boolean;
   /** This member is the last one: Neuron sends the payment itself. */
   readonly isLast: boolean;
 }
