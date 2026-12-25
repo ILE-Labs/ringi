@@ -6,6 +6,8 @@ import { after, test } from "node:test";
 
 import type { Hex } from "../src/engine/sheet.ts";
 import type { Made } from "../src/program/group.ts";
+import { readNotes } from "../src/program/notes.ts";
+import { openStore } from "../src/store/index.ts";
 import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
@@ -201,6 +203,12 @@ test("a file at Neuron goes when the signature comes another way, or when it isn
   await one.look();
   skipped += 10 * 60_000;
   assert.equal(one.pace(), "seldom", "nothing is waited for any more");
+  await one.close();
+  ada.running = null;
+  const store = await openStore(ada.data, group, (text) => JSON.parse(text).id);
+  assert.ok(store.outcome === "opened");
+  assert.deepEqual(readNotes(store.notes).given, [], "also not after the next start");
+  await store.close();
 });
 
 test("what this program wrote is given to the others at every look, until one of them shows it", async (t) => {
