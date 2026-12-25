@@ -200,6 +200,24 @@ test("what there's no room for is neither kept nor counted, and it can come agai
   assert.deepEqual([one.texts().length, requestIn(one.program, id).refusals.length], [count + 2, 2]);
 });
 
+test("items that came in while the rules failed are on the disk, and count at the next look", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start, group } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const one = await start(ada);
+  await one.look();
+  const id = await ask(one.program);
+  const no = itemBy(ben, { type: "refused", group, content: { request: id, why: "We paid that in May" } });
+  const failing = t.mock.method(Memory.prototype, "prepare", async () => assert.fail("a fault"));
+  await assert.rejects(one.take([no]), /a fault/);
+  failing.mock.restore();
+  assert.ok(one.texts().includes(no));
+  assert.deepEqual(requestIn(one.program, id).refusals, []);
+  await one.take([no]);
+  assert.equal(requestIn(one.program, id).refusals.length, 1);
+});
+
 test("one program can write 2,000 items, and all strangers together as many: more isn't kept", () => {
   const [group, creator, ben] = ["01", "02", "03"].map((each) => each.repeat(32)) as [string, string, string];
   let made = 0;

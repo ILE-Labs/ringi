@@ -98,6 +98,8 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   memory.missing = notes.missing;
   /** This program's own items that somebody else has shown to have. */
   const back = new Set(notes.back);
+  /** Items on the disk whose signatures are being checked right now. Then they count. */
+  const counting = new Set<string>();
 
   const damaged = newlyBad(store.damage, store.notes);
   let isTold = damaged.length === 0;
@@ -172,10 +174,10 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       }
       const id = /"id":"([0-9a-f]{64})"/.exec(text)?.[1];
       if (id !== undefined && store.items.get(id) === text) {
-        // It may have come a moment ago, and not count yet. Then it isn't one of this program's own.
         const held = memory.items.get(id);
         if (held !== undefined && memory.isOwn(held) && !back.has(id)) theirs.push(id);
-        continue;
+        // It may have come a moment ago, and is being counted in. If that failed, it's on the disk only: once more.
+        if (held !== undefined || counting.has(id)) continue;
       }
       const answer = readItem(text);
       if (answer.outcome === "refused") continue;
@@ -189,8 +191,13 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     const kept = await store.add(more.map(({ text, item }) => ({ id: item.id, text })), theirs.map(backNote));
     notSaved = kept.outcome === "can't" ? kept : null;
     if (kept.outcome === "can't") return;
-    await memory.prepare(more.map(({ item }) => item), nextTurn);
-    for (const { item } of more) memory.items.set(item.id, item);
+    for (const { item } of more) counting.add(item.id);
+    try {
+      await memory.prepare(more.map(({ item }) => item), nextTurn);
+      for (const { item } of more) memory.items.set(item.id, item);
+    } finally {
+      for (const { item } of more) counting.delete(item.id);
+    }
     if (more.length > 0) news = clocks.passed();
     for (const id of theirs) back.add(id);
   }
