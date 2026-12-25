@@ -10,7 +10,7 @@ import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { coin, money, pay, two, type Coin } from "./chain/story.ts";
-import { ask, good, itemBy, peopleOf, placeFor, requestIn, signByFile, signedFile, type Person } from "./run/people.ts";
+import { ask, good, itemBy, openFor, peopleOf, placeFor, requestIn, signByFile, signedFile, told, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -118,6 +118,34 @@ test("a file at Neuron goes when somebody else has signed another payment for th
   assert.ok(offer?.do === "sign" && offer.payment === rival.payment, "Ada is asked to sign the same as Ben");
   assert.deepEqual(one.program.facts().atNeuron, []);
   assert.deepEqual(readdirSync(ada.signHere), []);
+});
+
+test("somebody hands in a file that another member's Neuron has saved: nothing in it counts as theirs", async (t) => {
+  const three = groupOf("multisig-v2", 0, 3);
+  const chain = new Chain().land(money([1000], three.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, three);
+  const [ada, ben, cleo] = people as [Person, Person, Person];
+  const [one, other, third] = [await start(ada), await start(ben), await start(cleo)];
+  await one.look();
+  const id = await ask(one.program);
+  await signByFile(ada, id);
+  await other.look();
+  await placeFor(ben, id);
+  const { button, signAndExport } = openFor(ben, id, three, chain);
+  assert.equal(button, "Sign & Export");
+  const file = signAndExport();
+  await third.look();
+  await placeFor(cleo, id);
+  const count = third.texts().length;
+  const loaded = await third.program.load(id, file);
+  assert.ok(loaded.outcome === "can't" && loaded.reason === "file.other-member", told(loaded));
+  assert.equal(third.texts().length, count);
+
+  // Ben's own program takes it, though Ada's signature is in there as well.
+  good(await other.program.load(id, file));
+  await one.look();
+  assert.deepEqual(requestIn(one.program, id).signing?.signed.map(({ seat }) => seat), [0, 1]);
 });
 
 test("a file at Neuron goes when the signature comes another way, or when it isn't needed any more", async (t) => {
