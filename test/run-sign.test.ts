@@ -162,7 +162,7 @@ test("somebody hands in a file that another member's Neuron has saved: nothing i
 
 test("a file at Neuron goes when the signature comes another way, or when it isn't needed any more", async (t) => {
   const chain = new Chain().land(money([1000, 500], settings.lock)).mine(30);
-  const { nodes } = await two(chain);
+  const { other: node, nodes } = await two(chain);
   const { people, start, group } = await peopleOf(t, chain, nodes, settings);
   const [ada, ben, cleo] = people as [Person, Person, Person];
   let skipped = 0;
@@ -196,6 +196,10 @@ test("a file at Neuron goes when the signature comes another way, or when it isn
   }
   await one.look();
   chain.mine(3);
+  node.how = (socket) => socket.destroy();
+  await one.look();
+  assert.equal(waits(), 1, "one node alone doesn't take it away");
+  node.how = null;
   await one.look();
   assert.equal(waits(), 0, "it has been paid");
   good(await one.program.add(one.program.write("refused", { request: id }) as any));
