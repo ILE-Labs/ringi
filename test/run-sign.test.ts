@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { after, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import type { Hex } from "../src/engine/sheet.ts";
 import type { Made } from "../src/program/group.ts";
@@ -213,6 +214,35 @@ test("a file at Neuron goes when the signature comes another way, or when it isn
   assert.ok(store.outcome === "opened");
   assert.deepEqual(readNotes(store.notes).given, [], "also not after the next start");
   await store.close();
+});
+
+test("what Neuron has sent is shown as on its way after the same look, however long the rest of it takes", async (t) => {
+  const pair = groupOf("multisig-v2", 0, 2, [11, 12]);
+  const chain = new Chain().land(money([1000], pair.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, pair);
+  const [ada, ben] = people as [Person, Person];
+  const other = await start(ben);
+  await other.look();
+  const ids = [await ask(other.program), await ask(other.program, { amount: 90_00000000n }, "Seeds")] as const;
+  for (const id of ids) await signByFile(ben, id);
+  let slow: Hex | null = null;
+  const one = await start(ada, (outside) => ({
+    ...outside,
+    nodes: {
+      ...outside.nodes,
+      signedCopies: async (payment) => {
+        if (payment === slow) await sleep(300);
+        return outside.nodes.signedCopies(payment);
+      },
+    },
+  }));
+  await one.look();
+  const [first, second] = [await placeFor(ada, ids[0]), await placeFor(ada, ids[1])];
+  slow = second.payment;
+  assert.ok("result" in chain.send(openFor(ada, ids[0], pair, chain).confirm()));
+  await one.look();
+  assert.deepEqual([...one.program.facts().sent.keys()], [first.payment]);
 });
 
 test("what this program wrote is given to the others at every look, until one of them shows it", async (t) => {
