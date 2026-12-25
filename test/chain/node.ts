@@ -134,13 +134,23 @@ export class Chain {
     for (let i = 0; i < blocks; i++) {
       const landed: Transaction[] = [];
       for (const [hash, entry] of [...this.pool]) {
-        if (++entry.age < 3) continue;
+        // Blocks may have been undone since it was sent. Then it waits until what it spends is there again.
+        if (++entry.age < 3 || !this.#hasMoney(entry.tx, landed)) continue;
         landed.push(entry.tx);
         this.pool.delete(hash);
       }
       this.blocks.push(newBlock(this.blocks.at(-1)!, landed));
     }
     return this;
+  }
+
+  /** Whether everything that it spends is there, or is made by one of those before it in the same block. */
+  #hasMoney(tx: Transaction, before: readonly Transaction[]): boolean {
+    const { made, spent } = this.cells();
+    return tx.inputs.every(({ previous_output: from }) => {
+      if (before.some((other) => other.inputs.some((input) => key(input.previous_output) === key(from)))) return false;
+      return (made.has(key(from)) && !spent.has(key(from))) || before.some((other) => idOf(other) === from.tx_hash);
+    });
   }
 
   /** A block with these payments in it. What waits and spends the same money is dropped. */

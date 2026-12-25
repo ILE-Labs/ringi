@@ -61,6 +61,22 @@ export function become(node: MockNode, mood: string, random: Random): void {
   (MOODS[mood] as (typeof MOODS)[string])(node, random);
 }
 
+/** The mock chain keeps the real one's first rule, or whatever goes wrong here isn't the program's fault. */
+function checkChain({ blocks }: Chain): void {
+  const [made, spent] = [new Set<string>(), new Set<string>()];
+  for (const [height, { txs }] of blocks.entries()) {
+    for (const tx of txs) {
+      for (const { previous_output } of tx.inputs) {
+        const name = nameOf(previous_output);
+        // The first money comes from nowhere.
+        assert.ok(height === 1 || (made.has(name) && !spent.has(name)), `the mock chain spends ${name} in block ${height}, and it isn't there`);
+        spent.add(name);
+      }
+      for (const index of tx.outputs.keys()) made.add(`${transactionHash(tx)}:${index}`);
+    }
+  }
+}
+
 interface Member {
   readonly person: Person;
   life: Life;
@@ -400,6 +416,7 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
       for (let i = 0; i < 4 && member.life.calls.length > 0 && !member.life.isOver; i += 1) if (await act(member)) break;
       if (!member.life.isOver) member.life.endIn(Infinity);
     }
+    checkChain(chain);
     assert.ok(!isPaidTwice(), "paid twice");
   }
 
