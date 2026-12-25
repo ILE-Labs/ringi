@@ -216,6 +216,34 @@ test("a file at Neuron goes when the signature comes another way, or when it isn
   await store.close();
 });
 
+test("a signature that nobody's key has made changes nothing, whoever's name is on it", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start, group } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben, cleo] = people as [Person, Person, Person];
+  const one = await start(ada);
+  await one.look();
+  const id = await ask(one.program);
+  const made = await placeFor(ada, id);
+  const cells = JSON.parse(new TextDecoder().decode(made.file)).transaction.inputs.map((input: any) => input.previous_output);
+  const signature: Hex = `0x${"7".repeat(128)}00`;
+  const wrong = ({ signer }: Person): string => itemBy(ben, { type: "signature", group, content: { request: id, cells, payment: made.payment, signer, signature } });
+  await one.take([wrong(ada), wrong(cleo)]);
+  await one.look();
+  const { atNeuron } = one.program.facts();
+  assert.deepEqual([atNeuron.length, readdirSync(ada.signHere).length], [1, 1], "Ada hasn't signed, so the file stays");
+  assert.deepEqual(requestIn(one.program, id).signing?.signed ?? [], []);
+  await signByFile(ada, id);
+  assert.deepEqual(requestIn(one.program, id).signing?.signed.map(({ seat }) => seat), [0]);
+
+  // Ben's file is made with every signature that's right, and with none that isn't.
+  const other = await start(ben);
+  await other.take(one.texts());
+  await other.look();
+  await signByFile(ben, id);
+  assert.ok(requestIn(other.program, id).signing?.isComplete);
+});
+
 test("with the last signature the payment goes out at once, not at the next look", async (t) => {
   const chain = new Chain().land(money([1000], settings.lock)).mine(30);
   const { nodes } = await two(chain);
