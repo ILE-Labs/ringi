@@ -145,6 +145,8 @@ export class Signing {
     if (accepted.outcome === "refused" || accepted.payment.transactionHash !== made.payment) return UNFIT;
     const { payment } = accepted;
     const given: Given = { payment: made.payment, request: id, cells: cellsOf(payment), placed: null, isOver: false, isLast: made.neuron.last };
+    // It has to be this request's own payment, or the signature would count for nothing.
+    if ((await this.#paymentOf(given)) === null) return OTHER;
     // The note comes first. With it, the signature is waited for even if everything ends right after the file is there.
     const noted = await this.#keeping.note([givenNote(given)]);
     if (noted.outcome === "can't") return noted;

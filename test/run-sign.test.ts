@@ -1,0 +1,110 @@
+// What the running program refuses to hand to anybody for signing, and what it gives to the others until they have it.
+
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+
+import type { Hex } from "../src/engine/sheet.ts";
+import type { Made } from "../src/program/group.ts";
+import { groupOf } from "./chain.ts";
+import { Chain } from "./chain/node.ts";
+import { closeAll } from "./chain/servers.ts";
+import { coin, money, pay, two } from "./chain/story.ts";
+import { ask, good, itemBy, peopleOf, requestIn, signByFile, type Person } from "./run/people.ts";
+
+after(closeAll);
+
+const settings = groupOf();
+
+test("a payment is made only while its money is untouched, and only the one that was offered", async (t) => {
+  const start = money([1000, 500], settings.lock);
+  const chain = new Chain().land(start).mine(30);
+  const other = chain.copy();
+  const { nodes } = await two(chain, other);
+  const { people, all } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person, Person];
+  const [one, later] = await all();
+  await one!.look();
+  const id = await ask(one!.program);
+  await signByFile(ada, id);
+  await later!.look();
+  const { program } = later!;
+  const { offer } = requestIn(program, id);
+  assert.ok(offer?.do === "sign");
+  const why = async (wish = offer): Promise<string> => {
+    const made = await program.make(wish);
+    return made.outcome === "made" ? "made" : made.reason;
+  };
+  assert.equal(await why(), "made");
+  const wrong: Hex = `0x${"ab".repeat(32)}`;
+  assert.equal(await why({ ...offer, payment: wrong }), "payment.other");
+
+  // Somebody pays by hand with the same money, in a wallet that knows nothing of this group's requests.
+  const rival = pay([coin(start, 0)], 100, 5000n);
+  chain.send(rival);
+  assert.equal(await why(), "money.on-its-way");
+  chain.pool.clear();
+  assert.equal(await why(), "made");
+  chain.land(rival);
+  assert.equal(await why(), "nodes.apart", "only one node has it in a block");
+  other.land(rival);
+  assert.equal(await why(), "money.spent");
+  assert.equal(ben.running, later);
+});
+
+test("a file goes to Neuron only for what's still offered, and only with the payment that was shown", async (t) => {
+  const chain = new Chain().land(money([1000, 500], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start, group } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const one = await start(ada);
+  await one.look();
+  const [id, second] = [await ask(one.program), await ask(one.program, { amount: 90_00000000n }, "Seeds")];
+  const makeFor = async (request: string): Promise<Made> => {
+    const { offer } = requestIn(one.program, request);
+    assert.ok(offer?.do === "build");
+    return good(await one.program.make(offer)) as Made;
+  };
+  const [made, others] = [await makeFor(id), await makeFor(second)];
+  assert.notEqual(made.payment, others.payment);
+  const why = async (what: Made): Promise<string> => {
+    const placed = await one.program.place(id, what);
+    return placed.outcome === "placed" ? "placed" : placed.reason;
+  };
+  assert.equal(await why({ ...made, file: others.file }), "payment.failed");
+  assert.equal(await why(others), "payment.other", "it's what another request is paid with");
+  await one.take([itemBy(ben, { type: "refused", group, content: { request: id } })]);
+  assert.equal(await why(made), "placed", "a no of somebody else doesn't end it");
+  good(await one.program.add(one.program.write("refused", { request: id }) as any));
+  assert.equal(await why(made), "request.ended", "it was taken back");
+});
+
+test("what this program wrote is given to the others at every look, until one of them shows it", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada] = people as [Person];
+  let given: string[] = [];
+  let shown: string[] | null = [];
+  const others = { give: async (text: string) => void given.push(text), ask: async () => shown };
+  const one = await start(ada, (outside) => ({ ...outside, others }));
+  await one.look();
+  const id = await ask(one.program);
+  const text = one.texts().find((each) => each.includes(`"id":"${id}"`)) as string;
+  assert.deepEqual(given.filter((each) => each === text).length, 1, "at once");
+  const count = async (): Promise<number> => {
+    given = [];
+    await one.look();
+    return given.filter((each) => each === text).length;
+  };
+  assert.equal(await count(), 1);
+  assert.ok(one.program.facts().onlyHere.has(id));
+  shown = null;
+  assert.equal(await count(), 0, "nobody is there");
+  assert.deepEqual(one.program.facts().troubles.map(({ reason }) => reason), ["relays.silent"]);
+  shown = [text];
+  assert.equal(await count(), 0, "somebody has it");
+  assert.ok(!one.program.facts().onlyHere.has(id));
+  assert.deepEqual(one.program.facts().troubles, []);
+  shown = [];
+  assert.equal(await count(), 0, "and that stays so");
+});
