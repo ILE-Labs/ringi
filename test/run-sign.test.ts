@@ -275,7 +275,8 @@ test("what this program wrote is given to the others at every look, until one of
   let given: string[] = [];
   let shown: string[] | null = [];
   const others = { give: async (text: string) => void given.push(text), ask: async () => shown };
-  const one = await start(ada, (outside) => ({ ...outside, others }));
+  const begin = () => start(ada, (outside) => ({ ...outside, others }));
+  let one = await begin();
   await one.look();
   const id = await ask(one.program);
   const text = one.texts().find((each) => each.includes(`"id":"${id}"`)) as string;
@@ -296,4 +297,8 @@ test("what this program wrote is given to the others at every look, until one of
   assert.deepEqual(one.program.facts().troubles, []);
   shown = [];
   assert.equal(await count(), 0, "and that stays so");
+  await one.close();
+  one = await begin();
+  assert.equal(await count(), 0, "also after a new start");
+  assert.ok(!one.program.facts().onlyHere.has(id));
 });
