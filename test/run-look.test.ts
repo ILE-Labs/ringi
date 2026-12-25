@@ -11,7 +11,7 @@ import { groupOf } from "./chain.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { money, two } from "./chain/story.ts";
-import { ask, madeUp, peopleOf, requestIn, signByFile, type Person } from "./run/people.ts";
+import { ask, madeUp, peopleOf, placeFor, requestIn, signByFile, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -75,6 +75,37 @@ test("a look that fails is told, and doesn't end the looking", async (t) => {
   assert.equal(requestIn(running.program, id).offer?.do, "build", "and at the next look it goes on");
   over.abort();
   await ended;
+});
+
+test("how soon the next look comes: often while something is on its way, seldom when nothing is open", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  let skipped = 0;
+  const one = await start(ada, (outside) => ({ ...outside, clocks: { ...outside.clocks, passed: () => performance.now() + skipped } }));
+  const other = await start(ben);
+  /** Now, and ten minutes after the last news. */
+  const paces = async (): Promise<readonly string[]> => {
+    await one.look();
+    const now = one.pace();
+    skipped += 10 * 60_000;
+    return [now, one.pace()];
+  };
+  assert.deepEqual(await paces(), ["soon", "seldom"], "right after the start, and with nothing open");
+  const id = await ask(one.program);
+  assert.deepEqual(await paces(), ["soon", "later"], "it waits for people");
+  await placeFor(ada, id);
+  assert.deepEqual(await paces(), ["soon", "soon"], "a file lies at Neuron");
+  await signByFile(ada, id);
+  assert.deepEqual(await paces(), ["soon", "later"]);
+  await other.look();
+  await signByFile(ben, id);
+  assert.deepEqual(await paces(), ["soon", "soon"], "it's on its way");
+  chain.mine(3);
+  assert.deepEqual(await paces(), ["soon", "soon"], "it's in a block, and not settled");
+  chain.mine(24);
+  assert.deepEqual((await paces())[1], "seldom");
 });
 
 test("the others never answer, or asking them fails: the chain is looked at all the same", async (t) => {
