@@ -44,11 +44,13 @@ interface Standing {
   readonly says: readonly Say[];
 }
 
-/** "Lin said no: “…”". Whoever signs reads each of them first, also of somebody who has signed since. */
+/** "Lin said no: “…”". Whoever signs reads each of them first, also of somebody who has signed since: then it says so. */
 const noesOf = ({ refusals }: Request, { people }: Scene): Say[] =>
-  refusals.map(({ seat, why }) =>
-    careful(why === null ? say`${people.Who(seat)} said no, and gave no reason.` : say`${people.Who(seat)} said no: “${theirs(why, LIMITS.why)}”`),
-  );
+  refusals.map(({ seat, why, counts }) => {
+    const reason = why === null ? ", and gave no reason." : say`: “${theirs(why, LIMITS.why)}”`;
+    if (counts) return careful(say`${people.Who(seat)} said no${reason}`);
+    return note(say`${people.Who(seat)} signed it after saying no at first${reason}`);
+  });
 
 /** It's on the chain, in a block at least. */
 function onChain(request: Request, paid: NonNullable<Request["paid"]>, scene: Scene): Standing {

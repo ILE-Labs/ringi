@@ -172,6 +172,12 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Sam, as the backup": scene(answerFor(SAM, [once({})]), 0x3f2a),
   "Sam, the backup of one": scene(answerFor(SAM, [lantern]), 0x3f2a),
   "Lin, after Kai's no": scene(answerFor(LIN, [once({ refusals: [no(KAI, at(10), "The review isn't published yet.")], turn: turn([[LIN, at(9)], [SAM, at(10)]]) })]), 0x3f2a),
+  "Lin, after Kai's no and Kai's signature": scene(
+    answerFor(LIN, [
+      once({ refusals: [no(KAI, at(10), "The review isn't published yet.", false)], signing: signing(1, [[KAI, at(11)]]), turn: turn([[LIN, at(9)]], [SAM]) }),
+    ]),
+    0x3f2a,
+  ),
   "Lin, who said no": scene(answerFor(LIN, [once({ refusals: [no(LIN, at(10), "The review isn't published yet.")], turn: turn([[KAI, at(9)], [SAM, at(10)]]) })]), 0x3f2a),
   "Lin, now in Neuron": scene(answerFor(LIN, [once({})]), 0x3f2a, { atNeuron: [{ ...fileFor(0x3f2a), payment: hashOf(1) }] }),
   "Lin, now in Neuron, as the last one": scene(answerFor(LIN, [lantern]), 0x3f2a, { atNeuron: [{ ...fileFor(0x3f2a, true), payment: hashOf(1) }] }),

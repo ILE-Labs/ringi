@@ -640,6 +640,25 @@ link https://talk.example/t/lantern-wallet/42
 > ‹Kai› said no, 10 Dec, 10:02: “‹The review isn't published yet.›”
 [Sign in Neuron] [Don't sign, say why]
 
+=== Lin, after Kai's no and Kai's signature
+== Check before you sign
+‹Kai› signed it after saying no at first: “‹The review isn't published yet.›”
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 11 Dec
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› said no, 10 Dec, 10:02: “‹The review isn't published yet.›”
+> ‹Kai› signed, 11 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
 === Lin, who said no
 == Check before you sign
 You said no on 10 Dec. You can think again and sign it.
