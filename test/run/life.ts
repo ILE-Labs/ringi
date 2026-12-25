@@ -9,11 +9,19 @@ const FOREVER = new Promise<never>(() => {});
 export class Life {
   /** What was asked, in order. */
   readonly calls: string[] = [];
-  readonly #last: number;
+  #last: number;
+  #end: () => void = () => {};
+  /** Comes back once it's over, and what's still done of the last call is done. */
+  readonly end = new Promise<void>((resolve) => (this.#end = resolve));
 
   /** It ends in the middle of this call, counted from 1. */
   constructor(last = Infinity) {
     this.#last = last;
+  }
+
+  /** It ends in the middle of the call that comes after so many more. */
+  endIn(calls: number): void {
+    this.#last = this.calls.length + calls;
   }
 
   get isOver(): boolean {
@@ -26,6 +34,7 @@ export class Life {
     this.calls.push(name);
     if (this.isOver) {
       await half();
+      this.#end();
       return FOREVER;
     }
     const answer = await work();
