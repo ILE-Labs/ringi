@@ -9,7 +9,7 @@ import type { Made } from "../src/program/group.ts";
 import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
-import { coin, money, pay, two } from "./chain/story.ts";
+import { coin, money, pay, two, type Coin } from "./chain/story.ts";
 import { ask, good, itemBy, peopleOf, placeFor, requestIn, signByFile, signedFile, type Person } from "./run/people.ts";
 
 after(closeAll);
@@ -77,6 +77,47 @@ test("a file goes to Neuron only for what's still offered, and only with the pay
   assert.equal(await why(made), "placed", "a no of somebody else doesn't end it");
   good(await one.program.add(one.program.write("refused", { request: id }) as any));
   assert.equal(await why(made), "request.ended", "it was taken back");
+  const count = one.texts().length;
+  const loaded = await one.program.load(id, signedFile(made, ada.signer));
+  assert.ok(loaded.outcome === "can't" && loaded.reason === "request.ended", "and a file that was signed before isn't taken either");
+  assert.equal(one.texts().length, count);
+});
+
+test("a file at Neuron goes when somebody else has signed another payment for the same request", async (t) => {
+  const start = money([100, 500, 600], settings.lock);
+  const chain = new Chain().land(start).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start: begin } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const one = await begin(ada);
+  // Ben's nodes don't list one of the cells at this moment.
+  const hidden = coin(start, 1).out_point;
+  const without = <T extends { readonly ok: boolean }>(said: T): T => {
+    const { cells } = said as unknown as { readonly cells?: readonly Coin[] };
+    return { ...said, ...(cells === undefined ? {} : { cells: cells.filter(({ out_point }) => out_point.index !== hidden.index) }) };
+  };
+  const other = await begin(ben, (outside) => ({
+    ...outside,
+    nodes: {
+      ...outside.nodes,
+      historyAt: async (lock) => {
+        const [a, b] = await outside.nodes.historyAt(lock);
+        return [without(a), without(b)];
+      },
+    },
+  }));
+  await one.look();
+  const id = await ask(one.program, { amount: 300_00000000n });
+  const own = await placeFor(ada, id);
+  assert.equal(one.program.facts().atNeuron.length, 1);
+  await other.look();
+  const rival = await signByFile(ben, id);
+  assert.notEqual(rival.payment, own.payment);
+  await one.look();
+  const { offer } = requestIn(one.program, id);
+  assert.ok(offer?.do === "sign" && offer.payment === rival.payment, "Ada is asked to sign the same as Ben");
+  assert.deepEqual(one.program.facts().atNeuron, []);
+  assert.deepEqual(readdirSync(ada.signHere), []);
 });
 
 test("a file at Neuron goes when the signature comes another way, or when it isn't needed any more", async (t) => {
