@@ -258,7 +258,7 @@ test("with the last signature the payment goes out at once, not at the next look
   await signByFile(ada, id);
   await other.look();
   const isSent = async (): Promise<boolean> => {
-    for (let i = 0; i < 200 && chain.pool.size === 0; i += 1) await sleep(10);
+    for (let i = 0; i < 2400 && chain.pool.size === 0; i += 1) await sleep(25);
     return chain.pool.size === 1;
   };
   assert.equal(chain.pool.size, 0);

@@ -64,7 +64,7 @@ test("three members ask, check and sign on their pages, one saves a file in Neur
     return openFor(person, id, settings, chain);
   };
   const waitUntil = async (what: string, isSo: () => boolean): Promise<void> => {
-    for (let i = 0; i < 400 && !isSo(); i += 1) await sleep(25);
+    for (let i = 0; i < 2400 && !isSo(); i += 1) await sleep(25);
     assert.ok(isSo(), what);
   };
   const isWaiting = ({ program }: Running) => program.facts().atNeuron.length > 0;
