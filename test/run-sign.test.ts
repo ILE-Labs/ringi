@@ -1,6 +1,7 @@
 // What the running program refuses to hand to anybody for signing, and what it gives to the others until they have it.
 
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { after, test } from "node:test";
 
 import type { Hex } from "../src/engine/sheet.ts";
@@ -9,7 +10,7 @@ import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { coin, money, pay, two } from "./chain/story.ts";
-import { ask, good, itemBy, peopleOf, requestIn, signByFile, type Person } from "./run/people.ts";
+import { ask, good, itemBy, peopleOf, placeFor, requestIn, signByFile, signedFile, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -76,6 +77,51 @@ test("a file goes to Neuron only for what's still offered, and only with the pay
   assert.equal(await why(made), "placed", "a no of somebody else doesn't end it");
   good(await one.program.add(one.program.write("refused", { request: id }) as any));
   assert.equal(await why(made), "request.ended", "it was taken back");
+});
+
+test("a file at Neuron goes when the signature comes another way, or when it isn't needed any more", async (t) => {
+  const chain = new Chain().land(money([1000, 500], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start, group } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben, cleo] = people as [Person, Person, Person];
+  let skipped = 0;
+  const one = await start(ada, (outside) => ({ ...outside, clocks: { ...outside.clocks, passed: () => performance.now() + skipped } }));
+  const others = [await start(ben), await start(cleo)];
+  const waits = (): number => {
+    const { atNeuron } = one.program.facts();
+    assert.equal(readdirSync(ada.signHere).length, atNeuron.length, "the folder shows the same");
+    return atNeuron.length;
+  };
+  await one.look();
+  const id = await ask(one.program);
+  const made = await placeFor(ada, id);
+  assert.equal(waits(), 1);
+
+  // Ada's own signature, from another computer of theirs.
+  const signature = Object.values<any>(JSON.parse(new TextDecoder().decode(signedFile(made, ada.signer))).signatures)[0][ada.signer];
+  const cells = JSON.parse(new TextDecoder().decode(made.file)).transaction.inputs.map((input: any) => input.previous_output);
+  await one.take([itemBy(ada, { type: "signature", group, content: { request: id, cells, payment: made.payment, signer: ada.signer, signature } })]);
+  await one.look();
+  assert.equal(waits(), 0, "it's signed");
+  assert.deepEqual(requestIn(one.program, id).signing?.signed.map(({ seat }) => seat), [0]);
+
+  // For this one, the two others are quicker.
+  const second = await ask(one.program, { amount: 90_00000000n }, "Seeds");
+  await placeFor(ada, second);
+  assert.equal(waits(), 1);
+  for (const [i, person] of [ben, cleo].entries()) {
+    await others[i]!.look();
+    await signByFile(person, second);
+  }
+  await one.look();
+  chain.mine(3);
+  await one.look();
+  assert.equal(waits(), 0, "it has been paid");
+  good(await one.program.add(one.program.write("refused", { request: id }) as any));
+  chain.mine(27);
+  await one.look();
+  skipped += 10 * 60_000;
+  assert.equal(one.pace(), "seldom", "nothing is waited for any more");
 });
 
 test("what this program wrote is given to the others at every look, until one of them shows it", async (t) => {
