@@ -13,6 +13,7 @@ import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { coin, money, pay, two, type Coin } from "./chain/story.ts";
+import { AT } from "./group/items.ts";
 import { ask, good, itemBy, openFor, peopleOf, placeFor, requestIn, signByFile, signedFile, told, type Person } from "./run/people.ts";
 
 after(closeAll);
@@ -227,8 +228,9 @@ test("a signature that nobody's key has made changes nothing, whoever's name is 
   const made = await placeFor(ada, id);
   const cells = JSON.parse(new TextDecoder().decode(made.file)).transaction.inputs.map((input: any) => input.previous_output);
   const signature: Hex = `0x${"7".repeat(128)}00`;
-  const wrong = ({ signer }: Person): string => itemBy(ben, { type: "signature", group, content: { request: id, cells, payment: made.payment, signer, signature } });
-  await one.take([wrong(ada), wrong(cleo)]);
+  const wrong = ({ signer }: Person, time: number): string =>
+    itemBy(ben, { type: "signature", group, content: { request: id, cells, payment: made.payment, signer, signature } }, time);
+  await one.take([wrong(ada, AT), wrong(cleo, AT)]);
   await one.look();
   const { atNeuron } = one.program.facts();
   assert.deepEqual([atNeuron.length, readdirSync(ada.signHere).length], [1, 1], "Ada hasn't signed, so the file stays");
@@ -236,12 +238,13 @@ test("a signature that nobody's key has made changes nothing, whoever's name is 
   await signByFile(ada, id);
   assert.deepEqual(requestIn(one.program, id).signing?.signed.map(({ seat }) => seat), [0]);
 
-  // Ben's file is made with every signature that's right, and with none that isn't.
+  // One more comes after Ada's own. It doesn't push that one out of Ben's file.
   const other = await start(ben);
-  await other.take(one.texts());
+  await other.take([...one.texts(), wrong(ada, AT + 1000)]);
   await other.look();
-  await signByFile(ben, id);
-  assert.ok(requestIn(other.program, id).signing?.isComplete);
+  const { neuron } = await placeFor(ben, id);
+  assert.ok(neuron.outcome !== "can't" && neuron.last, "with Ada's in it, Ben is the last one");
+  assert.equal(openFor(ben, id, settings, chain).button, "Sign & Broadcast");
 });
 
 test("with the last signature the payment goes out at once, not at the next look", async (t) => {

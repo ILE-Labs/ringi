@@ -108,16 +108,22 @@ test("how soon the next look comes: often while something is on its way, seldom 
   assert.deepEqual((await paces())[1], "seldom");
 });
 
-test("the others never answer, or asking them fails: the chain is looked at all the same", async (t) => {
+test("the others don't answer, or asking them fails: the chain is looked at all the same", async (t) => {
   const chain = new Chain().land(money([1000], settings.lock)).mine(30);
   const { nodes } = await two(chain);
   const { people, start } = await peopleOf(t, chain, nodes, settings);
   const lines: string[] = [];
-  let ask: Others["ask"] = () => new Promise(() => {});
+  let hasAnswered = false;
+  let ask: Others["ask"] = async () => {
+    await sleep(60_000, null, { ref: false });
+    hasAnswered = true;
+    return null;
+  };
   const others: Others = { give: async () => {}, ask: () => ask() };
   const one = await start(people[0] as Person, (outside) => ({ ...outside, others, patience: 50, log: (line) => lines.push(line) }));
   for (const [how, count] of [["silent", 0], ["failing", 1]] as const) {
     await one.look();
+    assert.ok(!hasAnswered, "nobody has waited for them");
     const { answer, troubles } = one.program.facts();
     assert.ok(answer?.outcome === "worked out" && answer.balance === 1000_00000000n, how);
     assert.deepEqual(troubles.map(({ reason }) => reason), ["relays.silent"], how);
