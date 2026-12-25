@@ -4,12 +4,13 @@
 import { SETTLED } from "../chain/index.ts";
 import type { Hex, OutPoint, RawTransaction } from "../engine/sheet.ts";
 import { beforeAsking, paidBefore, workOut } from "../group/index.ts";
+import { LIMITS } from "../group/limits.ts";
 import type { Answer, CanAsk, CantAskYet, Checked, Engine, Item, Known, Missing, Newer, NoAnswer, NodeSays, PaidBefore, Request, Wish } from "../group/index.ts";
 
 const nameOf = ({ tx_hash, index }: OutPoint): string => `${tx_hash}:${index}`;
 
-/** So many new signatures are checked at a time: about a tenth of a second on a slow computer. */
-const AT_ONCE = 40;
+/** So many new signatures are checked at a time: that's a few hundredths of a second, more on a slow computer. */
+const AT_ONCE = 8;
 
 export class Memory {
   readonly #group: string;
@@ -54,18 +55,42 @@ export class Memory {
    * one member can send thousands. Once they're checked, `workOut` is quick. Nothing is said yet of what comes out.
    */
   async prepare(more: readonly (Item | Newer)[], pause: () => Promise<unknown>): Promise<void> {
+    // As long as no node has answered, the rules look at no signature.
+    if (this.nodes.every((node) => node === null)) return;
     const all = [...this.items.values(), ...more];
     // One for a request that isn't here isn't checked. With a new request, it may matter after all.
     if (more.some(({ type }) => type !== "signature" && type !== "refused")) this.#tried.clear();
-    const isNew = ({ type, id }: Item | Newer): boolean => type === "signature" && !this.#checked.has(id) && !this.#tried.has(id);
-    const fresh = all.filter(isNew);
-    const others = all.filter((item) => !isNew(item));
+    const fresh = all.filter((item) => item.type === "signature" && !this.#checked.has(item.id) && !this.#tried.has(item.id));
+    // Who's in the group, and what these signatures are for. Whatever else is there would only be worked out each time.
+    const group = all.filter(({ type }) => type === "group" || type === "joined" || type === "removed");
+    const requests = new Map(all.flatMap((item) => (item.type === "request" ? [[item.id, item] as const] : [])));
     for (let i = 0; i + AT_ONCE < fresh.length; i += AT_ONCE) {
-      const some = fresh.slice(i, i + AT_ONCE);
-      workOut({ ...this.#known(), items: [...others, ...some] });
+      const some = fresh.slice(i, i + AT_ONCE) as Item<"signature">[];
+      const named = new Set(some.map(({ content }) => content.request));
+      workOut({ ...this.#known(), items: [...group, ...[...named].flatMap((id) => requests.get(id) ?? []), ...some] });
       for (const { id } of some) this.#tried.add(id);
       await pause();
     }
+  }
+
+  /**
+   * Those of these new items for which there's still room. From one program it takes 2,000, as everybody's does, and the
+   * rules say so. All that nobody has let in have as much room as one: something can come before its writer's "joined".
+   */
+  room<T extends { readonly item: Item | Newer }>(fresh: readonly T[]): T[] {
+    const all = [...this.items.values(), ...fresh.map(({ item }) => item)];
+    const creator = all.find(({ id }) => id === this.#group)?.key;
+    const inside = new Set(all.flatMap((item) => (item.type === "joined" && item.key === creator ? [item.content.key] : [])));
+    if (creator !== undefined) inside.add(creator);
+    const counts = new Map<string, number>();
+    const whose = ({ key }: Item | Newer): string => (inside.has(key) ? key : "somebody");
+    const count = (item: Item | Newer): number => {
+      const now = (counts.get(whose(item)) ?? 0) + 1;
+      counts.set(whose(item), now);
+      return now;
+    };
+    for (const item of this.items.values()) count(item);
+    return fresh.filter(({ item }) => count(item) <= LIMITS.itemsOfKey);
   }
 
   /** The same with one more item, of which nobody knows yet. */

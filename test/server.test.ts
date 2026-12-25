@@ -515,6 +515,7 @@ test("the disk, the network and other programs are used in these places only", (
     "store/key.ts: node:path",
     "store/lines.ts: node:buffer",
     "store/lines.ts: node:fs",
+    "store/lines.ts: node:timers/promises",
     "store/lock.ts: createServer(",
     "store/lock.ts: node:fs",
     "store/lock.ts: node:net",

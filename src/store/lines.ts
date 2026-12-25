@@ -3,6 +3,7 @@
 
 import { isUtf8 } from "node:buffer";
 import { constants } from "node:fs";
+import { setImmediate as nextTurn } from "node:timers/promises";
 
 import { close, type Disk, type File } from "./disk.ts";
 import { sizeOf } from "./folder.ts";
@@ -12,6 +13,11 @@ import { Stop, about } from "./reasons.ts";
 export const LINE_BYTES = 40_960;
 /** So much of a file is read at once. */
 const PART_BYTES = 1024 * 1024;
+/**
+ * After so much of it, everything else in the program has its turn. Whoever gets the lines may need milliseconds for
+ * each, because they check who has signed it.
+ */
+const TURN_BYTES = 8 * 1024;
 const LINE_FEED = 0x0a;
 /** So many numbers of bad lines are given. A damaged file can have millions. */
 const MOST_NUMBERS = 100;
@@ -80,10 +86,14 @@ export async function eachLine(file: File, take: (line: Buffer | null) => void):
     while (last > held && part[last - 1] === 0) last -= 1;
     if (last > held) used = size - part.length + last;
     let start = 0;
+    let turn = 0;
     for (let end = part.indexOf(LINE_FEED); end !== -1; end = part.indexOf(LINE_FEED, start)) {
       take(isTooLong || end - start > LINE_BYTES ? null : part.subarray(start, end));
       isTooLong = false;
       start = end + 1;
+      if (start - turn < TURN_BYTES) continue;
+      turn = start;
+      await nextTurn();
     }
     held = part.length - start;
     if (start > 0) whole = size - held;

@@ -519,7 +519,7 @@ test("a full disk: it's said, what was there stays, and it goes on once there's 
   await store.close();
 });
 
-test("the store asks the system only for files, the lock, random numbers and sums", () => {
+test("the store asks the system only for files, the lock, random numbers, sums and a pause", () => {
   const folder = new URL("../src/store/", import.meta.url);
   const found: string[] = [];
   for (const file of readdirSync(folder)) {
@@ -541,6 +541,7 @@ test("the store asks the system only for files, the lock, random numbers and sum
     "key.ts: { randomBytes } from node:crypto",
     "lines.ts: { constants } from node:fs",
     "lines.ts: { isUtf8 } from node:buffer",
+    "lines.ts: { setImmediate as nextTurn } from node:timers/promises",
     "lock.ts: process.platform",
     "lock.ts: { closeSync, constants, openSync } from node:fs",
     "lock.ts: { createServer } from node:net",

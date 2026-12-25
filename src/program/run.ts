@@ -184,14 +184,14 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       if (memory.isOwn(item) && !back.has(item.id)) theirs.push(item.id);
       if (!memory.items.has(item.id)) fresh.set(item.id, { text, item });
     }
-    if (fresh.size === 0 && theirs.length === 0) return;
-    const items = [...fresh].map(([id, { text }]) => ({ id, text }));
-    const kept = await store.add(items, theirs.map(backNote));
+    const more = memory.room([...fresh.values()]);
+    if (more.length === 0 && theirs.length === 0) return;
+    const kept = await store.add(more.map(({ text, item }) => ({ id: item.id, text })), theirs.map(backNote));
     notSaved = kept.outcome === "can't" ? kept : null;
     if (kept.outcome === "can't") return;
-    await memory.prepare([...fresh.values()].map(({ item }) => item), nextTurn);
-    for (const [id, { item }] of fresh) memory.items.set(id, item);
-    if (fresh.size > 0) news = clocks.passed();
+    await memory.prepare(more.map(({ item }) => item), nextTurn);
+    for (const { item } of more) memory.items.set(item.id, item);
+    if (more.length > 0) news = clocks.passed();
     for (const id of theirs) back.add(id);
   }
 
@@ -248,8 +248,8 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
 
   async function lookOnce(): Promise<void> {
     await askOthers();
-    if (!hasLooked) await memory.prepare([], nextTurn);
     await askChain();
+    await memory.prepare([], nextTurn);
     await clock.check();
     let answer = await settle();
     hasLooked = true;
