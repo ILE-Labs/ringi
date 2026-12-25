@@ -216,6 +216,28 @@ test("a file at Neuron goes when the signature comes another way, or when it isn
   await store.close();
 });
 
+test("with the last signature the payment goes out at once, not at the next look", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const [one, other] = [await start(ada), await start(ben)];
+  await one.look();
+  const id = await ask(one.program);
+  await signByFile(ada, id);
+  await other.look();
+  const isSent = async (): Promise<boolean> => {
+    for (let i = 0; i < 200 && chain.pool.size === 0; i += 1) await sleep(10);
+    return chain.pool.size === 1;
+  };
+  assert.equal(chain.pool.size, 0);
+  await signByFile(ben, id);
+  assert.ok(await isSent(), "from Ben's computer, who signed it last");
+  chain.pool.clear();
+  await one.take(other.texts());
+  assert.ok(await isSent(), "and from Ada's, when Ben's signature comes in");
+});
+
 test("what Neuron has sent is shown as on its way after the same look, however long the rest of it takes", async (t) => {
   const pair = groupOf("multisig-v2", 0, 2, [11, 12]);
   const chain = new Chain().land(money([1000], pair.lock)).mine(30);
