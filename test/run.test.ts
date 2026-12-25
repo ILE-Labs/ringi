@@ -175,10 +175,11 @@ test("a request is taken back while its file waits in 'Sign here': the file goes
 
 test("while a node is silent, what has landed stays landed, and nothing is asked, signed or sent anew", async (t) => {
   const chain = new Chain().land(money([1000], settings.lock)).mine(30);
-  const { one, nodes } = await two(chain);
+  const { one, other, nodes } = await two(chain);
   const { people, start } = await peopleOf(t, chain, nodes, settings);
   const [ada, ben] = people as [Person, Person];
-  const running = [await start(ada), await start(ben)];
+  let skipped = 0;
+  const running = [await start(ada), await start(ben, (outside) => ({ ...outside, clocks: { ...outside.clocks, passed: () => performance.now() + skipped } }))];
   const look = async (): Promise<void> => {
     for (const each of running) await each.look();
   };
@@ -187,10 +188,26 @@ test("while a node is silent, what has landed stays landed, and nothing is asked
   await look();
   await signByFile(ada, id);
   await look();
-  await signByFile(ben, id);
+  const { payment } = await signByFile(ben, id);
   await look();
+  const sent = () => [...running[1]!.program.facts().sent];
+  const first = sent();
+  assert.deepEqual(first.map(([hash]) => hash), [payment]);
+  one.how = other.how = (socket) => socket.destroy();
+  await look();
+  assert.deepEqual(running[1]!.program.facts().troubles.map(({ reason }) => reason), ["nodes.silent"]);
+  assert.deepEqual(sent(), first, "nobody knows more than before");
+  one.how = other.how = null;
+  chain.pool.clear();
+  await look();
+  assert.deepEqual(sent(), [], "both have dropped it");
+  skipped += 61_000;
+  await look();
+  await look();
+  assert.deepEqual(sent().map(([hash]) => hash), [payment], "it was sent again");
   chain.mine(27);
   await look();
+  assert.deepEqual(sent(), [], "it isn't on its way any more");
   assert.equal(requestIn(running[0]!.program, id).state, "landed");
   const before = answerOf(ada).requests;
   one.how = (socket) => socket.destroy();
