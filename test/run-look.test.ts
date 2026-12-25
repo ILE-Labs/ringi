@@ -6,7 +6,7 @@ import { setImmediate as nextTurn, setTimeout as sleep } from "node:timers/promi
 
 import { ENGINE } from "../src/group/signatures.ts";
 import { keepLooking } from "../src/program/loop.ts";
-import { CLOCKS } from "../src/program/outside.ts";
+import { CLOCKS, type Others } from "../src/program/outside.ts";
 import { groupOf } from "./chain.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
@@ -75,6 +75,27 @@ test("a look that fails is told, and doesn't end the looking", async (t) => {
   assert.equal(requestIn(running.program, id).offer?.do, "build", "and at the next look it goes on");
   over.abort();
   await ended;
+});
+
+test("the others never answer, or asking them fails: the chain is looked at all the same", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const lines: string[] = [];
+  let ask: Others["ask"] = () => new Promise(() => {});
+  const others: Others = { give: async () => {}, ask: () => ask() };
+  const one = await start(people[0] as Person, (outside) => ({ ...outside, others, patience: 50, log: (line) => lines.push(line) }));
+  for (const [how, count] of [["silent", 0], ["failing", 1]] as const) {
+    await one.look();
+    const { answer, troubles } = one.program.facts();
+    assert.ok(answer?.outcome === "worked out" && answer.balance === 1000_00000000n, how);
+    assert.deepEqual(troubles.map(({ reason }) => reason), ["relays.silent"], how);
+    assert.equal(lines.length, count, how);
+    ask = async () => assert.fail("a fault in the delivery");
+  }
+  ask = async () => [];
+  await one.look();
+  assert.deepEqual(one.program.facts().troubles, []);
 });
 
 test("the same items again and again, while the first are still being counted in", async (t) => {

@@ -5,7 +5,7 @@
 // decides whose turn it is, what may be signed, or what became of a payment.
 
 import { join } from "node:path";
-import { setImmediate as nextTurn } from "node:timers/promises";
+import { setImmediate as nextTurn, setTimeout as sleep } from "node:timers/promises";
 
 import type { Both, History } from "../chain/index.ts";
 import { readItem, writeItem } from "../group/index.ts";
@@ -29,6 +29,8 @@ const SLICE = 25;
 const ROUNDS = 6;
 /** For so many milliseconds after something was written or has come in, more is likely to follow. */
 const FRESH = 5 * 60_000;
+/** So long the others have to answer. Then the chain is looked at all the same. */
+const PATIENCE = 30_000;
 const KEPT: Kept = Object.freeze({ outcome: "kept" });
 
 const FAILED: Trouble = Object.freeze({
@@ -229,8 +231,21 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     },
   }, notes.given);
 
+  /** What the others have. Null if they can't be reached, if they take too long, or if asking them fails. */
+  async function heardFromOthers(): Promise<readonly string[] | null> {
+    const over = new AbortController();
+    const asked = others.ask().catch((error: unknown) => {
+      failed(error);
+      return null;
+    });
+    const tooLate = sleep(outside.patience ?? PATIENCE, null, { signal: over.signal }).catch(() => null);
+    const texts = await Promise.race([asked, tooLate]);
+    over.abort();
+    return texts;
+  }
+
   async function askOthers(): Promise<void> {
-    const texts = await others.ask();
+    const texts = await heardFromOthers();
     isDeaf = texts === null;
     if (texts === null) return;
     await take(texts);

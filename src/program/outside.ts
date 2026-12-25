@@ -55,6 +55,8 @@ export interface Outside {
   readonly usual: () => Promise<readonly string[]>;
   /** One line for whoever looks for a fault in Ringi. Never what's in an item, and never a key. */
   readonly log?: (line: string) => void;
+  /** Milliseconds that the others have to answer. */
+  readonly patience?: number;
   /** Milliseconds between two looks for Neuron's file. */
   readonly filePause?: number;
   /** For tests only, which bring their own. */
