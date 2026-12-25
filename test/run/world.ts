@@ -425,6 +425,8 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
   become(one, "right", random);
   become(other, "right", random);
   for (const member of members) member.off = 0;
+  // What a wrong node once said stays for so many looks at most (`LIMITS.looks` in `src/chain/nodes.ts`).
+  for (const { person } of members) for (let i = 0; i <= ROOMY.looks; i += 1) await (person.running as Running).look();
   for (let round = 0, idle = 0; idle < 3; round += 1) {
     assert.ok(round < 80, "it never comes to an end");
     skipped += 61_000;
