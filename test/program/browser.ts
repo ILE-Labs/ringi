@@ -35,7 +35,9 @@ export function ask(port: number, { method = "GET", path = "/", headers = {}, bo
     });
     asked.on("error", reject);
     asked.setNoDelay(true);
-    const parts = typeof body === "string" || body instanceof Uint8Array ? [body] : [...body];
+    // As a browser does it: all in one piece. An answer may come before the end of a question that's still being sent.
+    if (typeof body === "string" || body instanceof Uint8Array) return void asked.end(body);
+    const parts = [...body];
     const next = () => {
       const part = parts.shift();
       if (part === undefined) asked.end();
