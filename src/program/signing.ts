@@ -118,7 +118,6 @@ export class Signing {
     while (made.outcome === "can't" && made.reason === "money.large-file" && one !== null && two !== null) {
       const sizes = await this.#earlierFor(cells.map(({ out_point }) => out_point));
       const [largest] = cells
-        .slice(1)
         .map(({ out_point: { tx_hash } }) => tx_hash)
         .filter((hash) => hash !== offer.request.first?.tx_hash)
         .sort((a, b) => JSON.stringify(sizes.get(b)).length - JSON.stringify(sizes.get(a)).length);
