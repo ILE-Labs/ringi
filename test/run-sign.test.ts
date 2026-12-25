@@ -54,7 +54,7 @@ test("a payment is made only while its money is untouched, and only the one that
 
 test("a file goes to Neuron only for what's still offered, and only with the payment that was shown", async (t) => {
   const chain = new Chain().land(money([1000, 500], settings.lock)).mine(30);
-  const { nodes } = await two(chain);
+  const { one: node, nodes } = await two(chain);
   const { people, start, group } = await peopleOf(t, chain, nodes, settings);
   const [ada, ben] = people as [Person, Person];
   const one = await start(ada);
@@ -81,6 +81,16 @@ test("a file goes to Neuron only for what's still offered, and only with the pay
   const loaded = await one.program.load(id, signedFile(made, ada.signer));
   assert.ok(loaded.outcome === "can't" && loaded.reason === "request.ended", "and a file that was signed before isn't taken either");
   assert.equal(one.texts().length, count);
+
+  // The file goes at the next look. After a new start nobody is told that it's still there, whoever answers.
+  assert.equal(one.program.facts().atNeuron.length, 1);
+  await one.look();
+  assert.deepEqual([one.program.facts().atNeuron, readdirSync(ada.signHere)], [[], []]);
+  await one.close();
+  node.how = (socket) => socket.destroy();
+  const again = await start(ada);
+  await again.look();
+  assert.deepEqual(again.program.facts().atNeuron, []);
 });
 
 test("a file at Neuron goes when somebody else has signed another payment for the same request", async (t) => {
