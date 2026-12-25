@@ -213,12 +213,16 @@ test("while a node is silent, what has landed stays landed, and nothing is asked
   one.how = (socket) => socket.destroy();
   await look();
   assert.deepEqual(answerOf(ada).requests, before, "the page shows the same");
-  const { troubles } = running[0]!.program.facts();
+  const { troubles, looked } = running[0]!.program.facts();
+  chain.mine();
+  await look();
+  assert.equal(running[0]!.program.facts().looked, looked, "and since when it's the same");
   assert.deepEqual(troubles.map(({ about, reason }) => [about, reason]), [["nodes", "nodes.one"]]);
   assert.equal(chain.pool.size, 0);
   one.how = null;
   await look();
-  assert.deepEqual(answerOf(ada).requests, before);
+  assert.ok(running[0]!.program.facts().looked! > looked!);
+  assert.deepEqual(answerOf(ada).requests.map(({ id: each, state }) => [each, state]), [[id, "landed"]]);
   assert.deepEqual(running[0]!.program.facts().troubles, []);
 });
 
