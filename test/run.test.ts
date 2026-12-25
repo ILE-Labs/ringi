@@ -10,7 +10,7 @@ import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { money, two } from "./chain/story.ts";
-import { ask, openFor, peopleOf, placeFor, requestIn, seen, signByFile, type Person } from "./run/people.ts";
+import { ask, good, openFor, peopleOf, placeFor, requestIn, seen, signByFile, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -227,4 +227,51 @@ test("a clock that's an hour slow or fast is told, by both nodes' newest blocks 
   off = 0;
   passed += 11 * 60_000;
   assert.deepEqual(await troubles(), []);
+});
+
+test("the clock jumps by a day, there and back, while a payment is on its way: it's told, and nothing goes wrong", async (t) => {
+  const DAY = 86_400_000;
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { one, nodes } = await two(chain);
+  let sends = 0;
+  one.lie = (call, answer) => {
+    if (call.method === "send_transaction") sends += 1;
+    return answer;
+  };
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  let [off, passed] = [0, 0];
+  const right = () => Number(chain.blocks.at(-1)!.header.timestamp) + 4000;
+  const [first, second] = [await start(ada, (outside) => ({ ...outside, clocks: { now: () => right() + off, passed: () => passed } })), await start(ben)];
+  for (const jump of [DAY, -DAY]) {
+    await second.look();
+    const id = await ask(second.program, { amount: jump > 0 ? 100_00000000n : 90_00000000n });
+    await first.look();
+    await signByFile(ada, id);
+    off = jump;
+    await first.look();
+    assert.deepEqual(first.program.facts().troubles.map(({ reason }) => reason), [jump > 0 ? "clock.fast" : "clock.slow"]);
+    // What Ada writes now has a wrong time, and it counts all the same.
+    good(await first.program.add(first.program.write("refused", { request: id, why: "Wait" }) as any));
+    await second.look();
+    assert.equal(requestIn(second.program, id).refusals.length, 1);
+    await signByFile(ben, id);
+    // The payment is dropped once. It's sent again a minute later, by the clock that never jumps.
+    await first.look();
+    chain.pool.clear();
+    sends = 0;
+    await first.look();
+    assert.equal(sends, 0, "not twice within a minute, whatever the other clock says");
+    off = 0;
+    passed += 61_000;
+    await first.look();
+    assert.equal(sends, 1);
+    chain.mine(27);
+    passed += 11 * 60_000;
+    await first.look();
+    await second.look();
+    assert.deepEqual(first.program.facts().troubles, []);
+    assert.equal(requestIn(first.program, id).state, "landed");
+    assert.equal(seen(first.program), seen(second.program));
+  }
 });
