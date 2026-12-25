@@ -9,7 +9,7 @@ import { transactionHash } from "../src/engine/hash.ts";
 import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
-import { money, two } from "./chain/story.ts";
+import { coin, money, pay, two } from "./chain/story.ts";
 import { ask, good, openFor, peopleOf, placeFor, requestIn, seen, signByFile, told, type Person } from "./run/people.ts";
 
 after(closeAll);
@@ -249,6 +249,34 @@ test("a request's money goes with its block: 24 blocks later it's over, also wit
   chain.mine();
   await again.look();
   assert.equal(requestIn(again.program, id).state, "over");
+});
+
+test("a payment by hand is asked about until this member has explained it, and never again, also after a new start", async (t) => {
+  const first = money([1000], settings.lock);
+  const chain = new Chain().land(first).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const [one, other] = [await start(ada), await start(ben)];
+  const askedOf = (person: Person): readonly string[] => answerOf(person).unexplained.map(({ payment }) => payment);
+  await one.look();
+  const id = await ask(one.program);
+  const byHand = pay([coin(first, 0)], 100);
+  chain.land(byHand).mine(24);
+  await one.look();
+  await other.look();
+  const payment = transactionHash(byHand);
+  assert.deepEqual([askedOf(ada), askedOf(ben)], [[payment], [payment]]);
+  assert.equal(requestIn(one.program, id).offer?.do, "explain");
+  good(await one.program.byHand(payment));
+  assert.deepEqual(askedOf(ada), [], "at once, without a new look");
+  await other.look();
+  assert.deepEqual(askedOf(ben), [payment], "only Ada has said so");
+  await one.close();
+  const again = await start(ada);
+  await again.look();
+  assert.deepEqual(askedOf(ada), []);
+  assert.equal(requestIn(again.program, id).offer?.do, "build", "and the request goes on with the money that's left");
 });
 
 test("a clock that's an hour slow or fast is told, by both nodes' newest blocks and not by one", async (t) => {
