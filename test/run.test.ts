@@ -283,6 +283,9 @@ test("the clock jumps by a day, there and back, while a payment is on its way: i
     passed += 61_000;
     await first.look();
     assert.equal(sends, 1);
+    passed += 61_000;
+    await first.look();
+    assert.equal(sends, 1, "a node has it: there's nothing to send again");
     chain.mine(27);
     passed += 11 * 60_000;
     await first.look();
