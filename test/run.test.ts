@@ -10,7 +10,7 @@ import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { money, two } from "./chain/story.ts";
-import { ask, good, openFor, peopleOf, placeFor, requestIn, seen, signByFile, type Person } from "./run/people.ts";
+import { ask, good, openFor, peopleOf, placeFor, requestIn, seen, signByFile, told, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -220,6 +220,31 @@ test("while a node is silent, what has landed stays landed, and nothing is asked
   await look();
   assert.deepEqual(answerOf(ada).requests, before);
   assert.deepEqual(running[0]!.program.facts().troubles, []);
+});
+
+test("a request's money goes with its block: 24 blocks later it's over, also with a new start in between", async (t) => {
+  const chain = new Chain().mine(30).land(money([200], settings.lock)).mine(2);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const ada = people[0] as Person;
+  const one = await start(ada);
+  await one.look();
+  const id = await ask(one.program);
+  chain.undo(chain.height - 3, [[], [], [], []]);
+  await one.look();
+  const { offer } = requestIn(one.program, id);
+  assert.ok(offer?.do === "wait" && offer.reason === "wait.gone", told(offer));
+  assert.equal(offer.block, BigInt(chain.height + 24));
+  chain.mine(12);
+  await one.look();
+  await one.close();
+  const again = await start(ada);
+  chain.mine(11);
+  await again.look();
+  assert.equal(requestIn(again.program, id).state, "open");
+  chain.mine();
+  await again.look();
+  assert.equal(requestIn(again.program, id).state, "over");
 });
 
 test("a clock that's an hour slow or fast is told, by both nodes' newest blocks and not by one", async (t) => {
