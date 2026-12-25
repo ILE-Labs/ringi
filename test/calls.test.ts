@@ -146,7 +146,9 @@ test("whatever isn't one of the page's own questions is refused, and never reach
     }
     // Bytes that aren't text.
     assert.equal((await post(its, `/api/${name}`, new Uint8Array([0x7b, 0xff, 0x7d]))).status, 400, name);
-    assert.equal((await post(its, `/api/${name}`, right(name).padEnd(64 * 1024 + 1))).status, 413, name);
+    const large = await post(its, `/api/${name}`, right(name).padEnd(64 * 1024 + 1)).catch((error: NodeJS.ErrnoException) => ({ status: error.code }));
+    // The connection may close before all of it is sent.
+    assert.ok([413, "ECONNRESET", "EPIPE"].includes(large.status ?? ""), `${name}: ${large.status}`);
   }
   for (const path of ["/api/load", "/api/load?request=a&more=1", "/api/load?open=a"]) assert.equal((await post(its, path, "x")).status, 400, path);
   for (const path of ["/api/", "/api/close", "/api/toString", "/api/__proto__", "/api/constructor", "/api/view/", "/api/View"]) assert.equal((await post(its, path, "{}")).status, 404, path);
