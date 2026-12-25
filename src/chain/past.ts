@@ -320,7 +320,13 @@ async function lookOnce(talk: Talk, lock: Script, memory: Memory): Promise<Histo
     if (tip === null) continue;
     const looks = last.looks + 1;
     if (lines.length === kept && kept === last.lines.length) {
-      const history = Object.freeze({ ...last.history, tip: tip.number });
+      const { cells: listed, there } = last.history;
+      // Nothing has come or gone. But a cell that's there and wasn't listed may be listed by now: the payment that waited
+      // for it was dropped, or the node was wrong.
+      const cells = listed.length === there.length ? listed : await readCells(talk, lock, tip);
+      const names = new Set(there.map(pointKey));
+      if (!cells.every(({ out_point }) => names.has(pointKey(out_point)))) throw nonsense();
+      const history = Object.freeze({ ...last.history, cells, tip: tip.number });
       memory.last = { ...last, history, bases: [tip, ...last.bases.slice(1)], looks };
       return history;
     }

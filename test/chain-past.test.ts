@@ -550,6 +550,34 @@ test("a waiting payment spends the group's first cell for 30 blocks: the cell is
   assert.ok(!historyIn(said[0]).there.some(({ tx_hash }) => tx_hash === first!.tx_hash));
 });
 
+test("a cell that a node left out of its list is back at the next look, though nothing else has changed", async () => {
+  const start = money([200, 300]);
+  const chain = new Chain().land(start).mine(3);
+  const { one, nodes } = await two(chain);
+  const options = { nodes, limits };
+  const count = (said: Awaited<ReturnType<typeof historyAt>>): (number | string)[] => said.map((each) => (each.ok ? each.cells.length : each.trouble));
+
+  // A payment waits for it and is dropped later. This node is set to hide what a waiting payment spends.
+  one.eyes.hidesWaiting = true;
+  chain.send(pay([coin(start, 0)], 100));
+  let said = await historyAt(GROUP, undefined, options);
+  assert.deepEqual(count(said), [1, 2]);
+  said = await historyAt(GROUP, said, options);
+  assert.deepEqual(count(said), [1, 2]);
+  chain.pool.clear();
+  said = await historyAt(GROUP, said, options);
+  assert.deepEqual(count(said), [2, 2]);
+
+  // A node that names another cell instead isn't believed.
+  one.lie = to("get_cells", (page) => ({ ...page, objects: page.objects.slice(1) }));
+  chain.land(money([400]));
+  said = await historyAt(GROUP, said, options);
+  assert.deepEqual(count(said), [2, 3]);
+  one.lie = to("get_cells", (page) => ({ ...page, objects: page.objects.map((each: any) => ({ ...each, out_point: { ...each.out_point, index: "0x7" } })).slice(0, 1) }));
+  said = await historyAt(GROUP, said, options);
+  assert.deepEqual(count(said), ["nonsense", 3]);
+});
+
 test("an earlier answer counts only for the same address and the same node", async () => {
   const { chain, third: payment } = story();
   const { one, other, nodes } = await two(chain);
