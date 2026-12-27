@@ -58,7 +58,9 @@ function say() {
   document.body.classList.toggle("old", isOld);
   for (const each of document.querySelectorAll("main button:not(.back)")) each.ariaDisabled = isOld ? "true" : null;
   if (view !== null) {
-    const yours = isOld ? 0 : (view.blocks.find(({ kind }) => kind === "yours")?.cards.length ?? 0);
+    // All that waits for somebody here, and a payment that nothing explains above all. This tab often lies behind others.
+    const { cards = [] } = view.blocks.find(({ kind }) => kind === "yours") ?? {};
+    const yours = isOld ? 0 : view.alarms.length + cards.length;
     const name = view.group.map((part) => (typeof part === "string" ? part : part.theirs)).join("");
     const what = where.page === "payments" ? "" : `${pageOf(where).heading.textContent}, `;
     document.title = `${yours === 0 ? "" : `(${yours}) `}${what}${name}: Ringi`;

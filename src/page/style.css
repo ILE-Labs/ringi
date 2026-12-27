@@ -223,6 +223,11 @@ textarea {
   font: 1rem/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 
+/* Below the button that opens their post, with room for the frame around whichever of the two has the keyboard. */
+#pasted {
+  margin-top: 0.75rem;
+}
+
 .answer:not(:empty) {
   padding: 0.5rem 0.75rem;
   border: 2px solid var(--ink);
@@ -654,6 +659,13 @@ h3.done::before {
 
 .landed .notes li {
   font-weight: 400;
+}
+
+/* Beside the button, also when there are two of them. On a narrow screen they stand below the rest. */
+@media (min-width: 40rem) {
+  .landed .notes {
+    text-align: right;
+  }
 }
 
 /* The form. */

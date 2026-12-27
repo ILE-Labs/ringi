@@ -72,6 +72,10 @@ export function sameText(request: Request, { answer, people }: Scene, isForList 
   return say`${who} asked for the same${what}. One payment ends ${others.length === 1 ? "both" : "all of them"}.`;
 }
 
+/** The other requests that its payment on the chain was for as well. */
+export const paidWith = ({ id, story, paid }: Request, { answer }: Scene): readonly Request[] =>
+  paid?.version === id ? answer.requests.filter((other) => other.story !== story && paid.together.includes(other.id)) : [];
+
 /** Who can sign instead of those who are asked. Once enough have signed, nobody has to any more. */
 export const backupsOf = ({ turn, signing }: Request): readonly number[] =>
   signing?.isComplete === true ? [] : (turn?.backup ?? []).map(({ seat }) => seat);

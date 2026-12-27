@@ -6,7 +6,7 @@ import { LIMITS } from "../../group/limits.ts";
 import type { Alarm, Block, Card, Fresh, Say, Words } from "../../program/calls.ts";
 import { ckb, grouped } from "../numbers.ts";
 import { addressOf } from "./address.ts";
-import { backupText, blockText, isCurrent, isOffered, neuronFor, paidText, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, blockText, isCurrent, isOffered, neuronFor, paidText, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, say, theirs } from "./text.ts";
 import { isUnsure, onlyAsker, waitOf, waitText } from "./waits.ts";
 
@@ -79,12 +79,15 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
   const { facts, when } = scene;
   const isLive = state === "open" && paid === null;
   const [stand, backup, same] = [standOf(request, scene), backupText(request, scene), isLive ? sameText(request, scene, true) : null];
+  const others = paidWith(request, scene);
   const day = content.due === undefined ? null : when.date(content.due);
   const due = day === null ? null : `${day.isOver ? "Late: needed" : "Needed"} by ${day.text}`;
   const notes: Words[] = [
     ...(stand === null ? [] : [stand]),
     ...(isLive && due !== null ? [[due]] : []),
     ...(same === null ? [] : [same]),
+    // Two rows that say "Landed", and the money has gone only once.
+    ...(others.length === 0 ? [] : [say`One payment was for ${others.length === 1 ? "both" : "all of them"}: ${listed([["this"], ...others.map((other) => say`“${purposeOf(other)}”`)])}`]),
     ...(facts.onlyHere.has(id) ? [["Not with the others yet: leave Ringi open"]] : []),
   ];
   return {
@@ -104,14 +107,18 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
 const byBlock = (a: Request, b: Request): number =>
   Number((b.paid?.block.number ?? 0n) - (a.paid?.block.number ?? 0n)) || (a.id < b.id ? -1 : 1);
 
+/** Among these there can be what somebody in the group has asked for: from a newer Ringi, or before the news that they're in. */
+const UNKNOWN: readonly string[] = ["counts.newer", "counts.stranger"];
+
 export function blocksOf(scene: Scene): Block[] {
   const { answer } = scene;
   const { isNow } = freshOf(scene);
   const shown = answer.requests.filter((request) => isCurrent(request) || (request.state === "corrected" && request.paid === null && request.canStillLand));
   const by = Map.groupBy(shown, (request) => kindOf(request, scene));
-  // What hasn't come here yet isn't nothing.
-  const none = isNow ? "Nobody has asked for a payment yet. Everybody in the group can." : "No request has come here yet.";
-  const nothing = isNow ? "Nothing waits for you." : "Nothing that Ringi knows of waits for you.";
+  // What hasn't come here yet, or was set aside, isn't nothing.
+  const isAll = isNow && answer.me.seat !== null && !answer.me.isRemoved && !answer.ignored.some(({ reason }) => UNKNOWN.includes(reason));
+  const none = isAll ? "Nobody has asked for a payment yet. Everybody in the group can." : "There's no request here yet.";
+  const nothing = isAll ? "Nothing waits for you." : "Nothing that Ringi knows of waits for you.";
   const empty = answer.unexplained.length > 0 ? "Only what's above waits for you." : shown.length === 0 ? none : nothing;
   return (["yours", "others", "landed", "ended"] as const).flatMap((kind): Block[] => {
     const all = kind === "landed" ? (by.get(kind) ?? []).toSorted(byBlock) : (by.get(kind) ?? []);

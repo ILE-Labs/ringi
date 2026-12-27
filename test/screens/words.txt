@@ -266,7 +266,7 @@ In the wallet: 12,400,000 CKB
 ‹Treasury› | 2 of 3 sign | This Ringi was taken out of the group | Up to date, 14:05
 CAREFUL This Ringi was taken out of the group. Nothing can be asked for or signed here any more.
 # Your turn
-  Nothing waits for you.
+  Nothing that Ringi knows of waits for you.
 # Waiting for others
   ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
     (X) K ‹Kai› signed, 10 Dec
@@ -287,7 +287,7 @@ In the wallet: 12,400,000 CKB
 ‹Treasury› | 2 of 3 sign | This Ringi isn't in the group yet | Up to date, 14:05
 CAREFUL Whoever set up the group hasn't let this Ringi in yet. Until then it only shows what's there.
 # Your turn
-  Nothing waits for you.
+  Nothing that Ringi knows of waits for you.
 # Waiting for others
   ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
     (X) K ‹Kai› signed, 10 Dec
@@ -550,19 +550,19 @@ In the wallet: 12,400,000 CKB
 === Lin, nothing was ever looked at
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached both public nodes since it was started. | [Ask for a payment]
 # Your turn
-  No request has come here yet.
+  There's no request here yet.
 Ringi can't say yet how much is in the wallet
 
 === Lin, no relay ever answered
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached any of the group's relays since it was started. | [Ask for a payment]
 # Your turn
-  No request has come here yet.
+  There's no request here yet.
 In the wallet: 12,400,000 CKB
 
 === Lin, the program sleeps
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:20 | [Ask for a payment]
 # Your turn
-  No request has come here yet.
+  There's no request here yet.
 In the wallet: 12,400,000 CKB
 
 === Lin, Kai has signed
@@ -1071,6 +1071,19 @@ link https://talk.example/t/lantern-wallet/42
 > Landed, 12 Dec, 13:41
 
 
+=== Lin, two that landed with one payment
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  Nothing waits for you.
+# Landed
+  ✓ ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    Landed 12 Dec, 13:41
+    One payment was for both: this and “‹Lantern, for the review›”
+  ✓ ‹Lantern, for the review›  500,000 CKB  to ‹the Lantern team›  [Open]
+    Landed 12 Dec, 13:41
+    One payment was for both: this and “‹Lantern wallet, milestone 2›”
+In the wallet: 12,400,000 CKB
+
 === Rui, taken back and landed
 == Landed
 The money has arrived. Nothing is left to do.
@@ -1393,6 +1406,7 @@ link https://talk.example/t/lantern-wallet/42
 
 === Lin, another payment came first
 == Check before you sign
+Signed this already? Then sign it once more: another payment came first, so what was signed before can't be paid any more.
 First payment to this address (new)
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 9 Dec, 10:02

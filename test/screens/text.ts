@@ -77,8 +77,8 @@ const offered = (changes: Partial<words.Offered> = {}): words.Offered => ({
   ...changes,
 });
 
-export function viewFor({ answer, facts, open }: SceneOf, its = offered()): View {
-  const scene = words.sceneOf(answer, facts, () => [], NOW, "UTC");
+export function viewFor({ answer, facts, open, now = NOW }: SceneOf, its = offered()): View {
+  const scene = words.sceneOf(answer, facts, () => [], now, "UTC");
   const request = answer.requests.find(({ id }) => id === open);
   const isOffered = request?.offer?.do === "sign" || request?.offer?.do === "build";
   const isLast = request?.missing === 1;

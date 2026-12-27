@@ -26,6 +26,12 @@ const blockText = ({ title, cards, note }: Block): string[] => [
 export const homeOnPage = ({ alarms, says, canAsk, blocks, balance }: View): string =>
   [LABELS.payments, ...alarms.flatMap(alarmText), ...says.map(sayText), canAsk ? LABELS.ask : "", ...blocks.flatMap(blockText), balance].join("");
 
+/** The top of every page: whose group it is, who sits here, and how old all of it is. */
+export const topOnPage = ({ fresh, group, rule, me }: View): { readonly header: string; readonly band: string } => ({
+  header: `Ringi${plain(group)} ${plain(rule)}${plain(me)}${fresh.isNow ? fresh.text : ""}`,
+  band: fresh.isNow ? "" : fresh.text,
+});
+
 const paymentText = ({ title, lines, plain: short, network }: PaymentWords): string[] => [
   title,
   ...(short === undefined ? lines.flatMap(({ tone, text, id, more }) => [TAGS[tone], text, " ", id, more === undefined ? "" : "Show them"]) : [short.rest]),

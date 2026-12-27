@@ -3,12 +3,13 @@
 
 import assert from "node:assert/strict";
 
-import type { Calls } from "../../src/program/calls.ts";
+import type { Calls, View } from "../../src/program/calls.ts";
 import { deskOf, type DeskOptions } from "../../src/program/desk.ts";
 import type { Started } from "../../src/program/server.ts";
 import { start } from "../program/browser.ts";
 import type { Chrome, Tab } from "../program/chrome.ts";
 import type { Loose } from "../vectors.ts";
+import { homeOnPage, topOnPage } from "./onpage.ts";
 import { Stage, quickCheck } from "./stage.ts";
 
 const json = (value: unknown): string => JSON.stringify(value);
@@ -33,6 +34,8 @@ export interface Player {
   /** What the keyboard is on: a field's name, or a button's or a heading's words. */
   readonly focus: () => Promise<string>;
   readonly open: (request: string) => Promise<void>;
+  /** The first page, once it shows all of this and nothing else. */
+  readonly home: (view: View) => Promise<void>;
   /** Everything that sticks out of a screen of this width. */
   readonly outside: (width: number) => Promise<string[]>;
   /** What a screen reader finds to press, to fill in and to go to: what it is, and its name. */
@@ -102,6 +105,15 @@ export async function sit(chrome: Chrome, ringi: Started, width = 1000): Promise
       const state = json({ page: "payment", request });
       await tab.run(`{ const state = ${state}; history.pushState(state, ""); dispatchEvent(new PopStateEvent("popstate", { state })); }`);
       await tab.until('document.querySelector("h1").textContent !== "One moment…"');
+    },
+    home: async (view) => {
+      await tab.run('history.pushState(null, ""); dispatchEvent(new PopStateEvent("popstate", { state: null }));');
+      const { header, band } = topOnPage(view);
+      const all = [["header", header], ["#band", band], ["main", homeOnPage(view)]] as const;
+      // All of it at once: two states can be alike in one part.
+      await tab.until(all.map(([where, wanted]) => `(${VISIBLE})(document.querySelector(${json(where)})) === ${json(wanted)}`).join(" && ")).catch(async () => {
+        for (const [where, wanted] of all) assert.equal(await text(where), wanted, where);
+      });
     },
     outside: async (to) => {
       const wide = { height: 800, deviceScaleFactor: 1, mobile: false };

@@ -327,8 +327,8 @@ test("an address is called new only when nobody says that it was paid before", (
 });
 
 test("nothing is called up to date that isn't, and an empty list never claims more than Ringi knows", () => {
-  const view = (changes: Partial<typeof FACTS>, answered: 0 | 1 | 2 = 2): View => {
-    const answer = answerFor(LIN, [], { nodes: { answered, tip: 1n } });
+  const view = (changes: Partial<typeof FACTS>, answered: 0 | 1 | 2 = 2, more: Partial<Answer> = {}): View => {
+    const answer = answerFor(LIN, [], { nodes: { answered, tip: 1n }, ...more });
     return viewOf(sceneOf(answer, { ...FACTS, answer, ...changes }, () => [], NOW, "UTC"), null);
   };
   const minutes = (number: number) => NOW - number * 60_000;
@@ -337,9 +337,21 @@ test("nothing is called up to date that isn't, and an empty list never claims mo
   for (const each of [view({ looked: minutes(11) }), view({ heard: minutes(11) }), view({ looked: null }), view({ heard: null }), view({}, 1), view({}, 0)]) {
     assert.equal(each.fresh.isNow, false);
     assert.match(each.fresh.text, /^Not up to date/);
-    assert.equal(each.blocks[0]?.note, "No request has come here yet.");
+    assert.equal(each.blocks[0]?.note, "There's no request here yet.");
   }
   assert.equal(view({}).blocks[0]?.note, "Nobody has asked for a payment yet. Everybody in the group can.");
+  // This Ringi isn't in the group yet, or not any more. Or it has set something aside that may be a request.
+  const { me } = answerFor(LIN, []);
+  const ignored = (reason: keyof typeof RULES) => [{ id: idOf(1), reason, sentence: RULES[reason] }];
+  const aside: Partial<Answer>[] = [{ me: { ...me, seat: null } }, { me: { ...me, seat: null, isRemoved: true } }, { ignored: ignored("counts.newer") }, { ignored: ignored("counts.stranger") }];
+  for (const more of aside) {
+    const { fresh, blocks } = view({}, 2, more);
+    assert.equal(fresh.isNow, true);
+    assert.equal(blocks[0]?.note, "There's no request here yet.");
+    const both = answerFor(LIN, [lantern].map((each) => ({ ...each, turn: turn([[KAI, NOW]]), offer: null })), more);
+    assert.equal(viewFor({ answer: both, facts: FACTS, open: null }).blocks[0]?.note, "Nothing that Ringi knows of waits for you.");
+  }
+  assert.equal(view({}, 2, { ignored: ignored("counts.other-group") }).blocks[0]?.note, "Nobody has asked for a payment yet. Everybody in the group can.");
 });
 
 test("no time is later than now, whatever somebody's clock says", () => {

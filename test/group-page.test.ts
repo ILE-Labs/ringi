@@ -7,15 +7,15 @@ import { after, afterEach, before, test } from "node:test";
 
 import type { Calls, View } from "../src/program/calls.ts";
 import { LABELS } from "../src/words/labels.ts";
-import { plain, theirs } from "../src/words/group/text.ts";
+import { theirs } from "../src/words/group/text.ts";
 import { closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
-import { homeOnPage, openedOnPage } from "./screens/onpage.ts";
+import { homeOnPage, openedOnPage, topOnPage } from "./screens/onpage.ts";
 import { VISIBLE, against } from "./screens/player.ts";
 import { SCENES, type SceneOf } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
 
-const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false, timeout: 170_000 };
+const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false };
 let chrome: Chrome;
 before(async () => {
   if (PROGRAM !== undefined) chrome = await startChrome(PROGRAM);
@@ -35,22 +35,24 @@ test("each state shows everything that the program says, in its order, and nothi
   let scene = Object.values(SCENES)[0] as SceneOf;
   const view = (open: string | null): View => sent(viewFor({ ...scene, open }));
   const calls: Partial<Calls> = { view: async ({ open }) => view(open) };
-  const { tab, text, open, sees, outside, named } = await against(chrome, calls);
+  const { tab, text, open, home, sees, outside, named } = await against(chrome, calls);
   let count = 0;
   for (const [name, each] of Object.entries(SCENES)) {
     scene = each;
     const wanted = view(scene.open);
     if (scene.open === null) {
-      await tab.run('history.pushState(null, ""); dispatchEvent(new PopStateEvent("popstate", { state: null }));');
-      await tab.until(`(${VISIBLE})(document.querySelector("main")) === ${JSON.stringify(homeOnPage(wanted))}`).catch(async () => assert.equal(await text(), homeOnPage(wanted), name));
+      await home(wanted).catch((error: Error) => assert.fail(`${name}: ${error.message}`));
     } else {
       assert.ok(wanted.opened !== null, name);
       await open(scene.open);
       assert.equal(await text(), openedOnPage(wanted.opened), name);
     }
-    const { fresh, group, rule, me } = wanted;
-    assert.equal(await text("header"), `Ringi${plain(group)} ${plain(rule)}${plain(me)}${fresh.isNow ? fresh.text : ""}`, name);
-    assert.equal(await text("#band"), fresh.isNow ? "" : fresh.text, name);
+    const { header, band } = topOnPage(wanted);
+    assert.equal(await text("header"), header, name);
+    assert.equal(await text("#band"), band, name);
+    // The tab says how much waits for its reader, also while it lies behind others.
+    const waits = wanted.alarms.length + (wanted.blocks.find(({ kind }) => kind === "yours")?.cards.length ?? 0);
+    assert.equal(/^\((\d+)\) /.exec(await tab.run("document.title"))?.[1] ?? "0", `${waits}`, name);
 
     // Nothing sticks out of the smallest screen, and a screen reader has a name for everything, and no name twice.
     assert.deepEqual(await outside(320), [], name);

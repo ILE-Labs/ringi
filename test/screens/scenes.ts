@@ -13,6 +13,8 @@ export interface SceneOf {
   readonly facts: Facts;
   /** The payment that's open. */
   readonly open: string | null;
+  /** `NOW`, unless it says otherwise. */
+  readonly now?: number;
 }
 
 const scene = (answer: Answer, open: number | null = null, facts: Partial<Facts> = {}): SceneOf => ({
@@ -88,6 +90,12 @@ const together = (...all: readonly Request[]): Request[] => all.map((each) => Ob
 const twice = together(once({}), request(0x5c5c, { content: { ...TEAM, purpose: "Lantern, second half of November" }, seat: KAI, time: at(11), turn: turn([[KAI, at(11)], [LIN, at(11)]], [SAM]) }));
 
 /** By who reads it: "Lin: their turn". */
+/** The same asked for twice, and paid once. */
+const oneForTwo = answerFor(LIN, [
+  { ...landed, id: idOf(0x6d6d), story: idOf(0x6d6d), seat: LIN, content: { ...landed.content, purpose: "Lantern, for the review", note: "Same address." }, paid: paid(1, idOf(0x6d6d), at(12, "13:41"), 160n, { together: [idOf(0x3f2a)] }) },
+  { ...landed, paid: paid(1, idOf(0x3f2a), at(12, "13:41"), 160n, { together: [idOf(0x6d6d)] }) },
+]);
+
 export const SCENES: Readonly<Record<string, SceneOf>> = {
   // The first page.
   "Lin, a day after it was needed, and on the day": scene(
@@ -224,13 +232,8 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   ),
   "Lin, landed": scene(answerFor(LIN, [landed]), 0x3f2a),
   "Lin, landed, and the day is over": scene(answerFor(LIN, [{ ...landed, content: { ...landed.content, due: "2026-12-11" } }]), 0x3f2a),
-  "Lin, landed together with Rui's": scene(
-    answerFor(LIN, [
-      { ...landed, id: idOf(0x6d6d), story: idOf(0x6d6d), seat: LIN, content: { ...landed.content, purpose: "Lantern, for the review", note: "Same address." }, paid: paid(1, idOf(0x6d6d), at(12, "13:41"), 160n, { together: [idOf(0x3f2a)] }) },
-      { ...landed, paid: paid(1, idOf(0x3f2a), at(12, "13:41"), 160n, { together: [idOf(0x6d6d)] }) },
-    ]),
-    0x6d6d,
-  ),
+  "Lin, landed together with Rui's": scene(oneForTwo, 0x6d6d),
+  "Lin, two that landed with one payment": scene(oneForTwo),
   "Rui, taken back and landed": scene(answerFor(RUI, [{ ...landed, takenBack: { seat: RUI, time: at(12, "09:00"), why: "They found other money." } }]), 0x3f2a),
   "Lin, an earlier version was paid": scene(
     answerFor(LIN, [

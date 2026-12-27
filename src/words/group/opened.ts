@@ -8,7 +8,7 @@ import { ckb } from "../numbers.ts";
 import type { PlainWords } from "../plain.ts";
 import { addressOf } from "./address.ts";
 import { neuronWords } from "./neuron.ts";
-import { backupText, backupsOf, blockText, isOffered, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, backupsOf, blockText, isOffered, isStopped, neuronFor, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, plain, say, theirs } from "./text.ts";
 import { waitOf, waitWords } from "./waits.ts";
 
@@ -68,11 +68,11 @@ function onChain(request: Request, paid: NonNullable<Request["paid"]>, scene: Sc
     return { heading: [heading], says: [note(["One payment is for all versions of a request, so this one isn't paid as well."])] };
   }
   const says: Say[] = [];
-  for (const id of paid.together) {
-    const other = answer.requests.find((each) => each.id === id);
-    if (other === undefined || other.story === request.story) continue;
-    const whose = people.isMe(other.seat) ? (["your"] as const) : say`${people.name(other.seat)}'s`;
-    says.push(careful(say`One payment was for both: this request and ${whose} “${purposeOf(other)}”. If the second one is still needed, ask for it again.`));
+  const others = paidWith(request, scene);
+  if (others.length > 0) {
+    const all = others.map((other) => say`${people.isMe(other.seat) ? ["your"] : say`${people.name(other.seat)}'s`} “${purposeOf(other)}”`);
+    const [both, second] = others.length === 1 ? ["both", "the second one"] : ["all of them", "another one"];
+    says.push(careful(say`One payment was for ${both}: ${listed([["this request"], ...all])}. If ${second} is still needed, ask for it again.`));
   }
   if (request.state === "taken back" || request.takenBack !== null) {
     says.push(careful(say`${people.Who(request.seat)} took it back, but enough had signed it already.`));
@@ -182,6 +182,10 @@ function openStanding(request: Request, offered: Offered, scene: Scene): Standin
   if (changes !== null) {
     const different = changes.length === 0 ? (["Nothing that it says is different."] as const) : say`What's different from the version before: ${changes}.`;
     says.push(careful(say`${people.Who(request.seat)} corrected this request. ${different}`));
+  }
+  // Their turn comes back then, and nothing here says who of them had signed.
+  if (request.cameFirst !== null) {
+    says.push(note(["Signed this already? Then sign it once more: another payment came first, so what was signed before can't be paid any more."]));
   }
   if (ownNo !== undefined) says.push(note([`You said no on ${when.day(ownNo.time)}. You can think again and sign it.`]));
   else if (turn?.me === "backup") {
