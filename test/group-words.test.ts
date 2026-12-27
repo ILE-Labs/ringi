@@ -351,7 +351,11 @@ test("nothing is called up to date that isn't, and an empty list never claims mo
     const both = answerFor(LIN, [lantern].map((each) => ({ ...each, turn: turn([[KAI, NOW]]), offer: null })), more);
     assert.equal(viewFor({ answer: both, facts: FACTS, open: null }).blocks[0]?.note, "Nothing that Ringi knows of waits for you.");
   }
-  assert.equal(view({}, 2, { ignored: ignored("counts.other-group") }).blocks[0]?.note, "Nobody has asked for a payment yet. Everybody in the group can.");
+  // What was asked for by a program that isn't in the group any more doesn't count, so it doesn't wait for anybody. But somebody has asked.
+  const removed = { ignored: ignored("counts.removed") };
+  assert.equal(view({}, 2, removed).blocks[0]?.note, "There's no request here yet.");
+  const others = answerFor(LIN, [lantern].map((each) => ({ ...each, turn: turn([[KAI, NOW]]), offer: null })), removed);
+  assert.equal(viewFor({ answer: others, facts: FACTS, open: null }).blocks[0]?.note, "Nothing waits for you.");
 });
 
 test("no time is later than now, whatever somebody's clock says", () => {

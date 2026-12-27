@@ -117,7 +117,8 @@ export function blocksOf(scene: Scene): Block[] {
   const by = Map.groupBy(shown, (request) => kindOf(request, scene));
   // What hasn't come here yet, or was set aside, isn't nothing.
   const isAll = isNow && answer.me.seat !== null && !answer.me.isRemoved && !answer.ignored.some(({ reason }) => UNKNOWN.includes(reason));
-  const none = isAll ? "Nobody has asked for a payment yet. Everybody in the group can." : "There's no request here yet.";
+  // Somebody whose program was taken out of the group has asked all the same.
+  const none = isAll && answer.ignored.length === 0 ? "Nobody has asked for a payment yet. Everybody in the group can." : "There's no request here yet.";
   const nothing = isAll ? "Nothing waits for you." : "Nothing that Ringi knows of waits for you.";
   const empty = answer.unexplained.length > 0 ? "Only what's above waits for you." : shown.length === 0 ? none : nothing;
   return (["yours", "others", "landed", "ended"] as const).flatMap((kind): Block[] => {
