@@ -30,10 +30,12 @@ let view: View | null = null;
 let answeredAt = 0;
 let trouble: Words | null = [LABELS.busy];
 let isClosed = false;
-/** Each question has a number. An answer that comes after a later one's is of no use any more. */
+/**
+ * Each question has a number, and only the answer to the last one counts. After a press, and after each step to another
+ * page, the page asks anew: an answer that was on its way already can be from before it.
+ */
 let asked = 0;
 let answered = 0;
-let waiting = 0;
 let askedAt = 0;
 
 /** Every page that somebody has opened stays as they left it. */
@@ -85,12 +87,8 @@ async function refresh() {
   if (isClosed) return;
   const number = (asked += 1);
   askedAt = Date.now();
-  const question = { open: where.page === "payment" ? where.request : null };
-  waiting += 1;
-  const answer = await ask("view", question);
-  waiting -= 1;
-  // Somebody can have opened another payment meanwhile.
-  if (number < answered || question.open !== (where.page === "payment" ? where.request : null)) return;
+  const answer = await ask("view", { open: where.page === "payment" ? where.request : null });
+  if (number !== asked) return;
   answered = number;
   if (answer.outcome === "view") {
     view = answer;
@@ -132,6 +130,6 @@ setInterval(() => {
     trouble = [LABELS.late];
     say();
   }
-  if (waiting === 0 && now - askedAt >= PAUSE) void refresh();
+  if (answered === asked && now - askedAt >= PAUSE) void refresh();
 }, 500);
 visit((history.state as Where | null) ?? { page: "payments" });

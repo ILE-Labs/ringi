@@ -298,6 +298,41 @@ for (const [name, { seat, set, come, press, done }] of Object.entries(PRESSES)) 
   });
 }
 
+// The page asks how everything stands before the press, Ringi answers that at once, and the answer comes after the
+// press's own. Then it's about a payment as it was before, and nothing on the page may follow from it.
+for (const name of ["refuse", "takeBack", "sign", "load"] as const) {
+  test(`${name}: what came of it stays there, also when an answer from before the press comes after it`, CHROME, async () => {
+    const { seat, set, come, press, done } = PRESSES[name];
+    const player = await play(chrome, seat, set);
+    const { tab, sees, text, renew } = player;
+    await come(player);
+    await tab.run(BREAK(name, BROKEN["a wrong type"][0]));
+    // The page's clock stands still, so it asks nothing by itself. Each of its answers waits until it's let through.
+    await tab.run(`{
+      const [now, others] = [Date.now(), fetch];
+      Date.now = () => now;
+      globalThis.held = [];
+      fetch = async (where, options) => {
+        const answer = await others(where, options);
+        if (where === "/api/view") await new Promise((resolve) => held.push(resolve));
+        return answer;
+      };
+    }`);
+    const letThrough = () => tab.run("held.shift()(); new Promise((resolve) => setTimeout(resolve, 300))");
+    await renew();
+    await tab.until("held.length === 1");
+    await press(player);
+    await sees(`${strange} ${unsure}`);
+    await tab.until("held.length === 2");
+    await letThrough();
+    assert.ok(!(await text()).includes(done), "nothing says yet that it's done");
+    await letThrough();
+    await sees(done);
+    assert.ok((await text()).includes(`${strange} ${unsure}`), "it still says what came of the press");
+    assert.deepEqual(tab.problems, []);
+  });
+}
+
 test("what has landed stays where it is while one node is silent, or both, and nothing looks as if it were somebody's turn again", CHROME, async () => {
   const { stage, tab, sees, text, renew } = await play(chrome, LIN, (its) => {
     its.ask(1, { by: [[KAI, at(10)]] });
