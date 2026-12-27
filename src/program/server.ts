@@ -34,6 +34,8 @@ export interface ServerOptions {
   readonly port?: number;
   /** Whose Ringi this is. Two people on one computer each get their own. */
   readonly owner?: string;
+  /** How long a Ringi that runs already has time to answer, in milliseconds. Another program may never answer. */
+  readonly patience?: number;
   /** What was refused, and why. Never a secret. */
   readonly log?: (line: string) => void;
 }
@@ -119,10 +121,10 @@ function listen(server: Server, port: number): Promise<number> {
 }
 
 /** Asks whatever has this port; null when it doesn't answer like a small web server. */
-function ask(port: number, path: string, method: string, headers = {}): Promise<{ status: number; text: string } | null> {
+function ask(port: number, patience: number, path: string, method: string, headers = {}): Promise<{ status: number; text: string } | null> {
   return new Promise((resolve) => {
     const none = () => resolve(null);
-    const asked = request({ host: ADDRESS, port, path, method, headers, agent: false, timeout: 800 }, (answer) => {
+    const asked = request({ host: ADDRESS, port, path, method, headers, agent: false, timeout: patience }, (answer) => {
       let text = "";
       answer.setEncoding("utf8");
       answer.on("data", (part: string) => {
@@ -140,15 +142,15 @@ function ask(port: number, path: string, method: string, headers = {}): Promise<
 }
 
 /** Whether this person's Ringi has the port and has opened its page again. */
-async function opensAgain(port: number, owner: string): Promise<boolean> {
-  const running = await ask(port, RUNNING_PATH, "GET");
+async function opensAgain(port: number, owner: string, patience: number): Promise<boolean> {
+  const running = await ask(port, patience, RUNNING_PATH, "GET");
   try {
     const { app, instance, owner: mark } = JSON.parse(running?.text ?? "");
     if (app !== "ringi" || mark !== ownerMark(String(instance), owner)) return false;
   } catch {
     return false;
   }
-  return (await ask(port, AGAIN_PATH, "POST", { [AGAIN_HEADER]: "1" }))?.status === 204;
+  return (await ask(port, patience, AGAIN_PATH, "POST", { [AGAIN_HEADER]: "1" }))?.status === 204;
 }
 
 /** The whole body, or null when it's larger than it may be. The bytes stay as they came, however they were split. */
@@ -165,7 +167,7 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
 }
 
 export async function startServer(options: ServerOptions): Promise<Started | Running> {
-  const { check, calls, open, port: wanted = DEFAULT_PORT, owner = currentUser(), log = () => {} } = options;
+  const { check, calls, open, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 800, log = () => {} } = options;
   const files = pageFiles(calls !== undefined);
   const instance = secret(8);
   const token = secret(32);
@@ -312,7 +314,7 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     } catch (error) {
       const { code } = error as NodeJS.ErrnoException;
       if (code !== "EADDRINUSE" && code !== "EACCES") throw error;
-      if (await opensAgain(each, owner)) return { isNew: false, port: each };
+      if (await opensAgain(each, owner, patience)) return { isNew: false, port: each };
     }
   }
   return {

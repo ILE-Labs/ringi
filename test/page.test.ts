@@ -136,7 +136,8 @@ const ENTER = { windowsVirtualKeyCode: 13, text: "\r" };
 const FOCUSED = '(({ id, textContent }) => ["file", "pasted"].includes(id) ? id : textContent)(document.activeElement)';
 
 test("a real payment: one sentence, the whole address, the amount, the fee and who signed", CHROME, async () => {
-  const tab = await enter(createChecker());
+  // As people get it, but with time enough on a crowded computer.
+  const tab = await enter(createChecker({ seconds: 600 }));
   await choose(tab, REAL);
   await tab.until(SHOWN);
   const seen: string = await tab.run('document.getElementById("result").innerText');

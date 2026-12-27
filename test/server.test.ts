@@ -10,6 +10,7 @@ import { after, afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { DEFAULT_PORT } from "../src/program/server.ts";
+import { TOO_SLOW } from "../src/words/refusals.ts";
 import { FILE, ask, closeAll, enter, launch, squatOn, start } from "./program/browser.ts";
 import type { Loose } from "./vectors.ts";
 import { REAL } from "./words/files.ts";
@@ -245,9 +246,12 @@ test("8. every answer forbids code, looks and frames from elsewhere", async () =
 });
 
 const options = { check: async () => new Uint8Array(), open: () => {}, owner: "me" };
-/** Not the whole answer: when a test fails, Node would compare a running server in every detail, in gigabytes. */
+/**
+ * On a crowded computer the one that runs can need longer for its answer than a person would wait. Not the whole of what
+ * this gives: when a test fails, Node would compare a running server in every detail, in gigabytes.
+ */
 const startAgain = async () => {
-  const { isNew, port } = await start(options);
+  const { isNew, port } = await start({ ...options, patience: 60_000 });
   return { isNew, port };
 };
 
@@ -279,14 +283,19 @@ test("10. another program that answers on the port isn't taken for Ringi", async
   }
 });
 
-test("whoever starts Ringi a second time gets in again", async () => {
+test("whoever starts Ringi a second time gets in again", async (t) => {
+  // The clock stands still: all of this is in the same moment, however long the computer needs for it.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   const { ringi, opened } = await launch({ port: DEFAULT_PORT, owner: "me" });
   assert.deepEqual(await startAgain(), { isNew: false, port: ringi.port });
   assert.equal(opened.length, 1);
   await enter(opened[0] ?? "");
   // A second click in the same moment doesn't open a second page, and doesn't start a second Ringi either.
-  assert.equal((await start(options)).isNew, false);
+  assert.equal((await startAgain()).isNew, false);
   assert.equal(opened.length, 1);
+  t.mock.timers.tick(1000);
+  assert.equal((await startAgain()).isNew, false);
+  assert.equal(opened.length, 2, "a second later it does");
 });
 
 test("someone else on this computer gets a Ringi of their own", async () => {
@@ -438,13 +447,12 @@ test("one command, one link, one file, and a second start gets in again", async 
   const link = await written(LINK);
   const { origin, port } = new URL(link);
   const { headers } = await enter(link);
-  const answer = await ask(Number(port), {
-    method: "POST",
-    path: "/api/check",
-    headers: headers({ ...FILE, Origin: origin }),
-    body: REAL,
-  });
-  const words: Loose = JSON.parse(answer.body);
+  let words: Loose = TOO_SLOW;
+  // On a crowded computer a check can take longer than Ringi allows. This is the program as people start it, so its limit stays.
+  for (let i = 0; i < 20 && words.id === TOO_SLOW.id; i++) {
+    const asked = { method: "POST", path: "/api/check", headers: headers({ ...FILE, Origin: origin }), body: REAL };
+    words = JSON.parse((await ask(Number(port), asked)).body);
+  }
   assert.equal(words.title, "This pays 100 CKB to one address, from the group's money.");
 
   const again = run();
