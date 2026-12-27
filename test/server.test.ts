@@ -9,17 +9,16 @@ import { connect } from "node:net";
 import { networkInterfaces, tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { DEFAULT_PORT } from "../src/program/server.ts";
 import { TOO_SLOW } from "../src/words/refusals.ts";
 import { FILE, ask, closeAll, enter, launch, squatOn, start, type Headers } from "./program/browser.ts";
+import { MAIN, ROOT, START, isPacked } from "./program/started.ts";
 import type { Loose } from "./vectors.ts";
 import { REAL } from "./words/files.ts";
 
 afterEach(closeAll);
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const VERSION: string = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
 const CHECK = "/api/check";
 const post = (headers: Record<string, string>, body = "{}") => ({ method: "POST", path: CHECK, headers, body });
@@ -485,7 +484,7 @@ interface Run {
 
 /** Starts Ringi in a terminal. Without a word more it only writes the link, or each of these would open a browser. */
 function run(words: readonly string[] = ["--link"], { flags = [], env = {} }: { readonly flags?: readonly string[]; readonly env?: NodeJS.ProcessEnv } = {}): Run {
-  const program = spawn(process.execPath, [...flags, "--disable-warning=ExperimentalWarning", "src/program/main.ts", ...words], { cwd: ROOT, env: { ...process.env, ...env } });
+  const program = spawn(process.execPath, [...flags, ...START, ...words], { cwd: ROOT, env: { ...process.env, ...env } });
   programs.push(program);
   let written = "";
   for (const stream of [program.stdout, program.stderr]) stream.setEncoding("utf8").on("data", (part: string) => (written += part));
@@ -523,7 +522,8 @@ async function checks(link: string, headers: Headers): Promise<string> {
 
 test("one command, one link, one file, and a second start gets in again", async () => {
   // Node itself holds Ringi to what it says it does: it reads its own code, and writes nothing.
-  const ringi = run(["--link"], { flags: ["--permission", "--allow-net", "--allow-child-process", `--allow-fs-read=${ROOT}`] });
+  const reads = `--allow-fs-read=${join(ROOT, isPacked ? MAIN : "")}`;
+  const ringi = run(["--link"], { flags: ["--permission", "--allow-net", "--allow-child-process", reads] });
   const link = await ringi.says(LINK);
   const { headers } = await enter(link);
   assert.equal(await checks(link, headers), PAYS);
