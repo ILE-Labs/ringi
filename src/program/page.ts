@@ -29,6 +29,9 @@ const TYPES = [
   ["/words/refusals.ts", "text/javascript; charset=utf-8"],
 ] as const;
 
+/** All of them, by their paths in `src`. */
+export const PATHS: readonly string[] = [...Object.values(PAGES), ...TYPES.map(([path]) => path)];
+
 /** With a group, its page comes first, and the one for files is at `/check`. */
 export function pageFiles(hasGroup: boolean) {
   const pages = new Map([[hasGroup ? "/check" : "/", textOf(PAGES.files)]]);
