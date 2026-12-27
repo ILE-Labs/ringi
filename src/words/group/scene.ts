@@ -1,6 +1,6 @@
 // What every screen of a group is made from, and what several of them say alike.
 
-import type { Answer, PaidBefore, Refusal, Request, Signed, Since } from "../../group/answer.ts";
+import type { Answer, PaidBefore, Request, Since } from "../../group/answer.ts";
 import { LIMITS } from "../../group/limits.ts";
 import type { Seal, Words } from "../../program/calls.ts";
 import type { Facts } from "../../program/group.ts";
@@ -39,21 +39,19 @@ export const isOffered = ({ offer }: Request): boolean => offer?.do === "sign" |
 /** Nobody can sign it at this moment, or nobody may. */
 export const isStopped = ({ offer }: Request): boolean => offer?.do === "wait" || offer?.do === "explain";
 
-/** Whether somebody who has signed said no afterwards: whoever is about to sign has to know that. */
-export const isRegret = (no: Refusal, signed: Signed): boolean => no.seat === signed.seat && no.time >= signed.time;
-
 /** Everybody's place on the sheet: those who have signed, those who are asked, and those who said no. */
 export function sealsOf(request: Request, scene: Scene): Seal[] {
   const { paid, signing, turn, refusals } = request;
   const { people, when } = scene;
   const signed = paid?.signed ?? signing?.signed ?? [];
   const seal = (kind: Seal["kind"], seat: number, text: Words): Seal => ({ kind, letter: people.letter(seat), text });
-  // What anybody has said is over once it's paid. Somebody can say no twice, and no signature can be taken back.
+  // What anybody has said is over once it's paid. Somebody can say no twice.
   const said = paid === null ? refusals : [];
   const noes = new Map(said.filter(({ counts }) => counts).map((no) => [no.seat, no]));
-  const since = (signed: Signed) => (said.some((no) => isRegret(no, signed)) ? ", then said no" : "");
+  // Beside a signature it doesn't count. It's told all the same: nobody can say which of the two came first (`noesOf`).
+  const also = (seat: number) => (said.some((no) => no.seat === seat) ? ", and said no" : "");
   return [
-    ...signed.map((each) => seal("signed", each.seat, say`${people.Who(each.seat)} signed, ${when.day(each.time)}${since(each)}`)),
+    ...signed.map(({ seat, time }) => seal("signed", seat, say`${people.Who(seat)} signed, ${when.day(time)}${also(seat)}`)),
     ...[...noes.values()].map(({ seat, time }) => seal("refused", seat, say`${people.Who(seat)} said no, ${when.day(time)}`)),
     // Nobody is told how long they've been waited for while they can't do anything.
     ...(turn?.asked ?? []).map(({ seat, since }) => seal("asked", seat, isStopped(request) ? say`Next: ${people.who(seat)}` : turnText(seat, since, scene))),

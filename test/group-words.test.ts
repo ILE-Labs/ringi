@@ -15,7 +15,7 @@ import { cantAsk, lookWords, mistakeOf, notLoaded, readForm, sceneOf, shannonsIn
 import { plain, theirs } from "../src/words/group/text.ts";
 import { waitText } from "../src/words/group/waits.ts";
 import { ckb } from "../src/words/numbers.ts";
-import { FACTS, KAI, LIN, NOW, RUI, SAM, answerFor, at, fileFor, hashOf, members, no, paid, request, waiting } from "./screens/answers.ts";
+import { FACTS, KAI, LIN, NOW, RUI, SAM, answerFor, at, fileFor, hashOf, members, no, paid, request, signing, turn, waiting } from "./screens/answers.ts";
 import { ALL, SCENES, lantern, type SceneOf } from "./screens/scenes.ts";
 import { silenced } from "./screens/silence.ts";
 import { sentencesIn } from "./screens/sentences.ts";
@@ -51,6 +51,22 @@ test("no scene says of anybody what the rules never would", () => {
     }
   }
   assert.ok(count > 60, `${count}`);
+});
+
+test("somebody who signed and said no is told with both, as a warning, whichever time is the later one", () => {
+  // Somebody else can have passed the signature on. Then its time is theirs, and says nothing about which came first.
+  const told = (signedAt: number, saidAt: number) => {
+    const asked = request(1, { refusals: [no(KAI, saidAt, "Too much.", false)], signing: signing(1, [[KAI, signedAt]]), turn: turn([[LIN, at(9)]], [SAM]) });
+    const { opened } = viewFor({ answer: answerFor(LIN, [asked]), facts: FACTS, open: asked.id });
+    assert.ok(opened !== null);
+    return {
+      says: opened.says.filter(({ text }) => plain(text).includes("said no")).map(({ tone, text }) => [tone, plain(text)]),
+      story: opened.story.map(({ text }) => plain(text)),
+    };
+  };
+  const says = [["careful", "Kai signed it, and also said no: “Too much.” The signature counts."]];
+  assert.deepEqual(told(at(10), at(11)), { says, story: ["Asked by Rui", "Kai's signature came in", "Kai said no"] });
+  assert.deepEqual(told(at(11), at(10)), { says, story: ["Asked by Rui", "Kai said no", "Kai's signature came in"] });
 });
 
 test("the approved text leaves out no sentence that's in the source", () => {

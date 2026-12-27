@@ -657,7 +657,7 @@ link https://talk.example/t/lantern-wallet/42
 
 === Lin, after Kai's no and Kai's signature
 == Check before you sign
-‹Kai› signed it after saying no at first: “‹The review isn't published yet.›”
+CAREFUL ‹Kai› signed it, and also said no: “‹The review isn't published yet.›” The signature counts.
 First payment to this address (new)
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 9 Dec, 10:02
@@ -666,17 +666,17 @@ Who gets it: ‹the Lantern team›
 Needed by: 14 Dec
 Note: “‹Milestone 2 passed its review on 8 December.›”
 link https://talk.example/t/lantern-wallet/42
-(X) K ‹Kai› signed, 11 Dec
+(X) K ‹Kai› signed, 11 Dec, and said no
 ( ) L Your turn: 3 days (since 9 Dec)
     S ‹Sam› is the backup
 > Asked by ‹Rui›, 9 Dec, 10:02
 > ‹Kai› said no, 10 Dec, 10:02: “‹The review isn't published yet.›”
-> ‹Kai› signed, 11 Dec, 10:02
+> ‹Kai›'s signature came in, 11 Dec, 10:02
 [Sign in Neuron] [Don't sign, say why]
 
 === Lin, after Kai's signature and Kai's no
 == Check before you sign
-CAREFUL ‹Kai› signed it, then said no: “‹Their post names another address now.›” The signature still counts.
+CAREFUL ‹Kai› signed it, and also said no: “‹Their post names another address now.›” The signature counts.
 First payment to this address (new)
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 9 Dec, 10:02
@@ -685,17 +685,17 @@ Who gets it: ‹the Lantern team›
 Needed by: 14 Dec
 Note: “‹Milestone 2 passed its review on 8 December.›”
 link https://talk.example/t/lantern-wallet/42
-(X) K ‹Kai› signed, 10 Dec, then said no
+(X) K ‹Kai› signed, 10 Dec, and said no
 ( ) L Your turn: 3 days (since 9 Dec)
     S ‹Sam› is the backup
 > Asked by ‹Rui›, 9 Dec, 10:02
-> ‹Kai› signed, 10 Dec, 10:02
+> ‹Kai›'s signature came in, 10 Dec, 10:02
 > ‹Kai› said no, 11 Dec, 10:02: “‹Their post names another address now.›”
 [Sign in Neuron] [Don't sign, say why]
 
 === Lin, Kai said no and signed another payment
 == Check before you sign
-CAREFUL ‹Kai› said no, and gave no reason. There's also a signature by ‹Kai›, on another payment for this request.
+CAREFUL ‹Kai› signed another payment for this request, and also said no without a reason.
 First payment to this address (new)
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 9 Dec, 10:02
@@ -734,12 +734,12 @@ link https://talk.example/t/lantern-wallet/42
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
 # Your turn
   ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
-    (X) K ‹Kai› signed, 10 Dec, then said no
+    (X) K ‹Kai› signed, 10 Dec, and said no
     ( ) L Your turn: 3 days (since 9 Dec)
     ‹Sam› is the backup
     Needed by 14 Dec
   ‹Chairs›  100 CKB  <New address>  [Check and sign]
-    (X) K ‹Kai› signed, 11 Dec
+    (X) K ‹Kai› signed, 11 Dec, and said no
     ( ) L Your turn: 3 days (since 9 Dec)
     ‹Sam› is the backup
 In the wallet: 12,400,000 CKB

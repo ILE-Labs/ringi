@@ -65,7 +65,7 @@ const once = (changes: Parameters<typeof request>[1]) => request(0x3f2a, { conte
 const inBlock = once({ ...ended, paid: paid(1, idOf(0x3f2a), at(12, "14:01"), 3n) });
 const landed = once({ ...ended, state: "landed", paid: paid(1, idOf(0x3f2a), at(12, "13:41"), 160n) });
 const both = signing(1, [[KAI, at(10, "14:05")], [LIN, at(12, "09:31")]]);
-/** Kai signed, and said no when it was too late: a signature can't be taken back. */
+/** Kai signed, and said no when it was too late: a signature can't be taken back. By the times it's the other way round, if somebody else has passed it on. */
 const regretted = once({ refusals: [no(KAI, at(11), "Their post names another address now.", false)], signing: signing(1, [[KAI, at(10)]]), turn: turn([[LIN, at(9)]], [SAM]) });
 const refusals = [no(LIN, at(10, "18:20"), "The review isn't published yet."), no(SAM, at(11), null)];
 const [first, second] = [

@@ -8,7 +8,7 @@ import { ckb } from "../numbers.ts";
 import type { PlainWords } from "../plain.ts";
 import { addressOf } from "./address.ts";
 import { neuronWords } from "./neuron.ts";
-import { backupText, backupsOf, blockText, isOffered, isRegret, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, backupsOf, blockText, isOffered, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, plain, say, theirs } from "./text.ts";
 import { waitOf, waitWords } from "./waits.ts";
 
@@ -45,19 +45,18 @@ interface Standing {
 }
 
 /**
- * "Lin said no: “…”". Whoever signs reads each of them first, also of somebody who has signed. They may have thought
- * again, or regret it: only the two times tell.
+ * "Lin said no: “…”". Whoever signs reads each of them first, also of somebody who has signed as well. They may have
+ * thought again, or regret it, and the times don't tell which: anybody can pass a signature on, and then its time is
+ * that of whoever did, by their clock. So it says both, in no order, and stays a warning.
  */
 const noesOf = ({ refusals, signing }: Request, { people }: Scene): Say[] =>
-  refusals.map((no) => {
-    const { seat, why, counts } = no;
+  refusals.map(({ seat, why, counts }) => {
     const who = people.Who(seat);
-    const reason = why === null ? ", and gave no reason." : say`: “${theirs(why, LIMITS.why)}”`;
-    if (counts) return careful(say`${who} said no${reason}`);
-    const signed = signing?.signed.find((each) => each.seat === seat);
-    if (signed === undefined) return careful(say`${who} said no${reason} There's also a signature by ${people.who(seat)}, on another payment for this request.`);
-    if (isRegret(no, signed)) return careful(say`${who} signed it, then said no${reason} The signature still counts.`);
-    return note(say`${who} signed it after saying no at first${why === null ? "." : reason}`);
+    const its = why === null ? null : say`: “${theirs(why, LIMITS.why)}”`;
+    if (counts) return careful(say`${who} said no${its ?? ", and gave no reason."}`);
+    const isHere = signing?.signed.some((each) => each.seat === seat) === true;
+    const both = say`${who} signed ${isHere ? "it" : "another payment for this request"}, and also said no${its ?? " without a reason."}`;
+    return careful(isHere ? say`${both} The signature counts.` : both);
   });
 
 /** It's on the chain, in a block at least. */
@@ -280,9 +279,11 @@ function storyOf(request: Request, scene: Scene): Step[] {
     steps.push(step(content.earlier.length === 0 ? "asked" : "corrected", seat, askedText(version, scene), time));
     // What was signed for an earlier version doesn't count for this one.
     const signed = id === request.id ? (paid?.signed ?? signing?.signed ?? []) : [];
+    // Beside a no, a signature's time says only when it came in: they may have signed long before (`noesOf`).
+    const signedText = (its: number) => (refusals.some((no) => no.seat === its) ? say`${people.Whose(its)} signature came in` : say`${people.Who(its)} signed`);
     const answers = [
       ...refusals.map((no) => ({ time: no.time, step: step("refused", no.seat, say`${people.Who(no.seat)} said no`, no.time, no.why) })),
-      ...signed.map((one) => ({ time: one.time, step: step("signed", one.seat, say`${people.Who(one.seat)} signed`, one.time) })),
+      ...signed.map((one) => ({ time: one.time, step: step("signed", one.seat, signedText(one.seat), one.time) })),
     ];
     steps.push(...answers.sort((a, b) => a.time - b.time).map((each) => each.step));
     if (takenBack !== null) steps.push(step("ended", takenBack.seat, say`Taken back by ${people.who(takenBack.seat)}`, takenBack.time, takenBack.why));
