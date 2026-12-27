@@ -9,7 +9,7 @@ import { FAILED, TOO_SLOW, type RefusalWords } from "../words/refusals.ts";
 
 export interface CheckerOptions {
   readonly worker?: URL;
-  /** The largest honest files take 3 seconds on a slow computer. */
+  /** The largest honest files take 3 seconds on a slow computer. A crowded one can need ten times as long. */
   readonly seconds?: number;
   /** Of memory for the process, and of its answer. */
   readonly megabytes?: number;
@@ -25,7 +25,7 @@ const jsonOf = (words: RefusalWords): Uint8Array => new TextEncoder().encode(JSO
 
 export function createChecker(options: CheckerOptions = {}): Check {
   // Of all files that the engine reads, the words of the worst come to 25 MB.
-  const { worker = new URL("worker.ts", import.meta.url), seconds = 15, megabytes = 512, answerMegabytes = 64 } = options;
+  const { worker = new URL("worker.ts", import.meta.url), seconds = 30, megabytes = 512, answerMegabytes = 64 } = options;
   const reads = [...CODE, new URL(".", worker)].map((folder) => `--allow-fs-read=${fileURLToPath(folder)}`);
   const args = ["--permission", ...reads, `--max-old-space-size=${megabytes}`, fileURLToPath(worker)];
 

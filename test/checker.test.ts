@@ -71,6 +71,8 @@ test("a check that never ends is stopped, and this process goes on meanwhile", a
   const words = await answerOf(REAL, { worker: worker("stuck"), seconds: 1 });
   clearInterval(ticking);
   assert.equal(words.id, "program.time");
+  // The file may be fine. So nobody is sent away for another one.
+  assert.doesNotMatch(words.advice, /another file/);
   const seconds = (performance.now() - started) / 1000;
   assert.ok(seconds >= 1 && seconds < 5, `${seconds}`);
   assert.ok(ticks > 10, `${ticks}`);
