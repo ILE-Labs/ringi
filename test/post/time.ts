@@ -67,5 +67,8 @@ export class Time implements Clock {
   }
 }
 
-/** Once every promise that can be kept now has been. */
-const settled = () => new Promise<void>((resolve) => void setImmediate(resolve));
+/**
+ * Once every promise that can be kept now has been: a tick comes after all of them. A round of the event loop would do as
+ * well, but on some computers it takes forty times as long, and a day in here has very many of these.
+ */
+const settled = () => new Promise<void>((resolve) => process.nextTick(resolve));
