@@ -171,7 +171,7 @@ test("an item has to name its group, and only the first version of a group can't
 
 test("what this program doesn't know is made by a newer Ringi, wherever it stands", () => {
   const { group, joined, request } = DRAFTS;
-  const read = readItem(signed(canonicalText({ type: "told", group: idOf(7), anything: 1 }), {}, 4));
+  const read = readItem(signed(canonicalText({ type: "voted", group: idOf(7), anything: 1 }), {}, 4));
   assert.deepEqual(read, {
     outcome: "newer",
     item: { id: (read as Loose).item.id, key: messageKey(4), time: AT, group: idOf(7), type: "newer" },
@@ -203,7 +203,7 @@ test("what this program doesn't know is made by a newer Ringi, wherever it stand
 });
 
 test("whatever is wrong with a draft, the answer names the field and the reason", () => {
-  const { request, group, joined, removed, signature, refused } = DRAFTS;
+  const { request, group, joined, removed, signature, refused, told } = DRAFTS;
   const seats = group.content.seats;
   const wrong: readonly [string, Draft["type"], Loose][] = [
     // Texts.
@@ -282,6 +282,9 @@ test("whatever is wrong with a draft, the answer names the field and the reason"
       ["field.form key", "removed", { key }],
     ]),
     ["field.form request", "refused", { request: "" }],
+    ["field.form request", "told", { request: "" }],
+    ["field.form state", "told", { state: "0x7e" }],
+    ["field.form reminder", "told", { reminder: -1 }],
     ["field.form seat", "joined", { seat: -1 }],
     ["field.form seat", "joined", { seat: 0.5 }],
     ["field.form seat", "joined", { seat: Number.NaN }],
@@ -309,7 +312,7 @@ test("whatever is wrong with a draft, the answer names the field and the reason"
     ["field.unknown rules", "request", { rules: 2 }],
     ["field.unknown first", "request", { first: { ...cellAt(1), block: "0x1" } }],
   ];
-  const drafts = { request, group, joined, removed, signature, refused };
+  const drafts = { request, group, joined, removed, signature, refused, told };
   for (const [expected, type, changes] of wrong) {
     const draft = { ...drafts[type], content: { ...drafts[type].content, ...changes } } as Draft;
     const made = writeItem(draft, secretOf(1), AT);
@@ -432,7 +435,7 @@ test("every sentence is one, and every type says who may write it", () => {
   }
   assert.deepEqual(
     Object.fromEntries(Object.entries(TYPES).map(([type, { by }]) => [type, by])),
-    { group: "creator", joined: "creator", removed: "creator", request: "seat", signature: "anybody", refused: "seat" },
+    { group: "creator", joined: "creator", removed: "creator", request: "seat", signature: "anybody", refused: "seat", told: "seat" },
   );
 });
 

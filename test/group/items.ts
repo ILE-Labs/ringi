@@ -91,6 +91,7 @@ export const DRAFTS: { readonly [T in ItemType]: Extract<Draft, { type: T }> } =
     },
   },
   refused: { type: "refused", group: idOf(7), content: { request: idOf(5), why: "We paid this in May." } },
+  told: { type: "told", group: idOf(7), content: { request: idOf(5), state: repeat("7e", 8), reminder: 2 } },
 };
 export const ITEM_TYPES = Object.keys(DRAFTS) as ItemType[];
 

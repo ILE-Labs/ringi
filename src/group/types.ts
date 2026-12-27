@@ -98,6 +98,15 @@ export interface Contents {
     readonly request: string;
     readonly why?: string;
   };
+  /** What the group's chat was told. No rule asks for it: it keeps the others from telling it once more. */
+  readonly told: {
+    /** Without one it was about the whole group. */
+    readonly request?: string;
+    /** What it said: a short fingerprint, which comes out the same for everybody (`src/chat`). */
+    readonly state: Hex;
+    /** The number of the reminder. 0 for the first word about it. */
+    readonly reminder: number;
+  };
 }
 
 export type ItemType = keyof Contents;
@@ -199,4 +208,5 @@ export const TYPES: { readonly [T in ItemType]: Type<Contents[T]> } = {
     },
   },
   refused: { by: "seat", fields: { request: id, why: optional(line(LIMITS.why)) } },
+  told: { by: "seat", fields: { request: optional(id), state: hex(8), reminder: whole(0) } },
 };
