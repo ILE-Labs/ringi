@@ -24,7 +24,7 @@ after(async () => {
 const LAND = "Enough had signed it before, so it can still land.";
 
 test("two say no, Rui corrects it, two sign the new version, and taking that back comes too late", CHROME, async (t) => {
-  const { chain, all, at, sits, look, everybody, asks, turnOf, signs, saves } = await village(t, chrome, [1000]);
+  const { chain, all, at, sits, look, everybody, asks, turnOf, opens, signs, saves } = await village(t, chrome, [1000]);
   for (const name of ["Rui", "Lin", "Kai", "Sam"] as const) await sits(name);
   await look();
   const first = await asks("Hall", "100");
@@ -33,8 +33,8 @@ test("two say no, Rui corrects it, two sign the new version, and taking that bac
   // Both of those who are asked say no, before either has heard of the other's.
   const { asked: [one = assert.fail(), two = assert.fail()], backup: [third = assert.fail()] } = turnOf(first);
   for (const name of [one, two]) {
-    const { tab, press, type, sees } = at(name);
-    await tab.run(`document.getElementById("open-${first}").click()`);
+    const { press, type, sees } = at(name);
+    await opens(at(name), first);
     await press(LABELS.refuse);
     await type(LABELS.why, `${name} says that 90 is enough.`);
     await press(LABELS.sayNo);
@@ -50,7 +50,7 @@ test("two say no, Rui corrects it, two sign the new version, and taking that bac
 
   // Now it's up to Rui, who changes the amount and nothing else.
   const rui = at("Rui");
-  await rui.tab.run(`document.getElementById("open-${first}").click()`);
+  await opens(rui, first);
   for (const name of [one, two]) await rui.sees(`“${name} says that 90 is enough.”`);
   await rui.press("Correct it");
   await rui.type(LABELS.amount, "90");
@@ -68,7 +68,7 @@ test("two say no, Rui corrects it, two sign the new version, and taking that bac
   // Nobody has said no to this one, so all three can sign it.
   const { asked: [a = assert.fail(), b = assert.fail()], backup } = turnOf(second);
   assert.deepEqual([a, b, ...backup].sort(), [one, two, third].sort());
-  await at(a).tab.run(`document.getElementById("open-${second}").click()`);
+  await opens(at(a), second);
   await at(a).sees("Rui corrected this request. What's different from the version before: the amount.");
   await at(a).sees("This pays 90 CKB to one address");
   await at(a).press(LABELS.back);
@@ -82,7 +82,7 @@ test("two say no, Rui corrects it, two sign the new version, and taking that bac
   await everybody("Sent");
 
   // Rui wants it back when it's on its way already. Everybody reads that this may not help.
-  await rui.tab.run(`document.getElementById("open-${second}").click()`);
+  await opens(rui, second);
   await rui.press(LABELS.takeBack);
   await rui.type(LABELS.whyBack, "It isn't needed any more.");
   await rui.tab.run(`[...document.querySelectorAll("button")].filter((each) => each.textContent === ${JSON.stringify(LABELS.takeBack)} && each.checkVisibility()).at(-1).click()`);

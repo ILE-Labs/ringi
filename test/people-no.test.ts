@@ -24,7 +24,7 @@ after(async () => {
 const WHY = "Their post names another address.";
 
 test("one says no and the turn moves on, then signs all the same, and Rui takes the request back", CHROME, async (t) => {
-  const { all, at, sits, look, asks, turnOf, signs, saves } = await village(t, chrome, [1000]);
+  const { all, at, sits, look, asks, turnOf, opens, signs, saves } = await village(t, chrome, [1000]);
   for (const name of ["Rui", "Lin", "Kai", "Sam"] as const) await sits(name);
   await look();
   const id = await asks("Hall", "100");
@@ -35,7 +35,7 @@ test("one says no and the turn moves on, then signs all the same, and Rui takes 
   await three.sees("You're the backup");
 
   // A no, with its reason.
-  await one.tab.run(`document.getElementById("open-${id}").click()`);
+  await opens(one, id);
   await one.press(LABELS.refuse);
   await one.type(LABELS.why, WHY);
   await one.press(LABELS.sayNo);
@@ -45,7 +45,7 @@ test("one says no and the turn moves on, then signs all the same, and Rui takes 
   for (const each of [two, three, rui]) await each.sees(`${first} said no`);
   await three.sees("Your turn (since");
   assert.equal(await three.button("Check and sign"), "there");
-  await two.tab.run(`document.getElementById("open-${id}").click()`);
+  await opens(two, id);
   await two.sees(`${first} said no: “${WHY}”`);
 
   // Whoever said no signs all the same. The others read both, and the turn moves back.
@@ -62,7 +62,7 @@ test("one says no and the turn moves on, then signs all the same, and Rui takes 
   assert.equal(await two.button(LABELS.sign), null);
   await two.press(LABELS.showNow);
   await two.tab.until(`[...document.querySelectorAll("button")].some((each) => each.textContent === ${JSON.stringify(LABELS.sign)} && each.checkVisibility())`);
-  await rui.tab.run(`document.getElementById("open-${id}").click()`);
+  await opens(rui, id);
   await rui.press(LABELS.takeBack);
   await rui.type(LABELS.whyBack, "Paid in cash.");
   await rui.tab.run(`[...document.querySelectorAll("button")].filter((each) => each.textContent === ${JSON.stringify(LABELS.takeBack)} && each.checkVisibility()).at(-1).click()`);

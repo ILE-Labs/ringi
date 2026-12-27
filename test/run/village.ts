@@ -93,9 +93,16 @@ export async function village(t: TestContext, chrome: Chrome, amounts: readonly 
     const names = (seats: readonly { readonly seat: number }[] = []) => seats.map(({ seat }) => NAMES[seat] ?? assert.fail());
     return { asked: names(turn?.asked), backup: names(turn?.backup) };
   };
+  /** Opens a request from the overview, as soon as it stands there: after a look, what's new comes with the page's next answer. */
+  const opens = async ({ tab }: Seated, id: string): Promise<void> => {
+    const card = `document.getElementById("open-${id}")`;
+    await tab.until(`${card} !== null`);
+    await tab.run(`${card}.click()`);
+  };
   /** From the overview to the steps in Neuron, with the whole address compared. Gives back what this member's Neuron shows. */
-  const signs = async ({ person, tab, press, sees, type, text }: Seated, id: string): Promise<Opened> => {
-    await tab.run(`document.getElementById("open-${id}")?.click()`);
+  const signs = async (seated: Seated, id: string): Promise<Opened> => {
+    const { person, press, sees, type, text } = seated;
+    await opens(seated, id);
     await sees(LABELS.compare);
     await type(LABELS.compare, addressOf(PAYEE));
     await sees("The same, all");
@@ -113,5 +120,5 @@ export async function village(t: TestContext, chrome: Chrome, amounts: readonly 
     await renew();
     await sees("You signed");
   };
-  return { settings, chain, one, other, all, at, sits, leaves, look, everybody, asks, turnOf, signs, saves };
+  return { settings, chain, one, other, all, at, sits, leaves, look, everybody, asks, turnOf, opens, signs, saves };
 }
