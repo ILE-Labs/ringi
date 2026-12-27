@@ -361,8 +361,9 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     },
     pace: (): Pace => {
       const { answer } = memory;
-      const requests = answer?.outcome === "worked out" ? answer.requests : [];
-      const isOnItsWay = requests.some(({ paid, signing }) => (paid === null ? signing?.isComplete === true : !paid.isSettled));
+      const { requests, send } = answer?.outcome === "worked out" ? answer : { requests: [], send: [] };
+      // While a node is silent, nothing counts as settled. But 24 blocks later nothing more is to be expected.
+      const isOnItsWay = send.length > 0 || sending.waiting.size > 0 || requests.some(({ paid }) => paid !== null && paid.depth < DEPTH);
       if (isOnItsWay || signing.isWaiting || clocks.passed() - news < FRESH) return "soon";
       return requests.some(({ state }) => state === "open" || state === "refused") ? "later" : "seldom";
     },

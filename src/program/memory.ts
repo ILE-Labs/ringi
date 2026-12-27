@@ -145,6 +145,11 @@ export class Memory {
     return one?.some(({ hash, block }) => two?.some((other) => other.hash === hash && other.block.hash === block.hash)) ?? false;
   }
 
+  /** Whether a node had this payment in a block when both were last asked. */
+  isInBlock(payment: Hex): boolean {
+    return this.nodes.some((node) => node?.past.some(({ hash }) => hash === payment));
+  }
+
   /** The checked signatures for a payment, one for each signer. */
   signaturesFor(payment: Hex): Map<Hex, Hex> {
     const right = [...this.items.values()].filter(

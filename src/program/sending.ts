@@ -18,6 +18,8 @@ export class Sending {
   readonly #files: PaymentFiles;
   /** When each was last sent, by the clock that never jumps. */
   readonly #last = new Map<Hex, number>();
+  /** Those that aren't to be sent and that both nodes have answered about since the start. */
+  readonly #asked = new Set<Hex>();
   /** Those that a node has and that aren't in a block yet, with the time when that was first seen. */
   readonly waiting = new Map<Hex, number>();
   /** Why a finished payment couldn't be saved, and so wasn't sent. */
@@ -45,9 +47,27 @@ export class Sending {
     this.trouble = null;
     // Without any node the rules name nothing. Then nobody knows more than before.
     if (answer.nodes.answered === 0) return;
-    const payments = new Set(answer.send.map(({ payment }) => payment));
-    for (const payment of this.waiting.keys()) if (!payments.has(payment)) this.waiting.delete(payment);
+    for (const payment of this.waiting.keys()) if (this.#memory.isInBlock(payment)) this.waiting.delete(payment);
     for (const entry of answer.send) await this.#one(entry);
+    // Once its request is taken back, the rules don't name a payment here any more, and it's never sent again. But it
+    // can still land. So the nodes are asked about it once, and then for as long as one of them has it.
+    const named = new Set(answer.send.map(({ payment }) => payment));
+    const others = answer.requests.flatMap(({ canStillLand, paid, signing }) =>
+      canStillLand && paid === null && signing !== null && !this.#asked.has(signing.payment) ? [signing.payment] : [],
+    );
+    for (const payment of new Set([...this.waiting.keys(), ...others])) {
+      if (!named.has(payment)) await this.#ask(payment);
+    }
+  }
+
+  /** Whether a node still has it. By its hash alone, so it's one small question, and nothing can go out. */
+  async #ask(payment: Hex): Promise<void> {
+    const said = await this.#outside.nodes.signedCopies(payment);
+    // One that was silent may be the one that has it.
+    if (said.every(({ ok }) => ok)) this.#asked.add(payment);
+    const has = said.flatMap((each) => (each.ok ? [each.transaction !== null] : []));
+    if (has.includes(true)) this.#saw(payment);
+    else if (has.length > 0) this.waiting.delete(payment);
   }
 
   async #one(entry: ToSend): Promise<void> {

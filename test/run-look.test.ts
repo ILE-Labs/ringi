@@ -7,11 +7,12 @@ import { setImmediate as nextTurn, setTimeout as sleep } from "node:timers/promi
 import { ENGINE } from "../src/group/signatures.ts";
 import { keepLooking } from "../src/program/loop.ts";
 import { CLOCKS, type Others } from "../src/program/outside.ts";
+import type { Running } from "../src/program/run.ts";
 import { groupOf } from "./chain.ts";
 import { Chain, type MockNode } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { money, two } from "./chain/story.ts";
-import { ask, madeUp, peopleOf, placeFor, requestIn, signByFile, type Person } from "./run/people.ts";
+import { ask, good, madeUp, peopleOf, placeFor, requestIn, signByFile, type Person } from "./run/people.ts";
 
 after(closeAll);
 
@@ -106,6 +107,84 @@ test("how soon the next look comes: often while something is on its way, seldom 
   assert.deepEqual(await paces(), ["soon", "soon"], "it's in a block, and not settled");
   chain.mine(24);
   assert.deepEqual((await paces())[1], "seldom");
+});
+
+test("a request is taken back when its payment has gone out: it's 'sent' as long as a node has it, and never sent again", async (t) => {
+  const chain = oneCell();
+  const { one, other, nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben, cleo] = people as [Person, Person, Person];
+  let skipped = 0;
+  let isHalfSilent = false;
+  const begin = (person: Person) =>
+    start(person, (outside) => ({
+      ...outside,
+      clocks: { ...outside.clocks, passed: () => performance.now() + skipped },
+      nodes: {
+        ...outside.nodes,
+        signedCopies: async (hash) =>
+          isHalfSilent
+            ? [{ ok: true, node: "one", transaction: null }, { ok: false, node: "other", trouble: "unreachable" }]
+            : outside.nodes.signedCopies(hash),
+      },
+    }));
+  const sentBy = ({ program }: Running) => [...program.facts().sent.keys()];
+  const asked = (method: string) => [one, other].flatMap(({ came }) => came).flatMap(({ calls }) => calls).filter((each) => each.method === method).length;
+
+  const [first, second] = [await begin(ada), await begin(ben)];
+  await first.look();
+  const id = await ask(first.program);
+  await signByFile(ada, id);
+  await second.look();
+  const { payment } = await signByFile(ben, id);
+  await first.look();
+  const since = first.program.facts().sent.get(payment);
+  assert.ok(since !== undefined);
+  const { tx } = chain.pool.get(payment)!;
+  good(await first.program.add(first.program.write("refused", { request: id }) as any));
+  await first.look();
+  const { state, canStillLand } = requestIn(first.program, id);
+  assert.deepEqual([state, canStillLand], ["taken back", true]);
+  assert.equal(first.program.facts().sent.get(payment), since, "a node still has it");
+  const sends = asked("send_transaction");
+  skipped += 10 * 60_000;
+  assert.equal(first.pace(), "soon");
+
+  // Cleo's program comes only now, and Ada's starts anew: neither was ever told to send this payment.
+  const third = await begin(cleo);
+  await third.look();
+  await first.close();
+  const again = await begin(ada);
+  isHalfSilent = true;
+  await again.look();
+  assert.deepEqual(sentBy(again), []);
+  isHalfSilent = false;
+  await again.look();
+  assert.deepEqual([sentBy(third), sentBy(again)], [[payment], [payment]], "the silent one had it, so both are asked again");
+
+  chain.pool.clear();
+  await again.look();
+  assert.deepEqual(sentBy(again), [], "no node has it any more");
+  const questions = asked("get_transaction");
+  await again.look();
+  assert.equal(asked("get_transaction"), questions, "so nobody asks for it any more");
+  skipped += 10 * 60_000;
+  assert.equal(again.pace(), "seldom", "nothing is on its way");
+  assert.equal(asked("send_transaction"), sends, "it wasn't sent again");
+
+  // Somebody sends it all the same. Cleo's program hasn't looked since.
+  chain.send(tx);
+  chain.mine(3);
+  await third.look();
+  assert.deepEqual(sentBy(third), [], "it's in a block");
+  assert.ok(requestIn(third.program, id).paid);
+  chain.mine(24);
+  await third.look();
+  skipped += 10 * 60_000;
+  assert.equal(third.pace(), "seldom");
+  one.how = (socket) => socket.destroy();
+  await third.look();
+  assert.equal(third.pace(), "seldom", "also while one node is silent and nothing counts as settled");
 });
 
 test("the others don't answer, or asking them fails: the chain is looked at all the same", async (t) => {
