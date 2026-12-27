@@ -57,8 +57,9 @@ export class Reading {
   #isWhole = false;
   /** How often in a row the relay didn't answer. */
   #refusals = { passing: 0, new: 0, old: 0 };
-  /** What it cost to read wraps of no use, since the last one that was. */
+  /** What it cost to read wraps of no use, since the last one that was. If it was too much, it rests until then. */
   #useless = 0;
+  #restsUntil = -Infinity;
 
   constructor(relay: Relay, clock: Clock, taker: Taker, since?: number) {
     this.#relay = relay;
@@ -110,9 +111,9 @@ export class Reading {
     this.#hear();
     this.#isListening = true;
     this.#ask("new", { kinds: [KEPT], limit: 1 }, this.#take, () => {}, () => this.#begin());
-    // A connection that breaks off again and again doesn't bring the same three days each time.
-    const wait = this.#through === undefined ? this.#beganAt + SOONEST - this.#clock.now() : 0;
-    this.#later.after(Math.max(0, wait), () => this.#page());
+    // A connection that breaks off again and again doesn't bring the same three days each time, and doesn't end a rest.
+    const soonest = this.#through === undefined ? this.#beganAt + SOONEST : 0;
+    this.#later.after(Math.max(0, Math.max(soonest, this.#restsUntil) - this.#clock.now()), () => this.#page());
     this.#watch(this.#taker.time());
     // A relay can forget a question. That can't be seen from here.
     this.#later.after(RENEW, () => this.#begin());
@@ -212,9 +213,11 @@ export class Reading {
         through.until -= 1;
         border.clear();
       }
-      const isTired = this.#useless >= USELESS.wraps * CHECKED;
-      if (isTired) this.#useless = 0;
-      this.#later.after(isTired ? USELESS.rest : 0, () => this.#page());
+      if (this.#useless >= USELESS.wraps * CHECKED) {
+        this.#useless = 0;
+        this.#restsUntil = this.#clock.now() + USELESS.rest;
+      }
+      this.#later.after(Math.max(0, this.#restsUntil - this.#clock.now()), () => this.#page());
     };
     const filter = { kinds: [KEPT], ...(since !== undefined && { since }), ...(until !== undefined && { until }), limit: PAGE };
     const takeAway = this.#ask("old", filter, event, end, () => this.#page());

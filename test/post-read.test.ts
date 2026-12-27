@@ -221,6 +221,13 @@ test("a relay that makes things up for ever gets a rest, and a little memory", a
   assert.ok(count() >= 20_000 && given <= 20_500, `${given} in the first hour`);
   await at.time.pass(3 * HOUR);
   assert.ok(count() >= 60_000 && given <= 82_000, `${given} in four hours`);
+  // It can't end the rest by hanging up.
+  const before = given;
+  for (let i = 0; i < 4; i += 1) {
+    at.keeper.hangUp();
+    await at.time.pass(15 * MINUTE);
+  }
+  assert.ok(count() - before <= 41_000, `${given - before} in an hour, on four connections`);
 
   // Always the same time: it goes on to the next one after a while.
   const same = reader();
