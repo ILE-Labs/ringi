@@ -156,6 +156,8 @@ export class Member {
   isNodeOff = 0;
   /** This computer has no network. */
   isOffline = false;
+  /** The program has found that something is missing on the disk. */
+  isDamaged = false;
   /** Texts that weren't items. */
   readonly others: string[] = [];
   changes = 0;
@@ -203,6 +205,7 @@ export class Member {
       relays: group.keepers.map(({ address }) => address),
       store: disk.open(),
       items: rules.items.values(),
+      isDamaged: this.isDamaged,
       read: (text) => {
         const item = readItem(text);
         return item === undefined ? { outcome: "refused" } : { item };
@@ -210,7 +213,7 @@ export class Member {
       takes: (item) => rules.takes(item),
       itemsOfKey: group.itemsOfKey,
       keys: () => rules.keys(),
-      time: () => group.now() + this.isNodeOff,
+      time: () => group.now() + this.isNodeOff + 0.25,
       isOpen: () => rules.open.length > 0,
       arrived: (items) => {
         for (const item of items as readonly Known[]) {

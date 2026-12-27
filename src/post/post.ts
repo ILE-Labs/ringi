@@ -96,7 +96,7 @@ export class Post {
   #isOver = false;
 
   constructor(outside: Outside) {
-    const { secret, group, store, time, clock = CLOCK, random = CHANCE } = outside;
+    const { secret, group, store, clock = CLOCK, random = CHANCE } = outside;
     this.#outside = outside;
     this.#me = publicKeyOf(secret);
     this.#clock = clock;
@@ -107,6 +107,11 @@ export class Post {
 
     const addresses = [...new Set(outside.relays)].slice(0, RELAYS);
     this.#relays = addresses.map((address) => new Relay(address, outside.dial ?? dial, clock, this.#desk, random));
+    // Events have whole seconds.
+    const time = () => {
+      const now = outside.time();
+      return now === undefined ? undefined : Math.floor(now);
+    };
     // Where reading goes on is worked out from the earlier of two clocks: if one of them is ahead, nothing is skipped.
     const date = outside.date ?? (() => Date.now() / 1000);
     const earlier = () => {
@@ -114,7 +119,10 @@ export class Post {
       return now === undefined ? undefined : Math.floor(Math.min(now, date()));
     };
     this.#readings = this.#relays.map((relay) => {
-      const since = this.#notebook.read(`read ${relay.address}`);
+      const name = `read ${relay.address}`;
+      // Should this program end before everything has been read once more, the next one does it.
+      if (outside.isDamaged) this.#notebook.write(name, () => null);
+      const since = outside.isDamaged ? undefined : this.#notebook.read(name);
       const taker = { me: this.#me, time: earlier, take: this.#take };
       return new Reading(relay, clock, taker, typeof since === "number" ? since : undefined);
     });

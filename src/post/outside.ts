@@ -43,6 +43,8 @@ export interface Outside {
   readonly store: Store;
   /** Every item on the disk, in the order in which they were written. */
   readonly items: Iterable<Item>;
+  /** Some of what was on the disk is lost. Then all that the relays have is read once more, not only what's new. */
+  readonly isDamaged?: boolean;
   /**
    * Reads a text that anybody may have sent: an item, checked with its signature, or anything else. Whatever it gets, it
    * must not throw: the relays bring the same text again, and the program would end at it at every start.
@@ -60,7 +62,10 @@ export interface Outside {
    * them in: they'd hear nobody's list otherwise, and nobody theirs, should all that was sent to them get lost.
    */
   readonly keys: () => readonly string[];
-  /** The newest block's time, in seconds, once a node has said it. */
+  /**
+   * The time in the outside world, in seconds, once a node has said it: the newest block's, and what has passed since it
+   * was asked for. When this is some minutes behind, relays refuse the lists.
+   */
   readonly time: () => number | undefined;
   /** Whether something is open in the group. */
   readonly isOpen: () => boolean;

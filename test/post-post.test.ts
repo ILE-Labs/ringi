@@ -475,6 +475,33 @@ test("the next start reads only what's new, whatever date a computer has", async
   }
 });
 
+test("after a damage on the disk, all that the relays have is read once more", async () => {
+  const at = new Group(2, { relays: 1, isOpen: false }).start();
+  const [lin, kai] = at.members as [Member, Member];
+  const old = lin.word("old");
+  await at.pass(4 * DAY);
+  // Whoever begins to listen gets the newest one in any case: that's another one.
+  lin.word("young");
+  await at.pass(4 * DAY);
+  // From here on only the relay can help.
+  await lin.close();
+  await kai.close();
+  const start = async (isDamaged: boolean, isOffline = false) => {
+    Object.assign(kai, { isDamaged, isOffline });
+    kai.start();
+    await at.pass(MINUTE);
+    await kai.close();
+    return holds(kai, old);
+  };
+  kai.disk.items.delete(old.id);
+  assert.equal(await start(false), false, "as always, only what's new is read");
+  assert.equal(await start(true), true);
+  // If there's no network just then, the next start still knows it.
+  kai.disk.items.delete(old.id);
+  assert.equal(await start(true, true), false);
+  assert.equal(await start(false), true);
+});
+
 test("somebody else's wraps, broken ones and lists that are old change nothing", async () => {
   const at = new Group(3).start();
   const [lin, kai, max] = at.members as [Member, Member, Member];
