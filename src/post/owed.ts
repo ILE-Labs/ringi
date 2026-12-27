@@ -304,7 +304,7 @@ export class Owed {
       has.add(id);
       sending.drop(nameOf(id, key));
       sending.drop(repairOf(id, key));
-      this.#lacking.get(key)?.repairs.delete(id);
+      // How often it went there stays known: or they could say that they have it, lack it again, and get it at once.
       this.#lacking.get(key)?.open.delete(id);
       if (items.get(id)!.key === me) notebook.write(`has ${id}`, () => [...this.shown(id).has]);
     }

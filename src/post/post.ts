@@ -46,7 +46,7 @@ class Remembered {
   add(id: string): void {
     this.#ids.add(id);
     const [oldest] = this.#ids;
-    if (this.#ids.size > REMEMBERED) this.#ids.delete(oldest!);
+    if (this.#ids.size > REMEMBERED.wraps) this.#ids.delete(oldest!);
   }
 }
 
@@ -368,14 +368,14 @@ export class Post {
 
   #tick(): void {
     const now = this.#clock.now();
-    if (this.#readings.some(({ isWhole }) => isWhole)) {
-      if (now - this.#inTouchAt > OUT_OF_TOUCH) {
-        this.#backAt = now;
-        this.#hasBegun = false;
-        this.#lists.wait();
-      }
-      this.#inTouchAt = now;
+    if (now - this.#inTouchAt > OUT_OF_TOUCH) {
       // At the start, and after a long time without any relay: the lists begin once it's known what the relays have.
+      this.#backAt = now;
+      this.#hasBegun = false;
+      this.#lists.wait();
+    }
+    if (this.#readings.some(({ isWhole }) => isWhole)) {
+      this.#inTouchAt = now;
       const isRead = this.#readings.every(({ isWhole }, i) => isWhole || this.#isOut(this.#relays[i]!));
       const isTimeKnown = this.#outside.time() !== undefined;
       if (!this.#hasBegun && isTimeKnown && (isRead || now - this.#backAt >= LISTS_AFTER)) {

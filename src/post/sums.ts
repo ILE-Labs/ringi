@@ -5,7 +5,7 @@
 
 import { createHash } from "node:crypto";
 
-import { isGenuine, isKey, readEvent, sign } from "../nostr/event.ts";
+import { isGenuine, isKey, readEvent, sign, type NostrEvent } from "../nostr/event.ts";
 import { ASK, IN_A_RANGE, RANGES, WITHIN } from "./limits.ts";
 import type { Item } from "./outside.ts";
 
@@ -38,6 +38,8 @@ export interface Cut {
 const LAST_PLACE = 60;
 
 interface Frame {
+  /** Whoever brings a message, and however often: it always has the same id. */
+  readonly id: string;
   /** The message key that signed it. */
   readonly from: string;
   /** Its own time, in seconds: what's compared is told apart by this. */
@@ -67,7 +69,7 @@ export interface Ask extends Frame {
 }
 
 export type Message = List | Ask;
-type Draft<T extends Message> = Omit<T, "from">;
+type Draft<T extends Message> = Omit<T, "id" | "from">;
 
 // Ranges and sums
 
@@ -150,25 +152,22 @@ export function writeMessage(message: Draft<List> | Draft<Ask>, secret: Uint8Arr
 }
 
 /** Reads what anybody may have sent. The signature is checked last: `isWanted` says whether that's worth it. */
-export function readMessage(
-  text: string,
-  isWanted: (from: string, type: Message["type"]) => boolean,
-): Message | undefined {
+export function readMessage(text: string, isWanted: (message: Message) => boolean): Message | undefined {
   try {
     const event = readEvent(JSON.parse(text));
     if (event === undefined || event.kind !== LIST_KIND) return undefined;
-    const message = messageIn(event.pubkey, event.created_at, JSON.parse(event.content) as Record<string, unknown>);
-    if (message === undefined || !isWanted(message.from, message.type) || !isGenuine(event)) return undefined;
+    const message = messageIn(event, JSON.parse(event.content) as Record<string, unknown>);
+    if (message === undefined || !isWanted(message) || !isGenuine(event)) return undefined;
     return message;
   } catch {
     return undefined;
   }
 }
 
-function messageIn(from: string, time: number, content: Record<string, unknown>): Message | undefined {
+function messageIn({ id, pubkey, created_at }: NostrEvent, content: Record<string, unknown>): Message | undefined {
   const { type, group, full, at, first, sums, to, of, ranges, ids } = content;
   if (!isKey(group) || !Array.isArray(full) || full.length > MOST_FULL || !full.every(isKey)) return undefined;
-  const frame = { from, time, group, full };
+  const frame = { id, from: pubkey, time: created_at, group, full };
   if (type === "list") {
     const bytes = bytesIn(sums);
     const cut = { of: bytes.length / SUM, at } as Cut;

@@ -70,9 +70,10 @@ interface Other {
   list: List | undefined;
   /** Items that they named and I don't have: they have more elsewhere, or their list wouldn't have told me. */
   offers: readonly string[];
-  /** When something last came from them, and the time that their last list has. */
+  /** When something last came from them. The time that their last list has, and the lists of this time that were heard. */
   heardAt: number;
   listAt: number;
+  readonly lists: Set<string>;
   /** The keys that they leave out. */
   full: readonly string[];
   /** Up to when I'm busy with their messages. If that's too far ahead, no more of them are looked at. */
@@ -81,6 +82,8 @@ interface Other {
   askedAt: number;
   asks: Pause;
   tells: Pause;
+  /** An answer to them is on its way, or waits until the pause is over. */
+  isAnswered: boolean;
 }
 
 /** Where I lack something, and how much about. */
@@ -122,8 +125,9 @@ export class Lists {
     for (const key of readers) {
       if (this.#others.has(key)) continue;
       const never = { heardAt: -Infinity, listAt: -Infinity, askedAt: -Infinity };
+      const nothing = { list: undefined, offers: [], full: [], lists: new Set<string>(), isAnswered: false };
       const busyUntil = { list: -Infinity, ask: -Infinity };
-      this.#others.set(key, { list: undefined, offers: [], full: [], ...never, busyUntil, asks: NONE, tells: NONE });
+      this.#others.set(key, { ...nothing, ...never, busyUntil, asks: NONE, tells: NONE });
     }
   }
 
@@ -190,26 +194,43 @@ export class Lists {
     sending.call(`list ${key}`, key, text);
   }
 
-  /** Tells one of them, soon. If they keep coming with other sums, less and less often. */
+  /**
+   * Tells one of them, soon. If they keep lacking something, less and less often; but late rather than never, for they may
+   * have been gone when the last answer came. The pauses are short again after ten minutes without a need, not as soon as
+   * their sums are right: whoever wants to be told again and again could send right ones in between.
+   */
   #answer(key: string, other: Other): void {
     const { clock, random } = this.#around;
     // Until then I don't know myself what I have. And then everybody is told.
-    if (!this.#isReady || clock.now() < other.tells.until) return;
-    const soon = random() * TELL_WITHIN;
-    const { times } = other.tells;
-    other.tells = { times: times + 1, until: clock.now() + soon + doubled(TELL_AGAIN, times) };
-    this.#later.after(soon, () => this.#others.get(key) === other && this.#tell(key, other, false));
+    if (!this.#isReady || other.isAnswered) return;
+    const now = clock.now();
+    const { times, until } = now - other.tells.until > TELL_AGAIN.most ? NONE : other.tells;
+    const wait = Math.max(0, until - now) + random() * TELL_WITHIN;
+    other.tells = { times: times + 1, until: now + wait + doubled(TELL_AGAIN, times) };
+    other.isAnswered = true;
+    this.#later.after(wait, () => {
+      other.isAnswered = false;
+      if (this.#others.get(key) === other) this.#tell(key, other, false);
+    });
   }
 
   // Hearing
+
+  /**
+   * Whether a message is looked at: only so many of one key in a while. A list that was heard before, or an older one,
+   * doesn't count as theirs: a member gives it to everybody, and any of these can hand it on as often as they like.
+   */
+  #isNew({ id, from, type, time }: Message): boolean {
+    const other = this.#others.get(from);
+    if (other === undefined || other.busyUntil[type] > this.#around.clock.now() + HEAR.ahead) return false;
+    return type === "ask" || time > other.listAt || (time === other.listAt && !other.lists.has(id));
+  }
 
   /** Reads what somebody may have sent as a list. Gives back what it cost if it was of no use, and 0 if it was. */
   take(text: string): number {
     const { clock, group, me, time } = this.#around;
     const now = clock.now();
-    const isHeard = (from: string, type: Message["type"]) =>
-      (this.#others.get(from)?.busyUntil[type] ?? Infinity) <= now + HEAR.ahead;
-    const message = readMessage(text, isHeard);
+    const message = readMessage(text, (each) => this.#isNew(each));
     const outside = time();
     if (message === undefined || message.group !== group || outside === undefined) return CHECKED;
     if (Math.abs(message.time - outside) > RECENT || (message.type === "ask" && message.to !== me)) return CHECKED;
@@ -218,25 +239,18 @@ export class Lists {
     other.heardAt = now;
     other.full = message.full;
     if (message.type === "ask") this.#asked(message, other);
-    // Relays may still have older ones.
-    else if (message.time >= other.listAt) this.#told(message, other);
+    else this.#told(message, other);
     return 0;
-  }
-
-  /** Whether their sums can be compared with mine: only if they leave out everybody whom I leave out. */
-  #isComparable(list: List): boolean {
-    return [...this.#around.full].every((key) => list.full.includes(key));
   }
 
   #told(list: List, other: Other): void {
     const { isOpen, owed } = this.#around;
+    if (list.time > other.listAt) other.lists.clear();
+    other.lists.add(list.id);
     other.listAt = list.time;
-    // Mine tells them whom to leave out.
-    if (!this.#isComparable(list)) return this.#answer(list.from, other);
     other.list = list;
     const { same, different } = compare(this.#heldAt(list.time, list.full), list);
     owed.shows(list.from, same);
-    if (different.length === 0) other.tells = NONE;
     // They lack something, and only my list tells them. Whoever has just started hasn't heard my last one, and if nothing
     // is open for me, there's no next one: it may be the very end of a request that they still see open.
     if ((list.isFirst || !isOpen()) && different.some(({ mine, theirs }) => mine > theirs)) this.#answer(list.from, other);
@@ -271,7 +285,7 @@ export class Lists {
       return this.#asMuch(cut, all.filter(({ mine, theirs }) => theirs > mine));
     }
     other.list = undefined;
-    if (list === undefined || !isRecent || !this.#isComparable(list)) return undefined;
+    if (list === undefined || !isRecent) return undefined;
     const { different } = compare(this.#heldAt(list.time, list.full), list);
     // Whoever has fewer there than I do will ask me.
     const more = different.filter(({ mine, theirs }) => theirs >= mine);

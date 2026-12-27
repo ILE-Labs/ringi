@@ -86,7 +86,7 @@ export const NOTE_PROGRESS = 10_000;
 /** The most items that a newcomer is sent without asking: twenty keys at their limit. The note has to fit in a line. */
 export const MOST_AT_ONCE = 40_000;
 /** So many wraps are remembered as done, so that none is opened twice: each relay brings each of them. */
-export const REMEMBERED = 50_000;
+export const REMEMBERED = { wraps: 50_000 };
 /**
  * Items of keys that haven't joined yet: so many wait here at most, with so many characters, and until their wrap is so
  * old, in seconds. That's a week and the two days that a wrap says it's older than it is.
@@ -94,7 +94,7 @@ export const REMEMBERED = 50_000;
 export const ASIDE = { items: 500, characters: 8_388_608, age: 9 * 24 * 60 * 60 };
 /** If an item couldn't be written, it's read again from the relays after a minute, then less and less often. */
 export const KEEP_AGAIN = { first: 60_000, most: 10 * 60_000 };
-/** Ringi looks after itself so often: at the start, and once all is running. */
+/** Ringi looks after itself so often: until the lists begin, and from then on. */
 export const TICK = { first: 1_000, then: 10_000 };
 /** The first list goes out once every relay has been read to the end, and so long after the start at the latest. */
 export const LISTS_AFTER = 30_000;

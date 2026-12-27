@@ -1,13 +1,15 @@
 // A group for tests: every member has a whole delivery part, with rules as small as they can be, on a disk in memory.
 // Several relays are between them, and time passes only when the test says so.
 
-import { isGenuine, publicKeyOf, readEvent, sign } from "../../src/nostr/event.ts";
-import type { Item } from "../../src/post/outside.ts";
+import { publicKeyOf, type NostrEvent } from "../../src/nostr/event.ts";
 import { Post } from "../../src/post/index.ts";
 import { open } from "../../src/post/wrap.ts";
 import { Disk } from "./disk.ts";
 import { Keeper, readerOf } from "./keeper.ts";
+import { Rules, readItem, writeItem, type Content, type Known } from "./rules.ts";
 import { Time } from "./time.ts";
+
+export { readItem, writeItem, type Content, type Known } from "./rules.ts";
 
 export const SECOND = 1_000;
 export const MINUTE = 60 * SECOND;
@@ -15,49 +17,6 @@ export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 /** The time outside when a test begins, in seconds. */
 export const START = 1_800_000_000;
-
-/**
- * What an item says. Only whoever wrote the first one lets keys in and takes them out. A request is open for whoever has
- * it, until an end comes that names it.
- */
-export interface Content {
-  readonly type: "group" | "joined" | "removed" | "request" | "end" | "word";
-  readonly key?: string;
-  /** Of a key that was taken out: the items that still count. */
-  readonly items?: readonly string[];
-  readonly word?: string;
-  /** Items that this one is about. */
-  readonly names?: readonly string[];
-}
-export interface Known extends Item {
-  readonly group: string | null;
-  readonly content: Content;
-  readonly text: string;
-}
-
-const known = new Map<string, Known | undefined>();
-
-/** Reads an item. Each text is checked once here, not once for every member: that saves tests a lot of time. */
-export function readItem(text: string): Known | undefined {
-  if (known.has(text)) return known.get(text);
-  let item: Known | undefined;
-  try {
-    const event = readEvent(JSON.parse(text));
-    if (event?.kind === 3_716 && isGenuine(event)) {
-      const { group, time, ...content } = JSON.parse(event.content) as Content & { group: string | null; time: number };
-      item = { id: event.id, key: event.pubkey, time, group, content, text, names: content.names ?? [] };
-    }
-  } catch {
-    // Not an item.
-  }
-  known.set(text, item);
-  return item;
-}
-
-export function writeItem(content: Content, group: string | null, secret: Uint8Array, time: number): Known {
-  const event = { created_at: Math.floor(time / 1_000), kind: 3_716, tags: [], content: JSON.stringify({ group, time, ...content }) };
-  return readItem(JSON.stringify(sign(event, secret)))!;
-}
 
 /** The secret of the member at this place. */
 const secretOf = (place: number): Uint8Array => new Uint8Array(32).fill(place + 1);
@@ -117,23 +76,37 @@ export class Group {
 
   /** Every wrap that was handed in at some relay since the last time, opened: what's in it, and whom it's for. */
   mail(): readonly Letter[] {
+    // The same wrap goes to every relay.
+    const opened = new Map<string, Omit<Letter, "relay">>();
     return this.keepers.flatMap(({ handedIn }, relay) =>
-      handedIn.splice(0).map((event): Letter => {
-        const to = this.members.findIndex(({ key }) => key === readerOf(event));
-        const reader = this.members[to];
-        const opened = reader && open(event, reader.secret, reader.key);
-        const text = opened !== undefined && "text" in opened ? opened.text : "";
-        const { content = "null" } = JSON.parse(text || "{}") as { content?: string };
-        const said = (JSON.parse(content) ?? {}) as { type?: string; word?: string; ranges?: readonly number[] };
-        return { relay, to, id: event.id, about: said.word ?? said.type ?? "?", ranges: said.ranges ?? [] };
+      handedIn.splice(0).map((event) => {
+        const letter = opened.get(event.id) ?? this.#letterIn(event);
+        opened.set(event.id, letter);
+        return { relay, ...letter };
       }),
     );
+  }
+
+  #letterIn(event: NostrEvent): Omit<Letter, "relay"> {
+    const to = this.members.findIndex(({ key }) => key === readerOf(event));
+    const reader = this.members[to];
+    const opened = reader && open(event, reader.secret, reader.key);
+    const letter = { by: -1, to, id: event.id, about: "?", ranges: [] };
+    try {
+      const { content, pubkey } = JSON.parse(opened !== undefined && "text" in opened ? opened.text : "");
+      const { word, type, ranges = [] } = JSON.parse(content) as { word?: string; type?: string; ranges?: readonly number[] };
+      return { ...letter, by: this.members.findIndex(({ key }) => key === pubkey), about: word ?? type ?? "?", ranges };
+    } catch {
+      // Whatever it is, nobody here wrote it.
+      return letter;
+    }
   }
 }
 
 export interface Letter {
   readonly relay: number;
-  /** The member's place in the group. */
+  /** The place in the group of whoever signed what's in it, and of whoever it's for. Or -1 for somebody else. */
+  readonly by: number;
   readonly to: number;
   /** The wrap's id: the same at every relay that got it. */
   readonly id: string;
@@ -149,7 +122,7 @@ export class Member {
   readonly key: string;
   readonly disk: Disk;
   /** All that's on the disk, as the rules see it. */
-  items = new Map<string, Known>();
+  rules: Rules;
   post: Post | undefined;
   /** How far this computer's date is off, and the newest block's time as its node says it, in seconds. */
   isOff = 0;
@@ -165,6 +138,20 @@ export class Member {
     this.secret = secretOf(place);
     this.key = publicKeyOf(this.secret);
     this.disk = new Disk(group.time, group.random);
+    this.rules = new Rules(group.id);
+  }
+
+  get items(): ReadonlyMap<string, Known> {
+    return this.rules.items;
+  }
+
+  /** The requests that have no end, as far as this member knows. */
+  get open(): readonly string[] {
+    return this.rules.open;
+  }
+
+  keys(): readonly string[] {
+    return this.rules.keys();
   }
 
   /** These are on the disk, however they got there. The program isn't running. What's old was sent to everybody then. */
@@ -177,82 +164,28 @@ export class Member {
     }
   }
 
-  // The rules, as small as they can be
-
-  /** Who's in, and what still counts of those who were put out. Worked out anew when one of these items comes. */
-  #who: { readonly keys: ReadonlySet<string>; readonly removed: ReadonlyMap<string, ReadonlySet<string>> } | undefined;
-
-  /** The requests that I know of, and the ones that an end names. */
-  #requests = new Set<string>();
-  #ended = new Set<string>();
-
-  #learn(...items: readonly Known[]): void {
-    for (const item of items) {
-      const { id, content } = item;
-      this.items.set(id, item);
-      if (content.type === "request") this.#requests.add(id);
-      if (content.type === "end") for (const name of content.names ?? []) this.#ended.add(name);
-      if (["group", "joined", "removed"].includes(content.type)) this.#who = undefined;
-    }
-  }
-
-  /** The requests that have no end, as far as this member knows. */
-  get open(): readonly string[] {
-    return [...this.#requests].filter((id) => !this.#ended.has(id));
-  }
-
-  #workOut() {
-    const creator = this.items.get(this.group.id)?.key;
-    const keys = new Set(creator === undefined ? [] : [creator]);
-    const removed = new Map<string, Set<string>>();
-    for (const { key, content } of this.items.values()) {
-      if (key !== creator) continue;
-      if (content.type === "joined") keys.add(content.key!);
-      if (content.type === "removed") removed.set(content.key!, new Set(content.items));
-    }
-    for (const key of removed.keys()) keys.delete(key);
-    return (this.#who = { keys, removed });
-  }
-
-  keys(): readonly string[] {
-    return [...(this.#who ?? this.#workOut()).keys];
-  }
-
-  takes(item: Item): "yes" | "later" | "no" {
-    const { id, key, group } = item as Known;
-    const { keys, removed } = this.#who ?? this.#workOut();
-    if (id === this.group.id) return "yes";
-    if (group !== this.group.id) return "no";
-    const counts = removed.get(key);
-    if (counts !== undefined) return counts.has(id) ? "yes" : "no";
-    return keys.has(key) ? "yes" : "later";
-  }
-
   // The program
 
   start(): this {
     const { group, disk } = this;
-    this.items = new Map();
-    this.#who = undefined;
-    this.#requests.clear();
-    this.#ended.clear();
-    this.#learn(...[...disk.items.values()].map((text) => readItem(text)!));
+    const rules = new Rules(group.id, [...disk.items.values()].map((text) => readItem(text)!));
+    this.rules = rules;
     this.post = new Post({
       secret: this.secret,
       group: group.id,
       relays: group.keepers.map(({ address }) => address),
       store: disk.open(),
-      items: this.items.values(),
+      items: rules.items.values(),
       read: (text) => {
         const item = readItem(text);
         return item === undefined ? { outcome: "refused" } : { item };
       },
-      takes: (item) => this.takes(item),
+      takes: (item) => rules.takes(item),
       itemsOfKey: group.itemsOfKey,
-      keys: () => this.keys(),
+      keys: () => rules.keys(),
       time: () => group.now() + this.isNodeOff,
-      isOpen: () => this.open.length > 0,
-      arrived: (items) => this.#learn(...(items as readonly Known[])),
+      isOpen: () => rules.open.length > 0,
+      arrived: (items) => rules.learn(...(items as readonly Known[])),
       changed: () => void (this.changes += 1),
       other: (text) => this.others.push(text) < 0,
       dial: (address, ears) => {
@@ -270,9 +203,12 @@ export class Member {
 
   /** Writes an item to the disk, and hands it over. If the program isn't running, it finds it at its next start. */
   write(content: Content, ahead = 0): Known {
-    const item = writeItem(content, this.group.id, this.secret, (this.group.now() + ahead) * 1_000);
+    return this.add(writeItem(content, this.group.id, this.secret, (this.group.now() + ahead) * 1_000));
+  }
+
+  add(item: Known): Known {
     this.has(item);
-    this.#learn(item);
+    this.rules.learn(item);
     this.post?.send(item);
     return item;
   }
@@ -291,10 +227,10 @@ export class Member {
 
   /** Somebody closes it. */
   async close(): Promise<void> {
-    const over = this.post?.stop();
+    let isOver = false;
+    void this.post?.stop().then(() => (isOver = true));
     this.post = undefined;
-    await this.group.pass(SECOND);
-    await over;
+    await this.group.pass(MINUTE, () => isOver);
   }
 
   /** The words of all items on the disk, in the order of the alphabet. */

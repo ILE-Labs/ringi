@@ -19,6 +19,7 @@ import {
   sumsOf,
   writeMessage,
   type Cut,
+  type Message,
 } from "../src/post/sums.ts";
 import { chance } from "./post/member.ts";
 
@@ -97,9 +98,10 @@ test("a list and a question are read as they were written, from whoever signed t
   for (const message of [LIST, ASKED]) {
     const text = writeMessage(message, secret);
     const asked: string[] = [];
-    const isWanted = (from: string, type: string) => asked.push(`${type} ${from}`) > 0;
-    assert.deepEqual(readMessage(text, isWanted), { from: me, ...message });
-    assert.deepEqual(asked, [`${message.type} ${me}`]);
+    const isWanted = ({ id, from, type }: Message) => asked.push(`${type} ${id} ${from}`) > 0;
+    const { id } = JSON.parse(text) as { id: string };
+    assert.deepEqual(readMessage(text, isWanted), { id, from: me, ...message });
+    assert.deepEqual(asked, [`${message.type} ${id} ${me}`]);
     assert.equal(readMessage(text, () => false), undefined);
     // Any change, and nobody has signed it.
     const event = JSON.parse(text) as { content: string; pubkey: string };

@@ -76,6 +76,10 @@ export class Keeper {
   declines: (filter: Filter) => string | undefined = () => undefined;
   /** What it makes up for an answer. */
   invents: ((filter: Filter) => readonly NostrEvent[]) | undefined;
+  /** What it does to an answer before it gives it: other events, more of them, another order. */
+  twists: (events: readonly NostrEvent[], filter: Filter) => readonly NostrEvent[] = (events) => events;
+  /** How long it keeps something new to itself before it passes it on, in milliseconds. */
+  holdsBack: (event: NostrEvent) => number = () => 0;
 
   // What there was
 
@@ -156,7 +160,10 @@ export class Keeper {
     this.#kept.set(id, event);
     for (const client of this.#clients) {
       for (const [name, filter] of client.questions) {
-        if (fits(event, filter) && !this.hides(event)) this.#give(client, name, event);
+        if (!fits(event, filter) || this.hides(event)) continue;
+        const later = this.holdsBack(event);
+        if (later === 0) this.#give(client, name, event);
+        else this.#clock.after(later, () => client.questions.has(name) && this.#give(client, name, event));
       }
     }
     return [id, true, ""];
@@ -182,7 +189,7 @@ export class Keeper {
         .reverse()
         .sort((a, b) => b.created_at - a.created_at)
         .slice(0, Math.min(filter.limit ?? MOST_AT_ONCE, MOST_AT_ONCE));
-    const events = this.invents?.(filter) ?? kept();
+    const events = this.invents?.(filter) ?? this.twists(kept(), filter);
     for (const [i, event] of events.entries()) {
       if (i >= this.breaksOffAfter) return client.hangUp();
       this.#give(client, name, event);

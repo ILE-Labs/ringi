@@ -5,8 +5,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { sign, type NostrEvent } from "../src/nostr/event.ts";
-import { ASIDE } from "../src/post/limits.ts";
-import { KEPT, wrap } from "../src/post/wrap.ts";
+import { ASIDE, MOST_TEXT, REMEMBERED, TICK } from "../src/post/limits.ts";
+import { writeMessage } from "../src/post/sums.ts";
+import { KEPT, PASSING, wrap } from "../src/post/wrap.ts";
+import { readerOf, type Keeper } from "./post/keeper.ts";
 import { DAY, Group, HOUR, MINUTE, SECOND, START, writeItem, type Known, type Member } from "./post/member.ts";
 
 const letter = (at: Group, item: Known, to: Member, time = at.now()): NostrEvent => wrap(item.text, to.key, time, KEPT, at.random);
@@ -48,35 +50,211 @@ test("an item reaches everybody, and it's shown who has it and how each relay is
 });
 
 test("what comes before its sender is in waits for that, and what there's no room for is read again", async () => {
-  // Little room, so that little is enough to fill it.
-  ASIDE.items = 20;
-  const at = new Group(3, { joined: 2, relays: 1 });
-  const [lin, kai, rui] = at.members as [Member, Member, Member];
-  const [keeper] = at.keepers;
-  const words = Array.from({ length: ASIDE.items + 10 }, (_, i) =>
-    writeItem({ type: "word", word: `word ${i}` }, at.id, rui.secret, (START - 3_600 + i) * 1_000),
-  );
-  keeper!.put(...words.map((item, i) => letter(at, item, kai, START - 100_000 + i)));
-  kai.start();
-  await at.pass(MINUTE);
-  assert.deepEqual(kai.words, []);
-  assert.equal(lin.start().post!.relays.length, 1);
-  lin.write({ type: "joined", key: rui.key });
-  await at.pass(MINUTE);
-  assert.equal(kai.words.length, ASIDE.items + 10);
+  const usual = { ...ASIDE };
+  // Little room, so that little is enough to fill it: for twenty items, or for about ten of these.
+  for (const room of [{ items: 20 }, { characters: 6_000 }]) {
+    Object.assign(ASIDE, usual, room);
+    const at = new Group(3, { joined: 2, relays: 1 });
+    const [lin, kai, rui] = at.members as [Member, Member, Member];
+    const [keeper] = at.keepers;
+    const words = Array.from({ length: 30 }, (_, i) =>
+      writeItem({ type: "word", word: `word ${i}` }, at.id, rui.secret, (START - 3_600 + i) * 1_000),
+    );
+    keeper!.put(...words.map((item, i) => letter(at, item, kai, START - 100_000 + i)));
+    kai.start();
+    await at.pass(MINUTE);
+    assert.deepEqual(kai.words, []);
+    const pages = () => keeper!.asked.filter((filter) => filter["#p"]?.[0] === kai.key && filter.kinds?.[0] === KEPT && filter.limit !== 1).length;
+    const before = pages();
+    assert.equal(lin.start().post!.relays.length, 1);
+    lin.write({ type: "joined", key: rui.key });
+    await at.pass(MINUTE);
+    assert.equal(kai.words.length, 30);
+    assert.ok(pages() > before, "all of them were kept here meanwhile");
+  }
+  Object.assign(ASIDE, usual);
+});
 
-  // What still waits when it's closed is asked for again at the next start.
+test("what still waits when it's closed is asked for again at the next start", async () => {
+  const at = new Group(2, { relays: 1 });
+  const [, kai] = at.members as [Member, Member];
+  const [keeper] = at.keepers;
   const stranger = new Uint8Array(32).fill(99);
   const early = writeItem({ type: "word", word: "early" }, at.id, stranger, at.now() * 1_000);
-  keeper!.hand(dated(early, kai, at.now() - 6 * 86_400));
-  await at.pass(2 * MINUTE);
-  await kai.close();
+  keeper!.put(dated(early, kai, at.now() - 6 * 86_400));
   const readUpTo = () => kai.disk.notes.get(`read ${keeper!.address}`) as number;
-  assert.ok(readUpTo() < at.now() - 5 * 86_400, "it won't be asked for again");
+  for (const start of ["first", "second"]) {
+    kai.start();
+    await at.pass(MINUTE);
+    await kai.close();
+    assert.ok(readUpTo() < at.now() - 5 * 86_400, `it won't be asked for again after the ${start} start`);
+  }
+});
+
+test("closed before something old is on the disk: it's asked for again at the next start", async () => {
+  // Closed while it's being written, or just after that has failed.
+  for (const until of [5 * SECOND, 15 * SECOND]) {
+    const at = new Group(2, { relays: 1, isOpen: false });
+    const [lin, kai] = at.members as [Member, Member];
+    const old = writeItem({ type: "word", word: "old" }, at.id, lin.secret, (START - 20 * 86_400) * 1_000);
+    at.keepers[0]!.put(dated(old, kai, START - 20 * 86_400));
+    kai.disk.takes = 10 * SECOND;
+    kai.start();
+    // The disk is full just when it should have been written.
+    at.time.after(8 * SECOND, () => (kai.disk.isFull = true));
+    at.time.after(12 * SECOND, () => (kai.disk.isFull = false));
+    await at.pass(until);
+    await kai.close();
+    assert.equal(holds(kai, old), false);
+    assert.equal(typeof kai.disk.notes.get(`read ${at.keepers[0]!.address}`), "number");
+    kai.disk.takes = 2;
+    kai.start();
+    await at.pass(MINUTE);
+    assert.ok(holds(kai, old), `closed after ${until / SECOND} seconds`);
+  }
+});
+
+test("once it's closed, nobody is told of anything any more", async () => {
+  const at = new Group(2, { relays: 1 });
+  const [lin, kai] = at.members as [Member, Member];
   kai.start();
-  await at.pass(MINUTE);
+  await at.pass(5 * SECOND);
+  kai.disk.takes = 10 * SECOND;
+  const item = writeItem({ type: "word", word: "last" }, at.id, lin.secret, START * 1_000);
+  at.keepers[0]!.hand(letter(at, item, kai));
+  await at.pass(SECOND);
+  const { changes } = kai;
   await kai.close();
-  assert.ok(readUpTo() < at.now() - 5 * 86_400, "it won't be asked for again after the second start");
+  await at.pass(HOUR);
+  assert.ok(holds(kai, item));
+  assert.deepEqual([kai.items.has(item.id), kai.changes], [false, changes]);
+});
+
+test("the same item in many envelopes is written once", async () => {
+  const at = new Group(2, { relays: 1 });
+  const [lin, kai] = at.members as [Member, Member];
+  kai.start();
+  await at.pass(5 * SECOND);
+  const item = writeItem({ type: "word", word: "again" }, at.id, lin.secret, START * 1_000);
+  for (let i = 0; i < 10; i += 1) {
+    at.keepers[0]!.hand(letter(at, item, kai));
+    if (i % 2 === 0) await at.pass(SECOND);
+  }
+  assert.ok(holds(kai, item));
+  assert.equal(kai.disk.added, 1);
+});
+
+test("a stranger who floods: nothing of it is kept or answered, and what the group writes arrives meanwhile", async () => {
+  const at = new Group(2, { relays: 2 }).start();
+  const [lin, kai] = at.members as [Member, Member];
+  await at.pass(5 * SECOND);
+  at.mail();
+  const { size } = kai.disk.items;
+  const stranger = new Uint8Array(32).fill(99);
+  const words: Known[] = [];
+  for (let i = 0; i < 60; i += 1) {
+    const frame = { time: at.now(), group: at.id, full: [], cut: { of: 1, at: 0 } };
+    const strange = [
+      wrap(`rubbish ${i}`, kai.key, at.now(), KEPT),
+      wrap(writeItem({ type: "word", word: `strange ${i}` }, at.id, stranger, at.now() * 1_000).text, kai.key, at.now(), KEPT),
+      wrap(writeMessage({ type: "ask", ...frame, to: kai.key, ranges: [0], ids: [] }, stranger), kai.key, at.now() + 300, PASSING),
+    ];
+    for (const event of strange) at.keepers.forEach((keeper) => keeper.hand(event));
+    if (i % 20 === 10) words.push(lin.word(`word ${i}`));
+    await at.pass(SECOND / 10);
+  }
+  await at.pass(MINUTE);
+  assert.ok(words.every((word) => holds(kai, word)));
+  assert.equal(kai.disk.items.size, size + words.length);
+  // Nobody writes to a stranger.
+  await at.pass(12 * MINUTE);
+  const readers = new Set(at.keepers.flatMap(({ handedIn }) => handedIn.map(readerOf)));
+  assert.deepEqual([...readers].sort(), [lin.key, kai.key].sort());
+});
+
+test("what was opened once isn't opened again, and only so many are remembered", async () => {
+  const at = new Group(2, { relays: 1 });
+  const [, kai] = at.members as [Member, Member];
+  const [keeper] = at.keepers;
+  kai.start();
+  await at.pass(5 * SECOND);
+  const texts = Array.from({ length: 12 }, (_, i) => `no item ${i}`);
+  const wraps = texts.map((text) => wrap(text, kai.key, at.now(), KEPT));
+  const hand = async (...all: readonly NostrEvent[]) => {
+    for (const event of all) keeper!.hand(event);
+    await at.pass(SECOND);
+    return kai.others.splice(0);
+  };
+  assert.deepEqual(await hand(...wraps), texts);
+  // The relay gives everything twice more.
+  for (let i = 0; i < 2; i += 1) {
+    keeper!.forget();
+    assert.deepEqual(await hand(...wraps), []);
+  }
+  // With room for ten, the oldest one is forgotten when the next one comes.
+  const usual = REMEMBERED.wraps;
+  REMEMBERED.wraps = 10;
+  assert.deepEqual(await hand(wrap("one more", kai.key, at.now(), KEPT)), ["one more"]);
+  keeper!.forget();
+  assert.deepEqual(await hand(wraps[0]!), [texts[0]]);
+  REMEMBERED.wraps = usual;
+});
+
+test("the largest item there can be arrives, also when it's asked for later, and a larger one holds up nobody", async () => {
+  const at = new Group(3);
+  const [lin, kai, rui] = at.members as [Member, Member, Member];
+  const ofSize = (bytes: number) => {
+    const word = (word: string) => writeItem({ type: "word", word }, at.id, lin.secret, START * 1_000);
+    return word("x".repeat(bytes - Buffer.byteLength(word("").text)));
+  };
+  const [larger, largest] = [ofSize(MOST_TEXT + 1), ofSize(MOST_TEXT)];
+  lin.start();
+  kai.start();
+  await at.pass(5 * SECOND);
+  lin.add(larger);
+  lin.add(largest);
+  const small = lin.word("small");
+  await at.pass(10 * SECOND);
+  assert.deepEqual([larger, largest, small].map((item) => holds(kai, item)), [false, true, true]);
+  // Rui comes later, when no relay has it any more.
+  await at.pass(5 * MINUTE);
+  at.keepers.forEach((keeper) => keeper.forget());
+  rui.start();
+  await at.pass(2 * MINUTE);
+  assert.deepEqual([larger, largest, small].map((item) => holds(rui, item)), [false, true, true]);
+});
+
+test("five relays at most, however many are named", async () => {
+  const at = new Group(2, { relays: 7 }).start();
+  const [lin, kai] = at.members as [Member, Member];
+  const item = lin.word("over five");
+  await at.pass(MINUTE);
+  assert.ok(holds(kai, item));
+  assert.deepEqual([lin, kai].map(({ post }) => post!.relays.length), [5, 5]);
+  assert.deepEqual(at.keepers.map(({ asked }) => asked.length > 0), [true, true, true, true, true, false, false]);
+});
+
+test("lists begin once it's known what the relays have: a slow one has half a minute, and one that's out none", async () => {
+  /** When Kai's first list goes out, in seconds, and whether Kai had by then what only the second relay has. */
+  const firstList = async (second: (keeper: Keeper) => void) => {
+    const at = new Group(2, { relays: 2 });
+    const [lin, kai] = at.members as [Member, Member];
+    const item = writeItem({ type: "word", word: "only there" }, at.id, lin.secret, (START - 7_200) * 1_000);
+    const { handedIn } = at.keepers[0]!;
+    at.keepers[1]!.put(letter(at, item, kai, START - 7_200));
+    second(at.keepers[1]!);
+    kai.start();
+    await at.pass(5 * MINUTE, () => handedIn.length > 0);
+    return { after: at.time.now() / SECOND, isThere: holds(kai, item) };
+  };
+  const quick = await firstList(() => {});
+  assert.ok(quick.after < 3 && quick.isThere, JSON.stringify(quick));
+  const slow = await firstList((keeper) => void (keeper.delay = () => 2 * SECOND));
+  assert.ok(slow.after > 10 && slow.after < 25 && slow.isThere, JSON.stringify(slow));
+  const slower = await firstList((keeper) => void (keeper.delay = () => 6 * SECOND));
+  assert.ok(slower.after > 29 && slower.after < 35, JSON.stringify(slower));
+  const out = await firstList((keeper) => void (keeper.isDown = true));
+  assert.ok(out.after < 10, JSON.stringify(out));
 });
 
 test("nobody waits for ever for a key that isn't in", async () => {
@@ -93,6 +271,27 @@ test("nobody waits for ever for a key that isn't in", async () => {
   assert.ok(readUpTo() < at.now() - 5 * 86_400, "it won't be asked for again");
   await at.pass(3 * HOUR);
   assert.ok(readUpTo() > at.now() - 4 * 86_400, "it's still waited for");
+});
+
+test("a relay that keeps from one member what's theirs, and shows the writers that it has all of it", async () => {
+  const at = new Group(3, { relays: 2 });
+  const [lin, kai, rui] = at.members as [Member, Member, Member];
+  const [bad, good] = at.keepers;
+  const isTheirs = (event: NostrEvent) => readerOf(event) === kai.key;
+  // Only whoever has written something asks for it by its id.
+  bad!.twists = (events, { ids }) => (ids === undefined ? events.filter((event) => !isTheirs(event)) : events);
+  bad!.holdsBack = (event) => (isTheirs(event) ? Infinity : 0);
+  good!.isDown = true;
+  at.start();
+  const word = lin.word("nobody else is there");
+  await at.pass(10 * SECOND);
+  assert.deepEqual([...lin.post!.shown(word.id).sent].sort(), [kai.key, rui.key].sort());
+  assert.deepEqual([holds(rui, word), holds(kai, word)], [true, false]);
+  // Being at one relay isn't enough. The other one gets it too as soon as it's there, and nobody had to ask.
+  good!.isDown = false;
+  await at.pass(MINUTE);
+  assert.ok(holds(kai, word));
+  assert.ok(!at.mail().some(({ about }) => about === "ask"));
 });
 
 test("rubbish under a real wrap's id doesn't keep the real one out", async () => {
@@ -205,23 +404,27 @@ test("the next start reads only what's new, whatever date a computer has", async
   const at = new Group(2, { relays: 1, isOpen: false });
   const [lin, kai] = at.members as [Member, Member];
   const [keeper] = at.keepers;
+  // Four weeks pass: it needn't look around every ten seconds.
+  TICK.then = 5 * MINUTE;
   lin.start();
-  for (const isOff of [0, 400 * 86_400, -2 * 86_400]) {
-    kai.isOff = isOff;
+  // This computer's date is right, far ahead or two days behind, or it's the node that is far ahead.
+  for (const [isOff, isNodeOff] of [[0, 0], [400, 0], [-2, 0], [0, 400]] as const) {
+    kai.isOff = isOff * 86_400;
+    kai.isNodeOff = isNodeOff * 86_400;
     kai.start();
     for (let day = 0; day < 6; day += 1) {
-      lin.word(`${isOff} ${day}`);
+      lin.word(`${isOff} ${isNodeOff} ${day}`);
       await at.pass(DAY);
     }
     await kai.close();
-    const missed = lin.word(`${isOff} missed`);
+    const missed = lin.word(`${isOff} ${isNodeOff} missed`);
     await at.pass(DAY);
     const before = keeper!.handedOut;
     kai.start();
     await at.pass(MINUTE);
-    assert.ok(holds(kai, missed));
+    assert.ok(holds(kai, missed), `missed, with a computer that's off by ${isOff} days and a node that's off by ${isNodeOff}`);
     const read = keeper!.handedOut - before;
-    assert.ok(read <= (isOff < 0 ? 14 : 10), `${read} events with a date that's off by ${isOff} seconds`);
+    assert.ok(read <= (isOff < 0 ? 14 : 10), `${read} events with a date that's off by ${isOff} days`);
     await kai.close();
   }
 });

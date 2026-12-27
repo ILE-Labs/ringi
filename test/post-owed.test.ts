@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import { publicKeyOf, type NostrEvent } from "../src/nostr/event.ts";
 import { Desk } from "../src/post/clock.ts";
+import { ASK } from "../src/post/limits.ts";
 import { Notebook } from "../src/post/notebook.ts";
 import type { Item } from "../src/post/outside.ts";
 import { Owed } from "../src/post/owed.ts";
@@ -288,7 +289,43 @@ test("what somebody lacks goes there once, by another relay the next time, and s
     await at.time.pass(MINUTE);
   }
   assert.ok(times >= 11 && times <= 18, `${times} times in a week`);
-  // Once they've shown that they had it, a new loss is a new story.
+  // They can say in between that they have it: that doesn't make it go there sooner.
   at.owed.shows(rui, [item.id]);
+  assert.equal(at.owed.repair(item.id, rui), false);
+  await at.time.pass(DAY);
   assert.equal(at.owed.repair(item.id, rui), true);
+});
+
+test("only so many repairs are on their way to one key, and the next ones follow", async () => {
+  const at = new Computer();
+  ASK.items = 5;
+  const items = Array.from({ length: 8 }, (_, i) => at.item(`theirs ${i}`, kai, 86_400));
+  at.start([lin, kai, rui]);
+  await at.time.pass(SECOND);
+  // They take it, and never give it back.
+  for (const keeper of at.keepers) keeper.hides = () => true;
+  const repair = (from: number) => items.slice(from).filter(({ id }) => at.owed.repair(id, lin)).length;
+  assert.equal(repair(0), 5);
+  await at.time.pass(2 * MINUTE);
+  assert.equal(repair(5), 0);
+  // Another key doesn't have to wait for that.
+  assert.equal(at.owed.repair(items[7]!.id, rui), true);
+  for (const keeper of at.keepers) keeper.hides = () => false;
+  await at.time.pass(HOUR);
+  assert.equal(repair(5), 3);
+  ASK.items = 100;
+});
+
+test("a repair goes out although the first errand still waits for a relay that's away", async () => {
+  const at = new Computer();
+  const [there, away] = at.keepers as [Keeper, Keeper];
+  away.isDown = true;
+  const item = at.item("mine");
+  at.start([lin]);
+  await at.time.pass(MINUTE);
+  assert.deepEqual(came(there), ["mine for Lin"]);
+  there.forget();
+  assert.equal(at.owed.repair(item.id, lin), true);
+  await at.time.pass(MINUTE);
+  assert.deepEqual(there.kept.map(readerOf), [lin]);
 });

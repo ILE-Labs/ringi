@@ -43,7 +43,10 @@ export interface Outside {
   readonly store: Store;
   /** Every item on the disk, in the order in which they were written. */
   readonly items: Iterable<Item>;
-  /** Reads a text that anybody may have sent: an item, checked with its signature, or anything else. */
+  /**
+   * Reads a text that anybody may have sent: an item, checked with its signature, or anything else. Whatever it gets, it
+   * must not throw: the relays bring the same text again, and the program would end at it at every start.
+   */
   readonly read: (text: string) => { readonly item: Item } | { readonly outcome: "refused" };
   /**
    * Whether an item is taken now: not by its content, but by whose it is, and only if it's this group's. `later`: its key

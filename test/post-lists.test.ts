@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { writeMessage, type Cut } from "../src/post/sums.ts";
+import { sumsOf, writeMessage, type Cut } from "../src/post/sums.ts";
 import { KEPT, PASSING, wrap } from "../src/post/wrap.ts";
+import { readerOf } from "./post/keeper.ts";
 import { Group, HOUR, MINUTE, SECOND, START, writeItem, type Known, type Member } from "./post/member.ts";
 
 /** Words of one member that everybody has already, written some days ago. */
@@ -15,9 +16,11 @@ function words(at: Group, from: Member, count: number, name = "word"): readonly 
   );
 }
 
-/** Somebody who writes their messages by hand, as they like them. */
-const tell = (at: Group, to: Member, text: string): void =>
-  at.keepers[0]!.hand(wrap(text, to.key, at.now() + 300, PASSING));
+/** Somebody who writes their messages by hand, as they like them. Every relay gets it. */
+function tell(at: Group, to: Member, text: string): void {
+  const event = wrap(text, to.key, at.now() + 300, PASSING);
+  for (const keeper of at.keepers) keeper.hand(event);
+}
 
 const isSame = (at: Group, among = at.members) =>
   among.every(({ disk }) => [...disk.items.keys()].sort().join() === [...among[0]!.disk.items.keys()].sort().join());
@@ -164,11 +167,12 @@ test("what waits at the relays is read first, and only what's still lacking then
   for (const keeper of at.keepers) keeper.declines = ({ limit }) => (limit === 500 ? "error: not now" : undefined);
   rui.isOffline = false;
   await at.pass(11 * MINUTE, () => rui.post!.relays.some(({ standing }) => standing.state === "refuses"));
-  for (const keeper of at.keepers) keeper.declines = () => undefined;
   const sums = Buffer.alloc(18, 200);
-  tell(at, rui, writeMessage({ type: "list", time: at.now(), group: at.id, full: [], cut: { of: 1, at: 0 }, isFirst: false, sums }, lin.secret));
+  const frame = { group: at.id, full: [], cut: { of: 1, at: 0 }, isFirst: false, sums };
+  tell(at, rui, writeMessage({ type: "list", ...frame, time: at.now() }, lin.secret));
   await at.pass(20 * SECOND);
   assert.deepEqual(at.mail().filter(({ about }) => about === "ask"), []);
+  for (const keeper of at.keepers) keeper.declines = () => undefined;
   await at.pass(10 * MINUTE);
   for (const { id } of words) assert.ok(rui.disk.items.has(id));
 });
@@ -237,6 +241,88 @@ test("whoever turned a key's items away compares nothing of them, and still gets
   assert.deepEqual([...new Set(at.mail().map(({ about }) => about))].sort(), ["ask", "list", "word 0"]);
 });
 
+test("a list that comes late doesn't take the place of a newer one", async () => {
+  const at = new Group(3);
+  const [lin, kai, max] = at.members as [Member, Member, Member];
+  lin.start();
+  await at.pass(MINUTE);
+  at.mail();
+  const cut = { of: 1, at: 0 };
+  const [same, more] = [sumsOf([...lin.disk.items.keys()].sort(), cut), Buffer.alloc(18, 200)];
+  const list = (from: Member, sums: Buffer, time = at.now()) =>
+    tell(at, lin, writeMessage({ type: "list", time, group: at.id, full: [], cut, isFirst: false, sums }, from.secret));
+  const before = at.now();
+  // Lin asks Max, and waits for an answer. Then Kai tells that there's more, and a relay repeats what Kai told before.
+  list(max, more);
+  await at.pass(5 * SECOND);
+  list(kai, more);
+  await at.pass(SECOND);
+  list(kai, same, before);
+  await at.pass(30 * SECOND);
+  assert.ok(at.mail().some(({ to, about }) => to === 1 && about === "ask"), "nobody asks Kai");
+});
+
+test("a member's list that somebody else hands on again and again: that member is still heard", async () => {
+  const at = new Group(3);
+  const [lin, kai] = at.members as [Member, Member];
+  lin.start();
+  await at.pass(MINUTE);
+  at.mail();
+  const cut = { of: 1, at: 0 };
+  const list = (sums: Buffer) =>
+    writeMessage({ type: "list", time: at.now(), group: at.id, full: [], cut, isFirst: false, sums }, kai.secret);
+  // It went to everybody, so each of them can put it into a new envelope for Lin.
+  const old = list(sumsOf([...lin.disk.items.keys()].sort(), cut));
+  for (let i = 0; i < 20; i += 1) tell(at, lin, old);
+  tell(at, lin, list(Buffer.alloc(18, 200)));
+  await at.pass(20 * SECOND);
+  assert.ok(at.mail().some(({ to, about }) => to === 1 && about === "ask"), "nobody asks Kai");
+});
+
+test("whoever starts twice in a row is told what they lack, though nothing is open and relays keep only items", async () => {
+  const at = new Group(2, { isOpen: false });
+  const [lin, kai] = at.members as [Member, Member];
+  for (const keeper of at.keepers) keeper.twists = (events) => events.filter(({ kind }) => kind !== PASSING);
+  lin.start();
+  for (let hour = 0; hour < 6; hour += 1) {
+    // Written while Kai is away, and then every relay loses it.
+    const missing = lin.word(`word ${hour}`);
+    await at.pass(HOUR);
+    for (const keeper of at.keepers) keeper.forget();
+    at.mail();
+    kai.start();
+    // Kai's list has just come, and Lin answers. But Kai is gone by then, and back a moment later.
+    await at.pass(MINUTE, () => at.keepers.every(({ handedIn }) => handedIn.some((event) => readerOf(event) === lin.key)));
+    await at.pass(60);
+    kai.kill();
+    await at.pass(4 * SECOND);
+    assert.ok(at.mail().some(({ by, about }) => by === 0 && about === "list"), "Lin has answered");
+    kai.start();
+    await at.pass(2 * MINUTE);
+    assert.ok(kai.disk.items.has(missing.id), `hour ${hour}: Kai doesn't know that something is lacking`);
+    kai.kill();
+  }
+});
+
+test("what somebody names and never gives is asked for a few times, not again and again", async () => {
+  const at = new Group(2);
+  const [lin, kai] = at.members as [Member, Member];
+  lin.start();
+  await at.pass(MINUTE);
+  at.mail();
+  const cut = { of: 1, at: 0 };
+  const sums = sumsOf([...lin.disk.items.keys()].sort(), cut);
+  const frame = () => ({ time: at.now(), group: at.id, full: [], cut });
+  // Maybe it's by a key that Lin takes nothing more of. In all else they have the same.
+  tell(at, lin, writeMessage({ type: "ask", ...frame(), to: lin.key, ranges: [0], ids: ["e".repeat(64)] }, kai.secret));
+  for (let i = 0; i < 72; i += 1) {
+    await at.pass(10 * MINUTE);
+    tell(at, lin, writeMessage({ type: "list", ...frame(), isFirst: false, sums }, kai.secret));
+  }
+  const asked = at.mail().filter(({ to, about }) => to === 1 && about === "ask").length / 3;
+  assert.ok(asked >= 1 && asked <= 3, `asked ${asked} times`);
+});
+
 test("one who has something that can't be mended doesn't keep the others waiting, nor one who sends and sends", async () => {
   const at = new Group(3);
   const [lin, kai, max] = at.members as [Member, Member, Member];
@@ -244,11 +330,11 @@ test("one who has something that can't be mended doesn't keep the others waiting
   kai.has(missing);
   lin.start();
   await at.pass(MINUTE);
-  const list = () => {
-    const frame = { time: at.now(), group: at.id, full: [], cut: { of: 2, at: 0 }, isFirst: false };
-    tell(at, lin, writeMessage({ type: "list", ...frame, sums: Buffer.alloc(36, 200) }, max.secret));
+  const list = (of: number) => {
+    const frame = { time: at.now(), group: at.id, full: [], cut: { of, at: 0 }, isFirst: false };
+    tell(at, lin, writeMessage({ type: "list", ...frame, sums: Buffer.alloc(18 * of, 200) }, max.secret));
   };
-  list();
+  list(1);
   const endless = words(at, max, 60, "more");
   for (const [i, item] of endless.entries()) {
     await at.pass(4 * SECOND);
@@ -260,7 +346,7 @@ test("one who has something that can't be mended doesn't keep the others waiting
   // Max's sums are wrong in both ranges. Lin doesn't always ask for the same one.
   at.mail();
   for (let i = 0; i < 40; i += 1) {
-    list();
+    list(2);
     await at.pass(10 * MINUTE);
   }
   const asked = at.mail().filter(({ to, about }) => to === 2 && about === "ask");
@@ -280,10 +366,12 @@ test("somebody who always sends wrong sums, and somebody who always wants everyt
   const perHour: Record<"list" | "ask" | "item", number>[] = [];
   for (let hour = 0; hour < 24; hour += 1) {
     for (let i = 0; i < 60; i += 1) {
-      // As if they had thousands of items more, or none at all. And they'd like to have all of ours.
+      // As if they had thousands of items more, or none at all. And they'd like to have all of ours, but every other time
+      // they have them.
       const sums = Buffer.alloc(18, i % 2 === 0 ? i + 1 : 0);
+      const ids = i % 2 === 0 ? [] : [...lin.disk.items.keys()];
       tell(at, lin, writeMessage({ type: "list", ...frame(), isFirst: true, sums }, max.secret));
-      tell(at, lin, writeMessage({ type: "ask", ...frame(), to: lin.key, ranges: [0], ids: [] }, max.secret));
+      tell(at, lin, writeMessage({ type: "ask", ...frame(), to: lin.key, ranges: [0], ids }, max.secret));
       await at.pass(MINUTE);
     }
     const counts = { list: 0, ask: 0, item: 0 };
@@ -303,4 +391,34 @@ test("somebody who always sends wrong sums, and somebody who always wants everyt
   const word = lin.word("still fine");
   await at.pass(5 * SECOND);
   assert.ok(kai.disk.items.has(word.id));
+});
+
+test("somebody whose sums are right every other time, all the time or in the best moments, doesn't get more answers", async () => {
+  for (const isBusy of [() => true, (minute: number) => minute % 18 < 4]) {
+    const at = new Group(2, { isOpen: false });
+    const [lin, max] = at.members as [Member, Member];
+    lin.start();
+    await at.pass(MINUTE);
+    at.mail();
+    const cut = { of: 1, at: 0 };
+    const [right, wrong] = [sumsOf([...lin.disk.items.keys()].sort(), cut), Buffer.alloc(18)];
+    const answers: number[] = [];
+    for (let hour = 0; hour < 5; hour += 1) {
+      for (let i = 0; i < 180; i += 1) {
+        const frame = { time: at.now(), group: at.id, full: [], cut, isFirst: true };
+        const sums = i % 2 === 0 ? right : wrong;
+        if (isBusy(Math.floor(i / 3))) tell(at, lin, writeMessage({ type: "list", ...frame, sums }, max.secret));
+        await at.pass(20 * SECOND);
+      }
+      answers.push(at.mail().filter(({ to, about }) => to === 1 && about === "list").length / 3);
+    }
+    // After 30 seconds, 1 minute, 2, 4, 8, and then every 10. If nothing was wrong for ten minutes, that begins anew: then
+    // four in 17 minutes are the most.
+    assert.ok(Math.max(...answers) <= 16, `${answers.join()} in an hour`);
+    // One more may be due. Then it's quiet.
+    await at.pass(15 * MINUTE);
+    at.mail();
+    await at.pass(HOUR);
+    assert.deepEqual(at.mail(), []);
+  }
 });
