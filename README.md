@@ -40,6 +40,8 @@ What doesn't:
 
 To run the tests: `npm ci`, then `npm test`. Those of the page need Chrome or Chromium, and are left out without it.
 
+**All of Ringi in one file:** `npm run pack` makes `dist/ringi.mjs`, which needs nothing but Node.js: `node dist/ringi.mjs`. The same source gives the same bytes on every computer, so anyone can check a release against the code. `npm run test:packed` runs all the tests against that file.
+
 Deliverables and milestones will be published here once they are settled.
 
 ## Branches
