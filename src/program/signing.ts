@@ -160,7 +160,11 @@ export class Signing {
       await removeFile(placed);
       return kept;
     }
+    const before = this.#open.get(made.payment)?.given.placed ?? null;
     this.#wait({ ...given, placed }, payment);
+    // Somebody has signed since the last time, so the new file has more in it. Or two windows have asked for one at the
+    // same moment. Nobody should have to choose between two.
+    if (before !== null && before.path !== placed.path) await removeFile(before);
     return Object.freeze({ outcome: "placed" });
   }
 

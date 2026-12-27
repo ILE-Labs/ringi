@@ -8,13 +8,14 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { Hex } from "../src/engine/sheet.ts";
 import type { Made } from "../src/program/group.ts";
 import { readNotes } from "../src/program/notes.ts";
-import { openStore } from "../src/store/index.ts";
+import { DISK, openStore } from "../src/store/index.ts";
 import { groupOf } from "./chain.ts";
 import { Chain } from "./chain/node.ts";
 import { closeAll } from "./chain/servers.ts";
 import { coin, money, pay, two, type Coin } from "./chain/story.ts";
 import { AT } from "./group/items.ts";
 import { ask, good, itemBy, openFor, peopleOf, placeFor, requestIn, signByFile, signedFile, told, type Person } from "./run/people.ts";
+import { flushing } from "./store/disk.ts";
 
 after(closeAll);
 
@@ -332,4 +333,48 @@ test("what this program wrote is given to the others at every look, until one of
   one = await begin();
   assert.equal(await count(), 0, "also after a new start");
   assert.ok(!one.program.facts().onlyHere.has(id));
+});
+
+test("signing is pressed in two windows at the same moment: one file, and it goes once it's signed", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  // The notes are on this disk at once, so both presses come to the file at the same moment.
+  const quick = flushing(DISK, async () => {});
+  const { people, start } = await peopleOf(t, chain, nodes, settings, () => quick);
+  const [ada] = people as [Person];
+  const { look, program } = await start(ada);
+  await look();
+  const id = await ask(program);
+  const { offer } = requestIn(program, id);
+  assert.ok(offer?.do === "build");
+  const { neuron, ...rest } = good(await program.make(offer)) as Made;
+  assert.ok(neuron.outcome !== "can't");
+  // Writing it takes a while, so the second press comes when there's half a file.
+  const made: Made = { ...rest, neuron: { ...neuron, file: Buffer.concat([neuron.file, Buffer.alloc(5_000_000, " ")]) } };
+  const placed = await Promise.all([program.place(id, made), program.place(id, made)]);
+  assert.deepEqual(placed.map(({ outcome }) => outcome), ["placed", "placed"]);
+  assert.deepEqual([program.facts().atNeuron.length, readdirSync(ada.signHere).length], [1, 1]);
+  good(await program.load(id, signedFile(made, ada.signer)));
+  assert.deepEqual([program.facts().atNeuron.length, readdirSync(ada.signHere).length], [0, 0]);
+});
+
+test("a file is put there once more after somebody else has signed: only the new one stays, and it goes as well", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  const [one, other] = [await start(ada), await start(ben)];
+  await one.look();
+  const id = await ask(one.program);
+  await placeFor(ada, id);
+  await other.look();
+  await signByFile(ben, id);
+  await one.look();
+  const { neuron } = await placeFor(ada, id);
+  assert.ok(neuron.outcome !== "can't" && neuron.last, "Ben's signature is in the new one");
+  const files = readdirSync(ada.signHere);
+  assert.deepEqual(files, one.program.facts().atNeuron.map(({ file }) => file));
+  assert.equal(openFor(ada, id, settings, chain).button, "Sign & Broadcast");
+  await signByFile(ada, id);
+  assert.deepEqual(readdirSync(ada.signHere), []);
 });
