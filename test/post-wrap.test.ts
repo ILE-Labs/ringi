@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 
-import { isGenuine, publicKeyOf, readEvent, sign, type NostrEvent } from "../src/nostr/event.ts";
+import { canRead, isGenuine, isKey, publicKeyOf, readEvent, sign, type NostrEvent } from "../src/nostr/event.ts";
 import { AS_OLD_AS, MOST_TEXT } from "../src/post/limits.ts";
-import { KEPT, PASSING, canRead, open, wrap } from "../src/post/wrap.ts";
+import { KEPT, PASSING, open, wrap } from "../src/post/wrap.ts";
 
 const NOW = 1_800_000_000;
 const SECRET = randomBytes(32);
@@ -26,12 +26,22 @@ test("a text comes out as it went in, for its reader only", () => {
     assert.deepEqual(open(event, other, publicKeyOf(other)), { trouble: "not-mine" });
     assert.deepEqual(open(event, other, ME), { trouble: "unreadable" });
   }
-  // Not every 32 bytes are a key: no point on the curve has one of these.
-  for (const nobody of ["00".repeat(32), `${"00".repeat(31)}05`, "ff".repeat(32)]) {
-    assert.throws(() => wrap(text, nobody, NOW, KEPT));
-    assert.ok(!canRead(nobody));
+});
+
+test("what's no point on the curve is nobody's key, and nothing can be wrapped for it", () => {
+  const small = Array.from({ length: 24 }, (_, i) => i.toString(16).padStart(64, "0"));
+  const canWrap = (key: string): boolean => {
+    try {
+      return isGenuine(wrap("{}", key, NOW, KEPT));
+    } catch {
+      return false;
+    }
+  };
+  for (const key of [...small, "f".repeat(64), ME]) {
+    assert.ok(isKey(key), "it has the form of one all the same");
+    assert.equal(canRead(key), canWrap(key), key);
   }
-  assert.ok(canRead(ME));
+  assert.deepEqual([small[1]!, small[5]!, ME].map(canRead), [true, false, true]);
 });
 
 test("a relay sees neither who sent a wrap, nor when, nor how long a small text is", () => {

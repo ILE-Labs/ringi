@@ -1,7 +1,7 @@
 // Handing texts in at the relays, until they're there. A text counts as sent once a relay has given it back: some say that
 // they took it, and don't have it afterwards. What isn't there yet is tried again, slower and slower.
 
-import { readEvent, type NostrEvent } from "../nostr/event.ts";
+import { canRead, readEvent, type NostrEvent } from "../nostr/event.ts";
 import { CHANCE, Later, type Clock } from "./clock.ts";
 import {
   AHEAD,
@@ -18,7 +18,7 @@ import {
   doubled,
 } from "./limits.ts";
 import type { Handing, Refusal, Relay } from "./relay.ts";
-import { KEPT, PASSING, canRead, wrap } from "./wrap.ts";
+import { KEPT, PASSING, wrap } from "./wrap.ts";
 
 /** What goes first: what somebody here has just made, then what another lacks, then all that has time. */
 export const URGENT = 0;

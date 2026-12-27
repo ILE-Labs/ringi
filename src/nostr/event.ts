@@ -22,6 +22,19 @@ const isHex = (value: unknown, digits: number): value is string =>
 /** Whether this can be a public key, or an event's id: 32 bytes, written as Nostr writes them. */
 export const isKey = (value: unknown): value is string => isHex(value, 64);
 
+/**
+ * Whether anybody can have this key. About half of all 32 bytes are no point on the curve: nobody can sign with one of
+ * these, and nothing can be encrypted for it.
+ */
+export function canRead(key: string): boolean {
+  try {
+    schnorr.utils.lift_x(BigInt(`0x${key}`));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const isWhole = (value: unknown, most: number): value is number =>
   Number.isInteger(value) && (value as number) >= 0 && (value as number) <= most;
 
