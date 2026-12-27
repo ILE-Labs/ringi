@@ -13,7 +13,8 @@
 // writes, whether a file is as it left it.
 //
 // On Linux and Windows somebody else on the same computer could take the name first. Then Ringi says that the folder
-// is in use, and nothing worse comes of it.
+// is in use, and nothing worse comes of it. The same when a folder is deleted while its Ringi still runs: on Linux the
+// next new folder can get the number of the one that's gone.
 //
 // The names never change from one version to the next, or an old Ringi and a new one wouldn't see each other.
 

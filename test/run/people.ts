@@ -90,10 +90,15 @@ export async function peopleOf(
   content = groupContent(settings),
 ): Promise<People> {
   const home = await mkdtemp(join(tmpdir(), "ringi-run-"));
-  t.after(() => rm(home, { recursive: true, force: true }));
   const people = content.seats.map(({ signer = "0x" }, seat): Person => {
     const name = ["Ada", "Ben", "Cleo", "Dan"][seat] ?? `Member ${seat}`;
     return { name, seat, data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer, key: new Uint8Array(), disk: diskFor(seat), running: null };
+  });
+  // First everybody stops, and then the folders go: a lock is named after its folder's number on the disk, and the next new
+  // folder can get the number of one that's gone. Another test would find its own folder in use.
+  t.after(async () => {
+    for (const { running } of people) await running?.close();
+    await rm(home, { recursive: true, force: true });
   });
   let first = "";
   const creator = people[0] as Person;
@@ -138,9 +143,6 @@ export async function peopleOf(
     const running = await runGroup({ data: person.data, group }, outside);
     assert(running.outcome === "running", told(running));
     person.running = running;
-    t.after(async () => {
-      if (person.running === running) await running.close();
-    });
     return running;
   };
   return { group, settings, people, start, all: () => Promise.all(people.map((person) => start(person))) };
