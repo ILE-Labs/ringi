@@ -38,6 +38,12 @@ export interface Chrome {
   readonly close: () => Promise<void>;
 }
 
+/** While one page gives way to the next, as when the link that opens Ringi leads on to its page, neither can say anything. */
+function notNow(error: Error): boolean {
+  if (/navigated or closed/.test(error.message)) return false;
+  throw error;
+}
+
 export async function startChrome(program: string): Promise<Chrome> {
   const profile = mkdtempSync(join(tmpdir(), "ringi-chrome-"));
   const flags = [
@@ -104,7 +110,7 @@ export async function startChrome(program: string): Promise<Chrome> {
       };
       const until = async (expression: string) => {
         for (let i = 0; i < 1500; i++) {
-          if (await run(expression)) return;
+          if (await run(expression).catch(notNow)) return;
           await new Promise((resolve) => setTimeout(resolve, 20));
         }
         throw new Error(`never true: ${expression}\n${await run("document.body.innerText")}`);
