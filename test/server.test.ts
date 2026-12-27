@@ -288,9 +288,11 @@ test("9. the port: always the same, the next one when another program has it, an
   assert.deepEqual(await startAgain(), { isNew: false, port: DEFAULT_PORT }, "Ringi runs already");
   await closeAll();
 
-  // This one never answers.
+  // This one never answers. A Ringi on a computer that has just woken up would have had the time to.
   await squatOn(DEFAULT_PORT);
+  const from = performance.now();
   const second = await start(options);
+  assert.ok(performance.now() - from > 2900, "three seconds");
   assert.deepEqual([second.isNew, second.port], [true, DEFAULT_PORT + 1]);
   await closeAll();
 

@@ -36,7 +36,10 @@ export interface ServerOptions {
   readonly port?: number;
   /** Whose Ringi this is. Two people on one computer each get their own. */
   readonly owner?: string;
-  /** How long a Ringi that runs already has time to answer, in milliseconds. Another program may never answer. */
+  /**
+   * How long a Ringi that runs already has time to answer, in milliseconds. It does so at once, but not on a computer that
+   * has just woken up or is busy: too short, and a second one would start beside it. Another program may never answer.
+   */
   readonly patience?: number;
   /** What was refused, and why. Never a secret. */
   readonly log?: (line: string) => void;
@@ -169,7 +172,7 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
 }
 
 export async function startServer(options: ServerOptions): Promise<Started | Running> {
-  const { check, calls, open, entered = () => {}, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 800, log = () => {} } = options;
+  const { check, calls, open, entered = () => {}, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 3000, log = () => {} } = options;
   const files = pageFiles(calls !== undefined);
   const instance = secret(8);
   const token = secret(32);
