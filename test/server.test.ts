@@ -511,6 +511,7 @@ test("one command, one link, one file, and a second start gets in again", async 
 });
 
 const LINUX = { skip: process.platform === "linux" ? false : "elsewhere the browser would really open" };
+const NO_WINDOWS = { skip: process.platform === "win32" ? "Windows has no signals: `install/windows.test.ts` closes a real window there" : false };
 
 test("the browser is started with a file, never with the link, and where none opens, the link in the terminal is enough", LINUX, async (t) => {
   const home = mkdtempSync(join(tmpdir(), "ringi-home-"));
@@ -536,6 +537,41 @@ test("the browser is started with a file, never with the link, and where none op
     ringi.program.kill("SIGKILL");
     await ringi.ended;
   }
+});
+
+test("Ringi ends with its window, and with Ctrl+C", NO_WINDOWS, async () => {
+  for (const signal of ["SIGHUP", "SIGINT"] as const) {
+    const ringi = run();
+    const { port } = new URL(await ringi.says(LINK));
+    ringi.program.kill(signal);
+    assert.equal(await ringi.ended, signal);
+    assert.equal(await reach("127.0.0.1", Number(port)), "ECONNREFUSED");
+  }
+});
+
+/** Its clock jumps ahead by nine hours when it's told to. */
+const NIGHT = "data:text/javascript,const now = Date.now; let night = 0; Date.now = () => now() + night; process.on('SIGUSR2', () => (night = 9 * 3600 * 1000));";
+
+test("the computer sleeps for a night: the page that's open works on, a link from the evening doesn't, and a new start opens the page again", NO_WINDOWS, async () => {
+  const ringi = run(["--link"], { flags: ["--import", NIGHT] });
+  const link = await ringi.says(LINK);
+  const { headers } = await enter(link);
+  await run().ended;
+  const evening = await ringi.says(LINK);
+  ringi.program.kill("SIGUSR2");
+  ringi.program.kill("SIGSTOP");
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  ringi.program.kill("SIGCONT");
+
+  assert.equal(await checks(link, headers), PAYS);
+  const { host, port, pathname, search } = new URL(evening);
+  const late = await ask(Number(port), { path: pathname + search, headers: { Host: host } });
+  assert.equal(late.status, 401);
+  assert.match(late.body, /Start Ringi again on this computer: it opens a new one\./);
+  await run().ended;
+  await enter(await ringi.says(LINK));
+  ringi.program.kill("SIGKILL");
+  await ringi.ended;
 });
 
 test("the disk, the network and other programs are used in these places only", () => {
