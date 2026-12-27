@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { FAILED, TOO_SLOW, type RefusalWords } from "../words/refusals.ts";
+import { CODE, WORKER } from "./code.ts";
 
 export interface CheckerOptions {
   readonly worker?: URL;
@@ -19,15 +20,15 @@ export interface CheckerOptions {
 /** A file's words, as the JSON text for the page. */
 export type Check = (file: Uint8Array, signal: AbortSignal) => Promise<Uint8Array>;
 
-const CODE = [new URL("..", import.meta.url), new URL("../../node_modules/", import.meta.url)];
-
 const jsonOf = (words: RefusalWords): Uint8Array => new TextEncoder().encode(JSON.stringify(words));
 
 export function createChecker(options: CheckerOptions = {}): Check {
   // Of all files that the engine reads, the words of the worst come to 25 MB.
-  const { worker = new URL("worker.ts", import.meta.url), seconds = 30, megabytes = 512, answerMegabytes = 64 } = options;
-  const reads = [...CODE, new URL(".", worker)].map((folder) => `--allow-fs-read=${fileURLToPath(folder)}`);
-  const args = ["--permission", ...reads, `--max-old-space-size=${megabytes}`, fileURLToPath(worker)];
+  const { worker, seconds = 30, megabytes = 512, answerMegabytes = 64 } = options;
+  const [file, ...rest] = worker === undefined ? WORKER : [worker];
+  const reads = worker === undefined ? CODE : [...CODE, new URL(".", worker)];
+  const walls = ["--permission", ...reads.map((each) => `--allow-fs-read=${fileURLToPath(each)}`)];
+  const args = [...walls, `--max-old-space-size=${megabytes}`, fileURLToPath(file), ...rest];
 
   return (file, signal) =>
     new Promise((resolve) => {

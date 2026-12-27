@@ -1,20 +1,16 @@
 // The page's own files, read once when Ringi starts. No request ever names a file on the disk.
 
-import { readFileSync } from "node:fs";
-import * as module from "node:module";
+import { textOf } from "./code.ts";
 
 export interface PageFile {
   readonly type: string;
   readonly body: string;
 }
 
-// The types for Node that this repository has don't know it yet.
-const { stripTypeScriptTypes } = module as unknown as { stripTypeScriptTypes: (code: string) => string };
-
-const read = (path: string): string => readFileSync(new URL(`..${path}`, import.meta.url), "utf8");
 const html = (body: string): PageFile => ({ type: "text/html; charset=utf-8", body });
 
-/** Each file is served under its path in `src`. A script goes out as it is, with only its types taken away. */
+const PAGES = { files: "/page/index.html", group: "/page/group.html", closed: "/page/closed.html" } as const;
+/** Each of these is served under its path in `src`. */
 const TYPES = [
   ["/page/style.css", "text/css; charset=utf-8"],
   ["/page/icon.svg", "image/svg+xml"],
@@ -35,17 +31,12 @@ const TYPES = [
 
 /** With a group, its page comes first, and the one for files is at `/check`. */
 export function pageFiles(hasGroup: boolean) {
-  const pages = new Map([[hasGroup ? "/check" : "/", read("/page/index.html")]]);
-  if (hasGroup) pages.set("/", read("/page/group.html"));
-  const files = new Map(
-    TYPES.map(([path, type]): [string, PageFile] => {
-      const text = read(path);
-      return [path, { type, body: path.endsWith(".ts") ? stripTypeScriptTypes(text) : text }];
-    }),
-  );
+  const pages = new Map([[hasGroup ? "/check" : "/", textOf(PAGES.files)]]);
+  if (hasGroup) pages.set("/", textOf(PAGES.group));
+  const files = new Map(TYPES.map(([path, type]): [string, PageFile] => [path, { type, body: textOf(path) }]));
   return {
     /** For a browser that Ringi didn't open. */
-    closed: html(read("/page/closed.html")),
+    closed: html(textOf(PAGES.closed)),
     /** What a path stands for in the browser that Ringi opened. */
     open: (path: string, token: string): PageFile | undefined => {
       const page = pages.get(path);
