@@ -10,6 +10,7 @@ import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
 import { KAI, LIN, RUI, SAM, at, signed, turn } from "./screens/answers.ts";
 import { play, type Player } from "./screens/player.ts";
 import { strange } from "./screens/scenes.ts";
+import type { Stage } from "./screens/stage.ts";
 
 const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false };
 let chrome: Chrome;
@@ -23,6 +24,12 @@ after(async () => {
 
 const right = addressOf(PAYEE);
 const wrong = right.replace(/.$/, (last) => (last === "q" ? "p" : "q"));
+/** A minute later the page has asked again, and shows the answer. */
+const minuteLater = async ({ stage, renew, sees }: Player & { readonly stage: Stage }) => {
+  stage.now += 60_000;
+  await renew();
+  await sees(`Up to date, ${new Date(stage.now).toISOString().slice(11, 16)}`);
+};
 const isGone = async ({ text }: Player, what: string) => assert.ok(!(await text("body")).includes(what), what);
 /** For a moment nobody listens there. */
 const CUT = 'globalThis.whole = fetch; fetch = async () => { throw new TypeError("Failed to fetch"); };';
@@ -30,14 +37,13 @@ const MEND = "fetch = whole;";
 
 test("that the pasted address is another one is said until the field changes", CHROME, async () => {
   const lin = await play(chrome, LIN, (stage) => void stage.ask(1));
-  const { press, sees, type, renew } = lin;
+  const { press, sees, type } = lin;
   await press("Check and sign");
   await sees(LABELS.compare);
   await type(LABELS.compare, wrong);
   await press(LABELS.sign);
   await sees(LABELS.different);
-  await renew();
-  await renew();
+  await minuteLater(lin);
   await sees(LABELS.different);
   await type(LABELS.compare, right);
   await sees("The same, all");
@@ -81,7 +87,7 @@ test("a mistake goes with the first change in its field, and the others stay", C
   stage.fails.set("before", "can't");
   await press(LABELS.goOn);
   await sees("This can't be asked for right now.");
-  await rui.renew();
+  await minuteLater(rui);
   await sees("This can't be asked for right now.");
   await type(LABELS.amount, "2.5");
   await isGone(rui, "This can't be asked for right now.");
@@ -161,8 +167,7 @@ test("what came of a file goes once the signature is there, and what came of a p
   stage.fails.set("place", "can't");
   await press(LABELS.sign);
   await sees("Ringi couldn't put the file into “Sign here”.");
-  await renew();
-  await renew();
+  await minuteLater(lin);
   // It's still like that, and it stays there until the next press.
   await sees("Ringi couldn't put the file into “Sign here”.");
   stage.fails.clear();
@@ -172,7 +177,7 @@ test("what came of a file goes once the signature is there, and what came of a p
   stage.fails.set("load", "can't");
   await choose(new Uint8Array([1]));
   await sees("Nothing was signed.");
-  await renew();
+  await minuteLater(lin);
   await sees("Nothing was signed.");
   // Ringi finds the right file by itself.
   const { made } = stage.placed.at(-1) ?? assert.fail();

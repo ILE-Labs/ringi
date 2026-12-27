@@ -73,9 +73,11 @@ test("without money nobody can ask, without nodes nothing moves, and what nobody
   await lin.press(LABELS.byHand);
   await lin.press(LABELS.byHandYes);
   await lin.tab.until('!document.body.textContent.includes("no request here explains it")');
+  // At the next look it's still like that. More money has come in, so whoever reads the new amount has the new answer.
+  chain.land(money([100], settings.lock)).mine(30);
   await look();
+  await everybody("In the wallet: 849.9999");
   assert.ok(!(await lin.text()).includes("no request here explains it"));
   // Each of them has to say it for themselves.
   for (const name of ["Rui", "Kai"] as const) assert.ok((await at(name).text()).includes("no request here explains it"), name);
-  assert.match(await lin.text(), /In the wallet: 749\.9999/);
 });
