@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 
-import type { Calls, View } from "../src/program/calls.ts";
+import type { View } from "../src/program/calls.ts";
 import { LABELS } from "../src/words/labels.ts";
 import { PAYEE, addressOf } from "./chain.ts";
 import { closeAll } from "./program/browser.ts";
@@ -125,13 +125,13 @@ test("a link is read before it opens, and nothing but a page on the internet ope
   const link = "https://talk.example/t/lantern-wallet/42?page=2#post";
   const scene = SCENES["Lin, nobody has signed"] ?? assert.fail();
   let its = link;
-  const view = async () => {
+  const withLink = (link: string | null): View => {
     const all = JSON.parse(JSON.stringify(viewFor(scene))) as View;
-    return { ...all, opened: all.opened && { ...all.opened, asked: { ...all.opened.asked, link: its } } };
+    return { ...all, opened: all.opened && { ...all.opened, asked: { ...all.opened.asked, link } } };
   };
-  const { tab, open, press, sees, button, text } = await against(chrome, { view } as Partial<Calls>);
+  const { tab, shows, press, sees, button, text } = await against(chrome, { view: async () => withLink(its) });
   await tab.run("globalThis.opened = []; open = (...all) => void opened.push(all);");
-  await open(scene.open ?? "");
+  await shows(withLink(link));
   assert.ok(!(await text()).includes(link));
   await press(LABELS.openPost);
   await sees(`${LABELS.opens}${link}`);
@@ -139,12 +139,15 @@ test("a link is read before it opens, and nothing but a page on the internet ope
   await press(LABELS.open);
   assert.deepEqual(await tab.run("opened"), [[link, "_blank", "noopener,noreferrer"]]);
   for (const each of tab.requests) assert.ok(each.startsWith("http://127.0.0.1:"), each);
+  await press(LABELS.cancel);
 
   // The rules take no such link. The page wouldn't open it either.
   for (const bad of ["javascript:opened.push(1)", "http://talk.example/", "data:text/html,x", "file:///etc/passwd", "//talk.example/", " https://talk.example/", "https:talk.example"]) {
+    // The right one first, each time: otherwise nobody could tell when the next wrong one has come.
+    its = link;
+    await shows(withLink(link));
     its = bad;
-    await open(scene.open ?? "");
-    await sees(LABELS.compare);
+    await shows(withLink(null)).catch((error: Error) => assert.fail(`${bad}: ${error.message}`));
     assert.equal(await button(LABELS.openPost), null, bad);
   }
 });

@@ -7,7 +7,6 @@ import { after, afterEach, before, test } from "node:test";
 import type { View } from "../src/program/calls.ts";
 import { closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
-import { openedOnPage } from "./screens/onpage.ts";
 import { against } from "./screens/player.ts";
 import { rows } from "./screens/rows.ts";
 import type { SceneOf } from "./screens/scenes.ts";
@@ -69,16 +68,10 @@ test("in each of the ten, everybody reads what's so, and nothing that would make
 test("each of the ten is on the screen as it's told, also on the smallest one", CHROME, async () => {
   let scene = Object.values(ROWS)[0] as SceneOf;
   const view = (open: string | null): View => JSON.parse(JSON.stringify(viewFor({ ...scene, open }))) as View;
-  const { tab, text, open, home, outside } = await against(chrome, { view: async (its) => view(its.open) });
+  const { tab, shows, outside } = await against(chrome, { view: async (its) => view(its.open) });
   for (const [name, each] of Object.entries(ROWS)) {
     scene = each;
-    const wanted = view(scene.open);
-    if (wanted.opened === null) {
-      await home(wanted).catch((error: Error) => assert.fail(`${name}: ${error.message}`));
-    } else {
-      await open(scene.open as string);
-      assert.equal(await text(), openedOnPage(wanted.opened), name);
-    }
+    await shows(view(scene.open)).catch((error: Error) => assert.fail(`${name}: ${error.message}`));
     assert.deepEqual(await outside(320), [], name);
   }
   assert.deepEqual([...tab.problems], []);

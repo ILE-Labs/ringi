@@ -9,7 +9,7 @@ import type { Started } from "../../src/program/server.ts";
 import { start } from "../program/browser.ts";
 import type { Chrome, Tab } from "../program/chrome.ts";
 import type { Loose } from "../vectors.ts";
-import { homeOnPage, topOnPage } from "./onpage.ts";
+import { homeOnPage, openedOnPage, topOnPage } from "./onpage.ts";
 import { Stage, quickCheck } from "./stage.ts";
 
 const json = (value: unknown): string => JSON.stringify(value);
@@ -34,8 +34,11 @@ export interface Player {
   /** What the keyboard is on: a field's name, or a button's or a heading's words. */
   readonly focus: () => Promise<string>;
   readonly open: (request: string) => Promise<void>;
-  /** The first page, once it shows all of this and nothing else. */
-  readonly home: (view: View) => Promise<void>;
+  /**
+   * Goes to the page that this is the view of, and waits until it shows all of it and nothing else. What it showed before
+   * stays there until the new answer has come, so nobody may read it sooner.
+   */
+  readonly shows: (view: View) => Promise<void>;
   /** Everything that sticks out of a screen of this width. */
   readonly outside: (width: number) => Promise<string[]>;
   /** What a screen reader finds to press, to fill in and to go to: what it is, and its name. */
@@ -66,6 +69,10 @@ export async function sit(chrome: Chrome, ringi: Started, width = 1000): Promise
   await tab.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false });
   const text = (where = "main") => tab.run(`(${VISIBLE})(document.querySelector(${json(where)}))`);
   const sees = (what: string) => tab.until(`(${VISIBLE})(document.body).includes(${json(what)})`);
+  const go = (request: string | null) => {
+    const state = json(request === null ? null : { page: "payment", request });
+    return tab.run(`{ const state = ${state}; history.pushState(state, ""); dispatchEvent(new PopStateEvent("popstate", { state })); }`);
+  };
   const player: Player = {
     tab,
     ringi,
@@ -102,14 +109,14 @@ export async function sit(chrome: Chrome, ringi: Started, width = 1000): Promise
     renew: () => tab.run('document.dispatchEvent(new Event("visibilitychange"));'),
     focus: () => tab.run('((each) => each.labels?.[0]?.textContent ?? each.textContent)(document.activeElement)'),
     open: async (request) => {
-      const state = json({ page: "payment", request });
-      await tab.run(`{ const state = ${state}; history.pushState(state, ""); dispatchEvent(new PopStateEvent("popstate", { state })); }`);
+      await go(request);
       await tab.until('document.querySelector("h1").textContent !== "One moment…"');
     },
-    home: async (view) => {
-      await tab.run('history.pushState(null, ""); dispatchEvent(new PopStateEvent("popstate", { state: null }));');
+    shows: async (view) => {
+      const { opened } = view;
+      await go(opened?.request ?? null);
       const { header, band } = topOnPage(view);
-      const all = [["header", header], ["#band", band], ["main", homeOnPage(view)]] as const;
+      const all = [["header", header], ["#band", band], ["main", opened === null ? homeOnPage(view) : openedOnPage(opened)]] as const;
       // All of it at once: two states can be alike in one part.
       await tab.until(all.map(([where, wanted]) => `(${VISIBLE})(document.querySelector(${json(where)})) === ${json(wanted)}`).join(" && ")).catch(async () => {
         for (const [where, wanted] of all) assert.equal(await text(where), wanted, where);

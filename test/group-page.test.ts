@@ -10,8 +10,7 @@ import { LABELS } from "../src/words/labels.ts";
 import { theirs } from "../src/words/group/text.ts";
 import { closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
-import { homeOnPage, openedOnPage, topOnPage } from "./screens/onpage.ts";
-import { VISIBLE, against } from "./screens/player.ts";
+import { against } from "./screens/player.ts";
 import { SCENES, type SceneOf } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
 
@@ -35,21 +34,13 @@ test("each state shows everything that the program says, in its order, and nothi
   let scene = Object.values(SCENES)[0] as SceneOf;
   const view = (open: string | null): View => sent(viewFor({ ...scene, open }));
   const calls: Partial<Calls> = { view: async ({ open }) => view(open) };
-  const { tab, text, open, home, sees, outside, named } = await against(chrome, calls);
+  const { tab, shows, sees, outside, named } = await against(chrome, calls);
   let count = 0;
   for (const [name, each] of Object.entries(SCENES)) {
     scene = each;
     const wanted = view(scene.open);
-    if (scene.open === null) {
-      await home(wanted).catch((error: Error) => assert.fail(`${name}: ${error.message}`));
-    } else {
-      assert.ok(wanted.opened !== null, name);
-      await open(scene.open);
-      assert.equal(await text(), openedOnPage(wanted.opened), name);
-    }
-    const { header, band } = topOnPage(wanted);
-    assert.equal(await text("header"), header, name);
-    assert.equal(await text("#band"), band, name);
+    assert.equal(wanted.opened?.request ?? null, scene.open, name);
+    await shows(wanted).catch((error: Error) => assert.fail(`${name}: ${error.message}`));
     // The tab says how much waits for its reader, also while it lies behind others.
     const waits = wanted.alarms.length + (wanted.blocks.find(({ kind }) => kind === "yours")?.cards.length ?? 0);
     assert.equal(/^\((\d+)\) /.exec(await tab.run("document.title"))?.[1] ?? "0", `${waits}`, name);
@@ -106,7 +97,7 @@ test("whatever a member writes is text, stays in its place and turns nothing aro
     assert.ok(scene !== undefined, `no scene: ${name}`);
     let evil = "";
     const view = async () => poisoned(sent(viewFor(scene)), evil) as View;
-    const { tab, text, open, outside } = await against(chrome, { view });
+    const { tab, shows, outside } = await against(chrome, { view });
     const shell = await tab.run(TAGS);
     for (const [kind, its] of Object.entries(EVIL)) {
       evil = its;
@@ -114,9 +105,7 @@ test("whatever a member writes is text, stays in its place and turns nothing aro
       const all: string[] = [];
       JSON.stringify(scene.open === null ? { ...wanted, opened: null } : { ...wanted, alarms: [], says: [], blocks: [] }, (key, value) => (key === "theirs" && all.push(value), value));
       assert.ok(all.length > 2, name);
-      if (scene.open === null) await tab.until(`(${VISIBLE})(document.querySelector("main")) === ${JSON.stringify(homeOnPage(wanted))}`);
-      else await open(scene.open);
-      assert.equal(await text(), scene.open === null ? homeOnPage(wanted) : openedOnPage(wanted.opened as NonNullable<View["opened"]>), kind);
+      await shows(wanted).catch((error: Error) => assert.fail(`${kind}: ${error.message}`));
       assert.equal(await tab.run(TAGS), shell, kind);
       assert.deepEqual(await tab.run('[...new Set([...document.querySelectorAll("bdi")].map((each) => each.textContent))]'), [its], kind);
       assert.deepEqual(await tab.run(TURNED), [], kind);
