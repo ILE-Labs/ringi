@@ -19,6 +19,48 @@ after(closeAll);
 const settings = groupOf();
 const oneCell = () => new Chain().land(money([1000], settings.lock)).mine(30);
 
+test("the times of a look are told with the answer that comes of it, not before", async (t) => {
+  const chain = oneCell();
+  const { nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben] = people as [Person, Person];
+  let hold: Promise<void> | null = null;
+  let isAsked = () => {};
+  const { look, program } = await start(ada, (outside) => ({
+    ...outside,
+    nodes: {
+      ...outside.nodes,
+      newestBlocks: async () => {
+        isAsked();
+        await hold;
+        return outside.nodes.newestBlocks();
+      },
+    },
+  }));
+  const other = await start(ben);
+  await look();
+  await other.look();
+  const before = program.facts();
+  assert.ok(before.answer !== null && before.looked !== null && before.heard !== null);
+  // Minutes later there's a request, and more money. The others and both nodes have said so already. Then the nodes
+  // take long to say what time it is.
+  await ask(other.program);
+  chain.land(money([100], settings.lock)).mine(30);
+  let goOn = () => {};
+  hold = new Promise((resolve) => (goOn = resolve));
+  const reached = new Promise<void>((resolve) => (isAsked = resolve));
+  const looking = look();
+  await reached;
+  const during = program.facts();
+  goOn();
+  await looking;
+  const later = program.facts();
+  assert.ok(during.answer === before.answer, "there's no new answer yet");
+  assert.deepEqual([during.looked, during.heard], [before.looked, before.heard], "so nothing says that it's new");
+  assert.ok(later.answer?.outcome === "worked out" && later.answer.requests.length === 1);
+  assert.ok((later.looked ?? 0) > before.looked && (later.heard ?? 0) > before.heard, "now both times are new");
+});
+
 test("a look that fails is told, and doesn't end the looking", async (t) => {
   const chain = oneCell();
   const { nodes } = await two(chain);

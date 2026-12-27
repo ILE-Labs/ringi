@@ -116,8 +116,11 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
 
   let said: Both<History> | undefined;
   let hasLooked = false;
+  /** When both nodes and the others last answered. */
   let looked: number | null = null;
   let heard: number | null = null;
+  /** The same for what was last handed out: a new time never stands with an old answer. */
+  let times: Pick<Facts, "looked" | "heard"> = { looked, heard };
   let isDeaf = false;
   let notSaved: Cannot | null = null;
   let isClosed = false;
@@ -147,6 +150,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     onlyHere = new Set(unheard.flatMap(requestsOf));
     const before = shown?.outcome === "worked out" ? shown : null;
     shown = answer.outcome === "worked out" ? stillKnown(before, answer, [...memory.byHand]) : answer;
+    times = { looked, heard };
     return answer.outcome === "worked out" ? answer : null;
   }
 
@@ -320,8 +324,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   const program: GroupProgram = {
     facts: (): Facts => ({
       answer: hasLooked ? shown : null,
-      looked,
-      heard,
+      ...times,
       sent: new Map(sending.waiting),
       own,
       onlyHere,
