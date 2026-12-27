@@ -6,18 +6,11 @@ import { createHash } from "node:crypto";
 import { createServer, type AddressInfo, type Socket } from "node:net";
 import { createServer as createSecureServer } from "node:tls";
 
-import { CLOCK, type Clock } from "../../src/post/clock.ts";
 import type { SocketLimits } from "../../src/post/limits.ts";
 import { NOBODYS } from "../chain/servers.ts";
 
 /** Small limits, so that a test of a limit is short and sends little. */
 export const LITTLE: SocketLimits = { message: 64 * 1024, pieces: 32, waiting: 256 * 1024 };
-
-/** The real clock, so many times faster: a pause of a minute is over in a second. */
-export const faster = (times: number): Clock => ({
-  now: () => performance.now() * times,
-  after: (milliseconds, what) => CLOCK.after(milliseconds / times, what),
-});
 
 export interface Stand {
   readonly address: string;

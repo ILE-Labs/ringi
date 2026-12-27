@@ -1,38 +1,34 @@
-// The connection to a relay, whatever the relay does on the wire: with real sockets on this computer.
+// The connection to a relay, whatever the relay does on the wire: with real sockets on this computer. Time for Ringi
+// passes only when a test says so. So it's sure what ended a connection, and a computer that's busy changes nothing.
 
 import assert from "node:assert/strict";
 import type { Socket } from "node:net";
 import { after, afterEach, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { CLOCK, Desk } from "../src/post/clock.ts";
-import { PATIENCE } from "../src/post/limits.ts";
+import { Desk } from "../src/post/clock.ts";
+import { EVERY, OPENING, PATIENCE, QUIET } from "../src/post/limits.ts";
 import { Relay, type Standing } from "../src/post/relay.ts";
 import { dial, dialWith, isRelay } from "../src/post/socket.ts";
 import type { NostrEvent } from "../src/nostr/event.ts";
-import { LITTLE, closeAll, endlessly, faster, frame, framesIn, stand, upgrade, type Client } from "./post/servers.ts";
+import { LITTLE, closeAll, endlessly, frame, framesIn, stand, upgrade, type Client } from "./post/servers.ts";
+import { Time } from "./post/time.ts";
 
 after(closeAll);
 afterEach(closeAll);
 
-/** So many times faster than in life: the 15 seconds for opening a connection are over in half a second. */
-const FAST = 30;
-
 interface Met {
   readonly relay: Relay;
+  readonly time: Time;
   readonly told: string[];
   readonly standing: () => Standing;
 }
 
 /** Connects to a relay and asks it one question. */
-function meet(
-  address: string,
-  next: () => NostrEvent | undefined = () => undefined,
-  clock = faster(FAST),
-  patience = PATIENCE,
-): Met {
+function meet(address: string, next: () => NostrEvent | undefined = () => undefined, patience = PATIENCE): Met {
   const told: string[] = [];
-  const relay = new Relay(address, dialWith(LITTLE, true), clock, new Desk(clock), () => 0.5, patience);
+  const time = new Time();
+  const relay = new Relay(address, dialWith(LITTLE, true), time, new Desk(time), () => 0.5, patience);
   relay.start({
     opened: () => {
       told.push("opened");
@@ -51,19 +47,24 @@ function meet(
       return event && { event, done: (said) => void told.push(`handed in: ${said}`) };
     },
   });
-  met.push(relay);
-  return { relay, told, standing: () => relay.standing };
+  const all = { relay, time, told, standing: () => relay.standing };
+  met.push(all);
+  return all;
 }
-const met: Relay[] = [];
+const met: Met[] = [];
 afterEach(() => {
-  for (const relay of met.splice(0)) relay.stop();
+  for (const { relay } of met.splice(0)) relay.stop();
 });
 
-async function until(what: () => boolean, name: string, seconds = 10): Promise<void> {
-  const end = performance.now() + seconds * 1_000;
-  while (!what()) {
-    assert.ok(performance.now() < end, `never came: ${name}`);
-    await sleep(5);
+/**
+ * Waits for something that needs real time: for what's on the wire. So much time passes for Ringi with each look. It gives
+ * up after so many looks, not seconds: the relay is in this program too, and both get to work between any two of them.
+ */
+async function until(what: () => boolean, name: string, step = 0): Promise<void> {
+  for (let looks = 0; !what(); looks += 1) {
+    assert.ok(looks < 20_000, `never came: ${name}`);
+    for (const { time } of met) await time.pass(step);
+    await sleep(1);
   }
 }
 
@@ -151,27 +152,43 @@ test("a relay has to prove its name, and the environment can't switch that off",
   assert.equal(relay.came.length, 0, "it was told nothing");
 });
 
-/** Sends a text one byte at a time. */
-function drip(socket: Socket, text: string): void {
-  let at = 0;
-  const next = () => {
-    if (socket.destroyed || at >= text.length) return;
-    socket.write(text[at++]!);
-    setTimeout(next, 5);
-  };
-  next();
-}
 const page = (status: string, more = "") => (socket: Socket) =>
   void socket.end(`HTTP/1.1 ${status}\r\nContent-Length: 5\r\n${more}\r\nhello`);
 
-test("a relay that doesn't open the connection as it should is given up, each in time", async () => {
-  const elsewhere = await stand(honest);
-  const nothing = () => {};
+test("a relay that doesn't open the connection has fifteen seconds, however busy it looks", async () => {
+  let step = (): void => {};
+  const slowly = (socket: Socket, head: string): void => {
+    const text = upgrade(head);
+    let at = 0;
+    step = () => void socket.write(text[at++]!);
+  };
   const ways: Readonly<Record<string, Parameters<typeof stand>[1]>> = {
-    "takes the call and says nothing": { greet: nothing },
+    "takes the call and says nothing": { greet: () => {} },
     "never reads": { greet: (socket) => void socket.pause() },
-    "hears the request and says nothing": { answer: nothing },
-    "opens it one byte at a time": { answer: (socket, head) => drip(socket, upgrade(head)) },
+    "hears the request and says nothing": { answer: () => {} },
+    "opens it one byte at a time": { answer: slowly },
+  };
+  for (const [what, more] of Object.entries(ways)) {
+    const relay = await stand(() => assert.fail(what), more);
+    const { time, told, standing } = meet(relay.address);
+    await until(() => (more?.greet === undefined ? relay.came.length : relay.sockets.size) > 0, what);
+    for (let i = 0; i < 99; i += 1) {
+      step();
+      await time.pass(OPENING / 100);
+      await sleep(0);
+    }
+    assert.deepEqual([told, standing()], [[], { state: "starting" }], what);
+    await time.pass(OPENING / 100);
+    assert.deepEqual([told, standing()], [["lost"], { state: "unreachable" }], what);
+    step = () => {};
+    // The connection ends as well. A relay that doesn't read can't notice.
+    if (more?.greet === undefined) await until(() => relay.sockets.size === 0, `the end: ${what}`);
+  }
+});
+
+test("a relay that doesn't open the connection as it should is given up at once", async () => {
+  const elsewhere = await stand(honest);
+  const ways: Readonly<Record<string, Parameters<typeof stand>[1]>> = {
     "hangs up at once": { greet: (socket) => void socket.destroy() },
     "is busy": { answer: page("503 Service Unavailable") },
     "wants a password": { answer: page("401 Unauthorized", 'WWW-Authenticate: Basic realm="a"\r\n') },
@@ -195,7 +212,7 @@ test("a relay that doesn't open the connection as it should is given up, each in
   for (const [what, more] of Object.entries(ways)) {
     const relay = await stand(() => assert.fail(what), more);
     const { told, standing } = meet(relay.address);
-    await until(() => told.includes("lost"), what, 5);
+    await until(() => told.includes("lost"), what);
     assert.deepEqual([told[0], standing()], ["lost", { state: "unreachable" }], what);
   }
   assert.equal(elsewhere.came.length, 0, "nobody follows");
@@ -245,8 +262,7 @@ test("what a relay does wrong on an open connection ends it, with little in memo
       behave(client);
     };
     const relay = await stand(behaveOnce, { lingers: true });
-    // At its usual pace Ringi would take this connection for dead after a hundred seconds. It ends at once.
-    const { told } = meet(relay.address, undefined, CLOCK);
+    const { told } = meet(relay.address);
     const before = megabytes();
     await until(() => told.includes("lost"), what);
     assert.deepEqual(told.slice(0, 4), ["opened", 'event {"id":"a"}', "end", "lost"], what);
@@ -264,9 +280,9 @@ test("a relay that sends for ever, whatever it is, is hung up on", async () => {
   })) {
     const relay = await stand(({ socket }) => endlessly(socket, () => bytes));
     // With a tenth of the usual patience, so that it's over sooner.
-    const { told, standing } = meet(relay.address, undefined, CLOCK, PATIENCE / 10);
+    const { told, standing } = meet(relay.address, undefined, PATIENCE / 10);
     const before = megabytes();
-    await until(() => told.includes("lost"), what, 20);
+    await until(() => told.includes("lost"), what);
     // Pings are answered, and the relay never reads that: this ends it sooner.
     assert.ok(what === "pings" || standing().state === "refuses", `${what}: ${JSON.stringify(standing())}`);
     assert.ok(megabytes() - before < 100, `${what}: ${megabytes() - before} MB`);
@@ -274,15 +290,20 @@ test("a relay that sends for ever, whatever it is, is hung up on", async () => {
 });
 
 test("a relay that doesn't read what it's sent is hung up on before that fills the memory", async () => {
-  const relay = await stand((client) => {
-    client.socket.pause();
-    const alive = setInterval(() => client.say("NOTICE", "still here"), 20);
-    client.socket.on("close", () => clearInterval(alive));
+  let client: Client | undefined;
+  const relay = await stand((each) => {
+    client = each;
+    each.socket.pause();
   });
   let sent = 0;
   const large = { id: "a", content: "x".repeat(60_000) } as NostrEvent;
-  const { told, relay: mine } = meet(relay.address, () => ({ ...large, id: String((sent += 1)) }));
-  await until(() => told.includes("lost"), "the end", 60);
+  const next = () => {
+    // So it isn't taken for dead.
+    client?.say("NOTICE", "still here");
+    return { ...large, id: String((sent += 1)) };
+  };
+  const { told, relay: mine } = meet(relay.address, next);
+  await until(() => told.includes("lost"), "the end", EVERY);
   mine.stop();
   // The system takes some megabytes for a connection before anything waits here.
   assert.ok(sent > LITTLE.waiting / 60_000 && sent < 200, String(sent));
@@ -295,10 +316,12 @@ test("it answers a relay's ping, asks for a sign of life itself, and leaves at o
     each.socket.write(frame("are you there?", 9));
     honest(each);
   });
-  const { relay: mine, told } = meet(relay.address);
-  await until(() => client?.opcodes().includes(10) === true, "the answer to the ping");
+  const { relay: mine, time, told } = meet(relay.address);
+  await until(() => client?.opcodes().includes(10) === true && told.includes("end"), "the answer to the ping");
   assert.deepEqual(client!.texts().slice(0, 2), ['["REQ","1",{"limit":5}]', "are you there?"]);
-  // After a minute, which is two seconds here.
+  assert.ok(!client!.opcodes().includes(9));
+  // It looks three times a minute.
+  await time.pass(QUIET + QUIET / 3);
   await until(() => client?.opcodes().includes(9) === true, "a ping");
   mine.stop();
   await until(() => relay.sockets.size === 0, "the end");

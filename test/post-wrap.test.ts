@@ -87,9 +87,10 @@ test("a real signature over rubbish opens to nothing", () => {
 
 test("a text full of spaces doesn't hold anything up", () => {
   const text = `"${" ".repeat(MOST_TEXT - 3)}."`.slice(0, MOST_TEXT);
-  const started = performance.now();
+  // The processor's time, not the clock's: on a busy computer everything has to wait.
+  const before = process.cpuUsage();
   assert.deepEqual(open(wrap(text, ME, NOW, KEPT), SECRET, ME), { text });
-  assert.ok(performance.now() - started < 1_000);
+  assert.ok(process.cpuUsage(before).user < 1_000_000);
 });
 
 test("only the exact form of an event is read", () => {
