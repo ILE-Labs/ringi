@@ -3,6 +3,8 @@
 
 import assert from "node:assert/strict";
 
+import { isIn, sumsOf, writeMessage } from "../../src/post/sums.ts";
+import { PASSING, wrap } from "../../src/post/wrap.ts";
 import type { Keeper } from "./keeper.ts";
 import { DAY, Group, HOUR, MINUTE, SECOND, type Content, type Known, type Member } from "./member.ts";
 
@@ -32,6 +34,18 @@ const FAULTS: readonly ((keeper: Keeper, at: Group) => void)[] = [
   },
   (keeper, { random }) => void (keeper.breaksOffAfter = Math.floor(random() * 5)),
   (keeper) => void (keeper.declines = () => "error: too many questions"),
+  // It gives everything three times, or in any order, or passes new things on only after hours.
+  (keeper) => void (keeper.twists = (events) => events.flatMap((event) => [event, event, event])),
+  (keeper, { random }) => void (keeper.twists = (events) => events.map((event) => ({ event, at: random() })).sort((a, b) => a.at - b.at).map(({ event }) => event)),
+  (keeper, { random }) => void (keeper.holdsBack = () => random() * 3 * HOUR),
+  // It makes things up: something else under the same id, and what's for others or for nobody.
+  (keeper) => {
+    keeper.twists = (events) => [
+      ...events.map((event) => ({ ...event, content: `${event.content.slice(0, -4)}AAA=` })),
+      ...keeper.kept.slice(0, 20),
+      ...events,
+    ];
+  },
   (keeper) => {
     keeper.isDown = true;
     keeper.hangUp();
@@ -42,6 +56,8 @@ function mend(keeper: Keeper): void {
   keeper.refuses = keeper.declines = () => undefined;
   keeper.hides = () => false;
   keeper.breaksOffAfter = Infinity;
+  keeper.twists = (events) => events;
+  keeper.holdsBack = () => 0;
   keeper.isDown = false;
 }
 
@@ -164,8 +180,8 @@ class Story {
     away.isOffline = false;
   }
 
-  isSame(): boolean {
-    return this.at.members.filter(this.#isIn).every(({ disk }) => this.#written.every(({ id }) => disk.items.has(id)));
+  isSame(among = this.at.members.filter(this.#isIn)): boolean {
+    return among.every(({ disk }) => this.#written.every(({ id }) => disk.items.has(id)));
   }
 
   told(took: number): Told {
@@ -239,4 +255,79 @@ export async function apart(seed: number): Promise<Told> {
   assert.ok(at.time.now() - before < DAY);
   assert.ok(story.isSame(), "somebody lacks something, though one relay kept it all");
   return story.told(at.time.now() - before);
+}
+
+/** What the honest ones handed in within each hour, at all relays together. */
+export interface Hour {
+  /** Lists and questions. */
+  readonly calls: number;
+  /** Items that went there once more. */
+  readonly items: number;
+}
+
+/**
+ * One of four does nothing but talk, every minute to everybody. Their sums are wrong, or right for once, so that nobody
+ * loses patience; and they'd like to have everything, or have it all for once, so that they can lack it again. And every
+ * relay loses a third of all it's given. The others still get the same items. Tells what they said in the hours after that,
+ * while a request is open, and then in the hours after they've put that one out.
+ */
+export async function bothered(
+  seed: number,
+  hours: number,
+): Promise<{ readonly items: number; readonly among: readonly Hour[]; readonly without: readonly Hour[] }> {
+  const story = new Story(seed, 4);
+  const { at } = story;
+  const { random } = at;
+  const [lin, kai, rui, max] = at.members as [Member, Member, Member, Member];
+  const honest = [lin, kai, rui];
+  for (const keeper of at.keepers) keeper.refuses = () => (random() < 0.33 ? "lie" : undefined);
+  honest.forEach((member) => story.start(member));
+  story.write(lin, { type: "request" });
+  const talk = () => {
+    const cut = { of: 2 ** Math.floor(random() * 5), at: Math.floor(random() * 61) };
+    const frame = { time: at.now(), group: at.id, full: [], cut };
+    const wrong = Buffer.from(Array.from({ length: 18 * cut.of }, () => Math.floor(random() * (random() < 0.5 ? 2 : 256))));
+    const unknown = Buffer.from(Array.from({ length: 32 }, () => Math.floor(random() * 256))).toString("hex");
+    for (const { key, items } of honest) {
+      const all = [...items.keys()].sort();
+      const right = sumsOf(all.filter((id) => isIn(items.get(id)!, frame.time)), cut);
+      const list = writeMessage({ type: "list", ...frame, isFirst: random() < 0.5, sums: random() < 0.4 ? right : wrong }, max.secret);
+      const ranges = Array.from({ length: cut.of }, (_, i) => i);
+      const ids = story.one([[], all, [unknown]]);
+      const wish = writeMessage({ type: "ask", ...frame, to: key, ranges, ids }, max.secret);
+      for (const text of [list, wish]) story.one(at.keepers).hand(wrap(text, key, at.now() + 300, PASSING, random));
+    }
+  };
+  const talkFor = async (time: number, until = () => false) => {
+    for (const end = at.time.now() + time; at.time.now() < end && !until(); ) {
+      talk();
+      await at.pass(MINUTE);
+    }
+  };
+  for (let i = 0; i < 24; i += 1) {
+    const member = story.one(honest);
+    if (member.post === undefined) story.start(member);
+    else if (random() < 0.3) await story.end(member);
+    else story.write(member, { type: "word", word: `word ${i}` });
+    await talkFor(5 * MINUTE);
+  }
+  honest.forEach((member) => story.start(member));
+  await talkFor(3 * HOUR, () => story.isSame(honest));
+  assert.ok(story.isSame(honest), "somebody lacks something, three hours after the last word");
+  const count = async (): Promise<readonly Hour[]> => {
+    const all: Hour[] = [];
+    for (let hour = 0; hour < hours; hour += 1) {
+      at.mail();
+      await talkFor(HOUR);
+      const mail = at.mail().filter(({ by, about }) => !(by === 3 && (about === "list" || about === "ask")));
+      const calls = mail.filter(({ about }) => about === "list" || about === "ask").length;
+      all.push({ calls, items: mail.length - calls });
+    }
+    return all;
+  };
+  const { items } = story.told(0);
+  const among = await count();
+  story.write(lin, { type: "removed", key: max.key, items: [] });
+  await talkFor(HOUR);
+  return { items, among, without: await count() };
 }

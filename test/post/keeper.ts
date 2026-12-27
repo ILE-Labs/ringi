@@ -1,5 +1,6 @@
 // A relay on this computer that does what strfry 1.1.3 does, the program that all of Ringi's usual relays run. Its rules
-// are read from its source (github.com/hoytech/strfry, tag 1.1.3); the lines are named here. And it can misbehave.
+// are read from its source (github.com/hoytech/strfry, tag 1.1.3), and `post-real.test.ts` holds it against a running one.
+// And it can misbehave.
 
 import type { NostrEvent } from "../../src/nostr/event.ts";
 import type { Clock } from "../../src/post/clock.ts";
