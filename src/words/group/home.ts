@@ -79,7 +79,8 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
   const { facts, when } = scene;
   const isLive = state === "open" && paid === null;
   const [stand, backup, same] = [standOf(request, scene), backupText(request, scene), isLive ? sameText(request, scene, true) : null];
-  const due = content.due === undefined ? null : `Needed by ${when.date(content.due).text}`;
+  const day = content.due === undefined ? null : when.date(content.due);
+  const due = day === null ? null : `${day.isOver ? "Late: needed" : "Needed"} by ${day.text}`;
   const notes: Words[] = [
     ...(stand === null ? [] : [stand]),
     ...(isLive && due !== null ? [[due]] : []),

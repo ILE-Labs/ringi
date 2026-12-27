@@ -239,11 +239,13 @@ function standingOf(request: Request, offered: Offered, scene: Scene): Standing 
 }
 
 /** What was asked, in the asker's own words. With an address and an amount only where no payment says them itself. */
-function askedOf({ content, seat, time }: Request, isKnown: boolean, { people, when }: Scene): Asked {
+function askedOf({ content, seat, time, paid }: Request, isKnown: boolean, { people, when }: Scene): Asked {
   const { purpose, recipient, note: their, due, link, payee, amount, earlier } = content;
   const row = (name: string, text: Words) => ({ name, text });
   const verb = earlier.length === 0 ? "Asked" : "Corrected";
   const day = due === undefined ? null : when.date(due);
+  // Whatever has been paid isn't late any more.
+  const isLate = day?.isOver === true && paid === null;
   return {
     title: people.isMe(seat) ? ["What you wrote"] : say`Written by ${people.name(seat)}, not checked`,
     by: say`${verb} by ${people.who(seat)}, ${when.moment(time)}`,
@@ -251,7 +253,7 @@ function askedOf({ content, seat, time }: Request, isKnown: boolean, { people, w
       ...(isKnown ? [] : [row("Amount", [ckb(amount)])]),
       row("What for", [theirs(purpose, LIMITS.purpose)]),
       ...(recipient === undefined ? [] : [row("Who gets it", [theirs(recipient, LIMITS.recipient)])]),
-      ...(day === null ? [] : [row("Needed by", [`${day.text}${day.isOver ? ": that day is over" : ""}`])]),
+      ...(day === null ? [] : [row("Needed by", [`${day.text}${isLate ? ": that day is over" : ""}`])]),
       ...(their === undefined ? [] : [row("Note", say`“${theirs(their, LIMITS.note)}”`)]),
     ],
     address: isKnown ? null : addressOf(payee),

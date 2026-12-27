@@ -90,6 +90,9 @@ const twice = together(once({}), request(0x5c5c, { content: { ...TEAM, purpose: 
 /** By who reads it: "Lin: their turn". */
 export const SCENES: Readonly<Record<string, SceneOf>> = {
   // The first page.
+  "Lin, a day after it was needed, and on the day": scene(
+    answerFor(LIN, [once({ content: { ...TEAM, due: "2026-12-11" } }), request(0x5f5f, { content: { purpose: "Chairs", due: "2026-12-12" } })]),
+  ),
   "Lin, nothing asked yet": scene(answerFor(LIN, [], { balance: 0n })),
   "Lin, one for them, one for others, one landed": scene(answerFor(LIN, three)),
   "Rui, the same without a key": scene(answerFor(RUI, three)),
@@ -220,6 +223,7 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
     0x3f2a,
   ),
   "Lin, landed": scene(answerFor(LIN, [landed]), 0x3f2a),
+  "Lin, landed, and the day is over": scene(answerFor(LIN, [{ ...landed, content: { ...landed.content, due: "2026-12-11" } }]), 0x3f2a),
   "Lin, landed together with Rui's": scene(
     answerFor(LIN, [
       { ...landed, id: idOf(0x6d6d), story: idOf(0x6d6d), seat: LIN, content: { ...landed.content, purpose: "Lantern, for the review", note: "Same address." }, paid: paid(1, idOf(0x6d6d), at(12, "13:41"), 160n, { together: [idOf(0x3f2a)] }) },

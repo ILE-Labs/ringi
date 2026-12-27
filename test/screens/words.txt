@@ -1,3 +1,18 @@
+=== Lin, a day after it was needed, and on the day
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    ( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+    ( ) L Your turn: 3 days (since 9 Dec)
+    ‹Sam› is the backup
+    Late: needed by 11 Dec
+  ‹Chairs›  100 CKB  <New address>  [Check and sign]
+    ( ) K ‹Kai›'s turn: 3 days (since 9 Dec)
+    ( ) L Your turn: 3 days (since 9 Dec)
+    ‹Sam› is the backup
+    Needed by 12 Dec
+In the wallet: 12,400,000 CKB
+
 === Lin, nothing asked yet
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
 # Your turn
@@ -1013,6 +1028,23 @@ Asked by ‹Rui›, 9 Dec, 10:02
 What for: ‹Lantern wallet, milestone 2›
 Who gets it: ‹the Lantern team›
 Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+> You signed, 12 Dec, 09:31
+> Landed, 12 Dec, 13:41
+
+
+=== Lin, landed, and the day is over
+== Landed
+The money has arrived. Nothing is left to do.
+500,000 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 11 Dec
 Note: “‹Milestone 2 passed its review on 8 December.›”
 link https://talk.example/t/lantern-wallet/42
 > Asked by ‹Rui›, 9 Dec, 10:02
