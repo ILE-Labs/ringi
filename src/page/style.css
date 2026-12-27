@@ -661,8 +661,8 @@ h3.done::before {
   font-weight: 400;
 }
 
-/* Beside the button, also when there are two of them. On a narrow screen they stand below the rest. */
-@media (min-width: 40rem) {
+/* Beside the button, also when there are two of them. Without room for that they stand below the rest. */
+@media (min-width: 55rem) {
   .landed .notes {
     text-align: right;
   }
