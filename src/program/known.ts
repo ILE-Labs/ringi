@@ -21,10 +21,12 @@ function asKnown(now: Request, last: Request | undefined, isSeen: boolean): Requ
   const isClosed = now.state === "taken back" || now.state === "corrected";
   const isSame = !isClosed && now.refusals.length === last.refusals.length;
   const { signing, missing, paid, canStillLand, cameFirst } = last;
+  // Whoever has signed still has, so their no doesn't count, whichever came first.
+  const signed = new Set([...(signing?.signed ?? []), ...last.refusals.filter(({ counts }) => !counts)].map(({ signer }) => signer));
   return {
     ...now,
     state: isClosed && last.state !== "landed" ? now.state : last.state,
-    refusals: isSame ? last.refusals : now.refusals,
+    refusals: now.refusals.map((no) => ({ ...no, counts: no.counts && !signed.has(no.signer) })),
     ...{ signing, missing, paid, canStillLand, cameFirst },
     turn: isSame && !hasEnded ? last.turn : null,
     offer: hasEnded ? null : now.offer,

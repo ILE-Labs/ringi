@@ -65,6 +65,8 @@ const once = (changes: Parameters<typeof request>[1]) => request(0x3f2a, { conte
 const inBlock = once({ ...ended, paid: paid(1, idOf(0x3f2a), at(12, "14:01"), 3n) });
 const landed = once({ ...ended, state: "landed", paid: paid(1, idOf(0x3f2a), at(12, "13:41"), 160n) });
 const both = signing(1, [[KAI, at(10, "14:05")], [LIN, at(12, "09:31")]]);
+/** Kai signed, and said no when it was too late: a signature can't be taken back. */
+const regretted = once({ refusals: [no(KAI, at(11), "Their post names another address now.", false)], signing: signing(1, [[KAI, at(10)]]), turn: turn([[LIN, at(9)]], [SAM]) });
 const refusals = [no(LIN, at(10, "18:20"), "The review isn't published yet."), no(SAM, at(11), null)];
 const [first, second] = [
   once({ correctedBy: [idOf(0x4b4b)], state: "corrected", turn: null, refusals: [no(LIN, at(10, "18:20"), "Their post names another address.")] }),
@@ -100,7 +102,7 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
       request(0x12, { content: { purpose: "Paint" }, signing: { ...both, payment: hashOf(2) }, missing: 0, turn: turn([]) }),
       request(0x13, { content: { purpose: "Lamps" }, ...ended, paid: paid(3, idOf(0x13), at(12, "14:01"), 3n) }),
       request(0x14, { turn: turn([[KAI, at(12, "11:30")], [LIN, at(12, "11:30")]], [SAM]) }),
-      { ...first, canStillLand: true, signing: both },
+      { ...first, refusals: [], canStillLand: true, signing: both },
     ]),
     null,
     { sent: new Map([[hashOf(2), at(12, "14:03")]]), atNeuron: [fileFor(0x14)] },
@@ -177,6 +179,18 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
       once({ refusals: [no(KAI, at(10), "The review isn't published yet.", false)], signing: signing(1, [[KAI, at(11)]]), turn: turn([[LIN, at(9)]], [SAM]) }),
     ]),
     0x3f2a,
+  ),
+  "Lin, after Kai's signature and Kai's no": scene(answerFor(LIN, [regretted]), 0x3f2a),
+  "Lin, Kai said no and signed another payment": scene(
+    answerFor(LIN, [once({ refusals: [no(KAI, at(10), null, false)], signing: signing(1, [[SAM, at(11)]]), turn: turn([[LIN, at(9)]], [KAI]) })]),
+    0x3f2a,
+  ),
+  "Kai, who said no and signed another payment": scene(
+    answerFor(KAI, [once({ refusals: [no(KAI, at(10), "Too much.", false)], signing: signing(1, [[SAM, at(11)]]), turn: turn([[KAI, at(9)]], [LIN]) })]),
+    0x3f2a,
+  ),
+  "Lin, Kai signed after a no, and said no after another signature": scene(
+    answerFor(LIN, [regretted, request(0x5e5e, { content: { purpose: "Chairs" }, refusals: [no(KAI, at(10), null, false)], signing: signing(6, [[KAI, at(11)]]), turn: turn([[LIN, at(9)]], [SAM]) })]),
   ),
   "Lin, who said no": scene(answerFor(LIN, [once({ refusals: [no(LIN, at(10), "The review isn't published yet.")], turn: turn([[KAI, at(9)], [SAM, at(10)]]) })]), 0x3f2a),
   "Lin, now in Neuron": scene(answerFor(LIN, [once({})]), 0x3f2a, { atNeuron: [{ ...fileFor(0x3f2a), payment: hashOf(1) }] }),

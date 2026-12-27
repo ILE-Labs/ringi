@@ -659,6 +659,76 @@ link https://talk.example/t/lantern-wallet/42
 > ‹Kai› signed, 11 Dec, 10:02
 [Sign in Neuron] [Don't sign, say why]
 
+=== Lin, after Kai's signature and Kai's no
+== Check before you sign
+CAREFUL ‹Kai› signed it, then said no: “‹Their post names another address now.›” The signature still counts.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec, then said no
+( ) L Your turn: 3 days (since 9 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 10:02
+> ‹Kai› said no, 11 Dec, 10:02: “‹Their post names another address now.›”
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, Kai said no and signed another payment
+== Check before you sign
+CAREFUL ‹Kai› said no, and gave no reason. There's also a signature by ‹Kai›, on another payment for this request.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) S ‹Sam› signed, 11 Dec
+( ) L Your turn: 3 days (since 9 Dec)
+    K ‹Kai› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› said no, 10 Dec, 10:02
+> ‹Sam› signed, 11 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
+=== Kai, who said no and signed another payment
+== Check before you sign
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) S ‹Sam› signed, 11 Dec
+( ) K Your turn: 3 days (since 9 Dec)
+    L ‹Lin› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> You said no, 10 Dec, 10:02: “‹Too much.›”
+> ‹Sam› signed, 11 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, Kai signed after a no, and said no after another signature
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 10 Dec, then said no
+    ( ) L Your turn: 3 days (since 9 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+  ‹Chairs›  100 CKB  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 11 Dec
+    ( ) L Your turn: 3 days (since 9 Dec)
+    ‹Sam› is the backup
+In the wallet: 12,400,000 CKB
+
 === Lin, who said no
 == Check before you sign
 You said no on 10 Dec. You can think again and sign it.

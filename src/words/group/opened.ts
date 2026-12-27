@@ -8,7 +8,7 @@ import { ckb } from "../numbers.ts";
 import type { PlainWords } from "../plain.ts";
 import { addressOf } from "./address.ts";
 import { neuronWords } from "./neuron.ts";
-import { backupText, blockText, isOffered, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, blockText, isOffered, isRegret, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, plain, say, theirs } from "./text.ts";
 import { waitOf, waitWords } from "./waits.ts";
 
@@ -44,12 +44,20 @@ interface Standing {
   readonly says: readonly Say[];
 }
 
-/** "Lin said no: “…”". Whoever signs reads each of them first, also of somebody who has signed since: then it says so. */
-const noesOf = ({ refusals }: Request, { people }: Scene): Say[] =>
-  refusals.map(({ seat, why, counts }) => {
+/**
+ * "Lin said no: “…”". Whoever signs reads each of them first, also of somebody who has signed. They may have thought
+ * again, or regret it: only the two times tell.
+ */
+const noesOf = ({ refusals, signing }: Request, { people }: Scene): Say[] =>
+  refusals.map((no) => {
+    const { seat, why, counts } = no;
+    const who = people.Who(seat);
     const reason = why === null ? ", and gave no reason." : say`: “${theirs(why, LIMITS.why)}”`;
-    if (counts) return careful(say`${people.Who(seat)} said no${reason}`);
-    return note(say`${people.Who(seat)} signed it after saying no at first${reason}`);
+    if (counts) return careful(say`${who} said no${reason}`);
+    const signed = signing?.signed.find((each) => each.seat === seat);
+    if (signed === undefined) return careful(say`${who} said no${reason} There's also a signature by ${people.who(seat)}, on another payment for this request.`);
+    if (isRegret(no, signed)) return careful(say`${who} signed it, then said no${reason} The signature still counts.`);
+    return note(say`${who} signed it after saying no at first${why === null ? "." : reason}`);
   });
 
 /** It's on the chain, in a block at least. */
@@ -166,7 +174,7 @@ function openStanding(request: Request, offered: Offered, scene: Scene): Standin
     return { heading: waiting, says };
   }
 
-  const ownNo = request.refusals.filter(({ seat }) => people.isMe(seat)).at(-1);
+  const ownNo = request.refusals.findLast(({ seat, counts }) => people.isMe(seat) && counts);
   const says: Say[] = [];
   if (offered.cannot !== null) says.push(careful([`Ringi can't put this payment together now, and tries again in a moment. ${offered.cannot.sentence}`]));
   if (!offered.isAsked) says.push(stop(say`Don't sign this. It isn't the payment that ${people.who(request.seat)} asked for. Tell the others.`));

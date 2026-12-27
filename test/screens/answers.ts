@@ -1,6 +1,8 @@
 // What the rules can answer, made by hand: every state that a request can be in, as each of four people sees it. The
 // names, the texts and the days are those of the first drafts of the screens.
 
+import assert from "node:assert/strict";
+
 import type { Answer, Build, Member, Offer, Paid, Refusal, Request, Sign, Signing, Turn, Waiting } from "../../src/group/answer.ts";
 import type { Contents } from "../../src/group/types.ts";
 import type { Hex } from "../../src/engine/index.ts";
@@ -139,6 +141,8 @@ export function answerFor(seat: number | null, requests: readonly Request[], cha
     balance: 12_400_000n * CKB,
     requests: requests.map((each): Request => {
       const { turn: its, signing: at, refusals, state, paid: done, offer } = each;
+      // The rules never say this, so no scene may.
+      assert.ok(!refusals.some((no) => no.counts && at?.signed.some((one) => one.seat === no.seat)), "a no counts beside the same member's signature");
       const has = (all: readonly { readonly seat: number }[]) => all.some((one) => one.seat === seat);
       const me = !canSign ? null : its !== null && has(its.asked) ? "asked" : its !== null && has(its.backup) ? "backup" : null;
       const mayAct = done === null && at?.isComplete !== true && (state === "open" || (state === "refused" && has(refusals)));

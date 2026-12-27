@@ -75,6 +75,15 @@ test("without any node, what whoever asked says counts, and nothing more is conc
   // One more no may be one too many. Without the signatures nobody can say so: Sam's own doesn't count any more.
   const more = now(again.id, { refusals: [...again.refusals, no(KAI, at(12), null)] }, RUI);
   assert.deepEqual([more.state, more.turn, more.refusals.length, more.signing], ["open", null, 3, again.signing]);
+  // Sam has signed since that no, and whatever Sam says now, the signature still counts.
+  const counted = (...said: Request["refusals"]) => now(again.id, { refusals: [...again.refusals, ...said] }).refusals.map(({ counts }) => counts);
+  assert.deepEqual(counted(no(KAI, at(12), null)), [false, true, true]);
+  assert.deepEqual(counted(no(SAM, at(12), "Too much.", false)), [false, true, false]);
+  assert.deepEqual(counted(), [false, true]);
+  // The same holds for a signature on another payment for the same request.
+  const elsewhere = request(0x36, { refusals: [no(SAM, at(9), null, false)], signing: signing(5, [[KAI, at(10)]]), turn: turn([[LIN, at(9)]], [SAM]) });
+  const later = answerFor(LIN, [{ ...elsewhere, refusals: [...elsewhere.refusals, no(LIN, at(12), null)] }]);
+  assert.deepEqual(stillKnown(answerFor(LIN, [elsewhere]), silenced(later, 0), [])?.requests[0]?.refusals.map(({ counts }) => counts), [false, true]);
   // By the rules it's refused, so they tell Rui nothing, not even to wait. The page says what's the matter all the same.
   assert.equal(more.offer, null);
   const { opened } = viewFor({ answer: { ...before, nodes: { answered: 0, tip: null }, requests: [more] }, facts: FACTS, open: again.id });
