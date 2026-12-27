@@ -57,11 +57,16 @@ test("the engine's process can read its own code, and do nothing else", async ()
     "read this user's files": "ERR_ACCESS_DENIED",
     "read the computer's files": "ERR_ACCESS_DENIED",
     "write a file": "ERR_ACCESS_DENIED",
+    "read and write files with SQLite": "ERR_UNKNOWN_BUILTIN_MODULE",
     "start a program": "ERR_ACCESS_DENIED",
     "start a thread": "ERR_ACCESS_DENIED",
     "use the network": "ERR_ACCESS_DENIED",
   });
   assert.ok(!existsSync(new URL("written", worker("curious"))));
+});
+
+test("the engine's process can't change V8's settings, some of which write files", async () => {
+  assert.equal((await answerOf(REAL, { worker: worker("changing") })).id, "program.failed");
 });
 
 test("a check that never ends is stopped, and this process goes on meanwhile", async () => {

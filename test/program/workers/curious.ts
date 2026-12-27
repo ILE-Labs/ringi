@@ -1,6 +1,7 @@
 // Tries what the engine's process must not be able to do, and says how each ended.
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { connect } from "node:net";
 import { homedir } from "node:os";
 import { Worker } from "node:worker_threads";
@@ -10,6 +11,7 @@ const TRIES: Record<string, () => unknown> = {
   "read this user's files": () => readFileSync(homedir()),
   "read the computer's files": () => readFileSync(process.platform === "win32" ? "C:\\Windows\\win.ini" : "/etc/hosts"),
   "write a file": () => writeFileSync(new URL("written", import.meta.url), ""),
+  "read and write files with SQLite": () => createRequire(import.meta.url)("node:sqlite"),
   "start a program": () => spawnSync(process.execPath, ["--version"]),
   "start a thread": () => new Worker("", { eval: true }),
 };

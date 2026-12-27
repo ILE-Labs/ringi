@@ -1,6 +1,6 @@
 // Checks each payment file in a new process of its own. Whatever a file does to it, Ringi goes on: the process gets a
 // limit of memory and of time, and Node lets it read Ringi's own code but nothing else on this computer. It can't write
-// a file, start a program or use the network.
+// a file, start a program or use the network. What Node has no wall for are signals to this user's other programs.
 
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,10 @@ export interface CheckerOptions {
   readonly answerMegabytes?: number;
 }
 
+// Node's walls have two gaps, and its documentation names them (permissions.md): SQLite, which reads and writes files on
+// its own, and V8's settings, some of which make V8 write files. So there's no SQLite, and the settings stay as they are.
+const WALLS = ["--permission", "--no-experimental-sqlite", "--freeze-flags-after-init"];
+
 /** A file's words, as the JSON text for the page. */
 export type Check = (file: Uint8Array, signal: AbortSignal) => Promise<Uint8Array>;
 
@@ -27,7 +31,7 @@ export function createChecker(options: CheckerOptions = {}): Check {
   const { worker, seconds = 30, megabytes = 512, answerMegabytes = 64 } = options;
   const [file, ...rest] = worker === undefined ? WORKER : [worker];
   const reads = worker === undefined ? CODE : [...CODE, new URL(".", worker)];
-  const walls = ["--permission", ...reads.map((each) => `--allow-fs-read=${fileURLToPath(each)}`)];
+  const walls = [...WALLS, ...reads.map((each) => `--allow-fs-read=${fileURLToPath(each)}`)];
   const args = [...walls, `--max-old-space-size=${megabytes}`, fileURLToPath(file), ...rest];
 
   return (file, signal) =>

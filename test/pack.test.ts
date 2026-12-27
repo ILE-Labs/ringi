@@ -288,7 +288,7 @@ test("the packed file is its own checker, and there it can read itself and nothi
   unsubscribe("child_process", see);
   assert.equal(words.title, "This pays 100 CKB to one address, from the group's money.");
   const [, ...args] = started?.spawnargs ?? [];
-  assert.deepEqual(args, ["--permission", `--allow-fs-read=${its}`, "--max-old-space-size=512", its, "--checker"]);
+  assert.deepEqual(args, ["--permission", "--no-experimental-sqlite", "--freeze-flags-after-init", `--allow-fs-read=${its}`, "--max-old-space-size=512", its, "--checker"]);
 
   // What these walls let through, for a program that tries.
   const curious = join(folder, "curious.mjs");
