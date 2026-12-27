@@ -130,10 +130,11 @@ export async function stand(behave: (client: Client) => void, more: More = {}): 
   return made;
 }
 
-/** Writes again and again, as fast as the other side takes it. */
+/** Writes again and again, as fast as the other side takes it. Many times more than it should: if nobody hangs up, it ends. */
 export function endlessly(socket: Socket, make: () => Buffer | string): void {
+  let left = 500;
   const go = () => {
-    while (!socket.destroyed && socket.write(make()));
+    while ((left -= 1) >= 0 && !socket.destroyed && socket.write(make()));
   };
   socket.on("drain", go);
   go();

@@ -60,11 +60,12 @@ afterEach(() => {
 
 /**
  * Waits for something that needs real time: for what's on the wire. So much time passes for Ringi with each look. It gives
- * up after so many looks, not seconds: the relay is in this program too, and both get to work between any two of them.
+ * up after so many looks, not seconds: the relay is in this program too, and both get to work between any two of them. A
+ * good run needs a thousand at most.
  */
 async function until(what: () => boolean, name: string, step = 0): Promise<void> {
   for (let looks = 0; !what(); looks += 1) {
-    assert.ok(looks < 20_000, `never came: ${name}`);
+    assert.ok(looks < 5_000, `never came: ${name}`);
     for (const { time } of met) await time.pass(step);
     await sleep(1);
   }
@@ -238,6 +239,13 @@ test("a relay that doesn't open the connection as it should is given up at once"
 });
 
 test("what a relay does wrong on an open connection ends it, with little in memory", async () => {
+  // It has a second to end the connection after a goodbye. By a clock that a busy computer makes just as late.
+  let isLate = false;
+  let late: NodeJS.Timeout | undefined;
+  const goodbye = (socket: Socket) => {
+    socket.write(frame(Buffer.from([0x03, 0xe8]), 8));
+    late = setTimeout(() => (isLate = true), 20_000);
+  };
   const ways: Readonly<Record<string, (client: Client) => void>> = {
     "a message larger than the limit": ({ socket }) => void socket.write(frame("x".repeat(LITTLE.message + 1))),
     "one that says it has 9 petabytes": ({ socket }) => {
@@ -268,9 +276,9 @@ test("what a relay does wrong on an open connection ends it, with little in memo
     },
     "text that isn't text": ({ socket }) => void socket.write(frame(Buffer.from("[\"\xff\"]", "latin1"))),
     "something else than the protocol": ({ socket }) => void socket.write("hello, hello, hello"),
-    "a goodbye, and then nothing": ({ socket }) => void socket.write(frame(Buffer.from([0x03, 0xe8]), 8)),
+    "a goodbye, and then nothing": ({ socket }) => goodbye(socket),
     "a goodbye, and then more and more": ({ socket }) => {
-      socket.write(frame(Buffer.from([0x03, 0xe8]), 8));
+      goodbye(socket);
       endlessly(socket, () => some(frame("[]")));
     },
     "an end in the middle of a message": ({ socket }) => void socket.end(frame("x".repeat(1_000)).subarray(0, 100)),
@@ -284,6 +292,8 @@ test("what a relay does wrong on an open connection ends it, with little in memo
     const { told } = meet(relay.address);
     const before = megabytes();
     await until(() => told.includes("lost"), what);
+    clearTimeout(late);
+    assert.ok(!isLate, `${what}: it took more than twenty seconds`);
     assert.deepEqual(told.slice(0, 4), ["opened", 'event {"id":"a"}', "end", "lost"], what);
     assert.ok(megabytes() - before < 60, `${what}: ${megabytes() - before} MB`);
   }
