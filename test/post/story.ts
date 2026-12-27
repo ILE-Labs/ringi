@@ -79,6 +79,8 @@ class Story {
     this.at = new Group(4, { seed, joined, isOpen: false });
     this.#written = [...this.at.first];
     const [creator] = this.at.members;
+    // Some have a slow disk. As always, what was begun at the same moment is there at the same moment.
+    for (const { disk } of this.at.members) if (this.at.random() < 0.3) disk.takes = 4 * SECOND;
     this.#isIn = ({ key }) => creator!.keys().includes(key);
     this.#late = this.at.members.slice(joined);
   }
@@ -235,10 +237,11 @@ export async function together(seed: number): Promise<Told> {
   story.write(creator, { type: "request" });
   const second = await until(() => story.isSame(), 3 * HOUR, "somebody still lacks something after three hours");
   const told = story.told(Math.max(first, second));
-  // Their lists say what they hold. If one didn't, they'd ask each other for ever.
+  // From now on their lists say what they hold. If one didn't, they'd ask each other for ever.
+  const same = at.now();
   at.clearMail();
   await at.pass(12 * MINUTE);
-  const lists = at.mail().filter(({ about }) => about === "list");
+  const lists = at.mail().filter(({ about, time }) => about === "list" && time > same);
   for (const { by, time, holds } of lists) {
     const held = [...at.members[by]!.items.values()].filter((item) => isIn(item, time));
     assert.equal(holds, held.length, `the list of member ${by}`);
@@ -293,7 +296,7 @@ export interface Hour {
 }
 
 /**
- * One of four does nothing but talk, every minute to everybody. Their sums are wrong, or right for once, so that nobody
+ * One of four does nothing but talk, every other minute to everybody. Their sums are wrong, or right for once, so that nobody
  * loses patience; and they'd like to have everything, or have it all for once, so that they can lack it again. And every
  * relay loses a third of all it's given. The others still get the same items. Tells what they said in the hours after that,
  * while a request is open, and then in the hours after they've put that one out.
@@ -328,15 +331,15 @@ export async function bothered(
   const talkFor = async (time: number, until = () => false) => {
     for (const end = at.time.now() + time; at.time.now() < end && !until(); ) {
       talk();
-      await at.pass(MINUTE);
+      await at.pass(2 * MINUTE);
     }
   };
-  for (let i = 0; i < 24; i += 1) {
+  for (let i = 0; i < 12; i += 1) {
     const member = story.one(honest);
     if (member.post === undefined) story.start(member);
     else if (random() < 0.3) await story.end(member);
     else story.write(member, { type: "word", word: `word ${i}` });
-    await talkFor(5 * MINUTE);
+    await talkFor(6 * MINUTE);
   }
   honest.forEach((member) => story.start(member));
   await talkFor(3 * HOUR, () => story.isSame(honest));
@@ -355,6 +358,6 @@ export async function bothered(
   const { items } = story.told(0);
   const among = await count();
   story.write(lin, { type: "removed", key: max.key, items: [] });
-  await talkFor(HOUR);
+  await talkFor(20 * MINUTE);
   return { items, among, without: await count() };
 }

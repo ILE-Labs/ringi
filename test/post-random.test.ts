@@ -1,5 +1,6 @@
 // Random stories, see `post/story.ts`. Each comes from a number, so one that ends badly can be told again:
 // STORIES=1 FROM=<its number> node --test test/post-random.test.ts
+// Four take about a quarter of a minute. Before a release: STORIES=200 HOURS=6.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
