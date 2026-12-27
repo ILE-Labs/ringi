@@ -7,6 +7,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import type { Nodes } from "../../src/chain/index.ts";
 import { read, type GroupSettings, type Payment } from "../../src/engine/index.ts";
@@ -97,7 +98,10 @@ export async function peopleOf(
   // First everybody stops, and then the folders go: a lock is named after its folder's number on the disk, and the next new
   // folder can get the number of one that's gone. Another test would find its own folder in use.
   t.after(async () => {
-    for (const { running } of people) await running?.close();
+    for (const { name, running } of people) {
+      const end = await Promise.race([running?.close(), sleep(30_000, "late", { ref: false })]);
+      assert.notEqual(end, "late", `${name}'s program doesn't end`);
+    }
     await rm(home, { recursive: true, force: true });
   });
   let first = "";

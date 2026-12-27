@@ -232,7 +232,7 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
   };
 
   /** Nothing that a member reads may be wrong. */
-  function judge({ person, byHand }: Member, { requests, unexplained }: Answer): void {
+  function judge({ person, byHand }: Member, { requests, unexplained, nodes }: Answer): void {
     const { landed, alive: there, endOf } = truth();
     const texts = (person.running as Running).texts();
     for (const { id, state, content, paid, offer } of requests) {
@@ -252,6 +252,8 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
     }
     for (const { payment } of unexplained) {
       assert.ok(!byHand.has(payment), `${person.name} has said already that ${short(payment)} was by hand`);
+      // Without a node it's from the last look, and the page says so.
+      if (nodes.answered === 0) continue;
       const signed = payments.get(payment);
       // Whoever has the request and enough signatures knows what it was for.
       const known = texts.filter((text) => text.includes(payment) && text.includes('\\"signature\\"')).length;
@@ -414,7 +416,9 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
     } else {
       member.life.endIn(random.int(1, 30));
       for (let i = 0; i < 4 && member.life.calls.length > 0 && !member.life.isOver; i += 1) if (await act(member)) break;
-      if (!member.life.isOver) member.life.endIn(Infinity);
+      // It can also end in what's done in the background, when nobody waits for that any more. Then it starts again as well.
+      if (member.life.isOver) await act(member);
+      else member.life.endIn(Infinity);
     }
     checkChain(chain);
     assert.ok(!isPaidTwice(), "paid twice");
