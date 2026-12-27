@@ -1,0 +1,121 @@
+=== Asked, signed, landed
+d530, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn. Needed by 14 Jan 2027.
+d530: Kai signed. @Lin, your turn.
+d530: landed. Nothing left to do.
+
+=== Nobody was there for days: one sentence about today
+d530, Lantern wallet, milestone 2: Rui asked. Kai signed. Lin won't sign. The reason is in Ringi. @Sam, your turn. It was needed by 14 Jan.
+d530: landed. Nothing left to do.
+
+=== Somebody says no, and then too many
+d530, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn. Needed by 14 Jan 2027.
+d530: Lin won't sign. The reason is in Ringi. @Kai @Sam, your turn.
+d530: refused. @Rui, the reasons are in Ringi.
+
+=== Somebody says no without a reason, and one more too
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+6ecc: Lin won't sign, and gave no reason. @Kai @Sam, your turn.
+6ecc: refused, and nobody gave a reason. @Rui, you can correct it or take it back.
+
+=== Refused, and only one gave a reason
+6ecc, Lantern wallet, milestone 2: refused. @Rui, the reason is in Ringi.
+
+=== Corrected after somebody signed
+d530, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn. Needed by 14 Jan 2027.
+d530: Kai signed. @Lin, your turn.
+d530: Rui corrected it, so it needs new signatures. @Kai @Lin, your turn.
+d530: Kai signed. @Lin, your turn.
+
+=== Corrected, signed, and only then somebody opens Ringi
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+6ecc: Rui corrected it, so it needs new signatures. Kai signed. @Lin, your turn.
+
+=== Another payment came first
+d530, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn. Needed by 14 Jan 2027.
+56dd, Chairs: Rui asked. @Sam @Lin, your turn.
+d530: Kai signed. @Lin, your turn.
+56dd: landed. Nothing left to do.
+d530 has to be signed again, because another payment came first. @Kai @Lin, your turn.
+d530: Kai signed. @Lin, your turn.
+
+=== Another payment came first, and the chat hears of both only now
+865c, Chairs: landed. Nothing left to do.
+d530, Lantern wallet, milestone 2: Rui asked. It has to be signed again, because another payment came first. @Kai @Lin, your turn. Needed by 14 Jan 2027.
+
+=== Another payment came first, and somebody signed anew at once
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+56dd, Chairs: Rui asked. @Sam @Lin, your turn.
+56dd: landed. Nothing left to do.
+6ecc has to be signed again, because another payment came first. Kai signed. @Lin, your turn.
+
+=== Another payment came first, and nobody had signed
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+56dd, Chairs: Rui asked. @Sam @Lin, your turn.
+56dd: landed. Nothing left to do.
+
+=== Another payment came first, nobody had signed, and the chat hears of both only now
+56dd, Chairs: landed. Nothing left to do.
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+
+=== Not enough money, and then there is
+3cae, Lantern wallet, milestone 2: Rui asked. It can't be signed yet, and Ringi says why.
+3cae can be signed now. @Kai @Lin, your turn.
+
+=== Taken back
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+6ecc: Rui took it back. Nobody has to sign it any more.
+
+=== Taken back after enough had signed, and it landed all the same
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+6ecc: Rui took it back, but enough had signed it before, so it can still land.
+6ecc: landed, but not quite as it was asked. @Rui, look into Ringi.
+
+=== Taken back, and then a signature comes from somebody who hadn't heard of it
+6ecc, Lantern wallet, milestone 2: Rui asked. Kai signed. @Lin, your turn.
+6ecc: Rui took it back. Nobody has to sign it any more.
+6ecc: Rui took it back, but enough had signed it before, so it can still land.
+
+=== One payment for two requests
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+090c, The same once more: Lin asked. @Kai @Lin, your turn.
+6ecc: landed, but not quite as it was asked. @Rui, look into Ringi.
+090c: landed, but not quite as it was asked. @Lin, look into Ringi.
+
+=== The money that it started from is spent
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+6ecc: over, because the money that it started from is spent. @Rui, ask for it anew if it's still needed.
+
+=== A payment that nothing explains, once
+6ecc, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn.
+Ringi can't explain a payment of the group. Before anybody signs, somebody has to look into Ringi.
+
+=== Quiet days: after 3, after 3 more, and then once a week
+d530, Lantern wallet, milestone 2: Rui asked. @Kai @Lin, your turn. Needed by 14 Jan 2027.
+d530: Kai signed. @Lin, your turn.
+(3 days)
+d530, Lantern wallet, milestone 2, has waited since 24 Dec. @Lin, your turn. Needed by 14 Jan 2027.
+(3 days)
+d530, Lantern wallet, milestone 2, has waited for Lin since 24 Dec. @Sam, you can sign instead. Needed by 14 Jan 2027.
+(6 days)
+(1 days)
+d530, Lantern wallet, milestone 2, has waited since 24 Dec 2026. @Lin, your turn. Needed by 14 Jan.
+(7 days)
+d530, Lantern wallet, milestone 2, has waited since 24 Dec 2026. @Lin, your turn. Needed by 14 Jan.
+(7 days)
+d530, Lantern wallet, milestone 2, has waited since 24 Dec 2026. @Lin, your turn. It was needed by 14 Jan.
+
+=== Quiet days, and two are asked
+b11d, Hall for the meeting: Rui asked. @Kai @Lin, your turn.
+b11d, Hall for the meeting, has waited since 24 Dec. @Kai @Lin, your turn.
+b11d, Hall for the meeting, has waited for Kai and Lin since 24 Dec. @Sam, you can sign instead.
+
+=== The chat has no number for Lin
+a3fe, Lantern wallet, milestone 2: Rui asked. @Kai and Lin, your turn.
+a3fe: Kai signed. Lin, your turn.
+
+=== On the page, when something is wrong with the chat
+The address of the group's chat isn't that of a webhook in Discord, so the chat hears nothing from Ringi. Whoever set up the group can put in the right one.
+Discord doesn't know the group's webhook any more, the one whose address ends with “WXYZ”. So the chat hears nothing from Ringi. Make a new webhook in Discord, and give its address to whoever set up the group: they can put it in.
+Discord turns away what Ringi writes to the group's chat. Ringi tries again later. Until then, tell each other yourselves whose turn it is.
+Discord takes nothing more from Ringi before 14:05. Then Ringi goes on by itself.
+Ringi can't reach the group's chat right now, and keeps trying. Whoever else has Ringi open tells the chat instead.

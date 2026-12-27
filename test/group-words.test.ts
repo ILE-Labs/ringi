@@ -72,7 +72,8 @@ test("somebody who signed and said no is told with both, as a warning, whichever
 test("the approved text leaves out no sentence that's in the source", () => {
   const folder = new URL("../src/words/group/", import.meta.url);
   const text = readFileSync(new URL("./screens/words.txt", import.meta.url), "utf8");
-  const files = ["../labels.ts", ...readdirSync(folder).filter((name) => name.endsWith(".ts"))];
+  // What the chat hears has a list of its own (`chat-words.test.ts`).
+  const files = ["../labels.ts", ...readdirSync(folder).filter((name) => name.endsWith(".ts") && name !== "chat.ts")];
   const pieces = files.flatMap((name) =>
     sentencesIn(readFileSync(new URL(name, folder), "utf8")).filter((piece) => !/^[a-z]+\.[a-z-]+$/.test(piece)).map((piece) => [name, piece] as const),
   );

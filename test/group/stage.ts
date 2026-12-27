@@ -169,6 +169,8 @@ export interface Staging {
   readonly settings?: GroupSettings;
   /** Seats that can only ask. */
   readonly helpers?: number;
+  /** What else the group's first item says. */
+  readonly group?: Partial<Contents["group"]>;
   readonly tools?: Tools;
 }
 
@@ -184,7 +186,7 @@ export class Stage {
   readonly pool: RawTransaction[] = [];
   now = AT;
 
-  constructor({ settings = groupOf(), helpers = 0, tools = REAL }: Staging = {}) {
+  constructor({ settings = groupOf(), helpers = 0, group = {}, tools = REAL }: Staging = {}) {
     this.settings = settings;
     this.tools = tools;
     this.chain = tools.hash === undefined ? new TestChain() : new TestChain(tools.hash);
@@ -192,11 +194,12 @@ export class Stage {
       ...groupContent(settings).seats,
       ...Array.from({ length: helpers }, (_, i) => ({ name: `Helper ${i + 1}` })),
     ];
-    const start = tools.write({ type: "group", group: null, content: groupContent(settings, { seats }) }, 1, this.now);
+    const content = groupContent(settings, { seats, ...group });
+    const start = tools.write({ type: "group", group: null, content }, 1, this.now);
     this.id = start.id;
     this.items.set(start.id, start);
     // Person 1 has seat 0, and so on. The first one set the group up.
-    for (const seat of seats.keys()) this.ringis.push(new Ringi(this, seat + 1, seat));
+    for (const seat of content.seats.keys()) this.ringis.push(new Ringi(this, seat + 1, seat));
     for (const { key, seat } of this.ringis) this.ringis[0]?.writes("joined", { seat, key });
     this.tellAll();
   }
