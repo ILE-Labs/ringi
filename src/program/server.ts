@@ -18,7 +18,7 @@ export const DEFAULT_PORT = 24472;
 /** The ports after the first that are tried before any free one. */
 const MORE_PORTS = 9;
 const ADDRESS = "127.0.0.1";
-const LAUNCH_SECONDS = 60;
+export const LAUNCH_SECONDS = 60;
 const FILE_BYTES = 5 * 1024 * 1024;
 /** Of a question from the group's page. All that a person can say in one of them is much smaller. */
 const QUESTION_BYTES = 64 * 1024;
@@ -31,6 +31,8 @@ export interface ServerOptions {
   readonly calls?: Calls;
   /** Shows a page to whoever started Ringi. The link works once, for a minute. */
   readonly open: (link: string) => void;
+  /** A browser has come in with such a link. */
+  readonly entered?: () => void;
   readonly port?: number;
   /** Whose Ringi this is. Two people on one computer each get their own. */
   readonly owner?: string;
@@ -167,7 +169,7 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
 }
 
 export async function startServer(options: ServerOptions): Promise<Started | Running> {
-  const { check, calls, open, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 800, log = () => {} } = options;
+  const { check, calls, open, entered = () => {}, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 800, log = () => {} } = options;
   const files = pageFiles(calls !== undefined);
   const instance = secret(8);
   const token = secret(32);
@@ -211,8 +213,11 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     // Node keeps one of two Host headers, so they're counted in the raw list.
     const hosts = rawHeaders.filter((each, i) => i % 2 === 0 && each.toLowerCase() === "host").length;
     if (hosts !== 1 || headers.host !== `${ADDRESS}:${port}`) return deny(response, 421, "wrong host");
+    // The link that lets a browser in may be opened from anywhere, and it holds a secret. It comes from a small file
+    // (`browser.ts`), and for a browser a file is another site.
+    const isLaunch = method === "GET" && message.url?.startsWith(`${LAUNCH_PATH}?`) === true;
     const site = headers["sec-fetch-site"];
-    if (site !== undefined && site !== "same-origin" && site !== "none") return deny(response, 403, "another site");
+    if (!isLaunch && site !== undefined && site !== "same-origin" && site !== "none") return deny(response, 403, "another site");
     if (method === "OPTIONS") return deny(response, 403, "no other origin may ask");
 
     const { pathname, searchParams } = new URL(message.url ?? "/", origin());
@@ -241,7 +246,10 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
       const session = secret(24);
       sessions.add(session);
       const cookie = `${cookieName()}=${session}; HttpOnly; SameSite=Strict; Path=/`;
-      return send(response, 302, JSON_TYPE, "", { Location: "/", "Set-Cookie": cookie });
+      entered();
+      // A page of its own leads on to Ringi's. After a redirect the browser would still count the small file as the one
+      // that asks, and hold the cookie back.
+      return send(response, 200, files.launch.type, files.launch.body, { "Set-Cookie": cookie });
     }
 
     if (!hasSession(message)) {

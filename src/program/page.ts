@@ -9,7 +9,7 @@ export interface PageFile {
 
 const html = (body: string): PageFile => ({ type: "text/html; charset=utf-8", body });
 
-const PAGES = { files: "/page/index.html", group: "/page/group.html", closed: "/page/closed.html" } as const;
+const PAGES = { files: "/page/index.html", group: "/page/group.html", launch: "/page/launch.html", closed: "/page/closed.html" } as const;
 /** Each of these is served under its path in `src`. */
 const TYPES = [
   ["/page/style.css", "text/css; charset=utf-8"],
@@ -35,6 +35,8 @@ export function pageFiles(hasGroup: boolean) {
   if (hasGroup) pages.set("/", textOf(PAGES.group));
   const files = new Map(TYPES.map(([path, type]): [string, PageFile] => [path, { type, body: textOf(path) }]));
   return {
+    /** Leads the browser that Ringi opens to the first page. */
+    launch: html(textOf(PAGES.launch)),
     /** For a browser that Ringi didn't open. */
     closed: html(textOf(PAGES.closed)),
     /** What a path stands for in the browser that Ringi opened. */

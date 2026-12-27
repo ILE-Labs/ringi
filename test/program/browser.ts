@@ -67,7 +67,8 @@ export const FILE = { "Content-Type": "application/octet-stream" };
 export async function enter(link: string): Promise<{ cookie: string; token: string; headers: Headers }> {
   const { host, port, pathname, search } = new URL(link);
   const entered = await ask(Number(port), { path: pathname + search, headers: { Host: host } });
-  assert.equal(entered.status, 302, "the link lets a browser in");
+  assert.equal(entered.status, 200, "the link lets a browser in");
+  assert.match(entered.body, /<meta http-equiv="refresh" content="0; url=\/" \/>/, "and leads it on to the page");
   const cookie = entered.headers["set-cookie"]?.[0]?.split(";")[0] ?? "";
   const page = await ask(Number(port), { headers: { Host: host, Cookie: cookie } });
   const token = /name="ringi-token" content="([0-9a-f]+)"/.exec(page.body)?.[1] ?? "";

@@ -3,20 +3,22 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
-import { networkInterfaces } from "node:os";
+import { networkInterfaces, tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { DEFAULT_PORT } from "../src/program/server.ts";
 import { TOO_SLOW } from "../src/words/refusals.ts";
-import { FILE, ask, closeAll, enter, launch, squatOn, start } from "./program/browser.ts";
+import { FILE, ask, closeAll, enter, launch, squatOn, start, type Headers } from "./program/browser.ts";
 import type { Loose } from "./vectors.ts";
 import { REAL } from "./words/files.ts";
 
 afterEach(closeAll);
 
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CHECK = "/api/check";
 const post = (headers: Record<string, string>, body = "{}") => ({ method: "POST", path: CHECK, headers, body });
 
@@ -179,7 +181,7 @@ test("7. the link works once, for a minute; the token is new each time; and neit
   const open = (link: string) => ask(port, { path: link.slice(origin.length), headers: { Host } });
   const link = a.ringi.launchLink();
   const [first, second] = [await open(link), await open(link)];
-  assert.deepEqual([first.status, second.status], [302, 401]);
+  assert.deepEqual([first.status, second.status], [200, 401]);
   assert.match(first.headers["set-cookie"]?.[0] ?? "", /; HttpOnly; SameSite=Strict; Path=\/$/);
   assert.equal(second.headers["set-cookie"], undefined);
   for (const wrong of [`${origin}/launch`, `${origin}/launch?code=`, `${origin}/launch?code=00`]) {
@@ -188,7 +190,7 @@ test("7. the link works once, for a minute; the token is new each time; and neit
   const [early, late] = [a.ringi.launchLink(), a.ringi.launchLink()];
   const now = Date.now();
   t.mock.method(Date, "now", () => now + 59_000);
-  assert.equal((await open(early)).status, 302);
+  assert.equal((await open(early)).status, 200);
   t.mock.method(Date, "now", () => now + 61_000);
   assert.equal((await open(late)).status, 401);
   t.mock.restoreAll();
@@ -228,8 +230,9 @@ test("8. every answer forbids code, looks and frames from elsewhere", async () =
     ask(port, { headers: host }),
     ask(port, { path: "/nothing", headers: headers() }),
     ask(port, { headers: { Host: "localhost" } }),
+    ask(port, { path: ringi.launchLink().slice(origin.length), headers: host }),
   ]);
-  assert.deepEqual(answers.map(({ status }) => status), [200, 200, 200, 401, 404, 421]);
+  assert.deepEqual(answers.map(({ status }) => status), [200, 200, 200, 401, 404, 421, 200]);
   for (const { headers: all } of answers) {
     assert.equal(
       all["content-security-policy"],
@@ -243,6 +246,30 @@ test("8. every answer forbids code, looks and frames from elsewhere", async () =
     assert.equal(all["cross-origin-resource-policy"], "same-origin");
     assert.equal(all["cross-origin-opener-policy"], "same-origin");
   }
+});
+
+test("8b. the link that lets a browser in may come from a file, which is another site for it; nothing else may", async () => {
+  const entered: string[] = [];
+  const { ringi, headers, logged } = await launch({ entered: () => void entered.push("a browser") });
+  const { port, origin } = ringi;
+  const from = (path: string, more: Record<string, string> = {}, method = "GET") =>
+    ask(port, { method, path, headers: { Host: `127.0.0.1:${port}`, "Sec-Fetch-Site": "cross-site", ...more } });
+  assert.equal(entered.length, 1);
+  const right = await from(ringi.launchLink().slice(origin.length));
+  assert.equal(right.status, 200);
+  assert.match(right.headers["set-cookie"]?.[0] ?? "", /; SameSite=Strict;/);
+  assert.equal(entered.length, 2, "whoever started Ringi hears of it");
+  for (const wrong of ["/launch?code=00", "/launch?code="]) {
+    const answer = await from(wrong);
+    assert.deepEqual([answer.status, answer.headers["set-cookie"]], [401, undefined], wrong);
+  }
+  const link = ringi.launchLink().slice(origin.length);
+  for (const [path, method] of [["/", "GET"], ["/launch", "GET"], ["/launched?code=00", "GET"], ["/page/page.ts", "GET"], [link, "HEAD"], [link, "POST"]] as const) {
+    assert.equal((await from(path, headers(), method)).status, 403, `${method} ${path}`);
+  }
+  assert.equal(entered.length, 2);
+  assert.equal((await from(link)).status, 200, "none of these has used it up");
+  assert.ok(logged.every((line) => !line.includes(link)));
 });
 
 const options = { check: async () => new Uint8Array(), open: () => {}, owner: "me" };
@@ -412,60 +439,109 @@ test("a failure inside stays inside", async () => {
   assert.equal((await ask(ringi.port, { headers: headers() })).status, 200, "it goes on");
 });
 
-// Ringi as someone starts it, from the terminal to a checked file.
+// Ringi as someone starts it, from the terminal to a checked file. All of these are in this file, because they need the
+// port that the tests above need too.
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const started: ChildProcess[] = [];
+const programs: ChildProcess[] = [];
 after(() => {
-  for (const each of started) each.kill("SIGKILL");
+  for (const each of programs) each.kill("SIGKILL");
 });
 
-/** Runs Ringi, and gives what it writes until a text is there. */
-function run(...flags: string[]) {
-  const ringi = spawn(process.execPath, [...flags, "src/program/main.ts", "--link"], { cwd: ROOT });
-  started.push(ringi);
+interface Run {
+  readonly program: ChildProcess;
+  /** Waits until a text stands there that wasn't there when this was last asked, and gives it. */
+  readonly says: (wanted: RegExp) => Promise<string>;
+  /** How it ended: its code, or the signal. */
+  readonly ended: Promise<string>;
+}
+
+/** Starts Ringi in a terminal. Without a word more it only writes the link, or each of these would open a browser. */
+function run(words: readonly string[] = ["--link"], { flags = [], env = {} }: { readonly flags?: readonly string[]; readonly env?: NodeJS.ProcessEnv } = {}): Run {
+  const program = spawn(process.execPath, [...flags, "--disable-warning=ExperimentalWarning", "src/program/main.ts", ...words], { cwd: ROOT, env: { ...process.env, ...env } });
+  programs.push(program);
   let written = "";
-  for (const stream of [ringi.stdout, ringi.stderr]) stream.on("data", (part) => (written += part));
-  return async (wanted: RegExp): Promise<string> => {
-    for (let i = 0; i < 1000; i++) {
-      const found = wanted.exec(written);
-      if (found !== null) {
-        written = written.slice(found.index + found[0].length);
-        return found[0];
+  for (const stream of [program.stdout, program.stderr]) stream.setEncoding("utf8").on("data", (part: string) => (written += part));
+  return {
+    program,
+    ended: new Promise((resolve) => program.on("close", (code, signal) => resolve(String(signal ?? code)))),
+    async says(wanted) {
+      for (let i = 0; i < 3000; i++) {
+        const found = wanted.exec(written);
+        if (found !== null) {
+          written = written.slice(found.index + found[0].length);
+          return found[0];
+        }
+        await new Promise((resolve) => setTimeout(resolve, 20));
       }
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    }
-    throw new Error(`Ringi wrote: ${written}`);
+      throw new Error(`Ringi wrote: ${written}`);
+    },
   };
 }
 
 const LINK = /http:\/\/127\.0\.0\.1:\d+\/launch\?code=[0-9a-f]+/;
+const PAYS = "This pays 100 CKB to one address, from the group's money.";
 
-test("one command, one link, one file, and a second start gets in again", async () => {
-  // Node itself holds Ringi to what it says it does: it reads its own folder, and writes nothing.
-  const written = run("--permission", "--allow-net", "--allow-child-process", `--allow-fs-read=${ROOT}`);
-  const link = await written(LINK);
+/** The title of what Ringi says about a payment, in the browser that these headers belong to. */
+async function checks(link: string, headers: Headers): Promise<string> {
   const { origin, port } = new URL(link);
-  const { headers } = await enter(link);
   let words: Loose = TOO_SLOW;
   // On a crowded computer a check can take longer than Ringi allows. This is the program as people start it, so its limit stays.
   for (let i = 0; i < 20 && words.id === TOO_SLOW.id; i++) {
-    const asked = { method: "POST", path: "/api/check", headers: headers({ ...FILE, Origin: origin }), body: REAL };
-    words = JSON.parse((await ask(Number(port), asked)).body);
+    const answer = await ask(Number(port), { ...post(headers({ ...FILE, Origin: origin })), body: REAL });
+    words = JSON.parse(answer.body);
   }
-  assert.equal(words.title, "This pays 100 CKB to one address, from the group's money.");
+  return words.title;
+}
+
+test("one command, one link, one file, and a second start gets in again", async () => {
+  // Node itself holds Ringi to what it says it does: it reads its own code, and writes nothing.
+  const ringi = run(["--link"], { flags: ["--permission", "--allow-net", "--allow-child-process", `--allow-fs-read=${ROOT}`] });
+  const link = await ringi.says(LINK);
+  const { headers } = await enter(link);
+  assert.equal(await checks(link, headers), PAYS);
 
   const again = run();
-  await again(/Ringi is already running/);
-  const second = await written(LINK);
-  assert.equal(new URL(second).origin, origin);
+  await again.says(/Ringi is already running, and has opened its page again/);
+  assert.equal(await again.ended, "0");
+  const second = await ringi.says(LINK);
+  assert.equal(new URL(second).origin, new URL(link).origin);
   await enter(second);
+  ringi.program.kill("SIGKILL");
+  await ringi.ended;
+});
+
+const LINUX = { skip: process.platform === "linux" ? false : "elsewhere the browser would really open" };
+
+test("the browser is started with a file, never with the link, and where none opens, the link in the terminal is enough", LINUX, async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "ringi-home-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const [folder, asked] = [join(home, "programs"), join(home, "asked.txt")];
+  mkdirSync(folder);
+  writeFileSync(join(folder, "xdg-open"), `#!/bin/sh\nprintf '%s\\n' "$@" > "$HOME/asked.txt"\n`, { mode: 0o755 });
+  // The second home has no program that opens anything.
+  for (const PATH of [folder, home]) {
+    const ringi = run([], { env: { HOME: home, PATH } });
+    await ringi.says(/Ringi opens in your browser\. If it doesn't, open this link within a minute\. It works once:/);
+    const link = await ringi.says(LINK);
+    await ringi.says(/Ringi runs until you close this window or press Ctrl\+C\./);
+    const file = join(home, "Ringi", "open-ringi.html");
+    assert.ok(readFileSync(file, "utf8").includes(link));
+    if (PATH === folder) {
+      for (let i = 0; i < 500 && !existsSync(asked); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.equal(readFileSync(asked, "utf8"), `${file}\n`);
+    }
+    assert.equal(await checks(link, (await enter(link)).headers), PAYS);
+    for (let i = 0; i < 500 && existsSync(join(home, "Ringi")); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.deepEqual(readdirSync(home).sort(), ["asked.txt", "programs"], "nothing is left of it");
+    ringi.program.kill("SIGKILL");
+    await ringi.ended;
+  }
 });
 
 test("the disk, the network and other programs are used in these places only", () => {
   // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes. What runs a group uses that part, the one for
-  // Neuron and the store, and nobody starts it yet: so the program as it's started asks nobody on the network, and reads
-  // and writes no other file.
+  // Neuron and the store, and nobody starts it yet: so the program as it's started asks nobody on the network, reads no
+  // other file, and writes only the small one for the browser.
   const RUNS_A_GROUP = /^program[\\/](?:clock|loop|memory|notes|outside|payments|run|sending|signing)\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
@@ -504,7 +580,10 @@ test("the disk, the network and other programs are used in these places only", (
     "post/socket.ts: ws",
     "post/sums.ts: node:crypto",
     "program/browser.ts: node:child_process",
-    "program/browser.ts: spawn(command",
+    "program/browser.ts: node:fs/promises",
+    "program/browser.ts: node:os",
+    "program/browser.ts: node:path",
+    'program/browser.ts: spawn(commands[process.platform] ?? "xdg-open"',
     "program/checker.ts: node:child_process",
     "program/checker.ts: node:url",
     "program/checker.ts: spawn(process.execPath",

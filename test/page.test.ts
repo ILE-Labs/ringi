@@ -65,20 +65,24 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   const names = readdirSync(new URL("../src/page/", import.meta.url));
   assert.deepEqual(names.sort(), [
     ...["ask.ts", "closed.html", "compare.ts", "dom.ts", "group.html", "group.ts", "home.ts", "icon.svg", "index.html"],
-    ...["page.ts", "payment.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
+    ...["launch.html", "page.ts", "payment.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
   ]);
-  // The one link in Ringi's own files goes from the group's page to the one for files.
-  const link = '<a href="/check">Open a payment file</a>';
-  assert.equal(read("group.html").split(link).length, 2);
+  // The only links in Ringi's own files go from the group's page to the one for files, and from the page that lets the
+  // browser in to the first one.
+  const links: Readonly<Record<string, string>> = {
+    "group.html": '<a href="/check">Open a payment file</a>',
+    "launch.html": '<a href="/">Open Ringi</a>',
+  };
+  for (const [name, link] of Object.entries(links)) assert.equal(read(name).split(link).length, 2, name);
   for (const name of names.filter((each) => /\.(html|svg)$/.test(each))) {
-    const text = read(name).replace('xmlns="http://www.w3.org/2000/svg"', "").replace(name === "group.html" ? link : "none", "");
+    const text = read(name).replace('xmlns="http://www.w3.org/2000/svg"', "").replace(links[name] ?? "none", "");
     assert.doesNotMatch(text, /\son\w+\s*=|\sstyle\s*=|<style|javascript:|\/\/|<(form|iframe|object|embed|base|a)\b/i, name);
     for (const [, inside] of text.matchAll(/<script[^>]*>(.*?)<\/script>/gs)) assert.equal(inside, "", name);
   }
   assert.doesNotMatch(read("style.css"), /url\(|@import|@font-face/);
   const entries = (text: string) => [...text.matchAll(/<(?:input|textarea|select)[^>]*>|contenteditable/g)].map(([entry]) => entry);
   assert.deepEqual(entries(read("index.html")), ['<input id="file" type="file" accept=".json,application/json" aria-describedby="about" />']);
-  for (const name of ["closed.html", "group.html"]) assert.deepEqual(entries(read(name)), [], name);
+  for (const name of ["closed.html", "group.html", "launch.html"]) assert.deepEqual(entries(read(name)), [], name);
 
   const scripts = names.filter((name) => name.endsWith(".ts"));
   const codeOf = (name: string) => read(name).replace(/^\s*(\/\/|\/?\*).*$/gm, "");
