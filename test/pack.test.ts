@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { PATHS, pageFiles } from "../src/program/page.ts";
 import { wordsFor } from "../src/words/index.ts";
 import { npm } from "./install/npm.ts";
+import { openServer } from "./post/front.ts";
 import type { Loose } from "./vectors.ts";
 import { REAL, files } from "./words/files.ts";
 import { NOW } from "./words/text.ts";
@@ -20,7 +21,7 @@ import { NOW } from "./words/text.ts";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /** All that the packer reads. */
 const SOURCE = ["LICENSE", "README.md", "pack", "package-lock.json", "package.json", "src", "tsconfig.json"];
-const LIBRARIES = ["@esbuild", "@noble/curves", "@noble/hashes", "@scure/base", "esbuild"];
+const LIBRARIES = ["@esbuild", "@noble/curves", "@noble/hashes", "@scure/base", "esbuild", "ws"];
 
 // macOS calls its folder for temporary files by a second name.
 const place = realpathSync(mkdtempSync(join(tmpdir(), "ringi-pack-")));
@@ -207,6 +208,34 @@ exports.said = [typeof Duplex, typeof access, ...found].join(", ");
   }
   const { text: said } = await run(process.execPath, [at("dist/ringi.mjs"), "--version"]);
   assert.match(said, /^function, function, not there, not there\n/);
+});
+
+test("a connection to a relay works out of the packed file, alone in a folder", async (t) => {
+  const { at, packAgain } = changeable("with a relay");
+  // All that this Ringi does is to say something to a relay, and to show the answer.
+  writeFileSync(at("src/program/main.ts"), `import { SOCKET } from "../post/limits.ts";
+import { dialWith } from "../post/socket.ts";
+const line = dialWith(SOCKET, true)(process.argv[2] ?? "", {
+  opened: () => line.send("Kevin has signed, and that's more than 24 bytes"),
+  text: (text) => {
+    console.log(text);
+    line.cut();
+  },
+  closed: () => console.log("closed"),
+});
+`);
+  const { code, text } = await packAgain();
+  assert.equal(code, 0, text);
+  const alone = join(place, "alone with a relay", "ringi.mjs");
+  mkdirSync(dirname(alone));
+  cpSync(at("dist/ringi.mjs"), alone);
+  const relay = await openServer();
+  t.after(() => relay.close());
+  relay.on("connection", (socket) => socket.on("message", (data) => socket.send(`Heard: ${data}`)));
+  const { text: said } = await run(process.execPath, [alone, `ws://127.0.0.1:${relay.address().port}`]);
+  assert.equal(said, "Heard: Kevin has signed, and that's more than 24 bytes\n");
+  const { version } = JSON.parse(readFileSync(join(ROOT, "package-lock.json"), "utf8")).packages["node_modules/ws"];
+  assert.ok(readFileSync(alone, "utf8").includes(`\n// ws ${version}\n//\n`), "its licence goes with it");
 });
 
 test("the packed page is the one from the source, to the last byte", () => {
