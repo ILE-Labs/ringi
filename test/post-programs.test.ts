@@ -40,6 +40,8 @@ class Member {
   shown: Readonly<Record<string, readonly string[]>> = {};
   child: ChildProcess | undefined;
   cost = { memory: 0, work: 0 };
+  /** So many words it was told to write since it started, and hasn't said yet that it wrote them. */
+  owes = 0;
   /** How much it has said, and who waits for that. */
   #said = 0;
   #heard = (): void => {};
@@ -53,6 +55,7 @@ class Member {
   async start(orders: Omit<Orders, "secret">, wrote: (id: string) => void = () => {}): Promise<void> {
     const child = fork(new URL("./post/ringi.ts", import.meta.url), { execArgv: [] });
     this.child = child;
+    this.owes = 0;
     child.once("exit", (code) => assert.notEqual(this.child, child, `it ended by itself: ${code}`));
     let isFirst = true;
     child.on("message", ({ holds = [], wrote: id, shown, cost }: Said) => {
@@ -61,6 +64,7 @@ class Member {
       for (const each of holds) if (!this.holds.has(each)) this.holds.set(each, Date.now());
       if (id !== undefined) {
         this.holds.set(id, Date.now());
+        if (this.child === child) this.owes -= 1;
         wrote(id);
       }
       this.cost = cost ?? this.cost;
@@ -77,7 +81,9 @@ class Member {
   }
 
   tell(wish: Wish): void {
-    if (this.child?.connected) this.child.send(wish);
+    if (this.child?.connected !== true) return;
+    if ("write" in wish) this.owes += 1;
+    this.child.send(wish);
   }
 
   /** Until it has said so many more things, or for five seconds if there's nothing to say. */
@@ -176,7 +182,7 @@ test(`${MEMBERS} programs, killed ${KILLS} times: what was written and sent stay
   const all = () => new Set([...written, ...members.flatMap(({ holds }) => [...holds.keys()])]);
   const lacking = () => members.map(({ holds }) => all().size - holds.size);
   let [last, lastAt] = [lacking().join(), before];
-  while (written.size < first.length + MEMBERS || lacking().some((count) => count > 0)) {
+  while (members.some(({ owes }) => owes > 0) || lacking().some((count) => count > 0)) {
     await sleep(500);
     if (lacking().join() !== last) [last, lastAt] = [lacking().join(), Date.now()];
     assert.ok(Date.now() - lastAt < LONG, `still lacking: ${last}`);
@@ -186,6 +192,7 @@ test(`${MEMBERS} programs, killed ${KILLS} times: what was written and sent stay
   for (const [i, member] of members.entries()) {
     assert.equal(await member.end("close"), 0);
     const file = await openFile(files[i]!);
+    assert.deepEqual([...member.holds.keys()].filter((id) => !file.items.has(id)), [], `member ${i} said that it has these`);
     assert.deepEqual([...file.items.keys()].sort(), [...all()].sort(), `on the disk of member ${i}`);
     await file.close();
   }
