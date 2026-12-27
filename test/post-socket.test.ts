@@ -5,12 +5,14 @@ import assert from "node:assert/strict";
 import type { Socket } from "node:net";
 import { after, afterEach, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
+import tls from "node:tls";
 
 import { Desk } from "../src/post/clock.ts";
 import { EVERY, OPENING, PATIENCE, QUIET } from "../src/post/limits.ts";
 import { Relay, type Standing } from "../src/post/relay.ts";
 import { dial, dialWith, isRelay } from "../src/post/socket.ts";
 import type { NostrEvent } from "../src/nostr/event.ts";
+import { NOBODYS } from "./chain/servers.ts";
 import { LITTLE, closeAll, endlessly, frame, framesIn, stand, upgrade, type Client } from "./post/servers.ts";
 import { Time } from "./post/time.ts";
 
@@ -150,7 +152,24 @@ test("a relay has to prove its name, and the environment can't switch that off",
     }
   }
   assert.equal(relay.came.length, 0, "it was told nothing");
+
+  // And that's all it was about: where somebody vouches for its certificate, it's a relay like any other.
+  const vouching = tls as unknown as Vouching;
+  const usual = vouching.getCACertificates("default");
+  vouching.setDefaultCACertificates([NOBODYS.cert]);
+  try {
+    const { told } = meet(relay.address);
+    await until(() => told.includes("end"), "an answer over an encrypted connection");
+  } finally {
+    vouching.setDefaultCACertificates(usual);
+  }
 });
+
+/** Whom Node believes: https://nodejs.org/api/tls.html#tlssetdefaultcacertificatescerts */
+interface Vouching {
+  readonly getCACertificates: (which: "default") => readonly string[];
+  readonly setDefaultCACertificates: (certificates: readonly string[]) => void;
+}
 
 const page = (status: string, more = "") => (socket: Socket) =>
   void socket.end(`HTTP/1.1 ${status}\r\nContent-Length: 5\r\n${more}\r\nhello`);
