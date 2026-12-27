@@ -48,6 +48,10 @@ class Remembered {
     const [oldest] = this.#ids;
     if (this.#ids.size > REMEMBERED.wraps) this.#ids.delete(oldest!);
   }
+
+  delete(id: string): void {
+    this.#ids.delete(id);
+  }
 }
 
 export class Post {
@@ -69,11 +73,11 @@ export class Post {
   readonly #byKey = new Map<string, Set<string>>();
   /** Keys of which something was turned away, because they've made too much. */
   readonly #full: Set<string>;
-  /** Wraps that nothing more has to be done with: their item is on the disk, or there's nothing of use in them. */
+  /** Wraps that nothing more has to be done with: their item is on the disk or on its way, or they're of no use. */
   readonly #seen = new Remembered();
   readonly #aside = new Map<string, Aside>();
-  /** The wraps whose items are on their way to the disk, with their times. */
-  readonly #coming = new Map<string, number>();
+  /** The items on their way to the disk, by their ids: the wraps that brought each of them, with their times. */
+  readonly #coming = new Map<string, Map<string, number>>();
   /** Items that are on the disk, and that nobody was told of yet. */
   #fresh: Item[] = [];
   /** What has to be read once more begins here: what there was no room for aside, and what couldn't be written. */
@@ -225,7 +229,8 @@ export class Post {
       const taken = takes(aside.item);
       if (taken === "later" && aside.time >= oldest) continue;
       this.#aside.delete(id);
-      if (taken !== "yes" || !this.#write(id, aside)) this.#seen.add(id);
+      this.#seen.add(id);
+      if (taken === "yes") this.#write(id, aside);
     }
     // What there was no room for may have come from a key that counts now.
     if (!isNew || this.#dropped === Infinity) return;
@@ -258,7 +263,7 @@ export class Post {
   /** Takes a wrap that a relay gave. Gives back what it cost if it was of no use, and 0 if it was. */
   readonly #take = (event: NostrEvent): number => {
     const { id, created_at: time, kind } = event;
-    if (this.#seen.has(id) || this.#coming.has(id) || this.#aside.has(id)) return 1;
+    if (this.#seen.has(id) || this.#aside.has(id)) return 1;
     const { read, secret, takes, other } = this.#outside;
     const opened = open(event, secret, this.#me);
     if ("trouble" in opened) {
@@ -278,14 +283,10 @@ export class Post {
       return other?.(text) ? 0 : CHECKED;
     }
     const { item } = it;
-    if (this.#items.has(item.id)) this.#seen.add(id);
-    // On its way to the disk: this wrap comes again, should it not get there.
-    if (this.#byKey.get(item.key)?.has(item.id)) return CHECKED;
     const taken = takes(item);
     if (taken === "later") this.#putAside(id, { item, text, time });
-    else if (taken === "yes" && this.#write(id, { item, text, time })) return 0;
     else this.#seen.add(id);
-    return CHECKED;
+    return taken === "yes" && this.#write(id, { item, text, time }) ? 0 : CHECKED;
   };
 
   #keep(item: Item): void {
@@ -299,25 +300,33 @@ export class Post {
     return ids;
   }
 
-  /** Brings an item to the disk, unless its key has made too many. */
+  /**
+   * Brings an item to the disk, unless it's there already or its key has made too many. It can come in several wraps:
+   * from whoever wrote it, and from whoever let me in. It's written once all the same, and if that fails, each of them is
+   * read again. Says whether the wrap was of use.
+   */
   #write(wrap: string, { item, text, time }: Aside): boolean {
-    const ids = this.#idsOf(item.key);
+    const { id, key } = item;
+    const others = this.#coming.get(id)?.set(wrap, time);
+    if (others !== undefined || this.#items.has(id)) return false;
+    const ids = this.#idsOf(key);
     if (ids.size >= this.#outside.itemsOfKey) {
-      this.#full.add(item.key);
+      this.#full.add(key);
       this.#notebook.write("full", () => [...this.#full]);
       return false;
     }
-    ids.add(item.id);
-    this.#coming.set(wrap, time);
-    void this.#outside.store.add([{ id: item.id, text }]).then((outcome) => {
+    ids.add(id);
+    const wraps = new Map([[wrap, time]]);
+    this.#coming.set(id, wraps);
+    void this.#outside.store.add([{ id, text }]).then((outcome) => {
       if (this.#isOver) return;
-      this.#coming.delete(wrap);
       if (!isSaved(outcome)) {
-        ids.delete(item.id);
-        return this.#readLater(time);
+        ids.delete(id);
+        this.#coming.delete(id);
+        for (const each of wraps.keys()) this.#seen.delete(each);
+        return this.#readLater(Math.min(...wraps.values()));
       }
       this.#failures = 0;
-      this.#seen.add(wrap);
       // Many are on the disk at the same moment: then they're told together.
       if (this.#fresh.push(item) === 1) this.#later.after(0, () => this.#arrived());
     });
@@ -325,6 +334,7 @@ export class Post {
   }
 
   #arrived(): void {
+    for (const { id } of this.#fresh) this.#coming.delete(id);
     const items = this.#fresh.filter(({ id }) => !this.#items.has(id));
     this.#fresh = [];
     for (const item of items) this.#keep(item);
@@ -402,7 +412,8 @@ export class Post {
   #noteRead(): void {
     this.#notedAt = this.#clock.now();
     const waiting = [...this.#aside.values()].map(({ time }) => time);
-    const open = Math.min(this.#dropped, this.#unwritten, ...this.#coming.values(), ...waiting);
+    const coming = [...this.#coming.values()].flatMap((wraps) => [...wraps.values()]);
+    const open = Math.min(this.#dropped, this.#unwritten, ...coming, ...waiting);
     for (const [i, { since }] of this.#readings.entries()) {
       if (since === undefined) continue;
       const value = Math.min(since, open);

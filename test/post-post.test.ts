@@ -75,6 +75,33 @@ test("what comes before its sender is in waits for that, and what there's no roo
   Object.assign(ASIDE, usual);
 });
 
+test("an item that came twice before its key was in is written once, and if that fails, each of its wraps brings it again", async () => {
+  for (const lost of ["none", "newer", "older"]) {
+    const at = new Group(3, { joined: 2, relays: 1 });
+    const [lin, kai, rui] = at.members as [Member, Member, Member];
+    const [keeper] = at.keepers;
+    const early = writeItem({ type: "word", word: "early" }, at.id, rui.secret, (START - 7 * 86_400) * 1_000);
+    const [newer, older] = [dated(early, kai, START - 5 * 86_400), dated(early, kai, START - 6 * 86_400)];
+    keeper!.put(newer, older);
+    kai.start();
+    await at.pass(MINUTE);
+    const { size } = kai.items;
+    lin.start().write({ type: "joined", key: rui.key });
+    // At this very moment both are looked at once more.
+    await at.pass(MINUTE, () => kai.items.size > size);
+    if (lost !== "none") {
+      kai.disk.isFull = true;
+      await at.pass(SECOND);
+      kai.disk.isFull = false;
+      keeper!.forget();
+      keeper!.put(lost === "newer" ? older : newer);
+    }
+    assert.deepEqual(kai.words, []);
+    await at.pass(5 * MINUTE);
+    assert.deepEqual(kai.words, ["early"], `lost: ${lost}`);
+  }
+});
+
 test("what still waits when it's closed is asked for again at the next start", async () => {
   const at = new Group(2, { relays: 1 });
   const [, kai] = at.members as [Member, Member];
@@ -382,6 +409,21 @@ test("a key that was let in gets everything, and one that was taken out nothing 
   assert.deepEqual([lin, kai].map(({ words }) => words.includes("too late")), [false, false]);
   assert.equal(holds(rui, secret), false);
   assert.deepEqual(at.mail().filter(({ to }) => to === 2), []);
+});
+
+test("somebody was let in while they were away, and every relay lost what came for them: they still get everything", async () => {
+  const at = new Group(3, { joined: 2, isOpen: false });
+  const [lin, kai, rui] = at.members as [Member, Member, Member];
+  const words = [lin.start().word("from Lin"), kai.start().word("from Kai")];
+  lin.write({ type: "joined", key: rui.key });
+  lin.post!.sendAll(rui.key);
+  // All of it has gone out, and nobody sends it once more by themselves.
+  await at.pass(HOUR);
+  for (const keeper of at.keepers) keeper.forget();
+  // They know the group's id, and the key of the one who let them in.
+  assert.deepEqual(rui.start().keys(), [lin.key]);
+  await at.pass(5 * MINUTE);
+  assert.deepEqual(words.map((word) => holds(rui, word)), [true, true]);
 });
 
 test("a text that's no item goes to one key, also one that doesn't count, until it's called off", async () => {

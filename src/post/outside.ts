@@ -55,7 +55,10 @@ export interface Outside {
   readonly takes: (item: Item) => "yes" | "later" | "no";
   /** The most items that one key can have. More of them aren't taken. */
   readonly itemsOfKey: number;
-  /** The message keys that count now. Mine may be among them. */
+  /**
+   * The message keys that count now. Mine may be among them. Whoever is joining has at least the key of the one who lets
+   * them in: they'd hear nobody's list otherwise, and nobody theirs, should all that was sent to them get lost.
+   */
   readonly keys: () => readonly string[];
   /** The newest block's time, in seconds, once a node has said it. */
   readonly time: () => number | undefined;

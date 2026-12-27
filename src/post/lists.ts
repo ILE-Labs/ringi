@@ -342,7 +342,7 @@ export class Lists {
     if (soonest < Infinity) this.#alarm = this.#later.after(soonest - now, () => this.#ask());
   }
 
-  /** These are on the disk now. */
+  /** These are on the disk now. Whatever I hold already isn't among them, so no id gets in here twice. */
   arrived(items: readonly Item[]): void {
     for (const { id } of items) {
       let [from, to] = [0, this.#ids.length];

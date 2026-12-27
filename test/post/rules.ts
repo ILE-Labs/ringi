@@ -49,6 +49,7 @@ export function writeItem(content: Content, group: string | null, secret: Uint8A
 /** What one member holds, and what follows from that. */
 export class Rules {
   readonly #group: string;
+  readonly #creator: string | undefined;
   readonly items = new Map<string, Known>();
   /** Who's in, and what still counts of those who were put out. Worked out anew when one of these items comes. */
   #who: { readonly keys: ReadonlySet<string>; readonly removed: ReadonlyMap<string, ReadonlySet<string>> } | undefined;
@@ -56,8 +57,10 @@ export class Rules {
   readonly #requests = new Set<string>();
   readonly #ended = new Set<string>();
 
-  constructor(group: string, items: Iterable<Known> = []) {
+  /** `creator`: whoever joins has that key from the one who lets them in, before any item is there. */
+  constructor(group: string, items: Iterable<Known> = [], creator?: string) {
     this.#group = group;
+    this.#creator = creator;
     this.learn(...items);
   }
 
@@ -77,7 +80,7 @@ export class Rules {
   }
 
   #workOut() {
-    const creator = this.items.get(this.#group)?.key;
+    const creator = this.items.get(this.#group)?.key ?? this.#creator;
     const keys = new Set(creator === undefined ? [] : [creator]);
     const removed = new Map<string, Set<string>>();
     for (const { key, content } of this.items.values()) {

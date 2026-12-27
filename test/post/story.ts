@@ -1,5 +1,6 @@
 // Random stories about four members and three relays: programs that end at any moment, relays that drop, refuse, hide or
-// forget, and members who are never there at the same time. Whatever happens, at the end everybody holds the same items.
+// forget, members who join late, and members who are never there at the same time. Whatever happens, at the end everybody
+// holds the same items.
 
 import assert from "node:assert/strict";
 
@@ -18,6 +19,9 @@ export interface Told {
   readonly wraps: number;
 }
 
+/** It passes new things on only after hours, each after another time: so they come in any order. */
+const holdBack = (keeper: Keeper, { random }: Group): void => void (keeper.holdsBack = () => random() * 3 * HOUR);
+
 /** What can be wrong with a relay, until it's mended. */
 const FAULTS: readonly ((keeper: Keeper, at: Group) => void)[] = [
   // It says that it takes everything, and drops half of it.
@@ -34,10 +38,10 @@ const FAULTS: readonly ((keeper: Keeper, at: Group) => void)[] = [
   },
   (keeper, { random }) => void (keeper.breaksOffAfter = Math.floor(random() * 5)),
   (keeper) => void (keeper.declines = () => "error: too many questions"),
-  // It gives everything three times, or in any order, or passes new things on only after hours.
+  // It gives everything three times, or in any order, or late.
   (keeper) => void (keeper.twists = (events) => events.flatMap((event) => [event, event, event])),
   (keeper, { random }) => void (keeper.twists = (events) => events.map((event) => ({ event, at: random() })).sort((a, b) => a.at - b.at).map(({ event }) => event)),
-  (keeper, { random }) => void (keeper.holdsBack = () => random() * 3 * HOUR),
+  holdBack,
   // It makes things up: something else under the same id, and what's for others or for nobody.
   (keeper) => {
     keeper.twists = (events) => [
@@ -67,6 +71,8 @@ class Story {
   /** What was shown as sent, and to whom. It has to stay so. */
   readonly #shown = new Map<string, readonly string[]>();
   readonly #isIn: (member: Member) => boolean;
+  /** Whoever isn't in from the start. */
+  readonly #late: readonly Member[];
   #kills = 0;
 
   constructor(seed: number, joined: number) {
@@ -74,6 +80,7 @@ class Story {
     this.#written = [...this.at.first];
     const [creator] = this.at.members;
     this.#isIn = ({ key }) => creator!.keys().includes(key);
+    this.#late = this.at.members.slice(joined);
   }
 
   one<T>(all: readonly T[]): T {
@@ -88,9 +95,9 @@ class Story {
   start(member: Member): void {
     if (member.post !== undefined) return;
     member.start();
-    const [creator, , , last] = this.at.members;
+    const [creator] = this.at.members;
     // Whoever lets somebody in says it at every start.
-    if (member === creator && creator.keys().includes(last!.key)) creator.post!.sendAll(last!.key);
+    if (member === creator) for (const { key } of this.#late.filter(this.#isIn)) creator.post!.sendAll(key);
     this.look(member);
   }
 
@@ -158,12 +165,21 @@ class Story {
     else if (chosen < 94) this.one(keepers).forgetQuestions();
     else if (chosen < 95) for (const keeper of keepers) FAULTS.at(-1)!(keeper, at);
     else if (chosen < 98) await this.lose(running);
-    else {
-      const [creator, , , last] = members;
-      if (creator!.post === undefined || this.#isIn(last!)) return;
-      this.#written.push(creator!.write({ type: "joined", key: last!.key }));
-      creator!.post.sendAll(last!.key);
-    }
+    else this.letIn();
+  }
+
+  /**
+   * One more is let in, and gets everything twice: from whoever let them in, and from its author. If it comes in any order,
+   * much of it is there before its author is known.
+   */
+  letIn(): void {
+    const { keepers, members, random } = this.at;
+    const [creator] = members;
+    const next = this.#late.find((member) => !this.#isIn(member));
+    if (creator!.post === undefined || next === undefined) return;
+    if (random() < 0.5) for (const keeper of keepers) holdBack(keeper, this.at);
+    this.#written.push(creator!.write({ type: "joined", key: next.key }));
+    creator!.post.sendAll(next.key);
   }
 
   /** One has no network for a while. Meanwhile somebody writes something, and every relay takes it, and then loses it. */
@@ -193,11 +209,13 @@ class Story {
 
 /** Everybody comes and goes. At the end all are there, and all relays do what they should. */
 export async function together(seed: number): Promise<Told> {
-  const story = new Story(seed, seed % 3 === 0 ? 3 : 4);
+  const isLate = seed % 3 === 0;
+  const story = new Story(seed, isLate ? 2 : 4);
   const { at } = story;
   for (const member of at.members) if (at.random() < 0.7) story.start(member);
   const end = (2 + at.random() * 5) * HOUR;
   while (at.time.now() < end) {
+    if (isLate && at.random() < 0.05) story.letIn();
     await story.step();
     await story.about(5 * MINUTE);
   }
@@ -217,11 +235,20 @@ export async function together(seed: number): Promise<Told> {
   story.write(creator, { type: "request" });
   const second = await until(() => story.isSame(), 3 * HOUR, "somebody still lacks something after three hours");
   const told = story.told(Math.max(first, second));
+  // Their lists say what they hold. If one didn't, they'd ask each other for ever.
+  at.clearMail();
+  await at.pass(12 * MINUTE);
+  const lists = at.mail().filter(({ about }) => about === "list");
+  for (const { by, time, holds } of lists) {
+    const held = [...at.members[by]!.items.values()].filter((item) => isIn(item, time));
+    assert.equal(holds, held.length, `the list of member ${by}`);
+  }
+  assert.ok(lists.length > 0);
   // Once everything has its end, nobody says anything any more.
   for (const request of creator.open) story.write(creator, { type: "end", names: [request] });
   await until(() => story.isSame() && !isOpen(), HOUR, "an end that doesn't arrive");
   await at.pass(HOUR);
-  at.mail();
+  at.clearMail();
   await at.pass(2 * HOUR);
   assert.deepEqual(at.mail(), [], "it isn't quiet");
   return told;
@@ -317,7 +344,7 @@ export async function bothered(
   const count = async (): Promise<readonly Hour[]> => {
     const all: Hour[] = [];
     for (let hour = 0; hour < hours; hour += 1) {
-      at.mail();
+      at.clearMail();
       await talkFor(HOUR);
       const mail = at.mail().filter(({ by, about }) => !(by === 3 && (about === "list" || about === "ask")));
       const calls = mail.filter(({ about }) => about === "list" || about === "ask").length;

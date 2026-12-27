@@ -1,6 +1,8 @@
 // A group for tests: every member has a whole delivery part, with rules as small as they can be, on a disk in memory.
 // Several relays are between them, and time passes only when the test says so.
 
+import assert from "node:assert/strict";
+
 import { publicKeyOf, type NostrEvent } from "../../src/nostr/event.ts";
 import { Post } from "../../src/post/index.ts";
 import { open } from "../../src/post/wrap.ts";
@@ -74,6 +76,11 @@ export class Group {
     return this.time.pass(milliseconds, until);
   }
 
+  /** What was handed in until now isn't asked about any more. To open it all would take a while. */
+  clearMail(): void {
+    for (const { handedIn } of this.keepers) handedIn.splice(0);
+  }
+
   /** Every wrap that was handed in at some relay since the last time, opened: what's in it, and whom it's for. */
   mail(): readonly Letter[] {
     // The same wrap goes to every relay.
@@ -91,16 +98,32 @@ export class Group {
     const to = this.members.findIndex(({ key }) => key === readerOf(event));
     const reader = this.members[to];
     const opened = reader && open(event, reader.secret, reader.key);
-    const letter = { by: -1, to, id: event.id, about: "?", ranges: [] };
+    const letter = { by: -1, to, id: event.id, time: 0, about: "?", ranges: [], holds: 0 };
     try {
-      const { content, pubkey } = JSON.parse(opened !== undefined && "text" in opened ? opened.text : "");
-      const { word, type, ranges = [] } = JSON.parse(content) as { word?: string; type?: string; ranges?: readonly number[] };
-      return { ...letter, by: this.members.findIndex(({ key }) => key === pubkey), about: word ?? type ?? "?", ranges };
+      const { content, pubkey, created_at: time } = JSON.parse(opened !== undefined && "text" in opened ? opened.text : "");
+      const { word, type, ranges = [], sums = "" } = JSON.parse(content) as Said;
+      const by = this.members.findIndex(({ key }) => key === pubkey);
+      return { ...letter, by, time, about: word ?? type ?? "?", ranges, holds: countIn(sums) };
     } catch {
       // Whatever it is, nobody here wrote it.
       return letter;
     }
   }
+}
+
+interface Said {
+  readonly word?: string;
+  readonly type?: string;
+  readonly ranges?: readonly number[];
+  readonly sums?: string;
+}
+
+/** How many items a list is about: each of its sums has 18 bytes, and the first two of them say it for one range. */
+function countIn(sums: string): number {
+  const bytes = Buffer.from(sums, "base64");
+  let count = 0;
+  for (let at = 0; at < bytes.length; at += 18) count += bytes.readUInt16BE(at);
+  return count;
 }
 
 export interface Letter {
@@ -110,10 +133,14 @@ export interface Letter {
   readonly to: number;
   /** The wrap's id: the same at every relay that got it. */
   readonly id: string;
+  /** The time that's on what's in it, in seconds. */
+  readonly time: number;
   /** The word that's in it, or else its type: "list", "ask", "joined". */
   readonly about: string;
   /** What an "ask" is about. */
   readonly ranges: readonly number[];
+  /** How many items whoever wrote a "list" holds, as it says. */
+  readonly holds: number;
 }
 
 export class Member {
@@ -168,7 +195,7 @@ export class Member {
 
   start(): this {
     const { group, disk } = this;
-    const rules = new Rules(group.id, [...disk.items.values()].map((text) => readItem(text)!));
+    const rules = new Rules(group.id, [...disk.items.values()].map((text) => readItem(text)!), group.members[0]!.key);
     this.rules = rules;
     this.post = new Post({
       secret: this.secret,
@@ -185,7 +212,12 @@ export class Member {
       keys: () => rules.keys(),
       time: () => group.now() + this.isNodeOff,
       isOpen: () => rules.open.length > 0,
-      arrived: (items) => rules.learn(...(items as readonly Known[])),
+      arrived: (items) => {
+        for (const item of items as readonly Known[]) {
+          assert.ok(!rules.items.has(item.id), "an item that's known already was told once more");
+          rules.learn(item);
+        }
+      },
       changed: () => void (this.changes += 1),
       other: (text) => this.others.push(text) < 0,
       dial: (address, ears) => {
