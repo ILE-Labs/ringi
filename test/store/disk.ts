@@ -47,6 +47,21 @@ export function between(disk: Disk, ask: (call: Call, path: string) => Fault | n
   };
 }
 
+/** The same disk, but this decides about each flush: it can wait, or not happen at all. */
+export const flushing = (disk: Disk, flush: (path: string, sync: () => Promise<void>) => Promise<void>): Disk => ({
+  ...disk,
+  open: async (path, flags) => {
+    const file = await disk.open(path, flags);
+    return {
+      read: (into, offset, length, at) => file.read(into, offset, length, at),
+      write: (from, offset, length, at) => file.write(from, offset, length, at),
+      truncate: (size) => file.truncate(size),
+      sync: () => flush(path, () => file.sync()),
+      close: () => file.close(),
+    };
+  },
+});
+
 type Change = { readonly at: number; readonly bytes: Buffer } | { readonly size: number };
 
 function changed(data: Buffer, change: Change): Buffer {

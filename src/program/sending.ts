@@ -3,6 +3,7 @@
 
 import type { Hex } from "../engine/sheet.ts";
 import { finished, type ToSend } from "../group/index.ts";
+import { together } from "../store/together.ts";
 import type { Cannot } from "./group.ts";
 import type { Memory } from "./memory.ts";
 import type { Outside } from "./outside.ts";
@@ -29,17 +30,24 @@ export class Sending {
   }
 
   /**
-   * Sends whatever the rules name, unless a node has it already or it went out a moment ago. One after the other, in the
-   * rules' order, which is the same in every program: where several spend the same cell, both nodes get the same one
-   * first and refuse the rest. Side by side, each node could hold another one.
+   * Sends whatever the rules name now, unless a node has it already or it went out a moment ago. Never twice at a time:
+   * what's signed here goes out at once, and on a slow disk the next look comes before that's done.
    */
-  async all(entries: readonly ToSend[], isAnswered: boolean): Promise<void> {
+  readonly all = together<void>(() => this.#all());
+
+  /**
+   * One after the other, in the rules' order, which is the same in every program: where several spend the same cell,
+   * both nodes get the same one first and refuse the rest. Side by side, each node could hold another one.
+   */
+  async #all(): Promise<void> {
+    const { answer } = this.#memory;
+    if (answer?.outcome !== "worked out") return;
     this.trouble = null;
     // Without any node the rules name nothing. Then nobody knows more than before.
-    if (!isAnswered) return;
-    const payments = new Set(entries.map(({ payment }) => payment));
+    if (answer.nodes.answered === 0) return;
+    const payments = new Set(answer.send.map(({ payment }) => payment));
     for (const payment of this.waiting.keys()) if (!payments.has(payment)) this.waiting.delete(payment);
-    for (const entry of entries) await this.#one(entry);
+    for (const entry of answer.send) await this.#one(entry);
   }
 
   async #one(entry: ToSend): Promise<void> {

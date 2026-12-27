@@ -281,13 +281,12 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     await askChain();
     await memory.prepare([], nextTurn);
     await clock.check();
-    let answer = await settle();
+    await settle();
     hasLooked = true;
     await signing.resume();
     await signing.askNodes();
     if (memory.nodes.every((node) => node !== null)) await signing.tend();
-    answer = memory.answer?.outcome === "worked out" ? memory.answer : answer;
-    if (answer !== null) await sending.all(answer.send, answer.nodes.answered > 0);
+    await sending.all();
   }
 
   let looking: Promise<void> | null = null;
@@ -306,7 +305,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   /** Something was written here, and it may be what a payment was waiting for. */
   const soon = (): void => {
     const { answer } = memory;
-    if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) aside(sending.all(answer.send, true));
+    if (hasLooked && answer?.outcome === "worked out" && answer.send.length > 0) aside(sending.all());
   };
 
   /** Only an open page asks for the facts. So once they were asked for, somebody has been told, and the next start is silent. */

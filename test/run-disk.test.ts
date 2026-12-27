@@ -2,9 +2,12 @@
 // nothing is sent, and the page gets the reason. Once there's room again, everything goes on.
 
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { after, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 
+import { read } from "../src/engine/index.ts";
 import { nodesWith } from "../src/program/outside.ts";
 import { runGroup, type Running } from "../src/program/run.ts";
 import { DISK } from "../src/store/index.ts";
@@ -13,7 +16,7 @@ import { Chain, type MockNode } from "./chain/node.ts";
 import { ROOMY, closeAll } from "./chain/servers.ts";
 import { money, two } from "./chain/story.ts";
 import { ask, clocksWith, good, peopleOf, placeFor, requestIn, seen, signByFile, told, type Person } from "./run/people.ts";
-import { between, failure, type Call } from "./store/disk.ts";
+import { between, failure, flushing, type Call } from "./store/disk.ts";
 
 after(closeAll);
 
@@ -82,6 +85,46 @@ test("a full disk: what can't be saved is never sent and never called done, and 
   chain.mine(27);
   await look(first, second, third);
   for (const each of [first, second, third]) assert.equal(requestIn(each.program, id).state, "landed");
+});
+
+test("a slow disk: the next look comes while a finished payment is still being saved, and it's saved and sent once", async (t) => {
+  const chain = new Chain().land(money([1000], settings.lock)).mine(30);
+  const { one, other, nodes } = await two(chain);
+  let [saved, looks] = [0, 0];
+  let goOn = (): void => {};
+  const held = new Promise<void>((done) => (goOn = done));
+  const slow = flushing(DISK, (path, sync) => {
+    if (!path.includes("payments")) return sync();
+    saved += 1;
+    return held.then(sync);
+  });
+  const { people, group, start } = await peopleOf(t, chain, nodes, settings, (seat) => (seat === 1 ? slow : undefined));
+  const [ada, ben] = people as [Person, Person];
+  const first = await start(ada);
+  const second = await start(ben, (outside) => ({
+    ...outside,
+    nodes: { ...outside.nodes, historyAt: (...asked) => outside.nodes.historyAt(...asked).finally(() => (looks += 1)) },
+  }));
+  await first.look();
+  const id = await ask(first.program);
+  await signByFile(ada, id);
+  await second.look();
+  // Ben's is the last signature, so the payment is saved and sent at once. The disk takes its time.
+  const { payment } = await signByFile(ben, id);
+  while (saved === 0) await sleep(5);
+  const before = looks;
+  const looking = second.look();
+  while (looks === before) await sleep(5);
+  // The look has seen the chain, and comes to what's to be sent.
+  await sleep(300);
+  goOn();
+  await looking;
+  assert.deepEqual(reasons(second), [], "nobody is told that it can't be saved");
+  assert.equal(saved, 1, "one file, written once");
+  assert.equal(sends(one, other), 2, "and once to each node");
+  assert.deepEqual([...second.program.facts().sent.keys()], [payment]);
+  const file = read(readFileSync(join(ben.data, group, "payments", `${payment}.json`)));
+  assert.ok(file.outcome === "accepted" && file.payment.transactionHash === payment, "the file is whole");
 });
 
 test("a folder that nothing can be written into: the program says so and doesn't start", async (t) => {
