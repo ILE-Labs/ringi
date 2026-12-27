@@ -1,6 +1,6 @@
 // The page's own files, read once when Ringi starts. No request ever names a file on the disk.
 
-import { textOf } from "./code.ts";
+import { VERSION, textOf } from "./code.ts";
 
 export interface PageFile {
   readonly type: string;
@@ -42,7 +42,7 @@ export function pageFiles(hasGroup: boolean) {
     /** What a path stands for in the browser that Ringi opened. */
     open: (path: string, token: string): PageFile | undefined => {
       const page = pages.get(path);
-      return page === undefined ? files.get(path) : html(page.replace("TOKEN", token));
+      return page === undefined ? files.get(path) : html(page.replace("TOKEN", token).replace("VERSION", VERSION));
     },
   };
 }

@@ -3,9 +3,10 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
-import { networkInterfaces, tmpdir } from "node:os";
+import { networkInterfaces, tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -19,6 +20,7 @@ import { REAL } from "./words/files.ts";
 afterEach(closeAll);
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const VERSION: string = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
 const CHECK = "/api/check";
 const post = (headers: Record<string, string>, body = "{}") => ({ method: "POST", path: CHECK, headers, body });
 
@@ -281,6 +283,9 @@ const startAgain = async () => {
   const { isNew, port } = await start({ ...options, patience: 60_000 });
   return { isNew, port };
 };
+/** What a Ringi of this owner answers when it's asked who it is. */
+const answerOf = (version: string | undefined, owner = "me") =>
+  JSON.stringify({ app: "ringi", version, instance: "1", owner: createHash("sha256").update(`1 ${owner}`).digest("hex") });
 
 test("9. the port: always the same, the next one when another program has it, and any when all are taken", async () => {
   const first = await start(options);
@@ -308,6 +313,27 @@ test("10. another program that answers on the port isn't taken for Ringi", async
     await squatOn(DEFAULT_PORT, (_, response) => response.end(text));
     const ringi = await start(options);
     assert.deepEqual([ringi.isNew, ringi.port], [true, DEFAULT_PORT + 1], text);
+    await closeAll();
+  }
+});
+
+test("another version of Ringi that still runs is named, and isn't asked for its page", async () => {
+  const asked: string[] = [];
+  await squatOn(DEFAULT_PORT, ({ method, url }, response) => {
+    asked.push(`${method} ${url}`);
+    response.end(answerOf("12.3.45"));
+  });
+  const found = await start({ ...options, patience: 60_000 });
+  assert.ok(!found.isNew);
+  assert.deepEqual([found.version, found.port], ["12.3.45", DEFAULT_PORT]);
+  assert.deepEqual(asked, ["GET /.well-known/ringi"]);
+});
+
+test("what answers on the port in Ringi's name can't write anything else on the terminal", async () => {
+  for (const version of [undefined, "", "1.2", "1.2.3 and more", "\u001b[2J1.2.3", "1.2.3\n", "99999.1.1"]) {
+    await squatOn(DEFAULT_PORT, (_, response) => response.end(answerOf(version)));
+    const ringi = await start({ ...options, patience: 60_000 });
+    assert.deepEqual([ringi.isNew, ringi.port], [true, DEFAULT_PORT + 1], JSON.stringify(version));
     await closeAll();
   }
 });
@@ -512,6 +538,21 @@ test("one command, one link, one file, and a second start gets in again", async 
   await ringi.ended;
 });
 
+test("`--version` says which Ringi this is, and nothing is started", async () => {
+  const ringi = run(["--version"]);
+  assert.equal(await ringi.ended, "0");
+  assert.equal(await ringi.says(/^[^]*$/), `${VERSION}\n`);
+});
+
+test("another version that still runs has to be closed first, and the terminal says so", async () => {
+  const { uid, username } = userInfo();
+  await squatOn(DEFAULT_PORT, (_, response) => response.end(answerOf("12.3.45", `${uid} ${username}`)));
+  const ringi = run();
+  assert.equal(await ringi.ended, "0");
+  const sentence = `Ringi 12.3.45 is still running in another window, and this is Ringi ${VERSION}. Close that window first, then start this one again.\n`;
+  assert.equal(await ringi.says(/^[^]*$/), sentence);
+});
+
 const LINUX = { skip: process.platform === "linux" ? false : "elsewhere the browser would really open" };
 const NO_WINDOWS = { skip: process.platform === "win32" ? "Windows has no signals: `install/windows.test.ts` closes a real window there" : false };
 
@@ -627,6 +668,7 @@ test("the disk, the network and other programs are used in these places only", (
     "program/checker.ts: spawn(process.execPath",
     "program/code.ts: node:fs",
     "program/code.ts: node:module",
+    'program/code.ts: readFileSync(at("../../package.json"',
     "program/code.ts: readFileSync(at(`..${path}`",
     "program/desk.ts: node:crypto",
     "program/loop.ts: node:timers/promises",

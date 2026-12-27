@@ -10,6 +10,7 @@ import { userInfo } from "node:os";
 import { BUSY, TOO_LARGE } from "../words/refusals.ts";
 import type { Calls } from "./calls.ts";
 import type { Check } from "./checker.ts";
+import { VERSION } from "./code.ts";
 import { pageFiles, type PageFile } from "./page.ts";
 import { QUESTIONS } from "./shapes.ts";
 
@@ -45,10 +46,11 @@ export interface ServerOptions {
   readonly log?: (line: string) => void;
 }
 
-/** A Ringi that this same person already runs: it opened its page again. */
+/** A Ringi that this same person already runs. If it's the same version, it has opened its page again. */
 export interface Running {
   readonly isNew: false;
   readonly port: number;
+  readonly version: string;
 }
 
 export interface Started {
@@ -146,16 +148,20 @@ function ask(port: number, patience: number, path: string, method: string, heade
   });
 }
 
-/** Whether this person's Ringi has the port and has opened its page again. */
-async function opensAgain(port: number, owner: string, patience: number): Promise<boolean> {
+/** Which version of this person's Ringi has the port, if one has it. The same version as this one opens its page again. */
+async function runningAt(port: number, owner: string, patience: number): Promise<string | null> {
   const running = await ask(port, patience, RUNNING_PATH, "GET");
+  let theirs: string;
   try {
-    const { app, instance, owner: mark } = JSON.parse(running?.text ?? "");
-    if (app !== "ringi" || mark !== ownerMark(String(instance), owner)) return false;
+    const { app, instance, owner: mark, version } = JSON.parse(running?.text ?? "");
+    if (app !== "ringi" || mark !== ownerMark(String(instance), owner)) return null;
+    // It gets onto the terminal, and any program can answer here.
+    theirs = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.exec(version)?.[0] ?? "";
   } catch {
-    return false;
+    return null;
   }
-  return (await ask(port, patience, AGAIN_PATH, "POST", { [AGAIN_HEADER]: "1" }))?.status === 204;
+  if (theirs !== VERSION) return theirs === "" ? null : theirs;
+  return (await ask(port, patience, AGAIN_PATH, "POST", { [AGAIN_HEADER]: "1" }))?.status === 204 ? theirs : null;
 }
 
 /** The whole body, or null when it's larger than it may be. The bytes stay as they came, however they were split. */
@@ -239,7 +245,7 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     if (!isRead && headers.origin !== origin()) return deny(response, 403, "wrong origin");
 
     if (method === "GET" && pathname === RUNNING_PATH) {
-      return send(response, 200, JSON_TYPE, JSON.stringify({ app: "ringi", instance, owner: ownerMark(instance, owner) }));
+      return send(response, 200, JSON_TYPE, JSON.stringify({ app: "ringi", version: VERSION, instance, owner: ownerMark(instance, owner) }));
     }
     if (method === "GET" && pathname === LAUNCH_PATH) {
       const code = searchParams.get("code") ?? "";
@@ -325,7 +331,8 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     } catch (error) {
       const { code } = error as NodeJS.ErrnoException;
       if (code !== "EADDRINUSE" && code !== "EACCES") throw error;
-      if (await opensAgain(each, owner, patience)) return { isNew: false, port: each };
+      const version = await runningAt(each, owner, patience);
+      if (version !== null) return { isNew: false, port: each, version };
     }
   }
   return {

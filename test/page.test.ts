@@ -7,6 +7,7 @@ import { after, afterEach, before, test } from "node:test";
 
 import { compare } from "../src/page/compare.ts";
 import { createChecker, type Check } from "../src/program/checker.ts";
+import { pageFiles } from "../src/program/page.ts";
 import { wordsFor, type PaymentWords, type RefusalWords } from "../src/words/index.ts";
 import { FAILED, GONE, TOO_LARGE } from "../src/words/refusals.ts";
 import { closeAll, start } from "./program/browser.ts";
@@ -138,6 +139,20 @@ const key = async (tab: Tab, name: string, more = {}) => {
 const TAB = { windowsVirtualKeyCode: 9 };
 const ENTER = { windowsVirtualKeyCode: 13, text: "\r" };
 const FOCUSED = '(({ id, textContent }) => ["file", "pasted"].includes(id) ? id : textContent)(document.activeElement)';
+
+test("each page says which Ringi it belongs to", () => {
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const pages = [
+    [false, "/", "only checks payments."],
+    [true, "/", "works on testnet only."],
+    [true, "/check", "only checks payments."],
+  ] as const;
+  for (const [hasGroup, path, words] of pages) {
+    const { body = "" } = pageFiles(hasGroup).open(path, "00") ?? {};
+    assert.ok(body.includes(`<p>Ringi ${version} ${words}`), path);
+    assert.doesNotMatch(body, /TOKEN|VERSION/, "nothing is left that Ringi fills in");
+  }
+});
 
 test("a real payment: one sentence, the whole address, the amount, the fee and who signed", CHROME, async () => {
   // As people get it, but with time enough on a crowded computer.

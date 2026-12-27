@@ -21,3 +21,5 @@ export const WORKER: readonly [URL, ...string[]] = [at("worker.ts")];
 
 /** All that has to be read for that: folders, or files. */
 export const CODE: readonly URL[] = [at(".."), at("../../node_modules/")];
+
+export const VERSION: string = JSON.parse(readFileSync(at("../../package.json"), "utf8")).version;
