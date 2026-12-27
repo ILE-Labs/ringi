@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,3 +31,7 @@ jobs:
         run: npm run types
       - name: Tests
         run: npm test
+        env:
+          # A file that still runs after six minutes is ended and named, and the others go on (test/limit.ts). The slowest
+          # takes a minute and a half here.
+          RINGI_TEST_SECONDS: 360
