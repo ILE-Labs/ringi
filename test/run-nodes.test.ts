@@ -12,7 +12,7 @@ import { ROOMY, closeAll } from "./chain/servers.ts";
 import { CKB, money, two } from "./chain/story.ts";
 import { nodesWith } from "../src/program/outside.ts";
 import { Random } from "./random.ts";
-import { ask, good, peopleOf, requestIn, seen, signByFile, signedFile, type Person } from "./run/people.ts";
+import { ask, good, peopleOf, requestIn, seen, signByFile, signedFile, told, type Person } from "./run/people.ts";
 import { MOODS, become } from "./run/world.ts";
 
 after(closeAll);
@@ -99,6 +99,56 @@ test("with one node that's wrong the whole way, a payment goes on or says why no
     "takes nothing": lands,
     "says it has it, and hasn't": lands,
   });
+});
+
+test("a node starts anew with nothing and gets its blocks bit by bit: it's told, and nobody signs or pays anything twice", async (t) => {
+  const chain = new Chain().land(money([1000, 400, 300], settings.lock)).mine(30);
+  const { one, other, nodes } = await two(chain);
+  const { people, start } = await peopleOf(t, chain, nodes, settings);
+  const [ada, ben, cleo] = people as [Person, Person, Person];
+  const running = [await start(ada), await start(ben), await start(cleo)];
+  const look = async (): Promise<void> => {
+    for (const each of running) await each.look();
+  };
+  await look();
+  const paid = await ask(running[0]!.program);
+  await look();
+  await signByFile(ada, paid);
+  await look();
+  await signByFile(ben, paid);
+  await look();
+  chain.mine(30);
+  await look();
+  const open = await ask(running[0]!.program, {}, "Lamp");
+  await look();
+  const { payment } = await signByFile(cleo, open);
+  await look();
+  const before = running.map(({ program }) => seen(program));
+  const reasons = () => running.map(({ program }) => program.facts().troubles.map(({ reason }) => reason).join());
+  assert.deepEqual(reasons(), ["", "", ""]);
+
+  // Blocks that it lacks: all but the first, then fewer and fewer. The last ones are nothing unusual.
+  for (const behind of [chain.height, 60, 40, 30, 24, 23, 3]) {
+    other.eyes.behind = behind;
+    await look();
+    assert.deepEqual(reasons(), Array(3).fill(behind >= 24 ? "nodes.behind" : ""), `${behind} blocks behind`);
+    for (const { program } of running) {
+      assert.equal(requestIn(program, paid).offer?.do ?? "wait", "wait", `${behind}: what's paid isn't signed again`);
+      const { state, offer } = requestIn(program, open);
+      assert.equal(state, "open");
+      // What Cleo has signed can go on as soon as both list its cells. Another payment for the same request can't.
+      assert.ok(offer === null || offer.do === "wait" || (offer.do === "sign" && offer.payment === payment), `${behind}: ${told(offer)}`);
+    }
+    assert.equal(chain.pool.size, 0, `${behind}: nothing is sent`);
+  }
+  // Which of the two it is doesn't matter.
+  [other.eyes.behind, one.eyes.behind] = [0, 50];
+  await look();
+  assert.deepEqual(reasons(), Array(3).fill("nodes.behind"));
+  one.eyes.behind = 0;
+  await look();
+  assert.deepEqual(running.map(({ program }) => seen(program)), before, "word for word what they said before");
+  assert.deepEqual(reasons(), ["", "", ""]);
 });
 
 test("cells from huge transactions are left out until the file can be read, but never the one where the path stands", async (t) => {

@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { setImmediate as nextTurn, setTimeout as sleep } from "node:timers/promises";
 
 import type { Both, History } from "../chain/index.ts";
+import { DEPTH } from "../engine/rules.ts";
 import { readItem, writeItem } from "../group/index.ts";
 import type { Answer, Draft, Item, Missing, Newer, NoAnswer, NodeSays, Written } from "../group/index.ts";
 import { publicKeyOf } from "../nostr/event.ts";
@@ -37,6 +38,13 @@ const FAILED: Trouble = Object.freeze({
   about: "nodes",
   reason: "look.failed",
   sentence: "Something went wrong while Ringi looked. It tries again.",
+});
+/** The balance is what both list. With a node that starts anew and has nothing yet, the page says "In the wallet: 0 CKB". */
+const BEHIND: Trouble = Object.freeze({
+  about: "nodes",
+  reason: "nodes.behind",
+  sentence:
+    "One of the two public nodes doesn't know the newest blocks yet. Until it has caught up, the wallet can seem to hold less than it does, and what has landed can look as if it hadn't.",
 });
 
 /** What a person has to know of files that weren't in order at the start. */
@@ -375,6 +383,10 @@ function requestsOf(item: Item | Newer): string[] {
   return item.type === "signature" || item.type === "refused" ? [item.content.request] : [];
 }
 
+/** Whether one of them lacks the other's last 24 blocks or more, which take about four minutes. A few are nothing unusual. */
+const isFarBehind = ([one, two]: Memory["nodes"]): boolean =>
+  one !== null && two !== null && (one.tip > two.tip ? one.tip - two.tip : two.tip - one.tip) >= DEPTH;
+
 function troublesOf(nodes: Memory["nodes"], hasLooked: boolean, isDeaf: boolean, clock: Trouble | null, notSaved: Cannot | null): Trouble[] {
   const silent = nodes.filter((node) => node === null).length;
   return [
@@ -386,6 +398,7 @@ function troublesOf(nodes: Memory["nodes"], hasLooked: boolean, isDeaf: boolean,
             ? ({ about: "nodes", reason: "nodes.silent", sentence: "Neither of the two public nodes answers, so Ringi can't see the group's money. It keeps asking." } as const)
             : ({ about: "nodes", reason: "nodes.one", sentence: "One of the two public nodes doesn't answer. Until it does, nothing counts as landed." } as const),
         ]),
+    ...(isFarBehind(nodes) ? [BEHIND] : []),
     ...(isDeaf ? [{ about: "relays", reason: "relays.silent", sentence: "The others can't be reached right now, so nothing from here gets to them. Ringi keeps trying." } as const] : []),
     ...(clock === null ? [] : [clock]),
   ];
