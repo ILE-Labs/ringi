@@ -1,5 +1,6 @@
-// Files made to keep the program busy, each filled to 4 MiB with whatever costs the most. What a file may cost was
-// measured at 0.8 seconds of a processor's time; the bound here is wider, because some machines are slower.
+// Files made to keep the program busy, each filled to 4 MiB with whatever costs the most. The slowest of them cost 0.8
+// seconds of a processor's time where it was measured first, 4.4 on a slow Mac and 5.1 on a crowded server. The bound is
+// half of the time that `checker.ts` gives a file: whatever needs more is a fault, on any computer.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -21,7 +22,7 @@ import {
 } from "./build.ts";
 import { encoded, textFrom, type Loose } from "./vectors.ts";
 
-const SECONDS = 4;
+const SECONDS = 15;
 
 /** What the engine answers, in a process with a heap of so many MiB. */
 function answerOf(file: Uint8Array, heap = 200, copies = 1) {
