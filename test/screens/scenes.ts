@@ -175,6 +175,8 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
     onlyHere: new Set([idOf(0x3f2a)]),
     troubles: [{ about: "relays", reason: "relays.silent", sentence: "No relay can be reached, so nothing goes to the others. Look whether this computer is online." }],
   }),
+  "Lin, a payment that nothing explains, and no relay answers": scene(answerFor(LIN, [{ ...lantern, offer: explain }], { unexplained: [strange()] }), null, { heard: at(12, "13:20") }),
+  "Lin, a payment that nothing explained, and no node answers": scene({ ...known(LIN, [{ ...lantern, offer: explain }], 0), unexplained: [strange()] }, null, sinceThen),
   "Lin, nothing was ever looked at": scene(answerFor(LIN, [], { balance: null }), null, { looked: null }),
   "Lin, no relay ever answered": scene(answerFor(LIN, []), null, { heard: null }),
   "Lin, the program sleeps": scene(answerFor(LIN, []), null, { looked: at(12, "13:20") }),

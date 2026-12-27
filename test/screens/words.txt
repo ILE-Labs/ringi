@@ -547,6 +547,51 @@ CAREFUL No relay can be reached, so nothing goes to the others. Look whether thi
     Not with the others yet: leave Ringi open
 In the wallet: 12,400,000 CKB
 
+=== Lin, a payment that nothing explains, and no relay answers
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:20. None of the group's relays answers, so news from the others can be missing. | [Ask for a payment]
+! Somebody has to look at this payment
+  On 11 Dec, 16:40 money left the group, and no request here explains it.
+  No signature for it is here.
+  Until it's cleared up, nothing can be signed for “‹Lantern wallet, milestone 2›”.
+  500 CKB to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+  * Its request may not be here yet
+    Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
+  * Somebody may have paid it outside Ringi
+    Ringi isn't up to date right now, so somebody may have explained it already. Once it is, you can say here that it was by hand.
+  * None of you made it?
+    Then somebody else may have 2 of your keys. Make a new group with new keys, and move the rest of the money there now.
+# Your turn
+  Only what's above waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: you
+    ‹Sam› is the backup
+    Waits until somebody has looked at the payment above
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
+=== Lin, a payment that nothing explained, and no node answers
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:50. Neither of the two public nodes answers. | [Ask for a payment]
+! Somebody has to look at this payment
+  On 11 Dec, 16:40 money left the group. When a node last answered, no request here explained it.
+  Until it's cleared up, nothing can be signed for “‹Lantern wallet, milestone 2›”.
+  500 CKB to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+  * Its request may not be here yet
+    Somebody may have asked for it and signed it in a Ringi that's closed now. Ask the others to open theirs. Then this goes away by itself.
+  * Somebody may have paid it outside Ringi
+    Ringi isn't up to date right now, so somebody may have explained it already. Once it is, you can say here that it was by hand.
+  * None of you made it?
+    Then somebody else may have 2 of your keys. Make a new group with new keys, and move the rest of the money there now.
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Next: you
+    ‹Sam› is the backup
+    Neither of the two public nodes answers
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
 === Lin, nothing was ever looked at
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached both public nodes since it was started. | [Ask for a payment]
 # Your turn

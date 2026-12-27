@@ -15,6 +15,7 @@ import { whenOf } from "./when.ts";
 export { addressOf } from "./address.ts";
 export { beforeWords, lookWords, mistakeOf, readForm, readWhy, sameWords, shannonsIn, type Typed } from "./asking.ts";
 export * from "./noes.ts";
+export { canBeByHand } from "./home.ts";
 export { NOT_OFFERED, canOf, openedOf, signable, type Offered } from "./opened.ts";
 export type { Scene } from "./scene.ts";
 export { isOffered } from "./scene.ts";

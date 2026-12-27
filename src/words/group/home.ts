@@ -130,7 +130,11 @@ export function blocksOf(scene: Scene): Block[] {
   });
 }
 
-export function freshOf({ answer: { nodes }, facts: { looked, heard }, when }: Pick<Scene, "answer" | "facts" | "when">): Fresh {
+/** Whether the others were heard just now. If not, they may know something that isn't here. */
+const isHeard = ({ facts: { heard }, when }: Pick<Scene, "facts" | "when">): boolean => heard !== null && when.now - heard <= FRESH;
+
+export function freshOf({ answer: { nodes }, facts, when }: Pick<Scene, "answer" | "facts" | "when">): Fresh {
+  const { looked, heard } = facts;
   const never = { at: "", isNow: false };
   if (looked === null) return { ...never, text: "Not up to date: Ringi hasn't reached both public nodes since it was started." };
   if (heard === null) return { ...never, text: "Not up to date: Ringi hasn't reached any of the group's relays since it was started." };
@@ -139,7 +143,7 @@ export function freshOf({ answer: { nodes }, facts: { looked, heard }, when }: P
   const why = [
     ...(nodes.answered === 0 ? ["Neither of the two public nodes answers."] : []),
     ...(nodes.answered === 1 ? ["Only one of the two public nodes answers."] : []),
-    ...(when.now - heard > FRESH ? ["None of the group's relays answers, so news from the others can be missing."] : []),
+    ...(isHeard({ facts, when }) ? [] : ["None of the group's relays answers, so news from the others can be missing."]),
   ];
   const isNow = why.length === 0 && when.now - time <= FRESH;
   return { at, isNow, text: isNow ? `Up to date, ${at}` : [`Not up to date since ${at}${why.length === 0 ? "" : "."}`, ...why].join(" ") };
@@ -187,18 +191,31 @@ const NAMED: Readonly<Record<string, string>> = {
   "named.other-payment": "for a request that asks for something else",
 };
 
+/**
+ * Whether it can be said now that a payment was made by hand. That lets the group sign for the same money again. So first
+ * Ringi has to know all that the others and the nodes do.
+ */
+export const canBeByHand = (scene: Scene): boolean => scene.answer.nodes.answered > 0 && isHeard(scene);
+
 export function alarmsOf(scene: Scene): Alarm[] {
   const { answer, people, when } = scene;
   const needed = answer.group.config.threshold;
+  // Without a node this is from the last look, and what has come since may explain it.
+  const isOld = answer.nodes.answered === 0;
+  const canSay = canBeByHand(scene);
   return answer.unexplained.map(({ payment, block, paid, named, stops, depth }): Alarm => {
     const signed = named.map(({ reason, signed: by }) =>
       say`${people.Who(by[0]?.seat ?? -1)}${by.length < 2 ? "" : say` and ${people.all(by.slice(1).map(({ seat }) => seat))}`} signed it in Ringi, ${NAMED[reason] ?? "for a request that doesn't count here"}.`,
     );
     const waiting = answer.requests.filter(({ id }) => stops.includes(id)).slice(0, 5).map((request) => say`“${purposeOf(request)}”`);
     const what = paid.length === 0 ? "the group's money was moved within the group" : "money left the group";
-    const text: Words[] = [
-      [`On ${when.moment(block.time)} ${what}, and no request here explains it.${depth < 24n ? ` It's still new: ${blockText(depth).toLowerCase()}.` : ""}`],
+    const on = `On ${when.moment(block.time)} ${what}`;
+    const now = [
+      [`${on}, and no request here explains it.${depth < 24n ? ` It's still new: ${blockText(depth).toLowerCase()}.` : ""}`],
       ...(signed.length === 0 ? [["No signature for it is here."]] : signed),
+    ];
+    const text: Words[] = [
+      ...(isOld ? [[`${on}. When a node last answered, no request here explained it.`]] : now),
       ...(waiting.length === 0 ? [] : [say`Until it's cleared up, nothing can be signed for ${listed(waiting)}.`]),
     ];
     return {
@@ -214,8 +231,12 @@ export function alarmsOf(scene: Scene): Alarm[] {
         },
         {
           title: "Somebody may have paid it outside Ringi",
-          text: ["Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi."],
-          isByHand: true,
+          text: [
+            canSay
+              ? "Ask the others who it was. If it was for one of the requests here, whoever asked for that one takes it back first, or it gets paid twice. Then press “That was by hand”. Everybody does so in their own Ringi."
+              : "Ringi isn't up to date right now, so somebody may have explained it already. Once it is, you can say here that it was by hand.",
+          ],
+          isByHand: canSay,
         },
         {
           title: "None of you made it?",

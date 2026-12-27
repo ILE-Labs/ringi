@@ -105,5 +105,5 @@ test("a payment that nothing explains stays on top without a network, until this
   const silent = silenced(before, 0);
   assert.deepEqual(stillKnown(before, silent, [])?.unexplained, [strange()]);
   assert.deepEqual(stillKnown(before, silent, [strange().payment])?.unexplained, []);
-  assert.ok(plain(see(stillKnown(before, silent, [])).alarms[0]?.text[0] ?? []).includes("no request here explains it"));
+  assert.ok(plain(see(stillKnown(before, silent, [])).alarms[0]?.text[0] ?? []).includes("no request here explained it"));
 });

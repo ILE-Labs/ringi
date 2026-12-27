@@ -328,6 +328,7 @@ export function deskOf(program: GroupProgram, options: DeskOptions): Calls {
       if ("outcome" in here) return here;
       const found = here.answer.unexplained.find((each) => each.payment === payment);
       if (found === undefined) return byHand.has(payment) ? DONE : words.NOT_NOW;
+      if (!words.canBeByHand(here.scene)) return words.NOT_NOW;
       const kept = await program.byHand(found.payment);
       if (kept.outcome !== "kept") return words.byHandNotKept(kept);
       byHand.add(payment);

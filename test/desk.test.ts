@@ -418,7 +418,17 @@ test("“by hand” counts for a payment that nothing explains, and for no other
   const payment = hashOf(9);
   stage.more = { unexplained: [{ payment, block: { number: 1n, hash: hashOf(8), time: at(11) }, depth: 100n, byBoth: true, paid: [], named: [], stops: [] }] };
   assert.equal((await desk.byHand({ payment: hashOf(7) })).outcome, "no");
+  // While the others can't be heard, or no node answers, somebody may have explained it already. If it could be said all
+  // the same, the group might pay twice.
+  for (const heard of [null, stage.now - 11 * 60_000]) {
+    stage.so = { heard };
+    assert.equal((await desk.byHand({ payment })).outcome, "no", `${heard}`);
+  }
+  stage.so = { heard: stage.now - 9 * 60_000 };
+  stage.nodes = 0;
+  assert.equal((await desk.byHand({ payment })).outcome, "no", "no node");
   assert.ok(!stage.done.includes("byHand"));
+  stage.nodes = 1;
   assert.deepEqual([await desk.byHand({ payment }), await desk.byHand({ payment })], [{ outcome: "done" }, { outcome: "done" }]);
   assert.equal(stage.done.filter((each) => each === "byHand").length, 1);
 });
