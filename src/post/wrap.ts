@@ -44,6 +44,16 @@ export function wrap(
   );
 }
 
+/** Whether anything can be wrapped for a key. About half of all 32 bytes are no point on the curve, so no key either. */
+export function canRead(key: string): boolean {
+  try {
+    schnorr.utils.lift_x(BigInt(`0x${key}`));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Without the spaces behind it. Not with a regular expression: those can take very long for the wrong text. */
 function withoutSpaces(text: string): string {
   let end = text.length;

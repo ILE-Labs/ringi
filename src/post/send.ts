@@ -18,7 +18,7 @@ import {
   doubled,
 } from "./limits.ts";
 import type { Handing, Refusal, Relay } from "./relay.ts";
-import { KEPT, PASSING, wrap } from "./wrap.ts";
+import { KEPT, PASSING, canRead, wrap } from "./wrap.ts";
 
 /** What goes first: what somebody here has just made, then what another lacks, then all that has time. */
 export const URGENT = 0;
@@ -192,9 +192,18 @@ export class Sending {
     const time = this.#time();
     // Without a time from outside there's none that could stand on a wrap.
     if (time === undefined) return void this.#wakeIn(at, TIME_AGAIN);
-    const job = this.#best(at, time);
-    const call = job?.errand.rank === URGENT ? undefined : this.#nextCall(at, time);
-    return call ?? (job && this.#hand(job, at, time));
+    for (;;) {
+      const job = this.#best(at, time);
+      const call = job?.errand.rank === URGENT ? undefined : this.#nextCall(at, time);
+      if (call !== undefined || job === undefined) return call;
+      const event = this.#wrapOf(job, time);
+      if (event !== undefined) return this.#hand(job, at, event);
+      // The text is gone, or too long. Or its reader isn't a key, and nothing else can go there either: there may be
+      // thousands of texts for it.
+      const { name, reader } = job.errand;
+      if (canRead(reader)) this.drop(name);
+      else this.dropAll(reader);
+    }
   }
 
   #nextCall(at: number, time: number): Handing | undefined {
@@ -259,12 +268,7 @@ export class Sending {
     counter.alarm = this.#later.after(milliseconds, () => counter.relay.wake());
   }
 
-  #hand(job: Job, at: number, time: number): Handing | undefined {
-    const event = this.#wrapOf(job, time);
-    if (event === undefined) {
-      this.drop(job.errand.name);
-      return this.next(at);
-    }
+  #hand(job: Job, at: number, event: NostrEvent): Handing {
     const { relay, probe } = this.#counters[at]!;
     if (relay.keepsNothing) probe.at = this.#clock.now() + doubled(REFUSED, (probe.times += 1));
     job.places[at]!.state = "handed";

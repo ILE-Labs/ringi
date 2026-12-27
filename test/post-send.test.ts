@@ -300,6 +300,28 @@ test("a key that isn't one gets nothing, and nobody else has to wait for that", 
   assert.deepEqual(forWhom(at.keepers[0]!.handedIn), [0, 1]);
 });
 
+test("thousands of texts that can't go out: the next one that can does so at once", async () => {
+  const many = 10_000;
+  // One that's no point on the curve, and one that's too large for it.
+  for (const nobody of [`${"0".repeat(63)}5`, "f".repeat(64)]) {
+    const at = office(1);
+    let asked = 0;
+    const more = { reader: nobody, text: () => ((asked += 1), "{}") };
+    at.sending.add(Array.from({ length: many }, (_, i) => at.errand(`for nobody ${i}`, more)));
+    at.sending.add([at.errand("a")]);
+    await at.time.pass(MINUTE);
+    assert.deepEqual(at.back, ["a at 0"]);
+    assert.equal(asked, 1, "what can't be wrapped for it once never can");
+  }
+  // That a text is gone, or too long, says nothing about its reader.
+  const at = office(1);
+  const text = (i: number) => (i % 1_000 === 0 ? "x".repeat(50_000) : undefined);
+  at.sending.add(Array.from({ length: many }, (_, i) => at.errand(`gone ${i}`, { text: () => text(i) })));
+  at.sending.add([at.errand("a")]);
+  await at.time.pass(MINUTE);
+  assert.deepEqual(at.back, ["a at 0"]);
+});
+
 test("a relay that doesn't say what it has is asked less and less often", async () => {
   const at = office(1);
   const [keeper] = at.keepers;

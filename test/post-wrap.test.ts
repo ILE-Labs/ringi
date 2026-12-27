@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { isGenuine, publicKeyOf, readEvent, sign, type NostrEvent } from "../src/nostr/event.ts";
 import { AS_OLD_AS, MOST_TEXT } from "../src/post/limits.ts";
-import { KEPT, PASSING, open, wrap } from "../src/post/wrap.ts";
+import { KEPT, PASSING, canRead, open, wrap } from "../src/post/wrap.ts";
 
 const NOW = 1_800_000_000;
 const SECRET = randomBytes(32);
@@ -26,7 +26,12 @@ test("a text comes out as it went in, for its reader only", () => {
     assert.deepEqual(open(event, other, publicKeyOf(other)), { trouble: "not-mine" });
     assert.deepEqual(open(event, other, ME), { trouble: "unreadable" });
   }
-  assert.throws(() => wrap(text, "00".repeat(32), NOW, KEPT), "a reader that isn't a key");
+  // Not every 32 bytes are a key: no point on the curve has one of these.
+  for (const nobody of ["00".repeat(32), `${"00".repeat(31)}05`, "ff".repeat(32)]) {
+    assert.throws(() => wrap(text, nobody, NOW, KEPT));
+    assert.ok(!canRead(nobody));
+  }
+  assert.ok(canRead(ME));
 });
 
 test("a relay sees neither who sent a wrap, nor when, nor how long a small text is", () => {
