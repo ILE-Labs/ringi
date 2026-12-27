@@ -362,9 +362,12 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     pace: (): Pace => {
       const { answer } = memory;
       const { requests, send } = answer?.outcome === "worked out" ? answer : { requests: [], send: [] };
-      // While a node is silent, nothing counts as settled. But 24 blocks later nothing more is to be expected.
-      const isOnItsWay = send.length > 0 || sending.waiting.size > 0 || requests.some(({ paid }) => paid !== null && paid.depth < DEPTH);
-      if (isOnItsWay || signing.isWaiting || clocks.passed() - news < FRESH) return "soon";
+      const isOnItsWay = send.length > 0 || sending.waiting.size > 0;
+      // While one node is silent or far behind, nothing counts as settled, whatever has landed long ago. That can take
+      // days. So the blocks are counted by the other one, with time enough for a node that's a little behind.
+      const newest = memory.nodes.reduce((tip, node) => (node !== null && node.tip > tip ? node.tip : tip), 0n);
+      const isSettling = requests.some(({ paid }) => paid !== null && !paid.isSettled && newest - paid.block.number < 2n * DEPTH);
+      if (isOnItsWay || isSettling || signing.isWaiting || clocks.passed() - news < FRESH) return "soon";
       return requests.some(({ state }) => state === "open" || state === "refused") ? "later" : "seldom";
     },
     texts: () => Array.from(store.items, ([, text]) => text),

@@ -182,9 +182,15 @@ test("a request is taken back when its payment has gone out: it's 'sent' as long
   await third.look();
   skipped += 10 * 60_000;
   assert.equal(third.pace(), "seldom");
+  // Without the other node, or with one that starts anew, nothing counts as settled. That can take days.
+  chain.mine(30);
   one.how = (socket) => socket.destroy();
   await third.look();
-  assert.equal(third.pace(), "seldom", "also while one node is silent and nothing counts as settled");
+  assert.equal(third.pace(), "seldom", "silent");
+  one.how = null;
+  one.eyes.behind = chain.height;
+  await third.look();
+  assert.deepEqual([requestIn(third.program, id).paid?.isSettled, third.pace()], [false, "seldom"], "it starts anew");
 });
 
 test("the others don't answer, or asking them fails: the chain is looked at all the same", async (t) => {
