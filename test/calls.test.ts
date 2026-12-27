@@ -2,6 +2,7 @@
 // answers its own page alone.
 
 import assert from "node:assert/strict";
+import { connect } from "node:net";
 import { afterEach, test } from "node:test";
 
 import type { Calls, Form, Look, Same } from "../src/program/calls.ts";
@@ -144,14 +145,38 @@ test("whatever isn't one of the page's own questions is refused, and never reach
     for (const body of ["", "{", "null", "[]", '"a"', `${right(name)}x`, `[${right(name)}]`, "[".repeat(60_000), JSON.stringify({ ...(ASKED[name] as object), more: 1 })]) {
       assert.equal((await post(its, `/api/${name}`, body)).status, 400, `${name}: ${body.slice(0, 40)}`);
     }
-    // Bytes that aren't text.
-    assert.equal((await post(its, `/api/${name}`, new Uint8Array([0x7b, 0xff, 0x7d]))).status, 400, name);
+    // Bytes that aren't text, in the middle of a question that would be right with any letter there.
+    const bytes = Buffer.from(right(name));
+    bytes[bytes.lastIndexOf('a"')] = 0xff;
+    assert.equal((await post(its, `/api/${name}`, bytes)).status, 400, name);
     const large = await post(its, `/api/${name}`, right(name).padEnd(64 * 1024 + 1)).catch((error: NodeJS.ErrnoException) => ({ status: error.code }));
     // The connection may close before all of it is sent.
     assert.ok([413, "ECONNRESET", "EPIPE"].includes(large.status ?? ""), `${name}: ${large.status}`);
   }
   for (const path of ["/api/load", "/api/load?request=a&more=1", "/api/load?open=a"]) assert.equal((await post(its, path, "x")).status, 400, path);
   for (const path of ["/api/", "/api/close", "/api/toString", "/api/__proto__", "/api/constructor", "/api/view/", "/api/View"]) assert.equal((await post(its, path, "{}")).status, 404, path);
+  assert.deepEqual(asked, []);
+});
+
+test("whoever wants to send too much hears so at once, and nothing of it is read", { timeout: 300_000 }, async () => {
+  const { asked, calls } = remembering();
+  const { ringi, headers } = await launch({ calls });
+  for (const [path, most] of [["/api/view", 64 * 1024], ["/api/load?request=a", 5 * 1024 * 1024]] as const) {
+    const lines = Object.entries(headers({ ...FILE, Origin: ringi.origin, "Content-Length": `${most + 1}` })).map(([name, value]) => `${name}: ${value}\r\n`);
+    const answer = await new Promise<string>((resolve, reject) => {
+      // Only the head: what it says is enough.
+      const socket = connect(ringi.port, "127.0.0.1", () => socket.write(`POST ${path} HTTP/1.1\r\n${lines.join("")}\r\n`));
+      let text = "";
+      socket.on("error", reject).on("data", (part) => {
+        text += part;
+        if (!text.includes("\r\n\r\n")) return;
+        socket.destroy();
+        resolve(text);
+      });
+    });
+    assert.match(answer, /^HTTP\/1\.1 413 /, path);
+    assert.match(answer, /^connection: close\r$/im, path);
+  }
   assert.deepEqual(asked, []);
 });
 

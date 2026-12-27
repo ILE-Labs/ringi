@@ -138,11 +138,14 @@ test("5. a page from anywhere else can't ask for anything", async () => {
     headers: { Host: `127.0.0.1:${port}`, Origin: evil, "Access-Control-Request-Method": "POST" },
   });
   assert.equal(preflight.status, 403);
+  // A browser asks like this for another origin only. So the answer is no, whoever it claims to be.
+  const own = await ask(port, { method: "OPTIONS", path: CHECK, headers: headers({ Origin: origin, "Access-Control-Request-Method": "POST" }) });
+  assert.equal(own.status, 403);
   const plain = await ask(port, { path: CHECK, headers: { Host: `127.0.0.1:${port}`, Origin: evil } });
   assert.equal(plain.status, 401, "a request without the cookie");
   const right = await ask(port, post(headers({ ...FILE, Origin: origin })));
   assert.equal(right.status, 200);
-  for (const answer of [preflight, plain, right]) {
+  for (const answer of [preflight, own, plain, right]) {
     assert.deepEqual(Object.keys(answer.headers).filter((name) => name.startsWith("access-control-")), []);
   }
   assert.equal(checked.length, 1);
