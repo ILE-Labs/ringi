@@ -19,11 +19,12 @@ test("one of each in turn, and as much rest as work", async () => {
       return (pieces -= 1) > 0;
     },
   });
-  desk.add(worker("a flood", Infinity, 5));
+  // More than there's time for in this test, but not without end: then it can fail.
+  desk.add(worker("a flood", 50_000, 5));
   desk.add(worker("two messages", 2, 5));
   await time.pass(0);
   // Then the first slice is over.
-  assert.deepEqual(did, ["a flood", "two messages", "a flood", "two messages"]);
+  assert.deepEqual(did.slice(0, 5), ["a flood", "two messages", "a flood", "two messages"]);
   await time.pass(19);
   assert.equal(did.length, 4);
   await time.pass(1);

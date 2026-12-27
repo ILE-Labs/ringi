@@ -343,7 +343,7 @@ test("a relay that sends without end has to wait, and then it's hung up on", asy
   at.relay.ask({ limit: 9 }, listener());
   // While nothing is worked through, it isn't read any further.
   let sent = 0;
-  while (!at.call().isHeld) {
+  while (!at.call().isHeld && sent <= WAITING.texts) {
     at.call().say("NOTICE", "hello");
     sent += 1;
   }

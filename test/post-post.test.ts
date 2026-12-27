@@ -124,7 +124,9 @@ test("closed before something old is on the disk: it's asked for again at the ne
     const at = new Group(2, { relays: 1, isOpen: false });
     const [lin, kai] = at.members as [Member, Member];
     const old = writeItem({ type: "word", word: "old" }, at.id, lin.secret, (START - 20 * 86_400) * 1_000);
-    at.keepers[0]!.put(dated(old, kai, START - 20 * 86_400));
+    // Whoever begins to listen gets the newest wrap in any case: that's another one.
+    const young = writeItem({ type: "word", word: "young" }, at.id, lin.secret, (START - 3_600) * 1_000);
+    at.keepers[0]!.put(dated(old, kai, START - 20 * 86_400), dated(young, kai, START - 3_600));
     kai.disk.takes = 10 * SECOND;
     kai.start();
     // The disk is full just when it should have been written.
@@ -459,14 +461,16 @@ test("the next start reads only what's new, whatever date a computer has", async
       await at.pass(DAY);
     }
     await kai.close();
-    const missed = lin.word(`${isOff} ${isNodeOff} missed`);
+    // Whoever begins to listen gets the newest one in any case, so there are three.
+    const missed = [1, 2, 3].map((i) => lin.word(`${isOff} ${isNodeOff} missed ${i}`));
     await at.pass(DAY);
     const before = keeper!.handedOut;
     kai.start();
     await at.pass(MINUTE);
-    assert.ok(holds(kai, missed), `missed, with a computer that's off by ${isOff} days and a node that's off by ${isNodeOff}`);
+    const lacking = missed.filter((item) => !holds(kai, item));
+    assert.equal(lacking.length, 0, `with a computer that's off by ${isOff} days and a node that's off by ${isNodeOff}`);
     const read = keeper!.handedOut - before;
-    assert.ok(read <= (isOff < 0 ? 14 : 10), `${read} events with a date that's off by ${isOff} days`);
+    assert.ok(read <= (isOff < 0 ? 16 : 12), `${read} events with a date that's off by ${isOff} days`);
     await kai.close();
   }
 });

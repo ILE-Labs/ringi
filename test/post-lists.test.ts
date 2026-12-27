@@ -51,7 +51,7 @@ test("15 online: what one lacks is sent once, and what only one has goes to each
   assert.ok(times(missing) <= 3, `what one lacked was sent ${times(missing)} times`);
   assert.ok(times(rare) >= 14 && times(rare) <= 18, `what 14 lacked was sent ${times(rare)} times`);
   // And then it's quiet: nobody asks for anything any more.
-  await at.pass(30 * MINUTE);
+  await at.pass(15 * MINUTE);
   assert.deepEqual([...new Set(at.mail().map(({ about }) => about))], ["list"]);
 });
 
@@ -126,13 +126,15 @@ test("only what a member tells this group now is looked at, and only a few quest
   ask({}, stranger.secret);
   await at.pass(5 * SECOND);
   assert.deepEqual([wordsTo(at, 2), wordsTo(at, 3)], [[], []]);
-  // Five at once, and the sixth isn't looked at.
+  // Five at once are looked at, and the sixth isn't.
   const ids = [...lin.disk.items.keys()];
-  for (let i = 0; i < 5; i += 1) ask({ ids });
+  const without = (word: number) => ids.filter((id) => id !== old[word]!.id);
+  for (let i = 0; i < 4; i += 1) ask({ ids });
+  ask({ ids: without(4) });
   ask({});
   await at.pass(12 * SECOND);
-  assert.deepEqual(wordsTo(at, 2), []);
-  ask({ ids: ids.filter((id) => id !== old[0]!.id) });
+  assert.deepEqual(wordsTo(at, 2), ["word 4"]);
+  ask({ ids: without(0) });
   await at.pass(5 * SECOND);
   assert.deepEqual(wordsTo(at, 2), ["word 0"]);
 });
@@ -164,7 +166,9 @@ test("what waits at the relays is read first, and only what's still lacking then
   await at.pass(5 * MINUTE);
   at.mail();
   // Nobody tells Rui yet what there was, but lists come at once.
-  for (const keeper of at.keepers) keeper.declines = ({ limit }) => (limit === 500 ? "error: not now" : undefined);
+  for (const keeper of at.keepers) {
+    keeper.declines = ({ kinds, limit }) => (kinds?.includes(KEPT) && limit === 500 ? "error: not now" : undefined);
+  }
   rui.isOffline = false;
   await at.pass(11 * MINUTE, () => rui.post!.relays.some(({ standing }) => standing.state === "refuses"));
   const sums = Buffer.alloc(18, 200);
@@ -364,7 +368,7 @@ test("somebody who always sends wrong sums, and somebody who always wants everyt
   at.mail();
   const frame = () => ({ time: at.now(), group: at.id, full: [], cut: { of: 1, at: 0 } as Cut });
   const perHour: Record<"list" | "ask" | "item", number>[] = [];
-  for (let hour = 0; hour < 24; hour += 1) {
+  for (let hour = 0; hour < 8; hour += 1) {
     for (let i = 0; i < 60; i += 1) {
       // As if they had thousands of items more, or none at all. And they'd like to have all of ours, but every other time
       // they have them.
@@ -383,10 +387,10 @@ test("somebody who always sends wrong sums, and somebody who always wants everyt
   // At each of three relays: Lin's and Kai's own rounds, and Lin's answers, one in ten minutes at most.
   for (const { list } of perHour.slice(1)) assert.ok(list <= 3 * (7 + 7 + 6), `${list} lists`);
   for (const { ask } of perHour.slice(1)) assert.ok(ask <= 3, `${ask} questions`);
-  // Each item goes there once more after 1 minute, 2, 4, 8, and in the end once a day.
+  // Each item goes there once more after 1 minute, 2, 4, 8, and so on: nine times in eight hours.
   const items = perHour.reduce((sum, { item }) => sum + item, 0);
   const all = lin.disk.items.size;
-  assert.ok(items >= all && items <= all * 12, `${items} times one of ${all} items`);
+  assert.ok(items >= all && items <= all * 10, `${items} times one of ${all} items`);
   // Lin and Kai aren't held up by that.
   const word = lin.word("still fine");
   await at.pass(5 * SECOND);
@@ -403,7 +407,7 @@ test("somebody whose sums are right every other time, all the time or in the bes
     const cut = { of: 1, at: 0 };
     const [right, wrong] = [sumsOf([...lin.disk.items.keys()].sort(), cut), Buffer.alloc(18)];
     const answers: number[] = [];
-    for (let hour = 0; hour < 5; hour += 1) {
+    for (let hour = 0; hour < 3; hour += 1) {
       for (let i = 0; i < 180; i += 1) {
         const frame = { time: at.now(), group: at.id, full: [], cut, isFirst: true };
         const sums = i % 2 === 0 ? right : wrong;

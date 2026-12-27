@@ -213,21 +213,24 @@ test("a relay that makes things up for ever gets a rest, and a little memory", a
   const at = reader();
   at.cost = CHECKED;
   let given = 0;
-  at.keeper.invents = ({ until = START, limit }) =>
-    limit === 1 ? [] : wrapsAt(Array.from({ length: 500 }, (_, i) => until - 1 - i));
+  at.keeper.invents = ({ until = START, kinds, limit }) =>
+    limit === 1 || kinds?.[0] === PASSING ? [] : wrapsAt(Array.from({ length: 500 }, (_, i) => until - 1 - i));
   const count = () => (given = at.taken.length);
   start(at);
   await at.time.pass(HOUR);
   assert.ok(count() >= 20_000 && given <= 20_500, `${given} in the first hour`);
   await at.time.pass(3 * HOUR);
   assert.ok(count() >= 60_000 && given <= 82_000, `${given} in four hours`);
-  // It can't end the rest by hanging up.
-  const before = given;
-  for (let i = 0; i < 4; i += 1) {
+  // It can't end the rest by hanging up, nor bring one more page each time.
+  await at.time.pass(5 * MINUTE);
+  const before = count();
+  for (let i = 0; i < 40; i += 1) {
     at.keeper.hangUp();
-    await at.time.pass(15 * MINUTE);
+    await at.time.pass(MINUTE);
   }
-  assert.ok(count() - before <= 41_000, `${given - before} in an hour, on four connections`);
+  assert.equal(count(), before);
+  await at.time.pass(HOUR);
+  assert.ok(count() > before);
 
   // Always the same time: it goes on to the next one after a while.
   const same = reader();
