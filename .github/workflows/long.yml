@@ -14,6 +14,10 @@ on:
         description: "Groups against which the page's sentences are held (test/group-chance.test.ts)"
         type: number
         default: 2000
+      stories:
+        description: "Members who send each other everything over relays that fail in every way (test/post-random.test.ts)"
+        type: number
+        default: 200
       from:
         description: "The number of the first one of each"
         type: number
@@ -47,3 +51,30 @@ jobs:
         env:
           RINGI_GROUPS: ${{ inputs.groups }}
           RINGI_SEED: ${{ inputs.from }}
+
+  delivery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.15.0"
+      - name: Install exactly what the lock file names, without running install scripts
+        run: npm ci --ignore-scripts
+      - name: Stories
+        run: node --test test/post-random.test.ts
+        env:
+          STORIES: ${{ inputs.stories }}
+          FROM: ${{ inputs.from }}
+          HOURS: 6
+      - name: 15 real programs, killed 60 times
+        if: ${{ !cancelled() }}
+        run: node --test test/post-programs.test.ts
+        env:
+          MEMBERS: 15
+          KILLS: 60
+          ITEMS: 50
+          SEED: ${{ inputs.from }}
