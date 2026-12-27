@@ -41,6 +41,7 @@ export interface Person {
   readonly seat: number;
   readonly data: string;
   readonly signHere: string;
+  /** "0x" for whoever has no key. */
   readonly signer: Hex;
   /** Their program's message key, for tests in which somebody writes what no Ringi would. */
   key: Uint8Array;
@@ -76,22 +77,24 @@ export const clocksWith = (chain: Chain): Clocks => ({
   passed: () => performance.now(),
 });
 
-/** Sets up a group: the first one makes it and lets the others in, and everybody has a folder with the same items. */
+/**
+ * Sets up a group: the first one makes it and lets the others in, and everybody has a folder with the same items.
+ * `content`: a group with other names, or with somebody who has no key and can only ask.
+ */
 export async function peopleOf(
   t: TestContext,
   chain: Chain,
   nodes: Nodes,
   settings: GroupSettings = groupOf(),
   diskFor: (seat: number) => Disk | undefined = () => undefined,
+  content = groupContent(settings),
 ): Promise<People> {
   const home = await mkdtemp(join(tmpdir(), "ringi-run-"));
   t.after(() => rm(home, { recursive: true, force: true }));
-  const signers = settings.config.public_key_hashes;
-  const people = signers.map((signer, seat): Person => {
+  const people = content.seats.map(({ signer = "0x" }, seat): Person => {
     const name = ["Ada", "Ben", "Cleo", "Dan"][seat] ?? `Member ${seat}`;
     return { name, seat, data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer, key: new Uint8Array(), disk: diskFor(seat), running: null };
   });
-  const content = groupContent(settings);
   let first = "";
   const creator = people[0] as Person;
   let secret: Uint8Array = new Uint8Array();
