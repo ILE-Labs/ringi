@@ -10,8 +10,12 @@ on:
         description: "Groups' lives with everything that can go wrong (test/run-world.test.ts)"
         type: number
         default: 300
+      groups:
+        description: "Groups against which the page's sentences are held (test/group-chance.test.ts)"
+        type: number
+        default: 2000
       from:
-        description: "The number of the first one"
+        description: "The number of the first one of each"
         type: number
         default: 1000
 
@@ -35,4 +39,11 @@ jobs:
         run: node --test test/run-world.test.ts
         env:
           RINGI_WORLDS: ${{ inputs.worlds }}
+          RINGI_SEED: ${{ inputs.from }}
+      - name: The page's sentences
+        # Also when a life has ended badly: each of the two says something of its own.
+        if: ${{ !cancelled() }}
+        run: node --test test/group-chance.test.ts
+        env:
+          RINGI_GROUPS: ${{ inputs.groups }}
           RINGI_SEED: ${{ inputs.from }}
