@@ -356,7 +356,12 @@ test("a file of 5 MB is checked, and one byte more is refused before it's kept",
 test("two files at a time are checked, a third is told to wait, and the page answers meanwhile", async () => {
   const done: (() => void)[] = [];
   const { ringi, headers } = await launch({
-    check: () => new Promise((resolve) => done.push(() => resolve(new TextEncoder().encode("{}")))),
+    check: () =>
+      new Promise((resolve) => {
+        const answer = () => resolve(new TextEncoder().encode("{}"));
+        // The third one that gets as far as this is answered at once: here nobody waits for one that never should.
+        if (done.push(answer) > 2) answer();
+      }),
   });
   const send = () => ask(ringi.port, post(headers({ ...FILE, Origin: ringi.origin })));
   const both = [send(), send()];
@@ -367,10 +372,7 @@ test("two files at a time are checked, a third is told to wait, and the page ans
   assert.equal((await ask(ringi.port, { headers: headers() })).status, 200);
   for (const each of done) each();
   assert.deepEqual((await Promise.all(both)).map(({ status }) => status), [200, 200]);
-  const last = send();
-  while (done.length < 3) await new Promise((resolve) => setTimeout(resolve, 5));
-  done[2]?.();
-  assert.equal((await last).status, 200, "there's room again");
+  assert.equal((await send()).status, 200, "there's room again");
 });
 
 test("when the page is closed, its check stops", async () => {
