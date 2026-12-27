@@ -16,7 +16,7 @@ const both = signing(4, [[KAI, at(10)], [LIN, at(11)]]);
 const over = request(0x31, { state: "over", turn: null, missing: 0 });
 const refused = request(0x32, { state: "refused", turn: null, refusals: [no(KAI, at(10), "Too much."), no(SAM, at(11), null)] });
 const late = request(0x33, { state: "taken back", turn: null, takenBack: { seat: RUI, time: at(11), why: null }, canStillLand: true, signing: both });
-const sending = request(0x34, { signing: both, missing: 0, turn: turn([]) });
+const sending = request(0x34, { signing: both, missing: 0, turn: turn([], [SAM]) });
 /** Sam said no first and signed after all, so only Lin's no counts. */
 const again = request(0x35, { refusals: [no(SAM, at(9, "12:00"), null, false), no(LIN, at(10), null)], signing: signing(5, [[SAM, at(10)]]), missing: 1, turn: turn([[KAI, at(10)]]) });
 const every = [...ALL, over, refused, late, sending, again];

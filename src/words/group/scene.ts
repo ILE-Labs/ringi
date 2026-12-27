@@ -74,9 +74,13 @@ export function sameText(request: Request, { answer, people }: Scene, isForList 
   return say`${who} asked for the same${what}. One payment ends ${others.length === 1 ? "both" : "all of them"}.`;
 }
 
+/** Who can sign instead of those who are asked. Once enough have signed, nobody has to any more. */
+export const backupsOf = ({ turn, signing }: Request): readonly number[] =>
+  signing?.isComplete === true ? [] : (turn?.backup ?? []).map(({ seat }) => seat);
+
 /** "Sam is the backup" */
-export function backupText({ turn }: Request, { people }: Scene): Words | null {
-  const seats = (turn?.backup ?? []).map(({ seat }) => seat);
+export function backupText(request: Request, { people }: Scene): Words | null {
+  const seats = backupsOf(request);
   const [first] = seats;
   if (first === undefined) return null;
   if (seats.length === 1) return people.isMe(first) ? ["You're the backup"] : say`${people.name(first)} is the backup`;

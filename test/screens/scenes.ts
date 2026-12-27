@@ -101,8 +101,8 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Rui, refused and over": scene(answerFor(RUI, [once({ state: "refused", turn: null, refusals }), request(0x1234, { ...ended, state: "over" })])),
   "Kai, all that's on its way": scene(
     answerFor(KAI, [
-      request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([]) }),
-      request(0x12, { content: { purpose: "Paint" }, signing: { ...both, payment: hashOf(2) }, missing: 0, turn: turn([]) }),
+      request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) }),
+      request(0x12, { content: { purpose: "Paint" }, signing: { ...both, payment: hashOf(2) }, missing: 0, turn: turn([], [SAM]) }),
       request(0x13, { content: { purpose: "Lamps" }, ...ended, paid: paid(3, idOf(0x13), at(12, "14:01"), 3n) }),
       request(0x14, { turn: turn([[KAI, at(12, "11:30")], [LIN, at(12, "11:30")]], [SAM]) }),
       { ...first, refusals: [], canStillLand: true, signing: both },
@@ -157,11 +157,11 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Rui, both nodes are silent": scene(known(RUI, ALL, 0), null, sinceThen),
   "Lin, both nodes are silent while it's their turn": scene(known(LIN, ALL, 0), 0x3f2a, sinceThen),
   "Lin, both nodes are silent, and enough have signed": scene(
-    known(LIN, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([]) })], 0),
+    known(LIN, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) })], 0),
     0x11,
     sinceThen,
   ),
-  "Kai, the same on the first page": scene(known(KAI, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([]) })], 0), null, sinceThen),
+  "Kai, the same on the first page": scene(known(KAI, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) })], 0), null, sinceThen),
   "Lin, no relay answers": scene(answerFor(LIN, [lantern]), null, {
     heard: at(12, "13:20"),
     onlyHere: new Set([idOf(0x3f2a)]),
@@ -215,8 +215,8 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Rui, waiting for Lin": scene(answerFor(RUI, [lantern]), 0x3f2a, { own: new Set([idOf(0x3f2a)]) }),
   "Rui, on another computer": scene(answerFor(RUI, [lantern]), 0x3f2a),
   "Rui, nobody has it yet": scene(answerFor(RUI, [once({})]), 0x3f2a, { own: new Set([idOf(0x3f2a)]), onlyHere: new Set([idOf(0x3f2a)]) }),
-  "Lin, enough have signed": scene(answerFor(LIN, [once({ signing: both, missing: 0, turn: turn([]) })]), 0x3f2a),
-  "Lin, sent": scene(answerFor(LIN, [once({ signing: both, missing: 0, turn: turn([]) })]), 0x3f2a, { sent: new Map([[hashOf(1), at(12, "09:32")]]) }),
+  "Lin, enough have signed": scene(answerFor(LIN, [once({ signing: both, missing: 0, turn: turn([], [SAM]) })]), 0x3f2a),
+  "Lin, sent": scene(answerFor(LIN, [once({ signing: both, missing: 0, turn: turn([], [SAM]) })]), 0x3f2a, { sent: new Map([[hashOf(1), at(12, "09:32")]]) }),
   "Lin, in a block": scene(answerFor(LIN, [inBlock]), 0x3f2a),
   "Lin, in a block at one node, and another payment is signed": scene(
     answerFor(LIN, [{ ...inBlock, paid: paid(4, idOf(0x3f2a), at(12, "14:01"), 3n, { byBoth: false, signed: [] }), signing: { ...both, heldBy: hashOf(4) } }]),

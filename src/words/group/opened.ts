@@ -8,7 +8,7 @@ import { ckb } from "../numbers.ts";
 import type { PlainWords } from "../plain.ts";
 import { addressOf } from "./address.ts";
 import { neuronWords } from "./neuron.ts";
-import { backupText, blockText, isOffered, isRegret, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, backupsOf, blockText, isOffered, isRegret, isStopped, neuronFor, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, plain, say, theirs } from "./text.ts";
 import { waitOf, waitWords } from "./waits.ts";
 
@@ -338,8 +338,8 @@ export function canOf(request: Request, offered: Offered, scene: Scene): Can {
 }
 
 /** Everybody who can sign as well, with a seal of their own: there's room for it on this page. */
-const backupsOf = ({ turn }: Request, { people }: Scene): Seal[] =>
-  (turn?.backup ?? []).map(({ seat }) => ({
+const freeSeals = (request: Request, { people }: Scene): Seal[] =>
+  backupsOf(request).map((seat) => ({
     kind: "free",
     letter: people.letter(seat),
     text: people.isMe(seat) ? ["You're the backup"] : say`${people.name(seat)} is the backup`,
@@ -389,7 +389,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
     isMaking: offered.isMaking,
     neuron: file !== null && isRight && toSign !== null ? neuronWords(file, toSign, scene) : null,
     // Once it's on the chain, the story says it all.
-    seals: request.paid === null ? [...sealsOf(request, scene), ...backupsOf(request, scene)] : [],
+    seals: request.paid === null ? [...sealsOf(request, scene), ...freeSeals(request, scene)] : [],
     story: storyOf(request, scene),
     reminder: reminderOf(request, scene),
     can: canOf(request, offered, scene),

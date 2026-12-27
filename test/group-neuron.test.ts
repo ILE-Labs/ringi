@@ -103,7 +103,7 @@ test("the last one sends it from Neuron, and the page says sent, in a block and 
   assert.doesNotMatch(await text(), /\bSent\b|You signed/);
   const both = signed([LIN, at(12)], [KAI, stage.now]);
   const signing = { payment: made.payment, cells: [stage.money.out_point], signed: both, isComplete: true, heldBy: null };
-  stage.replace(asked.id, { signing, missing: 0, turn: turn([]) });
+  stage.replace(asked.id, { signing, missing: 0, turn: turn([], [SAM]) });
   stage.so = { atNeuron: [], sent: new Map([[made.payment, stage.now]]) };
   await renew();
   await sees("Sent");

@@ -15,7 +15,7 @@ import { cantAsk, lookWords, mistakeOf, notLoaded, readForm, sceneOf, shannonsIn
 import { plain, theirs } from "../src/words/group/text.ts";
 import { waitText } from "../src/words/group/waits.ts";
 import { ckb } from "../src/words/numbers.ts";
-import { FACTS, KAI, LIN, NOW, RUI, answerFor, at, fileFor, hashOf, members, no, paid, request, waiting } from "./screens/answers.ts";
+import { FACTS, KAI, LIN, NOW, RUI, SAM, answerFor, at, fileFor, hashOf, members, no, paid, request, waiting } from "./screens/answers.ts";
 import { ALL, SCENES, lantern, type SceneOf } from "./screens/scenes.ts";
 import { silenced } from "./screens/silence.ts";
 import { sentencesIn } from "./screens/sentences.ts";
@@ -33,6 +33,24 @@ test("every sentence about a group is exactly the one that was read and approved
   for (const [name, text] of found) assert.equal(text, wanted.get(name), name);
   assert.deepEqual([...found.keys()], [...wanted.keys()]);
   assert.ok(found.size > 80);
+});
+
+test("no scene says of anybody what the rules never would", () => {
+  let count = 0;
+  for (const [name, { answer }] of Object.entries(SCENES)) {
+    if (answer?.outcome !== "worked out") continue;
+    const { me, requests } = answer;
+    for (const { turn: its, signing: at, refusals, missing } of requests) {
+      if (its === null || (its.asked.length === 0 && missing > 0)) continue;
+      // Everybody who can sign has done so, has said no, is asked, or is the backup, and only one of these.
+      const said = new Set(refusals.filter(({ counts }) => counts).map(({ seat }) => seat));
+      const all = [...(at?.signed ?? []).map(({ seat }) => seat), ...said, ...its.asked.map(({ seat }) => seat), ...its.backup.map(({ seat }) => seat)];
+      const wanted = [KAI, LIN, SAM].filter((seat) => seat !== me.seat || me.canSign);
+      assert.deepEqual(all.sort(), wanted.sort(), name);
+      count += 1;
+    }
+  }
+  assert.ok(count > 60, `${count}`);
 });
 
 test("the approved text leaves out no sentence that's in the source", () => {
