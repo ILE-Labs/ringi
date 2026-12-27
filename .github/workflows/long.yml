@@ -1,0 +1,38 @@
+# Longer runs of the tests that play random stories, started by hand: the more stories, the rarer the faults they find.
+# `checks.yml` plays a few of each for every change. A story that ends badly says its number, so it can be played again.
+# Read-only: no secret, and nothing is published, released or tagged.
+name: long runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      worlds:
+        description: "Groups' lives with everything that can go wrong (test/run-world.test.ts)"
+        type: number
+        default: 300
+      from:
+        description: "The number of the first one"
+        type: number
+        default: 1000
+
+permissions:
+  contents: read
+
+jobs:
+  worlds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.15.0"
+      - name: Install exactly what the lock file names, without running install scripts
+        run: npm ci --ignore-scripts
+      - name: Groups' lives
+        run: node --test test/run-world.test.ts
+        env:
+          RINGI_WORLDS: ${{ inputs.worlds }}
+          RINGI_SEED: ${{ inputs.from }}
