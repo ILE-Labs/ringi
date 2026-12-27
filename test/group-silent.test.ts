@@ -163,8 +163,24 @@ test("an answer that comes too late changes nothing on the page any more", CHROM
   await press(LABELS.back);
   await sees("Your turn");
   await tab.run(BREAK("view", WAYS["no answer ever"][0]));
-  await tab.run("AbortSignal.timeout = patient; { const now = Date.now; Date.now = () => now() + 13_000; }");
+  // This question never ends, so only the page's own clock can say so.
+  await tab.run("AbortSignal.timeout = () => new AbortController().signal; { const now = Date.now; Date.now = () => now() + 13_000; }");
   await sees(`Not up to date since 14:05. ${late}`);
+});
+
+test("a Ringi that needs longer for an answer than the page waits between two questions is heard all the same", CHROME, async () => {
+  const { stage, tab, sees } = await play(chrome, LIN, (its) => void its.ask(1));
+  await sees("Hall for the meeting");
+  await tab.run(`{
+    const others = fetch;
+    fetch = async (...all) => {
+      const answer = await others(...all);
+      await new Promise((resolve) => setTimeout(resolve, 4_000));
+      return answer;
+    };
+  }`);
+  stage.ask(1, { by: [[KAI, at(12)]] });
+  await sees("Kai signed, 12 Dec");
 });
 
 interface Press {

@@ -130,6 +130,7 @@ setInterval(() => {
     trouble = [LABELS.late];
     say();
   }
+  // Not before the last question is answered: else a Ringi that needs longer than the pause would never be heard.
   if (answered === asked && now - askedAt >= PAUSE) void refresh();
 }, 500);
 visit((history.state as Where | null) ?? { page: "payments" });
