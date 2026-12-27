@@ -51,19 +51,16 @@ export class Sending {
     this.trouble = (await this.#files.keep(payment, done.file)) ?? this.trouble;
     if (this.trouble !== null) return;
     const last = this.#last.get(payment);
-    if (last === undefined) {
-      this.#last.set(payment, clocks.passed());
-      const sent = await nodes.send(done.transaction);
-      if (sent.nodes.some((said) => said.ok && said.has)) this.#saw(payment);
-      return;
+    if (last !== undefined) {
+      const now = await nodes.look(done.transaction);
+      const words = now.nodes.flatMap((said) => (said.ok ? [said.state] : []));
+      if (words.includes("waiting")) this.#saw(payment);
+      else if (words.length > 0) this.waiting.delete(payment);
+      if (!words.includes("free") || clocks.passed() - last < AGAIN) return;
     }
-    const now = await nodes.look(done.transaction);
-    const words = now.nodes.flatMap((said) => (said.ok ? [said.state] : []));
-    if (words.includes("waiting")) this.#saw(payment);
-    else if (words.length > 0) this.waiting.delete(payment);
-    if (!words.includes("free") || clocks.passed() - last < AGAIN) return;
     this.#last.set(payment, clocks.passed());
-    await nodes.send(done.transaction);
+    const sent = await nodes.send(done.transaction);
+    if (sent.nodes.some((said) => said.ok && said.has)) this.#saw(payment);
   }
 
   #saw(payment: Hex): void {

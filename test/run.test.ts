@@ -203,8 +203,7 @@ test("while a node is silent, what has landed stays landed, and nothing is asked
   assert.deepEqual(sent(), [], "both have dropped it");
   skipped += 61_000;
   await look();
-  await look();
-  assert.deepEqual(sent().map(([hash]) => hash), [payment], "it was sent again");
+  assert.deepEqual(sent().map(([hash]) => hash), [payment], "it was sent again, and that's told at once");
   chain.mine(27);
   await look();
   assert.deepEqual(sent(), [], "it isn't on its way any more");
