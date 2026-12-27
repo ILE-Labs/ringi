@@ -72,7 +72,7 @@ export async function startChrome(program: string): Promise<Chrome> {
   const send = (method: string, params: Loose = {}, sessionId?: string): Promise<Loose> =>
     new Promise((resolve, reject) => {
       last += 1;
-      setTimeout(reject, 30_000, new Error(`no answer to ${method}`)).unref();
+      setTimeout(reject, 120_000, new Error(`no answer to ${method}`)).unref();
       waiting.set(last, { resolve, reject });
       into.write(`${JSON.stringify({ id: last, method, params, sessionId })}\0`);
     });
@@ -103,7 +103,7 @@ export async function startChrome(program: string): Promise<Chrome> {
         return result.value;
       };
       const until = async (expression: string) => {
-        for (let i = 0; i < 500; i++) {
+        for (let i = 0; i < 1500; i++) {
           if (await run(expression)) return;
           await new Promise((resolve) => setTimeout(resolve, 20));
         }

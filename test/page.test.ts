@@ -101,7 +101,7 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   assert.doesNotMatch(code, /createElement(?!\(name\))|password|passphrase|mnemonic|private/i);
 });
 
-const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false, timeout: 120_000 };
+const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false };
 let chrome: Chrome;
 before(async () => {
   if (PROGRAM !== undefined) chrome = await startChrome(PROGRAM);

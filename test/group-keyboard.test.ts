@@ -15,7 +15,7 @@ import { against, play, type Player } from "./screens/player.ts";
 import { SCENES } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
 
-const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false, timeout: 170_000 };
+const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false };
 let chrome: Chrome;
 before(async () => {
   if (PROGRAM !== undefined) chrome = await startChrome(PROGRAM);

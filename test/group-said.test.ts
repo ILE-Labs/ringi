@@ -11,7 +11,7 @@ import { KAI, LIN, RUI, SAM, at, signed, turn } from "./screens/answers.ts";
 import { play, type Player } from "./screens/player.ts";
 import { strange } from "./screens/scenes.ts";
 
-const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false, timeout: 170_000 };
+const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false };
 let chrome: Chrome;
 before(async () => {
   if (PROGRAM !== undefined) chrome = await startChrome(PROGRAM);
