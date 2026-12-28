@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { TestContext } from "node:test";
 
 import type { GroupSettings } from "../../src/engine/index.ts";
@@ -83,7 +83,7 @@ export async function townOf<Name extends string>(
   const relays = new Relays(chain, seed);
   const faults: string[] = [];
   const people = Object.fromEntries(
-    names.map((name, i): [Name, Neighbor] => [name, { name, data: join("/", name, "data"), signHere: join("/", name, "Sign here"), disk: new MemoryDisk(new Random(seed * 10 + i)), life: new Life(), groups: null, calls: null }]),
+    names.map((name, i): [Name, Neighbor] => [name, { name, data: resolve("/", name, "data"), signHere: join("/", name, "Sign here"), disk: new MemoryDisk(new Random(seed * 10 + i)), life: new Life(), groups: null, calls: null }]),
   ) as Record<Name, Neighbor>;
   const all = Object.values<Neighbor>(people);
 
