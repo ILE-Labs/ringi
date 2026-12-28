@@ -9,6 +9,7 @@ import { writeItem, type Contents } from "../group/index.ts";
 import type { Membership } from "../group/members.ts";
 import { settingsForNeuron } from "../neuron/index.ts";
 import { USUAL_RELAYS } from "../post/limits.ts";
+import { typedCode } from "../setup/code.ts";
 import { keepLine, makeGroup } from "../setup/folder.ts";
 import { keyOf, lockIn } from "../setup/keys.ts";
 import { readLine, writeLine } from "../setup/line.ts";
@@ -177,7 +178,7 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
       if (wanted === null) return words.NO_PLACE;
       let isSame: boolean;
       if (what === "code") {
-        const typed = words.typedCode(address);
+        const typed = typedCode(address);
         if (typed === null) return words.BAD_CODE;
         isSame = typed === wanted;
       } else {

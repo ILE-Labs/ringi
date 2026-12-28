@@ -2,13 +2,12 @@
 // stands beside its field; and whatever passes here is a group for the rules and for Neuron too.
 
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { bech32 } from "@scure/base";
 
-import { codeOf, typedCode } from "../src/words/setup/code.ts";
+import { codeOf, typedCode } from "../src/setup/code.ts";
 import { encodeAddress } from "../src/engine/address.ts";
 import { membersOf } from "../src/group/members.ts";
 import { looksOf } from "../src/group/text.ts";
@@ -177,17 +176,21 @@ test("whatever is typed is refused with the reason, or makes a group that the ru
   assert.ok(count.groups > 500 && count.mistakes > 500 && count.changes > 15 && count.refused > 1, JSON.stringify(count));
 });
 
-test("the group's code is the first 80 bits of its id, and is taken as somebody types it who hears it", () => {
-  const letters = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
-  const ids = ["0".repeat(64), "f".repeat(64), ...Array.from({ length: 50 }, (_, i) => createHash("sha256").update(`${i}`).digest("hex"))];
-  for (const id of ids) {
-    let [rest, wanted] = [BigInt(`0x${id.slice(0, 20)}`), ""];
-    for (let i = 0; i < 16; i += 1) [rest, wanted] = [rest >> 5n, letters[Number(rest & 31n)] + wanted];
+test("the group's code comes from all of its id, and is taken as somebody types it who hears it", () => {
+  // Worked out with Python's hashlib.scrypt.
+  const known = [
+    ["0".repeat(64), "5ffk4sf3tamw3myk"],
+    ["f".repeat(64), "vctc89zatm7eutuy"],
+    ["5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9", "2rmzhkgdhwkdwcj0"],
+  ] as const;
+  for (const [id, wanted] of known) {
     assert.equal(codeOf(id), wanted);
-    // One bit more or less among the first 80 makes another code.
-    for (const at of [0, 19]) assert.notEqual(codeOf(id.slice(0, at) + (Number.parseInt(id[at]!, 16) ^ 1).toString(16) + id.slice(at + 1)), wanted);
+    // One bit more or less makes another code, wherever it is.
+    const at = known.findIndex(([each]) => each === id) * 31;
+    assert.notEqual(codeOf(id.slice(0, at) + (Number.parseInt(id[at]!, 16) ^ 1).toString(16) + id.slice(at + 1)), wanted);
     assert.equal(typedCode(` ${wanted.toUpperCase().replaceAll("0", "o").replaceAll("L", "1").replace(/(.{4})/g, "$1-")}\n`), wanted);
-    assert.equal(typedCode(wanted.replaceAll("l", "I")), wanted);
     for (const wrong of ["", wanted.slice(1), `${wanted}q`, `${wanted.slice(1)}b`]) assert.equal(typedCode(wrong), null, wrong);
   }
+  // Nobody reads out an l, a 0 or a 1 without somebody writing another one.
+  assert.equal(typedCode("OlI1 0lqp zry9 x8gf"), "0lll0lqpzry9x8gf");
 });

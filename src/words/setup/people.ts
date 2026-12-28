@@ -12,8 +12,8 @@ import { ruleOf } from "../group/home.ts";
 import { peopleOf, type People as Names } from "../group/people.ts";
 import { listed, say, theirs } from "../group/text.ts";
 import type { When } from "../group/when.ts";
+import { codeOf } from "../../setup/code.ts";
 import { memberAddresses, type Address } from "../parts.ts";
-import { codeOf } from "./code.ts";
 
 const note = (text: Words): Say => ({ tone: "note", text });
 const careful = (text: Words): Say => ({ tone: "careful", text });

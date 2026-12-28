@@ -4,7 +4,7 @@
 
 import type { Hex, Script } from "../engine/sheet.ts";
 import type { Json, Note } from "../store/index.ts";
-import { codeOf } from "../words/setup/index.ts";
+import { codeOf } from "../setup/code.ts";
 import type { Proof } from "./setup-calls.ts";
 
 const ALL: readonly Proof["what"][] = ["own", "group", "code"];
@@ -23,5 +23,6 @@ export const toCompare = (what: Proof["what"], { id, lock, signer }: Its): strin
 
 export const comparedNote = (what: Proof["what"], value: string): Note => ({ name: COMPARED + what, value });
 
+/** Whatever has no note isn't worked out at all: the code takes a moment. */
 export const comparedIn = (notes: ReadonlyMap<string, Json>, its: Its): ReadonlySet<Proof["what"]> =>
-  new Set(ALL.filter((what) => toCompare(what, its) !== null && notes.get(COMPARED + what) === toCompare(what, its)));
+  new Set(ALL.filter((what) => typeof notes.get(COMPARED + what) === "string" && notes.get(COMPARED + what) === toCompare(what, its)));
