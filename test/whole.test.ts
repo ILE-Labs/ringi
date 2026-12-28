@@ -1,18 +1,23 @@
 // All of Ringi, three times: Rui, who has no key, Lin and Kai. Each one is a program of its own with its own folder, used
-// over the calls of its page, and Lin and Kai sign in a scripted Neuron with test keys. Nodes, relays and the chat are on
+// over the calls of its pages. Lin sets the group up with a settings file as Neuron writes it, and sends the others a line
+// each, which they paste. Lin and Kai sign in a scripted Neuron with test keys. Nodes, relays and the chat are on
 // this computer. `npm run test:packed` does the same with the packed file.
 // For more kills than usual: KILLS=50 SEED=2 node --test test/whole.test.ts
 
 import assert from "node:assert/strict";
 import { fork, type ChildProcess } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import { after, before, test, type TestContext } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { encodeAddress } from "../src/engine/address.ts";
+import { settingsForNeuron } from "../src/neuron/index.ts";
 import type { Card, View } from "../src/program/calls.ts";
 import type { Running } from "../src/program/run.ts";
+import type { SetupCalls } from "../src/program/setup-calls.ts";
 import { plain } from "../src/words/group/text.ts";
 import { PAYEE, addressOf } from "./chain.ts";
 import type { Chain } from "./chain/node.ts";
@@ -20,9 +25,11 @@ import { closeAll } from "./chain/servers.ts";
 import { closeAll as closeChats } from "./chat/mock.ts";
 import { FILE, ask as askFor, enter, type Headers } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
+import { isPacked } from "./program/started.ts";
 import { Random } from "./random.ts";
-import { mine, together, type Around, type Village } from "./run/around.ts";
+import { mine, strangers, type Around, type Place } from "./run/around.ts";
 import { openFor, type Person } from "./run/people.ts";
+import type { Opened } from "./neuron/scripted.ts";
 import type { Word } from "./run/whole.ts";
 import type { Loose } from "./vectors.ts";
 
@@ -46,14 +53,15 @@ after(async () => {
 class Member {
   readonly person: Person;
   readonly around: Around;
-  readonly group: string;
+  /** Empty until they've set it up, or have pasted a line. */
+  group = "";
   readonly logged: string[] = [];
   #child: ChildProcess | undefined;
   #page: { readonly port: number; readonly origin: string; readonly headers: Headers } | undefined;
   #link: ((link: string) => void) | undefined;
 
-  constructor(person: Person, around: Around, group: string) {
-    [this.person, this.around, this.group] = [person, around, group];
+  constructor(person: Person, around: Around) {
+    [this.person, this.around] = [person, around];
   }
 
   get isThere(): boolean {
@@ -62,7 +70,7 @@ class Member {
 
   /** It's there once a browser has come in with its link. */
   async start(): Promise<void> {
-    const child = fork(new URL("./run/whole.ts", import.meta.url), { execArgv: process.execArgv.filter((each) => each.includes("packed")) });
+    const child = fork(new URL("./run/whole.ts", import.meta.url), { execArgv: isPacked ? [`--import=${new URL("./packed.ts", import.meta.url).href}`] : [] });
     this.#child = child;
     const link = this.nextLink();
     child.on("message", (word: Word) => {
@@ -84,6 +92,14 @@ class Member {
     const { port } = this.#page!;
     await askFor(port, { method: "POST", path: "/.well-known/ringi/again", headers: { Host: `127.0.0.1:${port}`, "x-ringi-again": "1" } });
     return link;
+  }
+
+  /** What the pages for groups ask, for setting up and joining one. */
+  async setup<Name extends keyof SetupCalls>(name: Name, question: Parameters<SetupCalls[Name]>[0], file?: Uint8Array): Promise<Loose> {
+    const { origin, port, headers } = this.#page!;
+    const answer = await askFor(port, { method: "POST", path: `/api/${name}`, headers: headers({ ...FILE, Origin: origin }), body: file ?? JSON.stringify(question) });
+    assert.equal(answer.status, 200, answer.body);
+    return JSON.parse(answer.body);
   }
 
   /** What the page asks. Null if the program is gone before it has answered. */
@@ -120,24 +136,70 @@ async function until<T>(what: string | (() => string), look: () => Promise<T | n
   }
 }
 
-interface Together extends Village {
+interface Together extends Place {
   readonly lin: Member;
   readonly kai: Member;
   readonly rui: Member;
   readonly all: readonly Member[];
 }
 
-/** The three of them, whose programs don't run yet. */
+/** The three of them. Their programs don't run yet, and they have no group. */
 async function membersOf(t: TestContext): Promise<Together> {
-  const village = await together(t);
-  const { people, aroundOf, group } = village;
-  const [lin, kai, rui] = [people.lin, people.kai, people.rui].map((person) => new Member(person, aroundOf(person), group)) as [Member, Member, Member];
+  const { home, people, ...place } = await strangers(t);
+  const [lin, kai, rui] = [people.lin, people.kai, people.rui].map((person) => new Member(person, place.aroundOf(person))) as [Member, Member, Member];
   const all = [lin, kai, rui];
   t.after(async () => {
     await Promise.all(all.map((member) => member.end("kill")));
+    await rm(home, { recursive: true, force: true, maxRetries: 5 });
     for (const { person, logged } of all) assert.deepEqual(logged, [], `${person.name}'s program has noted no fault`);
   });
-  return { ...village, lin, kai, rui, all };
+  return { ...place, lin, kai, rui, all };
+}
+
+/** Lin has a settings file from Neuron, types who is who, and sets the group up. */
+async function setsUp({ content, lin, settings }: Together): Promise<void> {
+  const file = settingsForNeuron([{ group: settings, name: content.name }]);
+  assert.ok(file.outcome === "written");
+  const { form } = (await lin.setup("settings", {}, file.file)).groups[0];
+  const people = content.seats.map(({ name, chat = "" }, seat) => ({ name, chat, address: form.people[seat]?.address ?? "" }));
+  const plan = await lin.setup("plan", { ...form, people, me: lin.person.seat, chat: content.chat ?? "", relays: content.relays.join("\n") });
+  assert.equal(plan.outcome, "plan", JSON.stringify(plan));
+  const made = await lin.setup("setUp", { draft: plan.draft });
+  assert.equal(made.outcome, "here", JSON.stringify(made));
+  lin.group = made.group;
+}
+/** The line that Lin sends to one of the others. */
+async function lineFor({ lin }: Together, { person: { seat } }: Member): Promise<string> {
+  const made = await lin.setup("invite", { group: lin.group, seat });
+  assert.equal(made.outcome, "line", JSON.stringify(made));
+  return made.line;
+}
+async function pastes(member: Member, line: string): Promise<void> {
+  const here = await member.setup("join", { line: `This is for you, ${member.person.name}:\n${line}` });
+  assert.equal(here.outcome, "here", JSON.stringify(here));
+  member.group = here.group;
+}
+/** Which group a page shows, and who is in it: the same for everybody. Null until they're in. */
+async function groupOn(member: Member): Promise<Loose | null> {
+  const { outcome, name, rule, address, chat, relays, people } = await member.setup("people", { group: member.group });
+  if (outcome !== "people") return null;
+  const each = people.map((person: Loose) => [person.seat, plain(person.name), person.what, person.address?.text ?? null, person.computers.length]);
+  return { name: plain(name), rule: plain(rule), address: address.text, chat, relays, people: each };
+}
+/** All of these are in, and their pages show the same group and the same people. */
+const areIn = (members: readonly Member[]): Promise<Loose> =>
+  until(`all ${members.length} are in, and all pages show the same`, async () => {
+    const all = await Promise.all(members.map(groupOn));
+    const seats = members.map(({ person }) => person.seat);
+    const isSo = all.every((each) => each !== null && JSON.stringify(each) === JSON.stringify(all[0]) && each.people.every(([seat, , , , computers]: Loose) => computers === (seats.includes(seat) ? 1 : 0)));
+    return isSo && all[0];
+  });
+/** All three start Ringi for the first time, and in the end they're in one group. */
+async function meet(all: Together): Promise<Loose> {
+  await Promise.all(all.all.map((member) => member.start()));
+  await setsUp(all);
+  for (const member of [all.kai, all.rui]) await pastes(member, await lineFor(all, member));
+  return areIn(all.all);
 }
 
 const cardIn = (view: View | null, request: string): { readonly kind: string; readonly card: Card } | undefined =>
@@ -156,22 +218,32 @@ const sendsIt = async ({ call }: { readonly call: Member["call"] }, looked: Loos
   return asked?.outcome === "asked" ? asked.request : null;
 };
 
-/** Presses "Sign in Neuron", and does the rest in Neuron: whoever is last sends the payment there. False: it can't be signed now. */
-async function signs(member: Member, request: string, { chain, settings }: Together): Promise<boolean> {
+/** Presses "Sign in Neuron", and opens the file there. Null: it can't be signed now. */
+async function opens(member: Member, request: string, { chain, settings }: Together): Promise<Opened | null> {
   const call = member.call.bind(member);
   const before = (await member.view(request))?.opened;
-  if (before?.can.sign !== true || before.payment === null) return false;
-  if ((await call("sign", { request, shown: before.payment.shown }))?.outcome !== "done") return false;
+  if (before?.can.sign !== true || before.payment === null) return null;
+  if ((await call("sign", { request, shown: before.payment.shown }))?.outcome !== "done") return null;
   const file = (await member.view(request))?.opened?.neuron?.file;
-  if (file === undefined) return false;
-  const { person } = member;
+  if (file === undefined) return null;
   const lies = { program: { facts: () => ({ atNeuron: [{ request, file }] }) } } as unknown as Running;
-  const neuron = openFor({ ...person, running: lies }, request, settings, chain);
+  return openFor({ ...member.person, running: lies }, request, settings, chain);
+}
+/** Signs in Neuron's window. Whoever is last sends the payment there. */
+function confirms({ person: { signHere } }: Member, neuron: Opened, { chain }: Together): boolean {
   if (neuron.button === "Sign & Broadcast") return "result" in chain.send(neuron.confirm() as Parameters<Chain["send"]>[0]);
   // Neuron names its files so (services/offline-sign.ts), and its window may open in "Sign here".
-  writeFileSync(join(person.signHere, `transaction_${Date.now()}.json`), neuron.signAndExport());
+  writeFileSync(join(signHere, `transaction_${Date.now()}.json`), neuron.signAndExport());
   return true;
 }
+/** Both, one after the other. False: it can't be signed now. */
+async function signs(member: Member, request: string, all: Together): Promise<boolean> {
+  const neuron = await opens(member, request, all);
+  return neuron !== null && confirms(member, neuron, all);
+}
+/** So many payments of this amount are in blocks. */
+const paidOn = ({ chain }: Together, amount: number): number =>
+  chain.blocks.flatMap(({ txs }) => txs.flatMap(({ outputs }) => outputs)).filter(({ capacity }) => BigInt(capacity) === BigInt(amount) * 100_000_000n).length;
 
 /** What a page says of a payment that nobody reads differently: whoever signed reads "You signed", and the others a name. */
 async function storyOn(member: Member, request: string): Promise<unknown> {
@@ -186,10 +258,17 @@ const signedOn = async (member: Member, request: string, letter: string): Promis
   (await member.view(request))?.opened?.seals.some((seal) => seal.kind === "signed" && seal.letter === letter) ?? false;
 const isLandedOn = async (member: Member, request: string): Promise<boolean> => cardIn(await member.view(), request)?.card.isLanded === true;
 
-test("Rui asks, Lin and Kai sign in Neuron, it lands: all three pages and the chat say the same, and each thing once", { timeout: 1_200_000 }, async (t) => {
+test("Lin sets the group up and lets the others in, Rui asks, Lin and Kai sign in Neuron, it lands: all three pages and the chat say the same, and each thing once", { timeout: 1_200_000 }, async (t) => {
   const all = await membersOf(t);
-  const { chain, chat, lin, kai, rui } = all;
-  await Promise.all(all.all.map((member) => member.start()));
+  const { chain, chat, content, lin, kai, rui, settings } = all;
+  const { name, address, people, chat: end, relays } = await meet(all);
+  t.diagnostic(`all three show: ${JSON.stringify({ name, address, people, end, relays })}`);
+  assert.deepEqual([name, address, relays.length], [content.name, encodeAddress(settings.lock, "testnet"), content.relays.length]);
+  assert.deepEqual(people.map(([, name]: Loose) => name), ["Lin", "Kai", "Sam", "Rui"]);
+  for (const member of all.all) {
+    const { groups } = await member.setup("groups", {});
+    assert.deepEqual(groups.map((each: Loose) => [each.group, plain(each.name), plain(each.me), each.isIn]), [[lin.group, content.name, `You are ${member.person.name}`, true]]);
+  }
   const request = await until("the group's money is there, and Rui can ask", () => asks({ call: rui.call.bind(rui) }, "Hall for the meeting", 100));
   // Whose turn it is depends on a hash: it can be Sam's, who isn't there. Then one of the two is the backup.
   for (const member of [lin, kai]) await until("they can sign it", async () => (await member.view(request))?.opened?.can.sign);
@@ -228,8 +307,40 @@ test("Rui asks, Lin and Kai sign in Neuron, it lands: all three pages and the ch
 
 test("one of them is closed at every step, and starts again after it: each payment lands once, and all say the same", { timeout: 1_800_000 }, async (t) => {
   const all = await membersOf(t);
-  const { chain, chat, lin, kai, rui } = all;
-  await Promise.all(all.all.map((member) => member.start()));
+  const { chain, chat, lin, kai, rui, relays } = all;
+  // Lin's Ringi is closed when Kai pastes the line, and Kai's when Lin's lets them in.
+  await lin.start();
+  await setsUp(all);
+  const line = await lineFor(all, kai);
+  await lin.end("close");
+  const kept = () => Math.max(...relays.map(({ kept }) => kept.length));
+  const before = kept();
+  await kai.start();
+  await pastes(kai, line);
+  await until("Kai has knocked", async () => kept() > before);
+  assert.equal((await kai.setup("people", { group: kai.group })).outcome, "waiting");
+  await kai.end("close");
+  await lin.start();
+  await until("Lin's page shows that Kai is in", async () => (await groupOn(lin))?.people[kai.person.seat][4] === 1);
+  await kai.start();
+  await areIn([lin, kai]);
+  // The first payment is over before Rui comes. They read all of it, and the chat hears none of it again.
+  const first = await until("Kai can ask", () => asks({ call: kai.call.bind(kai) }, "Payment 100", 100));
+  // Both have it open in Neuron at the same moment. So neither of the two files has both signatures, and Neuron sends nothing.
+  const windows: Opened[] = [];
+  for (const member of [lin, kai]) windows.push(await until(`${member.person.name} opens it in Neuron`, () => opens(member, first, all)));
+  assert.deepEqual(windows.map(({ button }) => button), ["Sign & Export", "Sign & Export"]);
+  for (const [i, member] of [lin, kai].entries()) assert.ok(confirms(member, windows[i]!, all));
+  mine(chain, 30);
+  assert.equal(paidOn(all, 100), 0, "nobody has sent it yet");
+  // Once both signatures are in one place, Ringi sends it by itself.
+  await until("Ringi sends it, and it lands", async () => (mine(chain, 3), (await isLandedOn(lin, first)) && isLandedOn(kai, first)));
+  assert.equal(paidOn(all, 100), 1, "it was paid once, though two Ringis had it to send");
+  await until("the chat hears that it has landed", async () => chat.shown.some(({ content }) => /landed/i.test(content)));
+  await rui.start();
+  await pastes(rui, await lineFor(all, rui));
+  await areIn(all.all);
+  await until("Rui reads what the others read", async () => (await isLandedOn(rui, first)) && (await storyOn(rui, first)) === (await storyOn(lin, first)));
   for (const [i, who] of all.all.entries()) {
     const others = all.all.filter((member) => member !== who);
     const amount = 101 + i;
@@ -251,10 +362,9 @@ test("one of them is closed at every step, and starts again after it: each payme
       return opened != null && (opened.paid !== null || plain(opened.heading) === "Sent" || (await signedOn(member, request, "K")));
     });
     await step(null, "it lands", async () => (mine(chain, 30), true), (member) => isLandedOn(member, request));
-    const amounts = chain.blocks.flatMap(({ txs }) => txs.flatMap(({ outputs }) => outputs)).filter(({ capacity }) => BigInt(capacity) === BigInt(amount) * 100_000_000n);
-    assert.equal(amounts.length, 1, "it was paid once");
+    assert.equal(paidOn(all, amount), 1, "it was paid once");
     const heard = () => chat.shown.map(({ content }) => content).filter((text) => /landed/i.test(text));
-    await until(() => `the chat hears that it has landed: ${heard().join(" | ")}`, async () => heard().length > i);
+    await until(() => `the chat hears that it has landed: ${heard().join(" | ")}`, async () => heard().length > i + 1);
     await until("all say the same", async () => new Set(await Promise.all(all.all.map((member) => storyOn(member, request)))).size === 1);
   }
   await sleep(3_000);
@@ -284,7 +394,7 @@ test(`${KILLS} times kill -9 at any moment: nothing that was asked is lost, noth
       if (request !== null) written.set(request, amount);
     }
   };
-  await Promise.all(all.all.map((member) => member.start()));
+  await meet(all);
   for (let kills = 0; kills < KILLS; kills += 1) {
     const one = random.pick(all.all);
     for (const member of all.all) if (!member.isThere && (member === one || random.chance(0.6))) await member.start();
@@ -315,10 +425,9 @@ test(`${KILLS} times kill -9 at any moment: nothing that was asked is lost, noth
     return isOver && new Set(lists).size === 1 && views[0];
   });
   const landed = last.blocks.flatMap(({ kind, cards }) => (kind === "landed" ? cards : []));
-  const outputs = chain.blocks.flatMap(({ txs }) => txs.flatMap(({ outputs }) => outputs));
   for (const [request, amount] of written) {
     assert.ok(landed.some((card) => card.request === request), "what the page called asked is there, and has landed");
-    assert.equal(outputs.filter(({ capacity }) => BigInt(capacity) === BigInt(amount) * 100_000_000n).length, 1, `${amount} CKB was paid once`);
+    assert.equal(paidOn(all, amount), 1, `${amount} CKB was paid once`);
   }
   // A kill after a request was written, and before the page could say so.
   assert.ok(landed.length >= written.size && landed.length > 0);
@@ -333,8 +442,7 @@ test(`${KILLS} times kill -9 at any moment: nothing that was asked is lost, noth
 test("before any node or relay has answered, the page shows what's on this computer's disk, and says whose turn it is of nothing", { timeout: 600_000 }, async (t) => {
   const all = await membersOf(t);
   const { rui, lin } = all;
-  await rui.start();
-  await lin.start();
+  await meet(all);
   const request = await until("Rui can ask", () => asks({ call: rui.call.bind(rui) }, "Hall for the meeting", 100));
   await until("Lin has it", async () => cardIn(await lin.view(), request));
   await rui.end("close");
@@ -344,7 +452,8 @@ test("before any node or relay has answered, the page shows what's on this compu
   await new Promise<void>((resolve) => silent.listen(0, "127.0.0.1", resolve));
   t.after(() => silent.close());
   const { port } = silent.address() as AddressInfo;
-  const later = new Member(lin.person, { ...lin.around, nodes: [`http://127.0.0.1:${port}/`, `http://127.0.0.1:${port}/`], ways: Object.fromEntries(Object.keys(lin.around.ways).map((name) => [name, `ws://127.0.0.1:${port}/`])) }, lin.group);
+  const later = new Member(lin.person, { ...lin.around, nodes: [`http://127.0.0.1:${port}/`, `http://127.0.0.1:${port}/`], ways: Object.fromEntries(Object.keys(lin.around.ways).map((name) => [name, `ws://127.0.0.1:${port}/`])) });
+  later.group = lin.group;
   t.after(() => later.end("kill"));
   await later.start();
   const view = await until("the page has the group", () => later.view());
@@ -353,5 +462,12 @@ test("before any node or relay has answered, the page shows what's on this compu
   const { kind, card } = cardIn(view, request)!;
   assert.deepEqual([kind, plain(card.title), card.amount, card.seals, card.button], ["unknown", "Hall for the meeting", "100 CKB", [], "Open"]);
   assert.equal(view.blocks.find((block) => block.kind === "unknown")?.note, "Ringi has just started and is still looking.");
+  if (chrome !== undefined) {
+    const tab = await chrome.open(await later.again());
+    await tab.until(`document.querySelector("main a") !== null`);
+    await tab.run(`document.querySelector("main a").click()`);
+    for (const word of ["Ringi can't say yet where these stand", "Hall for the meeting", "100 CKB"]) await tab.until(`document.body.innerText.includes(${JSON.stringify(word)})`);
+    assert.deepEqual([...tab.problems], []);
+  }
   assert.equal(await later.end("close"), WINDOWS ? "0" : "SIGINT", "it ends in time, though nobody answers");
 });

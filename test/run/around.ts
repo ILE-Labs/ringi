@@ -1,6 +1,10 @@
-// Everything around Ringi, on this one computer: nodes, relays and a chat for tests, and a group whose members each have
-// a folder. Rui has no key and can ask, Lin and Kai sign, and Sam has the third key and isn't there.
+// Everything around Ringi, on this one computer: nodes, relays and a chat for tests, and people who each have a folder,
+// with their group in it or still without one. Rui has no key and can ask, Lin and Kai sign, and Sam has the third key and
+// isn't there.
 
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { TestContext } from "node:test";
 
 import { senderTo } from "../../src/chat/send.ts";
@@ -66,19 +70,28 @@ export function mine(chain: Chain, blocks: number): void {
 /** A webhook that doesn't exist, in the form of a real one. Its token is the group's secret. */
 export const [WEBHOOK, TOKEN] = ["100000000000000001", "not-a-real-token-Zq9"];
 
-export interface Village {
+export interface Place {
   readonly chain: Chain;
   readonly chat: MockChat;
   /** The chat's webhooks, with their tokens. */
   readonly webhooks: Map<string, string>;
   readonly relays: readonly Keeper[];
   readonly settings: ReturnType<typeof groupOf>;
-  readonly group: string;
-  readonly people: { readonly lin: Person; readonly kai: Person; readonly rui: Person };
+  /** The group as it is, or as it's going to be. */
+  readonly content: ReturnType<typeof groupContent>;
   readonly aroundOf: (person: Person) => Around;
 }
+export interface Village extends Place {
+  readonly group: string;
+  readonly people: Trio;
+}
+export interface Trio {
+  readonly lin: Person;
+  readonly kai: Person;
+  readonly rui: Person;
+}
 
-export async function together(t: TestContext): Promise<Village> {
+async function placeFor(t: TestContext) {
   const settings = groupOf();
   const chain = new Chain();
   chain.late = Date.now() - 3_600_000 - Number(chain.blocks[0]!.header.timestamp);
@@ -96,12 +109,29 @@ export async function together(t: TestContext): Promise<Village> {
     ...(signer === undefined ? {} : { signer }),
   }));
   const content = groupContent(settings, { name: "Orchard", seats, relays: Object.keys(ways), chat: `https://discord.com/api/webhooks/${WEBHOOK}/${TOKEN}` });
-  const { people, group } = await peopleOf(t, chain, nodes, settings, undefined, content);
-  const [first, second, , last] = people as [Person, Person, Person, Person];
-  return {
-    ...{ chain, chat, webhooks, settings, group },
+  const place: Place = {
+    ...{ chain, chat, webhooks, settings, content },
     relays: fronts.map(({ keeper }) => keeper),
-    people: { lin: first, kai: second, rui: last },
     aroundOf: ({ data, signHere }) => ({ data, signHere, nodes, ways, chat: chat.at }),
   };
+  return { nodes, place };
+}
+
+/** They're in one group already, all three. */
+export async function together(t: TestContext): Promise<Village> {
+  const { nodes, place } = await placeFor(t);
+  const { people, group } = await peopleOf(t, place.chain, nodes, place.settings, undefined, place.content);
+  const [lin, kai, , rui] = people as [Person, Person, Person, Person];
+  return { ...place, group, people: { lin, kai, rui } };
+}
+
+/** Each of them has a computer on which there's nothing of Ringi's yet, below `home`. */
+export async function strangers(t: TestContext): Promise<Place & { readonly home: string; readonly people: Trio }> {
+  const { place } = await placeFor(t);
+  const home = await mkdtemp(join(tmpdir(), "ringi-new-"));
+  const person = (name: string, seat: number): Person => ({
+    ...{ name, seat, key: new Uint8Array(), disk: undefined, running: null },
+    ...{ data: join(home, name, "data"), signHere: join(home, name, "Sign here"), signer: place.content.seats[seat]?.signer ?? "0x" },
+  });
+  return { ...place, home, people: { lin: person("Lin", 0), kai: person("Kai", 1), rui: person("Rui", 3) } };
 }
