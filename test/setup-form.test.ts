@@ -116,6 +116,14 @@ function randomForm(random: Random): GroupForm {
   };
 }
 
+test("a number in the chat belongs to one person, and all who share one are told so", () => {
+  const shared = "123456789012345678";
+  const read = readGroupForm({ ...FORM, people: FORM.people.map((each, i) => (i === 0 || i === 3 ? { ...each, chat: ` ${shared} ` } : each)) });
+  assert.ok("outcome" in read);
+  const twice = "This number stands here twice. Each person has one of their own.";
+  assert.deepEqual(read.people?.map((each) => each.chat), [twice, undefined, undefined, twice]);
+});
+
 test("whatever is typed is refused with the reason, or makes a group that the rules and Neuron take", () => {
   const random = new Random(28);
   const count = { groups: 0, mistakes: 0, changes: 0, refused: 0 };
