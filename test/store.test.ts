@@ -547,6 +547,8 @@ test("the store asks the system only for files, the lock, random numbers, sums a
     "lock.ts: { createServer } from node:net",
     "lock.ts: { join } from node:path",
     "notes.ts: { createHash } from node:crypto",
+    "run.ts: { constants } from node:fs",
+    "run.ts: { join } from node:path",
     "store.ts: { join } from node:path",
   ]);
 });

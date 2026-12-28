@@ -31,7 +31,7 @@ export interface Alone {
   readonly secret: string;
   /** Says to a later start where this one answers. */
   readonly tell: (port: number) => Promise<void>;
-  /** Lets the next one in. */
+  /** Lets the next one in. A second time it does nothing. */
   readonly release: () => Promise<void>;
 }
 
@@ -125,6 +125,12 @@ export async function takeAlone(data: string, { patience = PATIENCE, disk = DISK
 
 function holding(disk: Disk, data: string, unlock: () => Promise<void>): Alone {
   const secret = randomBytes(32).toString("hex");
+  let released: Promise<void> | undefined;
+  const letGo = async () => {
+    // Before the next one can write its own.
+    await forgetRun(disk, data);
+    await unlock();
+  };
   return {
     ...{ isNew: true, secret },
     async tell(port) {
@@ -138,10 +144,7 @@ function holding(disk: Disk, data: string, unlock: () => Promise<void>): Alone {
         await sleep(PAUSE);
       }
     },
-    async release() {
-      // Before the next one can write its own.
-      await forgetRun(disk, data);
-      await unlock();
-    },
+    // Once and never again: by then the file can be the next one's.
+    release: () => (released ??= letGo()),
   };
 }

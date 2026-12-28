@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, createHmac } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -274,4 +274,23 @@ test("at its end Ringi takes its file away, before it lets the next one in", asy
   await alone.release();
   assert.deepEqual(did, ["unlink running", "unlock"]);
   assert.ok(!existsSync(join(data, "running")));
+  // The next one has the folder now, and whoever lets go a second time takes nothing away from it.
+  const next = await first(data);
+  await next.tell(2);
+  await alone.release();
+  assert.equal(did.length, 2);
+  assert.deepEqual(await readRun(DISK, data), { port: 2, secret: next.secret });
+  assert.equal(await DISK.lock(data, statSync(data, { bigint: true })), null, "it's still theirs");
+});
+
+test("whoever lets go of a folder twice closes nothing that was opened in between", async () => {
+  const data = folder();
+  mkdirSync(data, { recursive: true });
+  const unlock = (await DISK.lock(data, statSync(data, { bigint: true }))) ?? assert.fail();
+  await unlock();
+  // On macOS the lock is a file. Once that's closed, its number goes to the next one that's opened.
+  const file = openSync(process.execPath, "r");
+  await unlock();
+  assert.equal(readSync(file, Buffer.alloc(1)), 1);
+  closeSync(file);
 });

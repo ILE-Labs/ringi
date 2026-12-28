@@ -24,7 +24,7 @@ import { join } from "node:path";
 
 import { Stop, codeOf } from "./reasons.ts";
 
-/** Lets the next program in. */
+/** Lets the next program in. A second time it does nothing. */
 export type Unlock = () => Promise<void>;
 
 /** Listens on a name, or gives null if another program does. */
@@ -52,7 +52,13 @@ function openAlone(path: string): Unlock | null {
   try {
     // A number and not one of Node's own file objects: those are closed when nobody holds them any more.
     const file = openSync(path, O_RDONLY | O_CREAT | O_NOFOLLOW | O_NONBLOCK | O_EXLOCK, 0o600);
-    return async () => closeSync(file);
+    let isOpen = true;
+    return async () => {
+      // Once it's closed, the next thing that's opened gets its number. So it's never closed twice.
+      if (!isOpen) return;
+      isOpen = false;
+      closeSync(file);
+    };
   } catch (error) {
     if (codeOf(error) === "EAGAIN") return null;
     throw error;
