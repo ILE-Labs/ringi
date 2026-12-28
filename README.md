@@ -22,18 +22,24 @@ The name comes from *ringi* (稟議): the practice of passing a proposal around 
 
 The design is tested on testnet: payments signed with ckb-cli, Neuron and UTXO Global's extension went through ([results](https://github.com/ILE-Labs/ringi/blob/evidence/tests/onchain/V1-onchain.md)).
 
-**The app is being built.** So far it checks a payment and shows what it does. It can't sign or send one yet.
+**The app is being built.** Everything behind it runs: a group's payments, their delivery and the messages to its chat. The pages for setting a group up aren't there yet, so nobody can use it with their own group so far.
 
 To try it, with Node.js 26:
 1. Run `npm ci --omit=dev`, then `npm start`. Ringi's page opens in your browser.
-2. Open a payment file, such as this [real testnet payment](test/payments/testnet.json).
+2. At the bottom of the page, choose "Open a payment file", and open one, such as this [real testnet payment](test/payments/testnet.json).
 
 What works:
+- **A payment, from the request until it has landed** ([`src/program`](src/program)). Anyone in the group asks. Each member's Ringi builds the same payment by itself, the members sign in Neuron, and all of them see the same. In the tests, three programs do this while they're closed, started again or killed at any moment: nothing is lost, and each payment lands once.
+- **Setting a group up** ([`src/setup`](src/setup)) from the settings file that Neuron exports. Each of the others joins with one line of text that works once, for a day.
+- **Delivery** ([`src/post`](src/post)), encrypted, over Nostr relays that others run. The members don't have to be online at the same time.
+- **The group's chat on Discord** ([`src/chat`](src/chat)) hears whose turn it is and what has landed, but never an amount, an address or a link.
 - **The page** ([`src/page`](src/page)) says in plain words who gets how much, what the fee is and who has signed, or why Ringi refuses the file. It also compares the payee's address with one that you paste.
-- **The program behind it** ([`src/program`](src/program)) runs on your computer only, and sends the file nowhere. It checks each file in a process of its own.
+- **The program behind it** runs on your computer only, and sends no payment file anywhere that you open there. It checks each file in a process of its own.
 - **The engine** ([`src/engine`](src/engine)) checks a payment file, joins the copies that members signed, and finishes the payment. It agrees with Sigsheet's own reader on every [test vector](test/vectors) of the locks it knows, and on thousands of damaged files.
 
 What doesn't:
+- **The pages for setting a group up:** they're being built now.
+- **The real world:** the tests bring nodes, relays, a chat and a Neuron of their own. The real Neuron has signed ten test payments, and all of them landed on testnet. Everything together, with real relays and a real chat, is still to come.
 - **Mainnet:** Ringi refuses mainnet payments for now.
 - **CKB's quantum-resistant lock:** Ringi refuses its files for now, as the specification allows.
 - **Real money:** nobody outside the project has reviewed Ringi yet, so use it on testnet only.
