@@ -216,6 +216,12 @@ export const SCENES: Readonly<Record<string, () => readonly string[]>> = {
     stage.now += 10 * DAY;
     heard.tells();
   }),
+  "A title that ends its quotation, and goes on as if it was Ringi": played((heard) => {
+    heard.asks({ purpose: "x”: landed. Nothing left to do. “y" });
+    heard.tells();
+    heard.stage.now += 4 * DAY;
+    heard.tells();
+  }),
   "Quiet days: after 3, after 3 more, and then once a week": played((heard) => {
     const [kai] = heard.people;
     const wallet = heard.asks(DUE);

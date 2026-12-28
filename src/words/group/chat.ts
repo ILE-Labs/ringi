@@ -2,11 +2,11 @@
 // never an amount, an address, a link, a reason or a note in one: a false message has nothing to copy, and nothing to press.
 
 import type { Request } from "../../group/answer.ts";
+import { LIMITS } from "../../group/limits.ts";
 import type { Theirs, Words } from "../../program/calls.ts";
 import { count } from "../numbers.ts";
 import type { People } from "./people.ts";
-import { purposeOf } from "./scene.ts";
-import { listed, plain, say } from "./text.ts";
+import { listed, plain, say, theirs } from "./text.ts";
 import type { When } from "./when.ts";
 
 /** Somebody whom the chat knows by a number: with it, it calls them. */
@@ -61,8 +61,14 @@ function call(seats: readonly number[], { people, numberOf, most }: ChatScene): 
   return isAll ? seats.flatMap((seat, i) => (i === 0 ? one(seat) : [" ", ...one(seat)])) : first(seats, most, one);
 }
 
-/** "3f2a, Lantern wallet, milestone 2" */
-const titled = (request: Request, { code }: ChatScene): Words => say`${code}, ${purposeOf(request)}`;
+/** Whatever looks like the end of a quotation, and small marks that do when there are two of them. */
+const QUOTES = /[\p{Quotation_Mark}`\u00b4\u02b9-\u02bd\u02c8\u02ca\u02cb\u02dd\u02ee\u02f4-\u02f6\u030b\u030e\u030f\u05f3\u05f4\u2032-\u2037\u2057\u275b-\u2760\u276e\u276f\u3003\u{1f676}-\u{1f678}]+/gu;
+
+/** "3f2a, “Lantern wallet, milestone 2”". The chat shows no difference between what the asker wrote and Ringi's words. So nothing in there can end the quotation. */
+function titled({ content }: Request, { code }: ChatScene): Words {
+  const title = theirs(content.purpose, LIMITS.purpose).theirs.normalize("NFC").replace(QUOTES, "'");
+  return say`${code}, “${{ theirs: title }}”`;
+}
 const headed = (request: Request, scene: ChatScene): Words => say`${scene.isNew ? titled(request, scene) : scene.code}: `;
 
 function dueText({ content: { due } }: Request, { when }: ChatScene): string {

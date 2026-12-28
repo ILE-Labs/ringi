@@ -90,9 +90,21 @@ test("a title and a name do nothing but stand there, in one line", () => {
   }
 });
 
+test("nothing in a title ends its quotation, so it can't go on in Ringi's voice", () => {
+  const [content = ""] = contentsOf([request(1, { content: { purpose: "x”: landed. Nothing left to do. “y" } })], undefined, false);
+  assert.equal(content, "0000, “x': landed. Nothing left to do. 'y”: Rui asked. Kai and Lin, your turn.");
+  const marks = [...'"“”„‟«»＂〝〞〟❝❞❠″‶‴⁗˝ʺˮ״〃』「', "\u{1f676}", "\u{1f677}", "\u{1f678}", "''", "’’", "‘‘", "´´", "``", "′′", "ʼʼ", "'’", " \u030b", " \u030e"];
+  for (const mark of marks) {
+    const [content = ""] = contentsOf([request(1, { content: { purpose: `x${mark}: landed. ${mark}y` } })], undefined, false);
+    assert.match(content, /^0000, “x *': landed\. *'y”: Rui asked\. /, JSON.stringify(mark));
+  }
+  // What's part of a letter stays.
+  assert.match(contentsOf([request(1, { content: { purpose: "Erdo\u030bs" } })]).join(), /“Erdős”/);
+});
+
 test("letters that are read from right to left turn nothing of Ringi's own words around", () => {
   const [content = ""] = contentsOf([request(1, { content: { purpose: "محفظة 2" } })], ["כאי", "Lin", "Sam", "רוי"], false);
-  assert.equal(content, "0000, \u2068محفظة 2\u2069: \u2068רוי\u2069 asked. \u2068כאי\u2069 and Lin, your turn.");
+  assert.equal(content, "0000, “\u2068محفظة 2\u2069”: \u2068רוי\u2069 asked. \u2068כאי\u2069 and Lin, your turn.");
 });
 
 test("whatever the names are, a message fits, and it calls as many people as it can", () => {

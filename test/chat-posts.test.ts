@@ -120,7 +120,7 @@ test("a chat that comes later hears of everything that's open, and of nothing th
     stage.now -= 2 * DAY - HOUR;
     const [soon] = [heard.asks({ purpose: "Taken back at once" })];
     rui.refuses(soon, "No");
-    const names = heard.tells().map(({ words }) => shown(words).replace(/^\w+, ([\w ]+):.*/, "$1"));
+    const names = heard.tells().map(({ words }) => shown(words).replace(/^\w+, “([\w ]+)”:.*/, "$1"));
     const all = ["Chairs", "Refused long ago", "Taken back long ago", "Still open", "Taken back at once"];
     assert.deepEqual(names, isNews ? all : all.slice(3), first);
   }
