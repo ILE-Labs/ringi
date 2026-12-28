@@ -3,10 +3,13 @@
 
 import assert from "node:assert/strict";
 import { createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { promisify } from "node:util";
 
-import { finish, join, read, type Hex, type KnownGroup, type Script } from "../src/engine/index.ts";
+import { JsonRpcTransformers } from "@ckb-ccc/core/advanced";
+
+import { finish, join, read, show, type Hex, type KnownGroup, type Script } from "../src/engine/index.ts";
 import { Refused } from "../src/engine/checks.ts";
 import { finishedSize, lockSize } from "../src/engine/finish.ts";
 import { ckbHash } from "../src/engine/hash.ts";
@@ -465,4 +468,34 @@ test("Node's own OpenSSL and the library take each other's signatures, for all t
   });
   assert.equal((await Promise.all(all)).reduce((sum, count) => sum + count, 0), 12 + 6);
   assert.throws(() => isSignedBy(keyHash(1), message, repeat("00", 65)), RangeError);
+});
+
+test("a payment that has landed on testnet: signed by two members' own wallets, finished to the chain's bytes", () => {
+  // In block 23,536,346, on 28 December 2026. Member 1's key is for SLH-DSA-SHA2-128s, member 3's for SLH-DSA-SHAKE-128s.
+  const file = new Uint8Array(readFileSync(new URL("./payments/quantum.json", import.meta.url)));
+  const its = read(file);
+  assert(its.outcome === "accepted");
+  const group = "ckt1qq28aja4c5f8mxpwuymz6tptksn8sq7696cqd52saz90dj42pfl27p8pkdlfpnknrr44a8mud3tjtlrvsndfp8atvfhyel5jygm5ag3cscs5t0ke";
+  const payee = "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqwya3pazv65e47w8tvhuumfr9qj8zahw6qmdjdgp";
+  const { network, outputs, fee, groups, warnings } = show(its.payment);
+  assert.equal(network, "testnet");
+  assert.deepEqual(
+    outputs.map(({ label, capacity, lock }) => [label, capacity, lock.addresses.testnet]),
+    [["payment", "10000000000", payee], ["back to the lock of input 0", "989999983774", group]],
+  );
+  assert.equal(fee.shannons, "16226");
+  assert.deepEqual(warnings, []);
+  const [shown] = groups;
+  assert(groups.length === 1 && shown !== undefined && shown.kind === "multisig-slh-dsa");
+  assert.deepEqual(shown.members.map((member) => member.slice(0, 4)), ["0x62", "0x62", "0x6e"]);
+  assert.deepEqual([shown.threshold, shown.require_first_n, shown.signed, shown.ready], [2, 0, [0, 2], true]);
+
+  const done = finish(its.payment);
+  assert(done.outcome === "finished" && !done.partial);
+  assert.equal(done.transactionHash, "0xeb4923c86e3a058c824b727007314017a32ed3447be3fbc54fe3f1a5a7966a9a");
+  // The transaction's hash leaves the signatures out. So this is the hash of all the bytes that the block has of it,
+  // as two nodes gave them, and CCC writes the bytes here.
+  const whole = JsonRpcTransformers.transactionTo(done.transaction as Loose).toBytes();
+  assert.equal(whole.length, 16_222);
+  assert.equal(ckbHash((to) => to.bytes(toHex(whole))), "0x30343e29b76f0d3ea4c3f93f4d50563ae1977148d7159183e9cb1e8caf098cce");
 });
