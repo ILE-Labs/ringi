@@ -78,6 +78,8 @@ export class Chat {
    * has, this holds what there is to write.
    */
   readonly #told = new Map<string, Contents["told"] | null>();
+  /** How often it has sent each message that may be in the chat, though no answer says so. */
+  readonly #unsure = new Map<string, number>();
   #looking: Promise<void> | null = null;
   #isClosed = false;
 
@@ -155,12 +157,14 @@ export class Chat {
   async #tell({ webhook, post }: { readonly webhook: Webhook; readonly post: Post }): Promise<void> {
     const { send, clocks, note } = this.#outside;
     const { request, state, reminder, words } = post;
+    const name = nameOf(post);
+    const told = { ...(request === null ? {} : { request }), state, reminder };
     const sent = await send(webhook, { content: contentOf(words), calls: calledIn(words) });
     const passed = clocks.passed();
     switch (sent.outcome) {
       case "posted":
         [this.#until, this.#tries, this.#trouble] = [passed + sent.rest, 0, null];
-        return this.#write(nameOf(post), { ...(request === null ? {} : { request }), state, reminder });
+        return this.#write(name, told);
       case "wait":
         [this.#until, this.#tries, this.#trouble] = [passed + sent.rest, 0, "chat.full"];
         return;
@@ -170,14 +174,24 @@ export class Chat {
         return;
       case "refused":
         // It may be this message only, and the next one is taken.
-        this.#due.set(nameOf(post), passed + LIMITS.refused);
-        this.#refused.add(nameOf(post));
+        this.#due.set(name, passed + LIMITS.refused);
+        this.#refused.add(name);
         [this.#tries, this.#trouble] = [0, null];
         return;
       case "silent":
         this.#until = passed + Math.min(LIMITS.retry.most, LIMITS.retry.first * 2 ** this.#tries);
         this.#tries += 1;
         this.#trouble = "chat.silent";
+        return;
+      case "unsure": {
+        const times = this.#unsure.get(name) ?? 0;
+        const pause = LIMITS.unsure[times];
+        // It may have called people often enough. Now it counts as told, so that the others don't begin anew.
+        if (pause === undefined) return this.#write(name, told);
+        this.#unsure.set(name, times + 1);
+        this.#due.set(name, passed + pause);
+        this.#trouble = "chat.silent";
+      }
     }
   }
 

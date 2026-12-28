@@ -8,14 +8,15 @@ import { after, test } from "node:test";
 import { webhookOf, type Webhook } from "../src/chat/discord.ts";
 import { LIMITS } from "../src/chat/limits.ts";
 import { senderTo, type Sent } from "../src/chat/send.ts";
-import { NOBODYS } from "./chain/servers.ts";
+import { NOBODYS, inTime } from "./chain/servers.ts";
 import { numberOf, webhook } from "./chat/heard.ts";
 import { closeAll, mockChat, says, type Behaviour, type MockChat } from "./chat/mock.ts";
-import { MINUTE, Play, SECOND } from "./chat/play.ts";
+import { HOUR, MINUTE, Play, SECOND } from "./chat/play.ts";
 
 after(closeAll);
 
 const HOOK = webhookOf(webhook()) as Webhook;
+const [SILENT, UNSURE]: Sent[] = [{ outcome: "silent" }, { outcome: "unsure" }];
 const MESSAGE = { content: `3f2a, “Hall”: Rui asked. <@${numberOf(0)}>, your turn.`, calls: [numberOf(0)] };
 /** Long enough for any computer: whatever comes back before that isn't about time. */
 const CALM = 10 * MINUTE;
@@ -41,7 +42,7 @@ test("each answer of the chat means one thing", async () => {
   const elsewhere = await chatWith();
   const posted = (rest: number): Sent => ({ outcome: "posted", rest });
   const wait = (rest: number): Sent => ({ outcome: "wait", rest });
-  const each = (statuses: readonly number[], outcome: "gone" | "refused" | "silent", headers = {}) =>
+  const each = (statuses: readonly number[], outcome: "gone" | "refused" | "silent" | "unsure", headers = {}) =>
     statuses.map((status): [Behaviour, Sent] => [says(status, headers), { outcome }]);
   const full = { message: "You are being rate limited.", retry_after: 64.57, global: false };
   const last = { "X-RateLimit-Remaining": "0" };
@@ -62,6 +63,7 @@ test("each answer of the chat means one thing", async () => {
     ...each([400, 403, 405, 413, 418], "refused"),
     ...each([301, 302, 303, 307, 308], "refused", { Location: `${elsewhere.at}/webhooks/${HOOK.id}/${HOOK.token}` }),
     ...each([500, 502, 503, 504], "silent"),
+    ...each([201, 202], "unsure"),
   ];
   const found = [];
   for (const [behaviour] of answers) {
@@ -88,26 +90,32 @@ test("a webhook that Discord doesn't know is gone, and one message too many has 
 test("whatever a chat does, this comes back: it hangs, it breaks off, or nobody is there", async () => {
   const chat = await chatWith();
   const head = (response: Parameters<Behaviour>[0]) => response.writeHead(429, { "Content-Length": "100", "Retry-After": "5" });
-  const inTime = (sent: Promise<Sent>) => Promise.race([sent, new Promise((resolve) => void setTimeout(resolve, 30 * SECOND, "it never came back").unref())]);
-  // It hangs, before its answer or in the middle of it.
-  chat.next.push(() => {}, (response) => void head(response).write("{"));
-  assert.deepEqual([await inTime(sendTo(chat, 300)), await inTime(sendTo(chat, 300))], [{ outcome: "silent" }, { outcome: "silent" }]);
+  const back = (sent: Promise<Sent>, most = 30 * SECOND) => Promise.race([sent, new Promise((resolve) => void setTimeout(resolve, most, "it never came back").unref())]);
+  // It hangs, before its answer or in the middle of it. Whoever has said "too much" hasn't taken the message.
+  await inTime(async (_, times) => {
+    const hangs = () => back(sendTo(chat, 300 * times), SECOND * times);
+    chat.next.splice(0, Infinity, () => {}, (response) => void head(response).write("{"));
+    assert.deepEqual([await hangs(), await hangs()], [UNSURE, SILENT]);
+  });
   // It says more and more. How long to wait stands in the head of its answer.
   chat.next.push((response) => void response.writeHead(429, { "Retry-After": "5" }).write("a".repeat(2 * LIMITS.said)));
   assert.deepEqual(await sendTo(chat, 30 * SECOND), { outcome: "wait", rest: 5_000 });
   // It breaks off.
   chat.next.push((response) => void response.destroy(), (response) => void head(response).write("{", () => response.destroy()));
-  assert.deepEqual([await inTime(sendTo(chat, MINUTE)), await inTime(sendTo(chat, MINUTE))], [{ outcome: "silent" }, { outcome: "silent" }]);
+  assert.deepEqual([await back(sendTo(chat, MINUTE)), await back(sendTo(chat, MINUTE))], [UNSURE, SILENT]);
   // With the first line of its answer the message is in the chat, whatever comes after it.
   chat.next.push((response) => void response.writeHead(200, { "Content-Length": "100" }).write("{"));
   assert.deepEqual(await sendTo(chat), { outcome: "posted", rest: 0 });
   await chat.close();
-  assert.deepEqual(await sendTo(chat), { outcome: "silent" });
-  // No HTTP at all.
-  const rubbish = createServer((socket) => void socket.on("error", () => {}).resume().end("rubbish\r\n\r\n"));
-  await new Promise<void>((resolve) => rubbish.listen(0, "127.0.0.1", resolve));
-  assert.deepEqual(await sendTo({ at: `http://127.0.0.1:${(rubbish.address() as AddressInfo).port}` }), { outcome: "silent" });
-  await new Promise((resolve) => rubbish.close(resolve));
+  assert.deepEqual(await sendTo(chat), SILENT);
+  // Somebody reads the message, and answers rubbish. Somebody else never shows who they are, so they get nothing to read.
+  const rubbish = createServer((socket) => void socket.on("error", () => {}).once("data", () => socket.end("rubbish\r\n\r\n")));
+  const deaf = createServer((socket) => void socket.on("error", () => {}).resume());
+  for (const [server, protocol, most, sent] of [[rubbish, "http", CALM, UNSURE], [deaf, "https", 300, SILENT]] as const) {
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    assert.deepEqual(await sendTo({ at: `${protocol}://127.0.0.1:${(server.address() as AddressInfo).port}` }, most), sent);
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test("nobody gets a message who can't show that they're Discord, whatever this computer's settings say", async () => {
@@ -119,7 +127,7 @@ test("nobody gets a message who can't show that they're Discord, whatever this c
   try {
     for (const setting of ["1", "0"]) {
       process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = setting;
-      assert.deepEqual(await sendTo({ at }), { outcome: "silent" });
+      assert.deepEqual(await sendTo({ at }), SILENT);
     }
   } finally {
     if (before === undefined) delete process.env["NODE_TLS_REJECT_UNAUTHORIZED"];
@@ -152,4 +160,19 @@ test("many messages at once: Discord turns none of them away, and each one is in
   assert.equal(chat.came.length, 17 + 5 + 2);
   assert.match(chat.shown.at(-1)?.content ?? "", /“Tables”/);
   assert.equal(chat.shown.length, length + 6);
+});
+
+test("a chat that says for an hour that it's broken gets the message soon after that, and once", async () => {
+  const play = new Play();
+  const chat = await chatWith(() => play.now);
+  for (const home of play.homes) home.open().sends = senderTo({ at: chat.at });
+  chat.next.push(...Array<Behaviour>(200).fill(says(503)));
+  play.four[3].ringi.asks();
+  await play.passes(HOUR);
+  assert.ok(chat.next.length > 0 && chat.came.length > 40, `${chat.came.length} times in vain`);
+  chat.next.length = 0;
+  await play.passes(5 * MINUTE);
+  assert.equal(chat.shown.length, 1);
+  await play.passes(HOUR);
+  assert.equal(chat.shown.length, 1);
 });

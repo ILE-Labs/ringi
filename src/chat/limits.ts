@@ -26,6 +26,11 @@ export const LIMITS = {
   turns: 8 * MINUTE,
   /** So long after the chat couldn't be reached it's tried again: the first time, and at most. */
   retry: { first: 15 * SECOND, most: 4 * MINUTE },
+  /**
+   * When nobody says whether a message is in the chat, it's sent again after each of these pauses, and then no more: each
+   * time may call people. A chat that only hangs for some minutes, and has none of them, has to hear it all the same.
+   */
+  unsure: [2 * MINUTE, 10 * MINUTE],
   /** A message that Discord doesn't take isn't tried again before this. */
   refused: 1 * HOUR,
   /** Discord has so long for its answer, and the text of it can have so many characters. */

@@ -37,6 +37,10 @@ export interface Told {
 
 /** So long a Ringi that's open, and has all it needs, may take until the chat has heard what it would like to tell. */
 const MOST = 10 * MINUTE;
+/** And so much longer if it has sent it without any answer, because then it pauses for as long as that. */
+const MORE = 1 * MINUTE;
+/** So often the same program may send the same message without any answer. */
+const TRIES = 3;
 
 export class Computer extends Home {
   readonly weeks: Weeks;
@@ -57,6 +61,8 @@ export class Computer extends Home {
   readonly complained = new Set<string>();
   /** The chat has just taken a message of it, and it knows that. */
   hasSaid = false;
+  /** What its program has sent without any answer since it was started: each time all that it can have been. */
+  unsure: ReadonlySet<string>[] = [];
   /** What its page says is wrong with the chat. */
   said: string | null = null;
   #seen = "";
@@ -77,6 +83,7 @@ export class Computer extends Home {
   }
 
   override open(): this {
+    this.unsure = [];
     this.line.opens();
     return super.open();
   }
@@ -159,14 +166,14 @@ export class Weeks extends Play {
   readonly #plan: { at: number; readonly what: () => number | null | Promise<number | null> }[] = [];
   #last = -Infinity;
   isChatUp = true;
-  /** While it's down, some of what it's sent is there afterwards all the same, and nobody hears of it. */
-  #savesInSilence = false;
+  /** While it's down, it says so. Or it takes everything and never answers, and what it has taken is there afterwards, or it isn't. */
+  #silence: "broken" | "saves" | "loses" = "broken";
   token = webhookOf(webhook())?.token ?? "";
   #version = 1;
   #asked = 0;
   #window = { from: -Infinity, count: 0 };
   readonly #sent = new Set<Hex>();
-  /** What the chat has truly heard, as items that say so. */
+  /** What the chat has truly heard, as items that say so, and what it has lost without a word so often that nobody tells it again. */
   readonly truth: Item<"told">[] = [];
   /** What came after its last message about each thing: whoever sent it went off, or never heard that it's there. */
   readonly #how = new Map<string, "crash" | "unknown" | "other">();
@@ -222,7 +229,7 @@ export class Weeks extends Play {
   async #takes(by: Computer, token: string, content: string): Promise<Sent> {
     const random = this.#random;
     if (!by.hasNetwork || !by.reachesChat) return { outcome: "silent" };
-    if (!this.isChatUp && !this.#savesInSilence) return { outcome: "silent" };
+    if (!this.isChatUp && this.#silence === "broken") return { outcome: "silent" };
     if (token !== this.token) {
       const times = (this.#dead.get(`${by.ringi.seat} ${token}`) ?? 0) + 1;
       this.#dead.set(`${by.ringi.seat} ${token}`, times);
@@ -240,12 +247,18 @@ export class Weeks extends Play {
     const about = by.posts.filter(({ words }) => contentOf(words) === content);
     if (about.length === 0) this.#wrong(`nobody would say this: ${content}`);
     by.hasSaid = this.isChatUp && !by.isCrashing;
+    if (!this.isChatUp) {
+      by.unsure.push(new Set(about.map(nameOf)));
+      const same = by.unsure.filter((names) => about.some((post) => names.has(nameOf(post))));
+      if (same.length > TRIES * new Set(same.flatMap((names) => [...names])).size) this.#wrong(`the same program sent this once more: ${content}`);
+      if (this.#silence === "loses") return { outcome: "unsure" };
+    }
     if (!by.hasSaid) {
       const told = new Set(this.truth.map(({ content }) => nameOf(content)));
       const post = about.find((each) => !told.has(nameOf(each))) ?? about[0];
       if (post !== undefined) this.#hears(by, post, by.isCrashing ? "crash" : "unknown");
     }
-    if (!this.isChatUp) return { outcome: "silent" };
+    if (!this.isChatUp) return { outcome: "unsure" };
     return { outcome: "posted", rest: this.#window.count === 5 ? 2 * SECOND : 0 };
   }
 
@@ -258,15 +271,26 @@ export class Weeks extends Play {
 
   /** Whoever hears that the chat has a message writes down which one: two alarms have the same words. */
   isTold(by: Computer, { request, state, reminder }: Contents["told"]): void {
-    if (!by.hasSaid) return this.#wrong("somebody wrote that the chat was told, and it wasn't");
-    by.hasSaid = false;
-    this.#hears(by, { request: request ?? null, state, reminder }, "other");
+    const what = { request: request ?? null, state, reminder };
+    const name = nameOf(what);
+    if (by.hasSaid) {
+      by.hasSaid = false;
+      return this.#hears(by, what, "other");
+    }
+    if (by.unsure.filter((names) => names.has(name)).length < TRIES) return this.#wrong("somebody wrote that the chat was told, and it wasn't");
+    if (this.#how.has(name)) return;
+    this.count("lost without a word");
+    this.#knows(by, what);
   }
 
-  #hears(by: Computer, { request, state, reminder }: Pick<Post, "request" | "state" | "reminder">, end: "crash" | "unknown" | "other"): void {
-    const { ringi: { key }, off } = by;
-    const what = { ...(request === null ? {} : { request }), state, reminder };
-    this.truth.push({ id: randomId(this.#random), key, time: this.now + off, group: this.stage.id, type: "told", content: what });
+  #knows({ ringi: { key }, off }: Computer, { request, state, reminder }: Pick<Post, "request" | "state" | "reminder">): void {
+    const content = { ...(request === null ? {} : { request }), state, reminder };
+    this.truth.push({ id: randomId(this.#random), key, time: this.now + off, group: this.stage.id, type: "told", content });
+  }
+
+  #hears(by: Computer, what: Pick<Post, "request" | "state" | "reminder">, end: "crash" | "unknown" | "other"): void {
+    this.#knows(by, what);
+    const { request, reminder } = what;
     const name = nameOf(what);
     const how = this.#how.get(name);
     if (how !== undefined) {
@@ -299,7 +323,8 @@ export class Weeks extends Play {
       home.wishes = new Map(wished.map((post) => [nameOf(post), home.wishes.get(nameOf(post)) ?? now]));
       if (home.worksSince === null) continue;
       for (const [name, since] of home.wishes) {
-        if (now - Math.max(since, home.worksSince) <= MOST || home.complained.has(name)) continue;
+        const most = home.unsure.some((names) => names.has(name)) ? MOST + MORE : MOST;
+        if (now - Math.max(since, home.worksSince) <= most || home.complained.has(name)) continue;
         home.complained.add(name);
         this.#wrong(`${home.ringi.seat} had ten minutes, and the chat doesn't know: ${contentOf(wished.find((post) => nameOf(post) === name)?.words ?? [])}`);
       }
@@ -340,7 +365,8 @@ export class Weeks extends Play {
     }
     this.#in(this.#about(2 * DAY), () => {
       this.isChatUp = !this.isChatUp;
-      this.#savesInSilence = random.chance(0.2);
+      const chosen = random.next();
+      this.#silence = chosen < 0.3 ? "saves" : chosen < 0.5 ? "loses" : "broken";
       this.count(this.isChatUp ? "the chat came back" : "the chat was down for an hour");
       return this.isChatUp ? this.#about(2 * DAY) : HOUR;
     });

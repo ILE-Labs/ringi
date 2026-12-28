@@ -16,6 +16,7 @@ import { HOUR, Home, MINUTE, POSTED, Play, SECOND } from "./chat/play.ts";
 
 const CHAIRS = { purpose: "Chairs", amount: 70n * CKB };
 const SILENT: Sent = { outcome: "silent" };
+const UNSURE: Sent = { outcome: "unsure" };
 const GONE: Sent = { outcome: "gone" };
 const REFUSED: Sent = { outcome: "refused" };
 
@@ -142,6 +143,53 @@ test("a chat that can't be reached is tried again, less and less often, and whoe
   const third = rui.ringi.asks({ purpose: "Tables" });
   await play.passes(MINUTE);
   assert.deepEqual(play.said.slice(-2).map(({ at }) => at - third.time), [0, 20 * SECOND]);
+});
+
+test("a chat that takes everything and never answers gets each message nine times in a quarter of an hour, and no more", async () => {
+  const play = new Play();
+  const [, lin, sam, rui] = play.four;
+  for (const home of play.homes) {
+    home.open().takes = LIMITS.answer;
+    home.sends = async () => UNSURE;
+  }
+  const wallet = rui.ringi.asks();
+  await play.passes(HOUR);
+  const no = lin.ringi.refuses(wallet);
+  await play.passes(HOUR);
+  // One of them has sent it three times then, and it counts as told. Until then the others had their turns, too.
+  for (const [i, { by, item }] of [{ by: rui, item: wallet }, { by: lin, item: no }].entries()) {
+    const said = play.said.slice(9 * i, 9 * i + 9);
+    assert.deepEqual(said.map(({ at }) => (at - item.time) / SECOND), [0, 60, 120, 140, 180, 200, 260, 320, 760]);
+    assert.deepEqual(said.flatMap((each) => (each.by === by ? [(each.at - item.time) / SECOND] : [])), [0, 140, 760]);
+  }
+  assert.deepEqual([play.said.length, toldIn(play).length], [18, 2]);
+  // If it wasn't there after all, the chat hears of it only with whatever comes next.
+  for (const home of play.homes) home.sends = async () => POSTED;
+  await play.passes(HOUR);
+  assert.equal(play.hears().length, 0);
+  sam.ringi.signs(wallet);
+  await play.passes(HOUR);
+  assert.equal(play.hears().length, 1);
+});
+
+test("a chat that hangs for five minutes, and has nothing of what came meanwhile, gets the message after that, and once", async () => {
+  for (const areAllOpen of [true, false]) {
+    const play = new Play();
+    const [, , , rui] = play.four;
+    const wallet = rui.ringi.asks();
+    for (const home of areAllOpen ? play.homes : [rui]) {
+      home.open().takes = LIMITS.answer;
+      home.sends = async () => (play.now - wallet.time < 5 * MINUTE ? UNSURE : POSTED);
+    }
+    await play.passes(6 * MINUTE);
+    if (!areAllOpen) assert.equal(rui.chat?.trouble()?.reason, "chat.silent");
+    // What comes when it works again doesn't wait for what has to be sent once more.
+    const chairs = rui.ringi.asks(CHAIRS);
+    await play.passes(HOUR);
+    const when = play.hears().map(({ at }) => (at - wallet.time) / SECOND);
+    assert.deepEqual(when, areAllOpen ? [320, (chairs.time - wallet.time) / SECOND] : [(chairs.time - wallet.time) / SECOND, 760]);
+    assert.equal(toldIn(play).length, 2);
+  }
 });
 
 test("nothing is sent for as long as the chat wants it", async () => {

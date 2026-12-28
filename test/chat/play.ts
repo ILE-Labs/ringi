@@ -18,6 +18,9 @@ export const [SECOND, MINUTE, HOUR, DAY] = [1_000, 60_000, 3_600_000, 86_400_000
 
 export const POSTED: Sent = { outcome: "posted", rest: 0 };
 
+/** Comes back when everything has gone on that doesn't wait for time to pass. */
+const settled = () => new Promise<void>((resolve) => void setImmediate(resolve));
+
 /** One message that was sent, and what became of it. */
 export interface Said extends Message {
   readonly by: Home;
@@ -44,6 +47,8 @@ export class Home {
   /** What becomes of its messages, one after the other. After the last of these it's what `sends` says. */
   readonly answers: (Sent | Promise<Sent>)[] = [];
   sends: (webhook: Webhook, message: Message) => Promise<Sent> = async () => POSTED;
+  /** So long it takes until its program hears what became of a message. Everything else goes on meanwhile. */
+  takes = 0;
   /** Its computer goes off after the next message, before anything is written down. */
   isCrashing = false;
   #heard: number | null = null;
@@ -116,9 +121,11 @@ export class Home {
       },
       clocks: { now: () => play.now + this.off, passed: () => this.passed },
       send: async (webhook, message) => {
-        assert(play.said.at(-500)?.at !== play.now, "it never stops sending");
+        const at = play.now;
+        assert(play.said.at(-500)?.at !== at, "it never stops sending");
         const sent = await (this.answers.shift() ?? this.sends(webhook, message));
-        play.said.push({ ...message, by: this, at: play.now, webhook, outcome: sent.outcome });
+        play.said.push({ ...message, by: this, at, webhook, outcome: sent.outcome });
+        if (this.takes > 0) await play.after(this.takes);
         return sent;
       },
       gone: this.gone,
@@ -140,7 +147,8 @@ export class Home {
     this.#seen = seen;
     this.#looked = play.now;
     try {
-      await chat.look();
+      const looks = chat.look();
+      await (this.takes > 0 ? Promise.race([looks, settled()]) : looks);
     } catch (error) {
       if (!this.isCrashing) throw error;
       this.isCrashing = false;
@@ -176,9 +184,17 @@ export class Play extends Heard {
     return this.homes as unknown as readonly [Home, Home, Home, Home];
   }
 
+  readonly #later = new Set<{ readonly at: number; readonly what: () => void }>();
+  /** Comes back once so much time has passed. */
+  after(time: number): Promise<void> {
+    return new Promise((what) => void this.#later.add({ at: this.now + time, what }));
+  }
+
   /** So much time passes. Whoever has Ringi open has it look now and then. */
   async passes(time: number): Promise<void> {
     for (const end = this.now + time; ; this.stage.now += PAUSES.soon) {
+      for (const due of this.#later) if (due.at <= this.now && this.#later.delete(due)) due.what();
+      await settled();
       for (const home of this.homes) await home.asksItself();
       if (this.now >= end) return;
     }

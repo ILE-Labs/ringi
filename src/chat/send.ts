@@ -23,8 +23,10 @@ export type Sent =
   | { readonly outcome: "gone" }
   /** Discord has read it, and doesn't take it. */
   | { readonly outcome: "refused" }
-  /** No answer, or none that says anything. Nobody knows whether it's in the chat. */
-  | { readonly outcome: "silent" };
+  /** It can't be in the chat: nobody could be reached, or something is broken over there. */
+  | { readonly outcome: "silent" }
+  /** It may be in the chat: all of it was sent, and then no answer came, or none that says anything. */
+  | { readonly outcome: "unsure" };
 
 /** Without a version it would be the one that Discord calls deprecated. https://docs.discord.com/developers/reference#api-versioning */
 const DISCORD = "https://discord.com/api/v10";
@@ -63,6 +65,8 @@ export const senderTo = ({ at = DISCORD, milliseconds: most = LIMITS.answer }: O
 
   return ({ id, token }: Webhook, { content, calls }: Message): Promise<Sent> =>
     new Promise((resolve) => {
+      let [isSent, isAnswered] = [false, false];
+      const lost = (): void => end({ outcome: isSent && !isAnswered ? "unsure" : "silent" });
       const body = Buffer.from(JSON.stringify({ content, username: "Ringi", allowed_mentions: { parse: [], users: calls }, flags: NO_PREVIEWS }));
       const end = (sent: Sent): void => {
         clearTimeout(timer);
@@ -71,13 +75,14 @@ export const senderTo = ({ at = DISCORD, milliseconds: most = LIMITS.answer }: O
       };
       const read = (answer: IncomingMessage): void => {
         const { statusCode = 0, headers } = answer;
-        answer.on("error", () => end({ outcome: "silent" }));
+        isAnswered = true;
+        answer.on("error", lost);
         // It has been saved by the time that this comes: that's what `wait` is for.
         if (statusCode === 200 || statusCode === 204) {
           return end({ outcome: "posted", rest: headers["x-ratelimit-remaining"] === "0" ? milliseconds(headers["x-ratelimit-reset-after"]) : 0 });
         }
         if (statusCode === 401 || statusCode === 404) return end({ outcome: "gone" });
-        if (statusCode !== 429) return end({ outcome: statusCode >= 300 && statusCode < 500 ? "refused" : "silent" });
+        if (statusCode !== 429) return end({ outcome: statusCode >= 500 ? "silent" : statusCode >= 300 ? "refused" : "unsure" });
         let text = "";
         answer.setEncoding("utf8").on("data", (part: string) => {
           text += part;
@@ -93,8 +98,9 @@ export const senderTo = ({ at = DISCORD, milliseconds: most = LIMITS.answer }: O
         // Said out loud, so that no setting in the environment can switch the check of the certificate off.
         rejectUnauthorized: true,
       }, read);
-      const timer = setTimeout(() => end({ outcome: "silent" }), most);
-      asked.on("error", () => end({ outcome: "silent" }));
+      const timer = setTimeout(lost, most);
+      asked.on("error", lost);
+      asked.on("finish", () => void (isSent = true));
       asked.end(body);
     });
 };
