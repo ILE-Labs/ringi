@@ -43,6 +43,7 @@ export type {
   Hex,
   MultisigConfig,
   OutPoint,
+  QuantumConfig,
   RawTransaction,
   Script,
   Transaction,

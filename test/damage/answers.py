@@ -4,7 +4,7 @@ about each one that the engine builds.
     node test/damage/print.ts damaged 4000 | python3 -B test/damage/answers.py <Sigsheet> > test/damage/answers.txt
     node test/damage/print.ts quantum 1500 | python3 -B test/damage/answers.py <Sigsheet> > test/damage/quantum.txt
     node test/damage/print.ts shown 3600 | python3 -B test/damage/answers.py <Sigsheet> > test/shown/answers.txt
-    node test/damage/print.ts built 500 | python3 -B test/damage/answers.py <Sigsheet> > test/built/answers.txt
+    node test/damage/print.ts built 540 | python3 -B test/damage/answers.py <Sigsheet> > test/built/answers.txt
 
 <Sigsheet> is a clone of https://github.com/ILE-Labs/Sigsheet at the commit in test/vectors-source.txt. Nothing here
 knows this repository's engine, so the two readers can't share a mistake.

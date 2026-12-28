@@ -317,6 +317,10 @@ const FIELDS: readonly (keyof Sheet)[] = [
 export const readEarlier = (tx: RawTransaction): RawTransaction =>
   rawTransaction(readCanonical(canonicalText(tx)), "schema.context");
 
+/** Reads a group's settings on their own, in the form that they have in a file under this key. */
+export const readConfig = (key: Hex, config: GroupConfig): GroupConfig =>
+  configUnder(key)(readCanonical(canonicalText(config)), "schema.multisig-configs");
+
 /** Checks 1 to 10, on a file's text. */
 export function readSheet(text: string): Sheet {
   const file = readCanonical(text);

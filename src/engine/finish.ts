@@ -55,24 +55,28 @@ export interface NotReady {
   readonly missing: readonly Hex[];
 }
 
+/** Which signatures are counted while nobody knows yet who will sign. Those of the older locks are all of one size. */
+type Which = "largest" | "smallest";
+
 /**
- * The most bytes that a group's final lock can have, whoever signs: its multisig script, the signatures of the first R
- * members, and the largest of the others (section 10.1). Those of the older locks are all of one size.
+ * The bytes of a group's final lock: its multisig script, the signatures of the first R members, and the largest of the
+ * others (section 10.1), so it's the most that the lock can have; or else the smallest of them, and so the least.
  */
-export function lockSize({ members, first, threshold, script }: Rule): number {
+export function lockSize({ members, first, threshold, script }: Rule, which: Which = "largest"): number {
   const sizes = [...members.keys()].map(signatureSizeOf);
-  const others = sizes.splice(first).sort((a, b) => b - a);
+  const others = sizes.splice(first).sort((a, b) => (which === "largest" ? b - a : a - b));
   const taken = [...sizes, ...others.slice(0, threshold - first)];
   return taken.reduce((all, size) => all + size, sizeOf(script));
 }
 
 /**
- * The bytes a node counts for the transaction once it's finished, whoever signs: the transaction's own, and the 4 of
- * its place in a block (section 10.1). `groups` are all the groups that sign.
+ * The bytes a node counts for the transaction once it's finished: the transaction's own, and the 4 of its place in a
+ * block (section 10.1). `groups` are all the groups that sign.
  */
 export function sizeOnceSigned(
   transaction: Transaction,
   groups: Iterable<Pick<SignedGroup, "first" | "rule" | "template">>,
+  which?: Which,
 ): number {
   const to = new Writer();
   writeTransaction(to, transaction);
@@ -80,17 +84,17 @@ export function sizeOnceSigned(
   for (const { first, rule, template } of groups) {
     // Counted and not written: a group can ask for 12 MB of signatures, and a file can hold a hundred such groups.
     const before = sizeOf(transaction.witnesses[first] ?? "0x");
-    size += sizeOf(withLock({ template }, "0x")) + lockSize(rule) - before;
+    size += sizeOf(withLock({ template }, "0x")) + lockSize(rule, which) - before;
   }
   return size;
 }
 
 /** The same for a file's transaction. Null with a group whose lock is unknown: nobody here knows its witness. */
-export function finishedSize({ sheet, groups }: Checked): number | null {
+export function finishedSize({ sheet, groups }: Checked, which?: Which): number | null {
   const signed = [...groups.values()].filter((group) => group.kind !== null);
   return signed.length < groups.size
     ? null
-    : sizeOnceSigned(sheet.transaction, signed);
+    : sizeOnceSigned(sheet.transaction, signed, which);
 }
 
 /**

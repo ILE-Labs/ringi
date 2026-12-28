@@ -65,7 +65,7 @@ export class Budget {
     this.#further = measure(2, 0n) - measure(1, 0n);
   }
 
-  /** The fee is for the finished transaction, and every signature is as long as any other. */
+  /** The fee is for the finished transaction. Who will sign isn't known yet, so it covers the largest signatures. */
   #fee(cells: number, withChange: boolean): bigint {
     const first = this.#first[withChange ? 1 : 0];
     return feeFor(first + (cells - 1) * this.#further);

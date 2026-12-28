@@ -2,7 +2,7 @@
 // numbers in frozen objects, so nobody can change it. What else the engine knows of it stays in here.
 
 import { Refused } from "./checks.ts";
-import { chosenOf, isUsable } from "./finish.ts";
+import { chosenOf, finishedSize, isUsable } from "./finish.ts";
 import { textOf } from "./json.ts";
 import { LIMITS } from "./limits.ts";
 import type { Chain, Kind } from "./locks.ts";
@@ -53,6 +53,11 @@ export interface Payment {
   readonly unsignedId: Hex;
   readonly transactionHash: Hex;
   readonly groups: readonly (KnownGroup | UnknownGroup)[];
+  /**
+   * What a node counts for the transaction once it's finished, in bytes. In the quantum-resistant lock that depends on
+   * who signs. Null with a group whose lock is unknown: nobody here knows its witness.
+   */
+  readonly size: { readonly least: number; readonly most: number } | null;
   /**
    * Whether every known group has enough signatures (section 8.2). True as well when no group is known at all: there's
    * nothing to wait for here, and `finish` gives the payment as it came, marked as partial.
@@ -126,10 +131,12 @@ export function open(
   const signatures = verifySignatures(file, verdicts);
   const record: PaymentRecord = { file, signatures };
   const groups = groupsOf(record);
+  const [least, most] = [finishedSize(file, "smallest"), finishedSize(file)];
   const payment: Payment = Object.freeze({
     unsignedId: file.unsignedId,
     transactionHash: file.transactionHash,
     groups,
+    size: least === null || most === null ? null : Object.freeze({ least, most }),
     ready: groups.every((group) => group.kind === null || group.ready),
     dropped: freezeAll(signatures.dropped),
     normalized: freezeAll(signatures.normalized),

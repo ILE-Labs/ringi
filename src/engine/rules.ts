@@ -31,6 +31,12 @@ export const REWARD_DEPTH = 7_200n;
 export const TRANSACTION_BYTES = 512_000;
 
 /**
+ * The most bytes that a group's lock can take in a payment, with the signatures in it. Beside it there has to be room
+ * for a payment of one cell, to an address with any lock that this program knows, and for what comes back.
+ */
+export const LOCK_BYTES = TRANSACTION_BYTES - 423;
+
+/**
  * The most cells that one payment spends. That's a rule of this program, not of CKB: a member's signature goes to the
  * others in an encrypted message, together with the names of these cells. Many relays take none of more than 65,536
  * bytes, and that's room for 40,960 bytes of text. The names of 100 cells, 103 bytes each, and the smallest signature

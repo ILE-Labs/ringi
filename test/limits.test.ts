@@ -180,6 +180,18 @@ const FILES: Record<string, [make: () => Uint8Array, answer: string]> = {
     () => encoded(signedBy("0x6e", 255)),
     "limit.signatures",
   ],
+  "groups with that lock, whose messages all cover one large witness": [
+    () => {
+      const all = list(100, (i) => quantumConfig(0, 1, people("0x62", 1, i)));
+      const make = (count: number) => {
+        const file = spending(all.map(quantumLock), [...all.map((): Hex => "0x"), repeat("ab", count)]);
+        for (const settings of all) file.multisig_configs[argsOf(settings)] = settings;
+        return file;
+      };
+      return encoded(filled(fileBytes, 2_000_000, make));
+    },
+    "limit.messages",
+  ],
   "groups with that lock, whose members all sign one large cell": [
     () => {
       const make = (count: number) => {

@@ -6,7 +6,7 @@ import { CHECKS, Refused, type CheckId } from "./checks.ts";
 export const REASONS = {
   // The group.
   "group.lock":
-    "This program builds payments only for groups with one of CKB's three multisig locks.",
+    "This program builds payments only for groups with one of CKB's own multisig locks.",
   "group.form":
     "The group's address is broken: nobody is known who could open it.",
   "group.network":
@@ -15,6 +15,8 @@ export const REASONS = {
     "The group's address has a waiting time in it, and this program can't build a payment for such a group.",
   "group.signatures":
     "The group needs more than 128 signatures, the most that this program can check in one file.",
+  "group.too-large":
+    "The signatures that this group needs can take more room than one payment has, so its money could be stuck.",
   // The payee.
   "payee.not-address":
     "The payee's address isn't a CKB address: a character of it may be wrong or missing.",

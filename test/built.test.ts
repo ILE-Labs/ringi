@@ -6,20 +6,32 @@ import { test } from "node:test";
 
 import { JsonRpcTransformers } from "@ckb-ccc/core/advanced";
 
-import { finish, read, rebuild, show, type Hex, type RawTransaction } from "../src/engine/index.ts";
+import { finish, join, read, rebuild, show, type Hex, type RawTransaction } from "../src/engine/index.ts";
 import { wordsFor } from "../src/words/index.ts";
 import { ckb } from "../src/words/numbers.ts";
-import { builtFile } from "./built/files.ts";
+import { QUANTUM_FROM, builtFile } from "./built/files.ts";
 import { compare } from "./damage/compare.ts";
 import { Random } from "./random.ts";
 import { textFrom, type Loose } from "./vectors.ts";
 import { NOW } from "./words/text.ts";
 
-const FILES = Array.from({ length: 500 }, (_, i) => builtFile(i + 1));
+const FILES = Array.from({ length: 540 }, (_, i) => builtFile(i + 1));
 
 test("Sigsheet's own reader finds the same in every file that's built here", () => {
   const counts = compare(new URL("./built/answers.txt", import.meta.url), (seed) => FILES[seed - 1] ?? builtFile(seed));
   assert.deepEqual([...counts], [["accepted", FILES.length]]);
+});
+
+test("the signers' copies join to the file with all of their signatures, in whichever order they come", () => {
+  let count = 0;
+  for (const [i, { bytes, built, copies }] of FILES.entries()) {
+    const [first = built.file, ...others] = new Random(i).shuffled(copies);
+    const joined = join([first, ...others]);
+    assert.ok(joined.outcome === "joined", `file ${i + 1}`);
+    assert.deepEqual(joined.file, bytes, `file ${i + 1}`);
+    count += Number(i + 1 >= QUANTUM_FROM && others.length > 0);
+  }
+  assert.ok(count > 10, `${count}`);
 });
 
 test("the names of its cells give the same file again, and in another order nothing else changes", () => {
@@ -67,7 +79,7 @@ function finishedOf(bytes: Uint8Array) {
 }
 
 test("CCC computes the same transaction, and the fee is exactly its bytes in shannons", (t) => {
-  let count = 0;
+  let [count, quantum, smaller] = [0, 0, 0];
   for (const [i, { bytes, built }] of FILES.entries()) {
     const about = `file ${i + 1}`;
     const { transaction } = JSON.parse(new TextDecoder().decode(built.file));
@@ -80,10 +92,20 @@ test("CCC computes the same transaction, and the fee is exactly its bytes in sha
     const final = JsonRpcTransformers.transactionTo(finished);
     assert.equal(final.hash(), built.payment.transactionHash, about);
     // With the 4 bytes of its place in a block, as a node counts it. At 1,000 shannons for 1,000 bytes that's the fee.
-    assert.equal(BigInt(final.toBytes().length + 4), BigInt(fee.shannons ?? -1), about);
-    assert.equal(final.estimateFee(1000n), BigInt(fee.shannons ?? -1), about);
+    const size = final.toBytes().length + 4;
+    const { least, most } = built.payment.size ?? assert.fail(about);
+    assert.equal(BigInt(most), BigInt(fee.shannons ?? -1), about);
+    assert.equal(final.estimateFee(1000n), BigInt(size), about);
     count += 1;
+    if (i + 1 < QUANTUM_FROM) {
+      assert.deepEqual([size, size], [least, most], about);
+      continue;
+    }
+    // Here the fee is for the largest signatures that the group could have come with.
+    assert.ok(least <= size && size <= most, about);
+    quantum += 1;
+    smaller += Number(size < most);
   }
-  t.diagnostic(`${count} finished transactions`);
-  assert.ok(count > 150);
+  t.diagnostic(`${count} finished transactions, ${quantum} of them with the quantum-resistant lock, ${smaller} smaller than paid for`);
+  assert.ok(count > 150 && quantum > 10 && smaller > 0 && quantum > smaller);
 });

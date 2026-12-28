@@ -147,8 +147,9 @@ test("a group that this program can't pay for", () => {
   const withLock = (changes: Partial<Script>): GroupSettings => ({ lock: { ...lock, ...changes }, config });
   refused({ group: { lock: singleKey(11), config } }, "group.lock", "one key");
   refused({ group: { lock: UNKNOWN_LOCK, config } }, "group.lock", "an unknown lock");
+  // The quantum-resistant lock has settings of another form: see test/quantum-build.test.ts.
   const [, , quantum] = Object.keys(QUANTUM_CODE_HASHES) as Script["code_hash"][];
-  refused({ group: withLock({ code_hash: quantum ?? "0x", hash_type: "data2", args: repeat("07", 32) }) }, "group.lock", "quantum-resistant");
+  refused({ group: withLock({ code_hash: quantum ?? "0x", hash_type: "data2", args: repeat("07", 32) }) }, "schema.multisig-configs");
   refused({ group: withLock({ hash_type: "type" }) }, "group.form", "another hash type");
   refused({ group: withLock({ args: `${lock.args}00` }) }, "group.form", "args too long");
   refused({ group: withLock({ code_hash: MAINNET_2024, hash_type: "type" }) }, "group.network");

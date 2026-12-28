@@ -1,25 +1,36 @@
 // What a group is asked to pay, and everything about it that can be checked without looking at any money.
 
 import { decodeAddress, isOldAddress } from "./address.ts";
+import { lockSize } from "./finish.ts";
 import { LIMITS } from "./limits.ts";
 import { kindOf, wrongFormOf, type Kind } from "./locks.ts";
 import { sizeOf } from "./molecule.ts";
 import { readConfigs, type Rule } from "./reader.ts";
 import { Stopped } from "./reasons.ts";
-import { leastFor } from "./rules.ts";
-import type { Hex, MultisigConfig, OutPoint, Script } from "./sheet.ts";
+import { LOCK_BYTES, leastFor } from "./rules.ts";
+import {
+  readConfig,
+  type GroupConfig,
+  type Hex,
+  type MultisigConfig,
+  type OutPoint,
+  type Script,
+} from "./sheet.ts";
 
 /** This program has no way to pay on mainnet. It isn't a setting. */
 export const NETWORK = "testnet";
 
-/** The lock that holds the group's money, and the settings that its args are made from. */
-export interface GroupSettings {
+/**
+ * The lock that holds the group's money, and the settings that its args are made from. Whoever doesn't say which
+ * settings can only mean those of the three older locks: the rest of Ringi knows no other groups yet.
+ */
+export interface GroupSettings<Config extends GroupConfig = MultisigConfig> {
   readonly lock: Script;
-  readonly config: MultisigConfig;
+  readonly config: Config;
 }
 
 export interface PaymentRequest {
-  readonly group: GroupSettings;
+  readonly group: GroupSettings<GroupConfig>;
   /** The payee's address, as it was written. */
   readonly payee: string;
   /** In shannons: 100,000,000 of them are 1 CKB. */
@@ -38,7 +49,7 @@ export interface Terms {
   /** The group's lock: where the money comes from, and where the change goes. */
   readonly lock: Script;
   readonly configKey: Hex;
-  readonly config: MultisigConfig;
+  readonly config: GroupConfig;
   readonly rule: Rule;
   readonly payee: Script;
   readonly amount: bigint;
@@ -58,24 +69,23 @@ export const isSameScript = (a: Script, b: Script): boolean =>
 /** The group's lock and settings, once they've passed every check that a payment for it would need. */
 export function groupOf({
   lock: { code_hash, hash_type, args },
-  config: { public_key_hashes, require_first_n, threshold },
-}: GroupSettings): Pick<Terms, "kind" | "lock" | "configKey" | "config" | "rule"> {
+  config: given,
+}: GroupSettings<GroupConfig>): Pick<Terms, "kind" | "lock" | "configKey" | "config" | "rule"> {
   const lock = Object.freeze({ code_hash, hash_type, args });
   const wrong = wrongFormOf(lock, NETWORK);
   if (wrong !== null) {
     throw new Stopped(wrong === "network" ? "group.network" : "group.form");
   }
   const kind = kindOf(lock, {});
-  if (kind === null || kind === "single-key" || kind === "multisig-slh-dsa") {
-    throw new Stopped("group.lock");
-  }
+  if (kind === null || kind === "single-key") throw new Stopped("group.lock");
   if (hasWaitingTime(lock)) throw new Stopped("group.waiting-time");
-  // Held to the same checks as in a file: 22 to 25.
-  const config = { public_key_hashes, require_first_n, threshold };
+  // Held to the same checks as in a file: 9, and 22 to 25.
+  const config = readConfig(args, given);
   const [found] = readConfigs(new Map([[args, config]]), [{ lock }]);
   if (found === undefined) throw new Stopped("group.form");
-  if (threshold > LIMITS.signatures) throw new Stopped("group.signatures");
   const [configKey, rule] = found;
+  if (rule.threshold > LIMITS.signatures) throw new Stopped("group.signatures");
+  if (lockSize(rule) > LOCK_BYTES) throw new Stopped("group.too-large");
   return { kind, lock, configKey, config, rule };
 }
 

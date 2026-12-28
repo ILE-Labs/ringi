@@ -7,12 +7,13 @@ import { inOrder, isAt, isPlain, sumOf, type Cell } from "./choose.ts";
 import { transactionHash } from "./hash.ts";
 import { bytesOf, canonicalText } from "./json.ts";
 import { LIMITS } from "./limits.ts";
+import { sizeOf } from "./molecule.ts";
 import { open, type Payment } from "./payment.ts";
 import { Stopped } from "./reasons.ts";
 import { termsOf, type PaymentRequest, type Terms } from "./request.ts";
 import { readEarlier, type Hex, type OutPoint, type RawTransaction, type Transaction } from "./sheet.ts";
-import { SIGNATURE_SIZE } from "./signers.ts";
 import { Verdicts } from "./signatures.ts";
+import { signatureSizeOf } from "./signers.ts";
 import { Budget, transactionFor } from "./transaction.ts";
 
 export interface Built {
@@ -79,14 +80,20 @@ function isTrue({ out_point, output, data, place }: LiveCell, made: RawTransacti
   );
 }
 
-/** What a signature adds to the file's text, and what its group adds around them all. */
-const SIGNATURE_TEXT = '"0x":"0x",'.length + 2 * (20 + SIGNATURE_SIZE);
+/** What a member's signature adds to the file's text, and what the group adds around them all. */
+const textBy = (member: Hex): number =>
+  '"0x":"0x",'.length + 2 * (sizeOf(member) + signatureSizeOf(member));
 const GROUP_TEXT = '"0x":{}'.length + 2 * 32;
 
-/** How long the file's text may be, so that it can still be read once everybody has signed. */
+/**
+ * How long the file's text may be, so that it can still be read once everybody has signed. In the quantum-resistant
+ * lock the signatures of a large group can be too long for that. Then half of the file is kept for them. That's more
+ * than enough: those that a payment needs take a quarter of it at most, because a node takes no larger ones.
+ */
 function roomFor({ rule }: Terms): number {
-  const signatures = Math.min(rule.members.size, LIMITS.signatures);
-  return LIMITS.fileBytes - GROUP_TEXT - signatures * SIGNATURE_TEXT;
+  const longest = [...rule.members.keys()].map(textBy).sort((a, b) => b - a);
+  const all = longest.slice(0, LIMITS.signatures).reduce((sum, length) => sum + length, 0);
+  return LIMITS.fileBytes - GROUP_TEXT - Math.min(all, LIMITS.fileBytes / 2);
 }
 
 /** The file that spends these cells, in this order. For each of them, `madeBy` gives the transaction that made it. */

@@ -10,6 +10,7 @@ import { finish, join, read, type Hex, type KnownGroup, type Script } from "../s
 import { Refused } from "../src/engine/checks.ts";
 import { finishedSize, lockSize } from "../src/engine/finish.ts";
 import { ckbHash } from "../src/engine/hash.ts";
+import { messagesOf } from "../src/engine/message.ts";
 import { encodeWitnessArgs, sizeOf, toBytes, toHex } from "../src/engine/molecule.ts";
 import { check } from "../src/engine/reader.ts";
 import { readSheet } from "../src/engine/sheet.ts";
@@ -280,7 +281,7 @@ test("a signature counts for the member who made it, over this payment, and for 
 
   const cases: [string, Loose, signed: number[], dropped: [Hex, string][]][] = [
     ["Kevin's under Mary, and Mary's under Kevin", { [kevin]: right[mary], [mary]: right[kevin] }, [], [[kevin, "drop.mismatch"], [mary, "drop.mismatch"]]],
-    ["Kevin's under his key with another set", { [kevin]: right[kevin], [twin]: right[kevin] }, [0], [[twin, "drop.mismatch"]]],
+    ["Kevin's under the same key with another set", { [kevin]: right[kevin], [twin]: right[kevin] }, [0], [[twin, "drop.mismatch"]]],
     ["zeros", { [kevin]: repeat("00", 17_088) }, [], [[kevin, "drop.mismatch"]]],
     ["ones", { [tom]: repeat("ff", 35_664), [mary]: right[mary] }, [2], [[tom, "drop.mismatch"]]],
     ["of somebody who isn't a member", { [`0x60${keyBytes(32)}`]: right[kevin], [tom]: right[tom] }, [1], [[`0x60${keyBytes(32)}`, "drop.not-member"]]],
@@ -333,6 +334,11 @@ test("a signature is for one payment: whatever changes in it, it no longer count
   other.transaction.witnesses[2] = "0x7777";
   assert.deepEqual(groupIn(other).group.signed, [0]);
   assert.equal(groupOf(other, 0), group);
+  // Whoever has no cells to hand in gets no message at all, and not one that nobody could sign.
+  const { transactionHash, sheet, groups, spent } = check(readSheet(textFrom(file)), {});
+  const known = [...groups.values()].filter((each) => each.kind !== null);
+  assert.equal(messagesOf(transactionHash, sheet.transaction, known, spent).get(group), groupIn(file).group.message);
+  assert.throws(() => messagesOf(transactionHash, sheet.transaction, known), RangeError);
 });
 
 type Files = readonly [Uint8Array, ...Uint8Array[]];
@@ -346,13 +352,13 @@ test("who signs again makes another signature: one of them counts, and in any or
   };
   const copies = [copyWith([KEVIN], 0), copyWith([KEVIN], 8), copyWith([KEVIN], 9), copyWith([MARY], 0), copyWith([TOM], 0)];
   const [kevin, group] = [nameOf(KEVIN), groupOf(quantumSample(settings), 0)];
-  const his = copies.slice(0, 3).map((file) => file.signatures[group][kevin] as Hex);
-  assert.equal(new Set(his).size, 3);
+  const kevins = copies.slice(0, 3).map((file) => file.signatures[group][kevin] as Hex);
+  assert.equal(new Set(kevins).size, 3);
   for (const file of copies.slice(0, 3)) assert.deepEqual(groupIn(file).group.signed, [0]);
 
   const random = new Random(20261228);
   const wanted = quantumSample(settings);
-  wanted.signatures = { [group]: { ...copies[3].signatures[group], ...copies[4].signatures[group], [kevin]: his.toSorted()[0] } };
+  wanted.signatures = { [group]: { ...copies[3].signatures[group], ...copies[4].signatures[group], [kevin]: kevins.toSorted()[0] } };
   for (let i = 0; i < 6; i++) {
     // In steps: two of them first, and then the result with the others.
     const [one, two, ...others] = random.shuffled(copies.map(encoded)) as [Uint8Array, Uint8Array];
