@@ -57,6 +57,22 @@ export async function sizeOf(disk: Disk, path: string): Promise<number> {
   return Number(stats.size);
 }
 
+/**
+ * Gives a group's folder another name: `<id>.old-1`, then `-2`, and so on. That's no group's name, so nobody opens it, and
+ * a new folder can take its place. Nothing in it is changed or deleted.
+ */
+export async function putAside(disk: Disk, data: string, group: string): Promise<void> {
+  const folder = folderOf(data, group);
+  const unlock = await disk.lock(folder, await lookAtFolder(disk, folder));
+  if (unlock === null) throw new Stop("folder.in-use");
+  await unlock();
+  const names = new Set(await disk.readdir(resolve(data)));
+  let count = 1;
+  while (names.has(`${group}.old-${count}`)) count += 1;
+  await disk.rename(folder, `${folder}.old-${count}`);
+  await flushFolder(disk, resolve(data));
+}
+
 /** Some drives can't flush a folder at all, above all those on a network. */
 const CANT_FLUSH: ReadonlySet<string | null> = new Set(["EINVAL", "ENOTSUP"]);
 /** This user may not look into a folder, or nobody can write there. So it isn't one in which Ringi has made something. */

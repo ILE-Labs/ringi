@@ -3,7 +3,7 @@
 
 import { readItem, writeItem, type Contents, type Draft } from "../group/index.ts";
 import { publicKeyOf } from "../nostr/event.ts";
-import { createStore, openStore, type Cannot, type Disk } from "../store/index.ts";
+import { createStore, openStore, putAside, type Cannot, type Disk } from "../store/index.ts";
 import type { Line } from "./line.ts";
 import { pastedNote, placeNote } from "./notes.ts";
 
@@ -40,8 +40,13 @@ export async function makeGroup({ data, ...options }: Place, content: Contents["
   }
 }
 
-/** Keeps a line that was pasted here, in place of any other one. The folder is made if there's none, with a new message key. */
-export async function keepLine({ data, ...options }: Place, { group, creator, relays, from, seat, secret }: Line): Promise<Cannot | null> {
+/**
+ * Keeps a line that was pasted here, in place of any other one. The folder is made if there's none, with a new message key.
+ * `isOut`: the one that's there was taken out, and its key can't come back. So its folder is put aside.
+ */
+export async function keepLine({ data, ...options }: Place, { group, creator, relays, from, seat, secret }: Line, isOut: boolean): Promise<Cannot | null> {
+  const cannot = isOut ? await putAside(data, group, options) : null;
+  if (cannot !== null) return cannot;
   const store = await openStore(data, group, idOf, { create: true, ...options });
   if (store.outcome === "can't") return store;
   const kept = await store.note([pastedNote({ creator, relays, from, ticket: { seat, secret }, turned: null })]);

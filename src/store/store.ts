@@ -3,6 +3,7 @@
 import { join } from "node:path";
 
 import { DISK, type Disk } from "./disk.ts";
+import * as folders from "./folder.ts";
 import { flushAllNames, folderOf, groupsAt, lookAtFolder } from "./folder.ts";
 import { keyOf, newKey } from "./key.ts";
 import { LineFile, fits, type Damage } from "./lines.ts";
@@ -265,6 +266,16 @@ function storeOf(
     key: () => new Uint8Array(key),
     close: () => (closing ??= save({ items: [], notes: [] }).then(unlock, unlock)),
   });
+}
+
+/** Puts a group's folder aside under another name, so that a new one with a new key can begin. Its store has to be closed. */
+export async function putAside(data: string, group: string, { disk = DISK }: Options = {}): Promise<Cannot | null> {
+  try {
+    await folders.putAside(disk, data, group);
+    return null;
+  } catch (error) {
+    return cannot(error);
+  }
 }
 
 /** Finds the groups that this computer has. It doesn't open them: `openStore` tells what's wrong with one. */

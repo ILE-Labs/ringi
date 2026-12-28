@@ -12,7 +12,8 @@ import { publicKeyOf } from "../nostr/event.ts";
 import { CLOCK } from "../post/clock.ts";
 import { Post, type Item as Mail, type Outside as Around } from "../post/index.ts";
 import { Door } from "../setup/door.ts";
-import { pastedIn, type Pasted } from "../setup/notes.ts";
+import { isNotedOut, pastedIn, type Pasted } from "../setup/notes.ts";
+import { takeOut } from "../setup/out.ts";
 import { together } from "../store/together.ts";
 import { faultOf } from "./fault.ts";
 import type { Cannot } from "./group.ts";
@@ -150,6 +151,8 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
     known = undefined;
     waiting.add(item.id);
     post?.send(letterOf(item));
+    // Whoever is out now is nobody's reader any more.
+    if (item.type === "removed") void door.look();
     changed();
   }
 
@@ -162,11 +165,14 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
     known: membersIn(items, group),
     letIn: async (seat, key, notes) => {
       const written = writeItem({ type: "joined", group, content: { seat, key } }, store.key(), clocks.now());
-      return written.outcome === "written" && (await running.add(written, notes)).outcome === "kept";
+      return written.outcome === "written" && (await running.addAll([written], notes)).outcome === "kept";
     },
-    tell: (key, text) => post?.tell(key, text) ?? (() => {}),
+    takeOut: async (key) => (await takeOut(running, group, key, clocks.now())).outcome === "kept",
+    text: (id) => store.items.get(id),
+    tell: (key, text, sent) => post?.tell(key, text, sent) ?? (() => {}),
     sendAll: (key) => post?.sendAll(key),
     now: clocks.now,
+    passed: clocks.passed,
     failed,
   });
 
@@ -207,7 +213,8 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
         const { keys, removed } = who();
         // Whoever has pasted a line takes the group only from the one who made it.
         if (id === group) return pasted === null || key === pasted.creator ? "yes" : "no";
-        if (keys.has(key)) return "yes";
+        // Should the disk have lost that somebody is out, the note still knows it, and the door soon writes it again.
+        if (keys.has(key)) return isNotedOut(store.notes, key) ? "later" : "yes";
         const counting = removed.get(key);
         if (counting === undefined) return "later";
         // Signatures prove themselves, so they count whoever they come from.
@@ -217,7 +224,8 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
       keys: () => [...who().keys],
       time,
       date: () => clocks.now() / 1000,
-      isOpen: () => running.pace() !== "seldom",
+      // Whoever waits for the group lacks it for sure.
+      isOpen: () => door.isWaiting || running.pace() !== "seldom",
       arrived: () => {
         known = undefined;
         door.arrived();

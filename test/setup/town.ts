@@ -2,17 +2,19 @@
 // calls, over relays for tests, and time passes only when a test says so (`test/run/relays.ts`).
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
 
 import type { GroupSettings } from "../../src/engine/index.ts";
 import { encodeAddress } from "../../src/engine/address.ts";
 import type { Calls, Words } from "../../src/program/calls.ts";
+import { KEPT, wrap } from "../../src/post/wrap.ts";
 import { deskOf } from "../../src/program/desk.ts";
 import { openGroups, type Groups, type Here } from "../../src/program/groups.ts";
 import { runWithOthers } from "../../src/program/others.ts";
 import { nodesWith, type Nodes, type Outside } from "../../src/program/outside.ts";
-import type { GroupForm, SetupCalls } from "../../src/program/setup-calls.ts";
+import type { GroupForm, People, SetupCalls } from "../../src/program/setup-calls.ts";
 import { setupOf } from "../../src/program/setup.ts";
 import { plain } from "../../src/words/group/text.ts";
 import { singleKey } from "../build.ts";
@@ -23,6 +25,7 @@ import { money, two } from "../chain/story.ts";
 import { AT } from "../group/items.ts";
 import { Random } from "../random.ts";
 import { Life } from "../run/life.ts";
+import { requestIn, signByFile, type Person } from "../run/people.ts";
 import { DAY, MINUTE, Relays, SECOND, type Somebody } from "../run/relays.ts";
 import { quickCheck } from "../screens/stage.ts";
 import { MemoryDisk } from "../store/disk.ts";
@@ -170,4 +173,68 @@ export function groupAt({ name, groups }: Neighbor, group: string): Here {
   const here = groups?.here(group) ?? null;
   assert.ok(here !== null && !("outcome" in here), `${name} has the group`);
   return here;
+}
+
+// What they do on their pages.
+
+export async function setsUp({ ask, relays }: Town, person: Neighbor, changes: Partial<GroupForm> = {}): Promise<string> {
+  const plan = await ask(person, "plan", formFor(relays, changes));
+  assert.ok(plan.outcome === "plan", linesIn(plan));
+  const made = await ask(person, "setUp", { draft: plan.draft });
+  assert.ok(made.outcome === "here", linesIn(made));
+  return made.group;
+}
+export async function lineFrom({ ask }: Town, person: Neighbor, group: string, seat: number): Promise<string> {
+  const made = await ask(person, "invite", { group, seat });
+  assert.ok(made.outcome === "line", linesIn(made));
+  return made.line;
+}
+export async function pastes({ ask }: Town, person: Neighbor, line: string): Promise<void> {
+  assert.equal((await ask(person, "join", { line })).outcome, "here");
+}
+export const isIn = ({ groups }: Neighbor, group: string): boolean => {
+  const here = groups?.here(group) ?? null;
+  return here !== null && !("outcome" in here) && here.seat !== null;
+};
+export const textsOf = (person: Neighbor, group: string): string[] => groupAt(person, group).running.texts().sort();
+/** Both hold the same items, and at each place there are as many keys. */
+export function isSame(all: readonly Neighbor[], group: string, keys: readonly number[]): void {
+  for (const person of all) {
+    assert.deepEqual(textsOf(person, group), textsOf(all[0]!, group), `${person.name} holds what ${all[0]?.name} holds`);
+    assert.deepEqual(groupAt(person, group).known?.members.map((member) => member.keys.length), keys);
+  }
+}
+export async function peopleAt({ ask }: Town, person: Neighbor, group: string): Promise<People> {
+  const people = await ask(person, "people", { group });
+  assert.ok(people.outcome === "people", linesIn(people));
+  return people;
+}
+
+/** Signs with the key of their place, and brings the file back. */
+export async function signs({ relays, settings }: Town, person: Neighbor, group: string, request: string): Promise<void> {
+  const { running, seat } = groupAt(person, group);
+  const signer = settings.config.public_key_hashes[seat ?? -1] ?? assert.fail(`${person.name} has no key`);
+  await relays.during(signByFile({ name: person.name, running, signer } as unknown as Person, request));
+}
+/** The payment is at the nodes, and the chain goes on until it's settled for all of these. */
+export async function lands({ chain, relays, until }: Town, who: readonly Neighbor[], group: string, request: string): Promise<void> {
+  const its = (person: Neighbor) => requestIn(groupAt(person, group).running.program, request);
+  await relays.pass(5 * SECOND);
+  chain.mine(3);
+  await until("it has landed", () => who.every((person) => its(person).state === "landed"));
+  chain.mine(27);
+  await until("it's settled", () => who.every((person) => its(person).paid?.isSettled === true));
+}
+
+// What somebody can do who has a program of their own.
+
+export const secretIn = (person: Neighbor, group: string): Uint8Array => groupAt(person, group).running.store.key();
+/** A message key for each number. */
+export const strangerOf = (count: number): Uint8Array => createHash("sha256").update(`stranger ${count}`).digest();
+/** Anybody can hand anything to the relays for a key that they know. */
+export function sends({ relays }: Pick<Town, "relays">, reader: string, ...texts: readonly string[]): void {
+  for (const text of texts) {
+    const event = wrap(text, reader, Math.floor(relays.date() / SECOND), KEPT);
+    for (const keeper of relays.keepers) keeper.hand(event);
+  }
 }

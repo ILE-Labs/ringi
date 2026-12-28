@@ -2,16 +2,18 @@
 // `src/words/setup`, everything that's kept goes through `src/setup`, and nothing is called done before it's on the disk.
 
 import { createHash, randomBytes } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 
 import { isSameScript } from "../engine/request.ts";
-import type { Contents } from "../group/index.ts";
+import { writeItem, type Contents } from "../group/index.ts";
 import type { Membership } from "../group/members.ts";
 import { settingsForNeuron } from "../neuron/index.ts";
 import { USUAL_RELAYS } from "../post/limits.ts";
 import { keepLine, makeGroup } from "../setup/folder.ts";
 import { keyOf, lockIn } from "../setup/keys.ts";
 import { readLine, writeLine } from "../setup/line.ts";
-import { LINE_WORKS, allMade, madeNote, nameOf, pastedIn, whyNot } from "../setup/notes.ts";
+import { LINE_WORKS, allMade, endLines, madeNote, nameOf, pastedIn, whyNot } from "../setup/notes.ts";
+import { takeOut } from "../setup/out.ts";
 import { readSettings } from "../setup/settings.ts";
 import type { Note } from "../store/index.ts";
 import { addressIn, asWritten } from "../words/group/asking.ts";
@@ -19,7 +21,7 @@ import { no, noAnswer } from "../words/group/noes.ts";
 import { peopleOf } from "../words/group/people.ts";
 import { whenOf } from "../words/group/when.ts";
 import * as words from "../words/setup/index.ts";
-import type { No, Words } from "./calls.ts";
+import type { Done, No, Words } from "./calls.ts";
 import type { Groups, Here as Open } from "./groups.ts";
 import type { GroupForm, Here, Proof, SetupCalls } from "./setup-calls.ts";
 
@@ -54,12 +56,11 @@ const EMPTY: GroupForm = {
 /** A group that this Ringi is in, or was. */
 type In = Open & { readonly known: Membership; readonly seat: number };
 
+const DONE: Done = Object.freeze({ outcome: "done" });
+
 const COMPARED = "compared ";
 /** What the group has now, and Neuron has to show too. Null for somebody without a key. */
 const toCompare = ({ known: { group, members }, seat }: In, what: Proof["what"]): string | null => (what === "group" ? group.lock.args : (members[seat]?.signer ?? null));
-
-/** Nothing is behind these calls yet. */
-const NOT_YET = no(["This Ringi can't do that yet."]);
 
 export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions = {}): SetupCalls {
   const when = (at: number) => whenOf(at, zone);
@@ -74,12 +75,18 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
   };
 
   const isIn = (here: Open): here is In => here.known !== null && here.seat !== null;
+  const isOut = ({ known, me }: Open): boolean => known?.removed.includes(me) ?? false;
   /** A group for whatever only its members can ask. */
   function inside(group: string): In | No {
     const here = groups.here(group);
     if (here === null) return words.NOT_HERE;
     if ("outcome" in here || isIn(here)) return here;
     return noAnswer({ reason: "group.absent", sentence: "" });
+  }
+  /** The same for whatever only the Ringi can do that has set the group up. */
+  function atCreator(group: string): In | No {
+    const here = inside(group);
+    return "outcome" in here || here.known.creator === here.me ? here : words.NOT_YOURS;
   }
   const nameIn = ({ known: { members } }: In, seat: number): Words => peopleOf({ group: { members }, me: { seat: null } }).name(seat);
 
@@ -166,10 +173,9 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
 
     invite: ({ group, seat }) =>
       inTurn(async () => {
-        const here = inside(group);
+        const here = atCreator(group);
         if ("outcome" in here) return here;
         const { known, me: creator, running } = here;
-        if (known.creator !== creator) return words.NOT_YOURS;
         const member = known.members[seat];
         const me = known.members[here.seat];
         if (member === undefined || me === undefined) return words.NO_PLACE;
@@ -183,8 +189,32 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
         return words.invitationWords(line, nameIn(here, seat), member.signer !== null, at + LINE_WORKS, when);
       }),
 
-    takeOut: async () => NOT_YET,
-    change: async () => NOT_YET,
+    takeOut: ({ group, key }) =>
+      inTurn(async () => {
+        const here = atCreator(group);
+        if ("outcome" in here) return here;
+        const { known, me, running } = here;
+        if (known.removed.includes(key)) return DONE;
+        const seat = known.seats.get(key);
+        if (seat === undefined || key === me) return words.NO_PLACE;
+        const kept = await takeOut(running, group, key, now(), endLines(running.store.notes, seat));
+        return kept.outcome === "can't" ? words.notChanged(kept) : DONE;
+      }),
+
+    change: ({ group, form }) =>
+      inTurn(async () => {
+        const here = atCreator(group);
+        if ("outcome" in here) return here;
+        const { known, running } = here;
+        const read = words.readChangeForm(form, known.group);
+        if ("outcome" in read) return read;
+        const { content } = read;
+        if (isDeepStrictEqual({ ...content, version: 0 }, { ...known.group, version: 0 })) return DONE;
+        const written = writeItem({ type: "group", group, content }, running.store.key(), now());
+        if (written.outcome === "refused") return no([written.sentence]);
+        const kept = await running.addAll([written], []);
+        return kept.outcome === "can't" ? words.notChanged(kept) : DONE;
+      }),
 
     join: ({ line: typed }) =>
       inTurn(async () => {
@@ -194,11 +224,12 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
         const here = groups.here(group);
         if (here !== null && !("outcome" in here)) {
           if (here.me === line.creator) return words.OWN_LINE;
-          if (isIn(here)) return here.seat === line.seat ? { outcome: "here", group } : words.otherSeat(nameIn(here, here.seat));
+          if (isIn(here) && !isOut(here)) return here.seat === line.seat ? { outcome: "here", group } : words.otherSeat(nameIn(here, here.seat));
           // Pressed twice: it's knocking with this one already.
           if (here.joining?.turned === null && pastedIn(here.running.store.notes)?.ticket?.secret === line.secret) return { outcome: "here", group };
         }
-        const cannot = await groups.reopen(group, () => keepLine(groups.place, line));
+        const wasOut = here !== null && !("outcome" in here) && isOut(here);
+        const cannot = await groups.reopen(group, () => keepLine(groups.place, line, wasOut));
         return cannot === null ? { outcome: "here", group } : words.notJoined(cannot);
       }),
   };

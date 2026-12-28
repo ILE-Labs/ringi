@@ -75,8 +75,8 @@ export interface Running {
   readonly look: () => Promise<void>;
   /** How soon the next look should come. */
   readonly pace: () => Pace;
-  /** `program.add`, with notes that belong to the item: they go to the disk before it, in one go. */
-  readonly add: (written: Written, notes?: readonly Note[]) => Promise<Kept | Cannot>;
+  /** `program.add` for several items, with notes that belong to them: those go to the disk first, and all of it in one go. */
+  readonly addAll: (all: readonly Written[], notes: readonly Note[]) => Promise<Kept | Cannot>;
   /** Items that come from the others at any moment. It comes back when `facts` counts them in. */
   readonly take: (texts: readonly string[]) => Promise<void>;
   /** All items on this computer's disk, for the others. */
@@ -226,17 +226,18 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     for (const id of theirs) back.add(id);
   }
 
-  /** Keeps an item of this program's own, counts it in, and only then gives it to the others. */
-  async function add({ item, text }: Written, some: readonly Note[] = []): Promise<Kept | Cannot> {
-    const kept = await store.add([{ id: item.id, text }], some);
+  /** Keeps items of this program's own, counts them in, and only then gives them to the others. */
+  async function addAll(all: readonly Written[], some: readonly Note[]): Promise<Kept | Cannot> {
+    const kept = await store.add(all.map(({ item, text }) => ({ id: item.id, text })), some);
     if (kept.outcome === "can't") return kept;
-    memory.items.set(item.id, item);
+    for (const { item } of all) memory.items.set(item.id, item);
     workOut();
     news = clocks.passed();
-    aside(others.give(text));
+    for (const { text } of all) aside(others.give(text));
     soon();
     return KEPT;
   }
+  const add = (written: Written): Promise<Kept | Cannot> => addAll([written], []);
 
   const write = (draft: Draft) => writeItem(draft, store.key(), clocks.now());
 
@@ -373,7 +374,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     outcome: "running",
     program,
     facts,
-    add,
+    addAll,
     look,
     take: async (texts: readonly string[]) => {
       await take(texts);

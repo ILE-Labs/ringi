@@ -7,49 +7,15 @@ import { after, test } from "node:test";
 import { settingsForNeuron } from "../src/neuron/index.ts";
 import { LINE_WORKS } from "../src/setup/notes.ts";
 import { readLine } from "../src/setup/line.ts";
-import type { GroupForm, People } from "../src/program/setup-calls.ts";
 import { closeAll } from "./chain/servers.ts";
 import { addressOf } from "./chain.ts";
 import { Random } from "./random.ts";
 import { MINUTE, SECOND } from "./run/relays.ts";
-import { addressOfKey, formFor, groupAt, linesIn, townOf, type Neighbor, type Town } from "./setup/town.ts";
+import { addressOfKey, formFor, groupAt, isIn, isSame, lineFrom, linesIn, pastes, peopleAt, setsUp, textsOf, townOf, type Neighbor } from "./setup/town.ts";
 
 after(closeAll);
 
 const [LIN, KAI] = [0, 1] as const;
-
-async function setsUp({ ask, relays }: Town, person: Neighbor, changes: Partial<GroupForm> = {}): Promise<string> {
-  const plan = await ask(person, "plan", formFor(relays, changes));
-  assert.ok(plan.outcome === "plan", linesIn(plan));
-  const made = await ask(person, "setUp", { draft: plan.draft });
-  assert.ok(made.outcome === "here", linesIn(made));
-  return made.group;
-}
-async function lineFrom({ ask }: Town, person: Neighbor, group: string, seat: number): Promise<string> {
-  const made = await ask(person, "invite", { group, seat });
-  assert.ok(made.outcome === "line", linesIn(made));
-  return made.line;
-}
-async function pastes({ ask }: Town, person: Neighbor, line: string): Promise<void> {
-  assert.equal((await ask(person, "join", { line })).outcome, "here");
-}
-const isIn = ({ groups }: Neighbor, group: string): boolean => {
-  const here = groups?.here(group) ?? null;
-  return here !== null && !("outcome" in here) && here.seat !== null;
-};
-const textsOf = (person: Neighbor, group: string): string[] => groupAt(person, group).running.texts().sort();
-/** Both hold the same items, and at each place there are as many keys. */
-function isSame(all: readonly Neighbor[], group: string, keys: readonly number[]): void {
-  for (const person of all) {
-    assert.deepEqual(textsOf(person, group), textsOf(all[0]!, group), `${person.name} holds what ${all[0]?.name} holds`);
-    assert.deepEqual(groupAt(person, group).known?.members.map((member) => member.keys.length), keys);
-  }
-}
-async function peopleAt({ ask }: Town, person: Neighbor, group: string): Promise<People> {
-  const people = await ask(person, "people", { group });
-  assert.ok(people.outcome === "people", linesIn(people));
-  return people;
-}
 
 test("whoever has Neuron's settings file sets a group up and sends one line, and both hold the same group", async (t) => {
   const town = await townOf(t, ["Lin", "Kai"]);

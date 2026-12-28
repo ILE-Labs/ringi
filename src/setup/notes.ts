@@ -38,6 +38,7 @@ type Notes = ReadonlyMap<string, Json>;
 const LINE = "line ";
 const PASTED = "pasted line";
 const PLACE = "my place";
+const OUT = "out ";
 
 /** A line's name on the disk of whoever made it. Its secret isn't kept: with what stands here, nobody gets in. */
 export const nameOf = (secret: string): string => createHash("sha256").update(Buffer.from(secret, "hex")).digest("hex");
@@ -88,6 +89,16 @@ export function pastedIn(notes: Notes): Pasted | null {
     [null, "used", "old", "replaced"].includes(value.turned);
   return isRight ? (value as Pasted) : null;
 }
+
+/** What ends the lines for this place that nobody has used: their day is over. Whoever is taken out may know one of them. */
+export const endLines = (notes: Notes, seat: number): Note[] =>
+  [...allMade(notes)].flatMap(([name, made]) => (made.seat === seat && made.by === null ? [madeNote(name, { ...made, at: 0 })] : []));
+
+/** A key that was taken out here. `isTold`: it was told so, as far as a relay can show that. */
+export const outNote = (key: string, isTold: boolean): Note => ({ name: OUT + key, value: { isTold } });
+export const isNotedOut = (notes: Notes, key: string): boolean => notes.has(OUT + key);
+export const allOut = (notes: Notes): ReadonlyMap<string, { readonly isTold: boolean }> =>
+  new Map([...notes].flatMap(([name, value]) => (name.startsWith(OUT) ? [[name.slice(OUT.length), { isTold: (value as any)?.isTold === true }] as const] : [])));
 
 /** The place of whoever has set the group up here. With this note, that's finished. */
 export const placeNote = (seat: number): Note => ({ name: PLACE, value: seat });

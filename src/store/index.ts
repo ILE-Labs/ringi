@@ -27,6 +27,7 @@ export {
   createStore,
   findGroups,
   openStore,
+  putAside,
   type Found,
   type Item,
   type Items,
