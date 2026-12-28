@@ -1,6 +1,6 @@
-// Ringi's own small web server. Only this computer reaches it, and only the browser that Ringi opened gets in: any
-// other page, program or computer is refused. It serves its own pages, checks files, and passes on what the group's page
-// asks (`calls.ts`); there's nothing else to ask.
+// Ringi's own small web server. Only this computer reaches it. Its pages are the same for everybody and hold no secret. It
+// checks files, and passes on what the group's page asks (`calls.ts`), but only for a page that Ringi has opened itself: any
+// other page, program or computer is refused. How such a page shows that it's one stands in `../page/door.ts`.
 
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -11,7 +11,7 @@ import { NOT_HERE } from "../words/setup/joining.ts";
 import { AGAIN_PATH, answerTo, isSame } from "./alone.ts";
 import type { Check } from "./checker.ts";
 import { faultOf } from "./fault.ts";
-import { pageFiles, type PageFile } from "./page.ts";
+import { pageFiles } from "./page.ts";
 import type { AllCalls, Desks } from "./setup-calls.ts";
 import { QUESTIONS, WITH_FILE, isOfOne } from "./shapes.ts";
 
@@ -21,6 +21,9 @@ export const DEFAULT_PORT = 24472;
 const MORE_PORTS = 9;
 const ADDRESS = "127.0.0.1";
 export const LAUNCH_SECONDS = 60;
+/** What a code is once a browser has come in with it. */
+const USED = 0;
+const CODE_BYTES = 100;
 const FILE_BYTES = 5 * 1024 * 1024;
 /** Of a question from the group's page. All that a person can say in one of them is much smaller. */
 const QUESTION_BYTES = 64 * 1024;
@@ -54,7 +57,6 @@ export interface Started {
 
 const secret = (bytes: number): string => randomBytes(bytes).toString("hex");
 
-const LAUNCH_PATH = "/launch";
 
 const POLICY = [
   "default-src 'none'",
@@ -111,20 +113,20 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
 export async function startServer(options: ServerOptions): Promise<Started> {
   const { check, desks, open, entered = () => {}, port: wanted = DEFAULT_PORT, runSecret = secret(32), log = () => {} } = options;
   const files = pageFiles(desks !== undefined);
-  const token = secret(32);
+  /** The code of each link, and until when it lets a browser in. */
   const launches = new Map<string, number>();
-  const sessions = new Set<string>();
+  /** Each browser that has come in has one of its own, until this Ringi ends. */
+  const tokens = new Set<string>();
   let port = 0;
   let checks = 0;
   let openedAt = 0;
 
   const origin = () => `http://${ADDRESS}:${port}`;
-  // A cookie goes to every port of this computer, so its name says whose it is.
-  const cookieName = () => `ringi_${port}`;
   const launchLink = () => {
     const code = secret(24);
     launches.set(code, Date.now() + LAUNCH_SECONDS * 1000);
-    return `${origin()}${LAUNCH_PATH}?code=${code}`;
+    // What's behind `#` reaches no server, and no log.
+    return `${origin()}/#${code}`;
   };
 
   const send = (response: ServerResponse, status: number, type: string, body: string | Uint8Array, more = {}) => {
@@ -135,31 +137,46 @@ export async function startServer(options: ServerOptions): Promise<Started> {
     log(`refused: ${status} ${why}`);
     send(response, status, JSON_TYPE, JSON.stringify({ error: why }));
   };
-  const show = (response: ServerResponse, status: number, { type, body }: PageFile) => send(response, status, type, body);
-  const denyWithPage = (response: ServerResponse, why: string) => {
-    log(`refused: 401 ${why}`);
-    show(response, 401, files.closed);
+  const denyLarge = (response: ServerResponse) => {
+    response.setHeader("Connection", "close");
+    deny(response, 413, "too large");
   };
 
-  const hasSession = ({ headers }: IncomingMessage): boolean =>
-    (headers.cookie ?? "").split(/; */).some((each) => {
-      const [name, value = ""] = each.split("=");
-      return name === cookieName() && sessions.has(value);
-    });
+  /** The token that a page has shown, if it's one of this Ringi's. */
+  const tokenOf = ({ headers }: IncomingMessage): string | null => {
+    const given = String(headers["x-ringi-token"]);
+    return [...tokens].some((each) => isSame(each, given)) ? given : null;
+  };
+
+  /** Lets a page in, with the code of a link, or with the token that its browser has from before. */
+  async function enter(message: IncomingMessage, response: ServerResponse) {
+    const body = await bodyOf(message, CODE_BYTES);
+    if (body === null) return denyLarge(response);
+    const code = Buffer.from(body).toString();
+    const until = launches.get(code);
+    let token = tokenOf(message);
+    if (until !== undefined && until >= Date.now()) {
+      launches.set(code, USED);
+      token = secret(32);
+      tokens.add(token);
+      entered();
+    }
+    if (token === null) return deny(response, 401, until === USED ? "used" : "closed");
+    send(response, 200, JSON_TYPE, JSON.stringify({ token }));
+  }
 
   async function answer(message: IncomingMessage, response: ServerResponse) {
     const { method = "", headers, rawHeaders } = message;
     // Node keeps one of two Host headers, so they're counted in the raw list.
     const hosts = rawHeaders.filter((each, i) => i % 2 === 0 && each.toLowerCase() === "host").length;
     if (hosts !== 1 || headers.host !== `${ADDRESS}:${port}`) return deny(response, 421, "wrong host");
-    // The link that lets a browser in may be opened from anywhere, and it holds a secret. It comes from a small file
-    // (`browser.ts`), and for a browser a file is another site.
-    const isLaunch = method === "GET" && message.url?.startsWith(`${LAUNCH_PATH}?`) === true;
-    const site = headers["sec-fetch-site"];
-    if (!isLaunch && site !== undefined && site !== "same-origin" && site !== "none") return deny(response, 403, "another site");
-    if (method === "OPTIONS") return deny(response, 403, "no other origin may ask");
-
     const { pathname, searchParams } = new URL(message.url ?? "/", origin());
+    // A page may be opened from anywhere, in a tab of its own: the link that lets a browser in comes from a small file
+    // (`browser.ts`), and for a browser a file is another site. Nothing else may, and no page in a frame.
+    const isOpening = method === "GET" && files.isPage(pathname) && headers["sec-fetch-dest"] === "document";
+    const site = headers["sec-fetch-site"];
+    if (!isOpening && site !== undefined && site !== "same-origin" && site !== "none") return deny(response, 403, "another site");
+    if (method === "OPTIONS") return deny(response, 403, "no other origin may ask");
     const isRead = method === "GET" || method === "HEAD";
 
     // Whoever starts Ringi a second time asks this. A browser always sends its Origin with a POST, so it can't be a
@@ -176,31 +193,15 @@ export async function startServer(options: ServerOptions): Promise<Started> {
     }
     if (!isRead && headers.origin !== origin()) return deny(response, 403, "wrong origin");
 
-    if (method === "GET" && pathname === LAUNCH_PATH) {
-      const code = searchParams.get("code") ?? "";
-      const until = launches.get(code) ?? 0;
-      launches.delete(code);
-      if (until < Date.now()) return denyWithPage(response, "the link is used or too old");
-      const session = secret(24);
-      sessions.add(session);
-      const cookie = `${cookieName()}=${session}; HttpOnly; SameSite=Strict; Path=/`;
-      entered();
-      // A page of its own leads on to Ringi's. After a redirect the browser would still count the small file as the one
-      // that asks, and hold the cookie back.
-      return send(response, 200, files.launch.type, files.launch.body, { "Set-Cookie": cookie });
-    }
-
-    if (!hasSession(message)) {
-      return method === "GET" && pathname === "/" ? denyWithPage(response, "no session") : deny(response, 401, "no session");
-    }
-    const file = files.open(pathname, token);
-    if (method === "GET" && file !== undefined) return show(response, 200, file);
+    const file = files.open(pathname);
+    if (method === "GET" && file !== undefined) return send(response, 200, file.type, file.body);
 
     if (pathname.startsWith("/api/")) {
-      const given = headers["x-ringi-token"];
-      if (typeof given !== "string" || !isSame(given, token)) return deny(response, 401, "wrong token");
+      const isEntering = method === "POST" && pathname === "/api/enter";
+      if (!isEntering && tokenOf(message) === null) return deny(response, 401, "wrong token");
       // No form on any page can send this type.
       if (!isRead && headers["content-type"] !== "application/octet-stream") return deny(response, 415, "wrong type");
+      if (isEntering) return enter(message, response);
       if (method === "POST" && pathname === "/api/check") return checkFile(message, response);
       if (method === "POST" && desks !== undefined) return answerCall(desks, pathname.slice("/api/".length), searchParams, message, response);
     }
@@ -228,10 +229,7 @@ export async function startServer(options: ServerOptions): Promise<Started> {
     if (!isCall(name)) return deny(response, 404, "not here");
     const isFile = WITH_FILE.has(name);
     const body = await bodyOf(message, isFile ? FILE_BYTES : QUESTION_BYTES);
-    if (body === null) {
-      response.setHeader("Connection", "close");
-      return deny(response, 413, "too large");
-    }
+    if (body === null) return denyLarge(response);
     // The page can't leave out by mistake which group it means: with none, or with two, it's no group on this computer.
     const [group, ...more] = isOfOne(name) ? search.getAll("group") : [];
     if (isOfOne(name)) search.delete("group");

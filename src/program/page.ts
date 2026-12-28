@@ -1,4 +1,5 @@
-// The page's own files, read once when Ringi starts. No request ever names a file on the disk.
+// The page's own files, read once when Ringi starts. No request ever names a file on the disk. They're the same for
+// everybody, and nothing in them is secret.
 
 import { VERSION, textOf } from "./code.ts";
 
@@ -14,8 +15,6 @@ const PAGES = {
   groups: "/page/groups.html",
   group: "/page/group.html",
   people: "/page/people.html",
-  launch: "/page/launch.html",
-  closed: "/page/closed.html",
 } as const;
 /** Each of these is served under its path in `src`. */
 const TYPES = [
@@ -24,6 +23,7 @@ const TYPES = [
   ["/page/page.ts", "text/javascript; charset=utf-8"],
   ["/page/compare.ts", "text/javascript; charset=utf-8"],
   ["/page/dom.ts", "text/javascript; charset=utf-8"],
+  ["/page/door.ts", "text/javascript; charset=utf-8"],
   ["/page/follow.ts", "text/javascript; charset=utf-8"],
   ["/page/groups.ts", "text/javascript; charset=utf-8"],
   ["/page/add.ts", "text/javascript; charset=utf-8"],
@@ -51,17 +51,11 @@ export const PATHS: readonly string[] = [...Object.values(PAGES), ...TYPES.map((
  */
 export function pageFiles(hasGroups: boolean) {
   const paths = hasGroups ? { "/": PAGES.groups, "/group": PAGES.group, "/people": PAGES.people, "/check": PAGES.files } : { "/": PAGES.files };
-  const pages = new Map(Object.entries(paths).map(([path, file]) => [path, textOf(file)]));
+  const pages = new Map(Object.entries(paths).map(([path, file]) => [path, html(textOf(file).replace("VERSION", VERSION))]));
   const files = new Map(TYPES.map(([path, type]): [string, PageFile] => [path, { type, body: textOf(path) }]));
   return {
-    /** Leads the browser that Ringi opens to the first page. */
-    launch: html(textOf(PAGES.launch)),
-    /** For a browser that Ringi didn't open. */
-    closed: html(textOf(PAGES.closed)),
-    /** What a path stands for in the browser that Ringi opened. */
-    open: (path: string, token: string): PageFile | undefined => {
-      const page = pages.get(path);
-      return page === undefined ? files.get(path) : html(page.replace("TOKEN", token).replace("VERSION", VERSION));
-    },
+    /** What a path stands for. */
+    open: (path: string): PageFile | undefined => pages.get(path) ?? files.get(path),
+    isPage: (path: string): boolean => pages.has(path),
   };
 }

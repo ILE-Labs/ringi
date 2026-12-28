@@ -11,10 +11,12 @@ import { join } from "node:path";
 import { after, afterEach, test } from "node:test";
 
 import { takeAlone } from "../src/program/alone.ts";
+import type { Calls } from "../src/program/calls.ts";
 import { dataFolder } from "../src/program/folders.ts";
+import { PATHS } from "../src/program/page.ts";
 import { DEFAULT_PORT } from "../src/program/server.ts";
 import { TOO_SLOW } from "../src/words/refusals.ts";
-import { FILE, ask, closeAll, enter, launch, squatOn, start, type Headers } from "./program/browser.ts";
+import { FILE, ask, closeAll, desksWith, enter, handIn, launch, squatOn, start, type Headers, type Launched } from "./program/browser.ts";
 import { MAIN, ROOT, START, isPacked } from "./program/started.ts";
 import type { Loose } from "./vectors.ts";
 import { REAL } from "./words/files.ts";
@@ -80,7 +82,7 @@ test("3. the operating system sees one listener, on 127.0.0.1", async (t) => {
   assert.deepEqual([...new Set(listeners)], [`127.0.0.1:${ringi.port}`]);
 });
 
-test("4. a page whose name was turned to this computer (DNS rebinding) is refused, even with cookie and token", async () => {
+test("4. a page whose name was turned to this computer (DNS rebinding) is refused, even with the token", async () => {
   const { ringi, headers, checked } = await launch();
   const { port, origin } = ringi;
   const names = [
@@ -98,7 +100,7 @@ test("4. a page whose name was turned to this computer (DNS rebinding) is refuse
 });
 
 test("4b. two Host headers, or none, are refused", async () => {
-  const { ringi, cookie } = await launch();
+  const { ringi } = await launch();
   const { port } = ringi;
   const raw = (text: string): Promise<string> =>
     new Promise((resolve) => {
@@ -111,7 +113,7 @@ test("4b. two Host headers, or none, are refused", async () => {
       setTimeout(() => socket.destroy(), 500);
     });
   const host = `Host: 127.0.0.1:${port}\r\n`;
-  const rest = `Cookie: ${cookie}\r\nConnection: close\r\n\r\n`;
+  const rest = "Connection: close\r\n\r\n";
   assert.match(await raw(`GET / HTTP/1.1\r\n${host}${rest}`), / 200 /);
   assert.doesNotMatch(await raw(`GET / HTTP/1.1\r\n${host}Host: attacker.example\r\n${rest}`), / [23]\d\d /);
   assert.doesNotMatch(await raw(`GET / HTTP/1.1\r\nHost: attacker.example\r\n${host}${rest}`), / [23]\d\d /);
@@ -148,7 +150,7 @@ test("5. a page from anywhere else can't ask for anything", async () => {
   const own = await ask(port, { method: "OPTIONS", path: CHECK, headers: headers({ Origin: origin, "Access-Control-Request-Method": "POST" }) });
   assert.equal(own.status, 403);
   const plain = await ask(port, { path: CHECK, headers: { Host: `127.0.0.1:${port}`, Origin: evil } });
-  assert.equal(plain.status, 401, "a request without the cookie");
+  assert.equal(plain.status, 401, "a request without the token");
   const right = await ask(port, post(headers({ ...FILE, Origin: origin })));
   assert.equal(right.status, 200);
   for (const answer of [preflight, own, plain, right]) {
@@ -158,11 +160,11 @@ test("5. a page from anywhere else can't ask for anything", async () => {
 });
 
 test("6. a form on another page can't send a file", async () => {
-  const { ringi, cookie, headers, checked } = await launch();
+  const { ringi, headers, checked } = await launch();
   const { port, origin } = ringi;
   const types = ["application/x-www-form-urlencoded", "multipart/form-data; boundary=x", "text/plain", "application/json"];
   for (const type of types) {
-    const form = { Host: `127.0.0.1:${port}`, Cookie: cookie, "Content-Type": type };
+    const form = { Host: `127.0.0.1:${port}`, "Content-Type": type };
     assert.equal((await ask(port, post({ ...form, Origin: "https://evil.example" }))).status, 403, type);
     assert.equal((await ask(port, post({ ...form, Origin: origin }))).status, 401, `${type}, without the token`);
     assert.equal((await ask(port, post(headers({ "Content-Type": type, Origin: origin })))).status, 415, type);
@@ -171,69 +173,95 @@ test("6. a form on another page can't send a file", async () => {
   assert.equal(checked.length, 0);
 });
 
-test("7. the link works once, for a minute; the token is new each time; and neither is ever written down", async (t) => {
+test("7. the link works once, for a minute; each browser gets a token of its own; and nothing of this is ever written down", async (t) => {
   const [a, b] = [await launch(), await launch()];
   const { port, origin } = a.ringi;
-  assert.notEqual(a.token, b.token);
+  const check = async (token: string) => (await ask(port, post(a.headers({ ...FILE, Origin: origin, "X-Ringi-Token": token })))).status;
   const nearly = a.token.slice(0, -1) + (a.token.endsWith("0") ? "1" : "0");
-  for (const token of ["", "x", nearly, b.token]) {
-    const answer = await ask(port, post(a.headers({ ...FILE, Origin: origin, "X-Ringi-Token": token })));
-    assert.equal(answer.status, 401, `token ${token.slice(0, 6)}`);
-  }
-  const Host = `127.0.0.1:${port}`;
-  const open = (link: string) => ask(port, { path: link.slice(origin.length), headers: { Host } });
+  for (const token of ["", "x", "undefined", nearly, b.token]) assert.equal(await check(token), 401, `token ${token.slice(0, 6)}`);
+
   const link = a.ringi.launchLink();
-  const [first, second] = [await open(link), await open(link)];
-  assert.deepEqual([first.status, second.status], [200, 401]);
-  assert.match(first.headers["set-cookie"]?.[0] ?? "", /; HttpOnly; SameSite=Strict; Path=\/$/);
-  assert.equal(second.headers["set-cookie"], undefined);
-  for (const wrong of [`${origin}/launch`, `${origin}/launch?code=`, `${origin}/launch?code=00`]) {
-    assert.equal((await open(wrong)).status, 401, wrong);
+  assert.match(link, new RegExp(`^${origin}/#[0-9a-f]{48}$`), "the code is where no server and no log gets it");
+  const [first, second] = [await handIn(link), await handIn(link)];
+  assert.deepEqual([first.status, second.status, JSON.parse(second.body)], [200, 401, { error: "used" }]);
+  const { token } = JSON.parse(first.body);
+  assert.equal(new Set([a.token, b.token, token]).size, 3);
+  assert.deepEqual([await check(token), await check(a.token)], [200, 200], "a second one doesn't end the first");
+  const theirs = `${origin}/${new URL(b.ringi.launchLink()).hash}`;
+  assert.equal((await handIn(`${origin}/#${"0".repeat(200)}`)).status, 413, "nobody has to be in for this, so nothing long is read");
+  for (const wrong of [`${origin}/`, `${origin}/#00`, theirs]) {
+    const answer = await handIn(wrong);
+    assert.deepEqual([answer.status, JSON.parse(answer.body)], [401, { error: "closed" }], wrong);
+  }
+  for (const wrong of [`${origin}/`, `${origin}/#00`, link]) {
+    const answer = await handIn(wrong, { "X-Ringi-Token": token });
+    assert.deepEqual([answer.status, JSON.parse(answer.body)], [200, { token }], "a token that works stays, whatever the code is");
   }
   const [early, late] = [a.ringi.launchLink(), a.ringi.launchLink()];
   const now = Date.now();
   t.mock.method(Date, "now", () => now + 59_000);
-  assert.equal((await open(early)).status, 200);
+  assert.equal((await handIn(early)).status, 200);
   t.mock.method(Date, "now", () => now + 61_000);
-  assert.equal((await open(late)).status, 401);
+  assert.equal((await handIn(late)).status, 401);
   t.mock.restoreAll();
 
-  const code = new URL(link).searchParams.get("code") ?? "-";
   for (const line of [...a.logged, ...b.logged]) {
-    for (const secret of [a.token, b.token, a.cookie.split("=")[1] ?? "-", code]) assert.ok(!line.includes(secret));
+    for (const secret of [a.token, b.token, token, new URL(link).hash.slice(1)]) assert.ok(!line.includes(secret));
   }
   assert.ok(a.logged.length > 5);
 });
 
-test("7b. nothing opens without the cookie, and the page says how to get in", async () => {
-  const { ringi, cookie, token } = await launch();
-  const [name = "", value = ""] = cookie.split("=");
-  const Host = `127.0.0.1:${ringi.port}`;
-  for (const Cookie of ["", `${name}=`, `${name}=00`, `ringi_1=${value}`, `x${cookie}`]) {
-    const headers = { Host, "X-Ringi-Token": token, Cookie };
-    const page = await ask(ringi.port, { headers });
-    assert.equal(page.status, 401);
-    assert.match(page.body, /Start Ringi again/);
-    assert.ok(!page.body.includes(token));
-    assert.equal((await ask(ringi.port, { path: "/page/page.ts", headers })).status, 401);
-    assert.equal((await ask(ringi.port, post({ ...headers, ...FILE, Origin: ringi.origin }))).status, 401);
+test("7b. the code is handed in by Ringi's own page only", async () => {
+  const entered: string[] = [];
+  const { ringi } = await launch({ entered: () => void entered.push("a browser") });
+  const link = ringi.launchLink();
+  const wrong: readonly (readonly [number, Record<string, string>])[] = [
+    ...["https://evil.example", "null", `http://127.0.0.1:${ringi.port + 1}`].map((Origin) => [403, { Origin }] as const),
+    ...["cross-site", "same-site"].map((site) => [403, { "Sec-Fetch-Site": site, "Sec-Fetch-Dest": "document" }] as const),
+    ...["text/plain", "application/x-www-form-urlencoded", "application/json"].map((type) => [415, { "Content-Type": type }] as const),
+    [421, { Host: `localhost:${ringi.port}` }],
+  ];
+  for (const [status, more] of wrong) assert.equal((await handIn(link, more)).status, status, JSON.stringify(more));
+  assert.equal(entered.length, 1);
+  assert.equal((await handIn(link)).status, 200, "none of these has used it up");
+  assert.equal(entered.length, 2, "whoever started Ringi hears of it");
+});
+
+const THERE = desksWith(new Proxy({}, { get: () => async () => null }) as Calls);
+/** What Ringi's pages are made of. */
+const FILES = ["/", "/group", "/people", "/check", ...PATHS.filter((path) => !path.endsWith(".html"))];
+
+test("7c. the pages, their scripts and styles are the same for everybody, and hold nothing secret; nothing else opens without a token", async () => {
+  const [a, b] = [await launch(THERE), await launch(THERE)];
+  const get = async ({ ringi: { port } }: Launched, path: string, more = {}) => ask(port, { path, headers: { Host: `127.0.0.1:${port}`, ...more } });
+  assert.ok(FILES.length > 20);
+  for (const path of FILES) {
+    const [one, other, inside] = [await get(a, path), await get(b, path), await get(a, path, { "X-Ringi-Token": a.token })];
+    assert.deepEqual([one.status, one.headers["set-cookie"]], [200, undefined], path);
+    assert.ok(one.body === other.body && one.body === inside.body, path);
+    // Not the port either: a page that's passed on by another server looks for its token there, and finds none.
+    for (const secret of [a.token, b.token, `${a.ringi.port}`]) assert.ok(!one.body.includes(secret), path);
   }
-  const among = await ask(ringi.port, { headers: { Host, Cookie: `other=1; ${cookie}; more=2` } });
-  assert.equal(among.status, 200);
+  for (const path of [CHECK, "/api/groups", "/api/view", "/api/enter"]) {
+    const answer = await ask(a.ringi.port, { method: "POST", path, headers: { Host: `127.0.0.1:${a.ringi.port}`, Origin: a.ringi.origin, ...FILE }, body: "{}" });
+    assert.equal(answer.status, 401, path);
+  }
+  for (const path of ["/launch", "/page/closed.html", "/page/index.html", "/program/server.ts", "/.well-known/ringi"]) assert.equal((await get(a, path)).status, 404, path);
+  assert.deepEqual([a.checked, b.checked], [[], []]);
 });
 
 test("8. every answer forbids code, looks and frames from elsewhere", async () => {
-  const { ringi, headers, cookie } = await launch();
+  const { ringi, headers } = await launch();
   const { port, origin } = ringi;
   const host = { Host: `127.0.0.1:${port}` };
   const answers = await Promise.all([
-    ask(port, { headers: { ...host, Cookie: cookie } }),
+    ask(port, { headers: host }),
     ask(port, { path: "/page/page.ts", headers: headers() }),
     ask(port, post(headers({ ...FILE, Origin: origin }))),
-    ask(port, { headers: host }),
+    ask(port, post({ ...host, ...FILE, Origin: origin })),
     ask(port, { path: "/nothing", headers: headers() }),
     ask(port, { headers: { Host: "localhost" } }),
-    ask(port, { path: ringi.launchLink().slice(origin.length), headers: host }),
+    handIn(ringi.launchLink()),
   ]);
   assert.deepEqual(answers.map(({ status }) => status), [200, 200, 200, 401, 404, 421, 200]);
   for (const { headers: all } of answers) {
@@ -251,28 +279,23 @@ test("8. every answer forbids code, looks and frames from elsewhere", async () =
   }
 });
 
-test("8b. the link that lets a browser in may come from a file, which is another site for it; nothing else may", async () => {
-  const entered: string[] = [];
-  const { ringi, headers, logged } = await launch({ entered: () => void entered.push("a browser") });
-  const { port, origin } = ringi;
-  const from = (path: string, more: Record<string, string> = {}, method = "GET") =>
-    ask(port, { method, path, headers: { Host: `127.0.0.1:${port}`, "Sec-Fetch-Site": "cross-site", ...more } });
-  assert.equal(entered.length, 1);
-  const right = await from(ringi.launchLink().slice(origin.length));
-  assert.equal(right.status, 200);
-  assert.match(right.headers["set-cookie"]?.[0] ?? "", /; SameSite=Strict;/);
-  assert.equal(entered.length, 2, "whoever started Ringi hears of it");
-  for (const wrong of ["/launch?code=00", "/launch?code="]) {
-    const answer = await from(wrong);
-    assert.deepEqual([answer.status, answer.headers["set-cookie"]], [401, undefined], wrong);
+test("8b. another site can open a page in a tab of its own, and nothing else: no frame, no script, no picture, no question", async () => {
+  const { ringi, headers, checked } = await launch(THERE);
+  const from = async (path: string, dest: string, site: string, method = "GET") =>
+    (await ask(ringi.port, { method, path, headers: headers({ "Sec-Fetch-Site": site, "Sec-Fetch-Dest": dest, ...(method === "POST" && { ...FILE, Origin: ringi.origin }) }) })).status;
+  for (const site of ["cross-site", "same-site"]) {
+    for (const path of ["/", "/group?group=a", "/people", "/check"]) {
+      assert.equal(await from(path, "document", site), 200, path);
+      for (const dest of ["iframe", "frame", "embed", "object", "empty", "script", ""]) assert.equal(await from(path, dest, site), 403, `${path} ${dest}`);
+      for (const method of ["HEAD", "POST", "OPTIONS"]) assert.equal(await from(path, "document", site, method), 403, `${method} ${path}`);
+    }
+    for (const [path, dest] of [["/page/page.ts", "script"], ["/page/style.css", "style"], ["/page/icon.svg", "image"], ["/words/labels.ts", "document"], ["/nothing", "document"]] as const) {
+      assert.equal(await from(path, dest, site), 403, path);
+      assert.equal(await from(path, dest, "same-origin"), path === "/nothing" ? 404 : 200, path);
+    }
+    for (const path of [CHECK, "/api/view", "/api/enter"]) assert.equal(await from(path, "document", site, "POST"), 403, path);
   }
-  const link = ringi.launchLink().slice(origin.length);
-  for (const [path, method] of [["/", "GET"], ["/launch", "GET"], ["/launched?code=00", "GET"], ["/page/page.ts", "GET"], [link, "HEAD"], [link, "POST"]] as const) {
-    assert.equal((await from(path, headers(), method)).status, 403, `${method} ${path}`);
-  }
-  assert.equal(entered.length, 2);
-  assert.equal((await from(link)).status, 200, "none of these has used it up");
-  assert.ok(logged.every((line) => !line.includes(link)));
+  assert.deepEqual(checked, []);
 });
 
 test("9. the port: always the same, the next one when another program has it, and any when all are taken", async () => {
@@ -422,7 +445,7 @@ function run(words: readonly string[] = ["--link"], { flags = [], env = {} }: { 
   };
 }
 
-const LINK = /http:\/\/127\.0\.0\.1:\d+\/launch\?code=[0-9a-f]+/;
+const LINK = /http:\/\/127\.0\.0\.1:\d+\/#[0-9a-f]{48}/;
 const PAYS = "This pays 100 CKB to one address, from the group's money.";
 
 /** The title of what Ringi says about a payment, in the browser that these headers belong to. */
@@ -585,10 +608,7 @@ test("the computer sleeps for a night: the page that's open works on, a link fro
   ringi.program.kill("SIGCONT");
 
   assert.equal(await checks(link, headers), PAYS);
-  const { host, port, pathname, search } = new URL(evening);
-  const late = await ask(Number(port), { path: pathname + search, headers: { Host: host } });
-  assert.equal(late.status, 401);
-  assert.match(late.body, /Start Ringi again on this computer: it opens a new one\./);
+  assert.equal((await handIn(evening)).status, 401);
   await run().ended;
   await enter(await ringi.says(LINK));
   ringi.program.kill("SIGKILL");
@@ -635,6 +655,7 @@ test("the disk, the network and other programs are used in these places only", (
     "neuron/usual.ts: node:fs/promises",
     "neuron/usual.ts: node:os",
     "neuron/usual.ts: node:path",
+    'page/door.ts: fetch("/api/enter"',
     'page/page.ts: fetch("/api/check"',
     "page/talk.ts: fetch(`/api/${name}${search}`",
     "post/clock.ts: node:crypto",

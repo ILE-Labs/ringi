@@ -3,11 +3,12 @@
 
 import type { AllCalls } from "../program/setup-calls.ts";
 import { ANSWERS, isOfOne } from "../program/shapes.ts";
+import { enter, type Why } from "./door.ts";
 
 /** No answer, and why. */
 export interface Silent {
   readonly outcome: "silent";
-  readonly why: "silent" | "late" | "closed" | "strange";
+  readonly why: Why;
 }
 
 export type Answer<Name extends keyof AllCalls> = Awaited<ReturnType<AllCalls[Name]>> | Silent;
@@ -19,7 +20,6 @@ const VIEW = 10_000;
 /** Ringi takes no larger file than this. */
 export const FILE_BYTES = 5 * 1024 * 1024;
 
-const token = document.querySelector<HTMLMetaElement>('meta[name="ringi-token"]')?.content ?? "";
 const silent = (why: Silent["why"]): Silent => ({ outcome: "silent", why });
 
 /**
@@ -30,6 +30,8 @@ export async function ask<Name extends keyof AllCalls>(name: Name, question: Par
   const about = isOfOne(name) ? new URLSearchParams(location.search).getAll("group").map((group) => ["group", group]) : [];
   const named = [...about, ...(file === undefined ? [] : Object.entries(question))];
   const search = named.length === 0 ? "" : `?${new URLSearchParams(named)}`;
+  const { token, why } = await enter();
+  if (why !== null) return silent(why);
   const signal = AbortSignal.timeout(name === "view" ? VIEW : PRESS);
   try {
     const answer = await fetch(`/api/${name}${search}`, {

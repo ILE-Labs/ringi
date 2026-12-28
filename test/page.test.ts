@@ -65,13 +65,12 @@ test("an address is the same only when every character is", () => {
 test("the page's own files hold no code in HTML, no way to make HTML, no outside address and no place for a key", () => {
   const names = readdirSync(new URL("../src/page/", import.meta.url));
   assert.deepEqual(names.sort(), [
-    ...["add.ts", "ask.ts", "closed.html", "compare.ts", "dom.ts", "follow.ts", "group.html", "group.ts", "groups.html", "groups.ts", "home.ts", "icon.svg"],
-    ...["index.html", "join.ts", "launch.html", "page.ts", "payment.ts", "people.html", "people.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
+    ...["add.ts", "ask.ts", "compare.ts", "dom.ts", "door.ts", "follow.ts", "group.html", "group.ts", "groups.html", "groups.ts", "home.ts", "icon.svg"],
+    ...["index.html", "join.ts", "page.ts", "payment.ts", "people.html", "people.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
   ]);
-  // The only links in Ringi's own files go from the groups' pages to the one for files, and from the page that lets the
-  // browser in to the first one.
+  // The only links in Ringi's own files go from the groups' pages to the one for files.
   const files = '<a href="/check">Open a payment file</a>';
-  const links: Readonly<Record<string, string>> = { "groups.html": files, "group.html": files, "people.html": files, "launch.html": '<a href="/">Open Ringi</a>' };
+  const links: Readonly<Record<string, string>> = { "groups.html": files, "group.html": files, "people.html": files };
   for (const [name, link] of Object.entries(links)) assert.equal(read(name).split(link).length, 2, name);
   for (const name of names.filter((each) => /\.(html|svg)$/.test(each))) {
     const text = read(name).replace('xmlns="http://www.w3.org/2000/svg"', "").replace(links[name] ?? "none", "");
@@ -81,7 +80,7 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   assert.doesNotMatch(read("style.css"), /url\(|@import|@font-face/);
   const entries = (text: string) => [...text.matchAll(/<(?:input|textarea|select)[^>]*>|contenteditable/g)].map(([entry]) => entry);
   assert.deepEqual(entries(read("index.html")), ['<input id="file" type="file" accept=".json,application/json" aria-describedby="about" />']);
-  for (const name of ["closed.html", "group.html", "launch.html"]) assert.deepEqual(entries(read(name)), [], name);
+  assert.deepEqual(entries(read("group.html")), []);
 
   const scripts = names.filter((name) => name.endsWith(".ts"));
   const codeOf = (name: string) => read(name).replace(/^\s*(\/\/|\/?\*).*$/gm, "");
@@ -90,13 +89,19 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
     /innerHTML|outerHTML|insertAdjacent|setHTML|\bwrite\b|DOMParser|parseFrom|Fragment|srcdoc|\beval\b|Function|\bimport\(|\.(src|action)\b|setAttribute\("(?!aria-|role)|(local|session)Storage|indexedDB|cookie|Beacon|Socket|EventSource|XMLHttp|window|(?<!new URLSearchParams\()location|location(?!\.search\))|console|contentEditable/;
   // A page leaves itself in one case alone, for who's in the group that was just set up or joined.
   const goes = "location.replace(`/people?${new URLSearchParams({ group })}`)";
-  // And one page looks at the end of its own address, for whether somebody has come to compare something.
+  // One page looks at the end of its own address, for whether somebody has come to compare something.
   const comes = 'location.hash === "#compare"';
-  for (const each of [goes, comes]) assert.equal(code.split(each).length, 2, each);
-  assert.doesNotMatch(code.replace(goes, "").replace(comes, ""), ways);
-  assert.doesNotMatch(code, /\bWorker|postMessage|Notification|readText|\bnavigator\.(?!clipboard\.writeText\()|\bhistory\.(?!state|pushState\()/);
+  // All else there is the door's, and only there anything is kept: the token, and whether it can be.
+  const atDoor = [
+    ...["const code = location.hash.slice(1);", "location.reload()", 'history.replaceState(history.state, "", `${location.pathname}${location.search}`);'],
+    ...['localStorage.setItem("kept", "yes");', 'localStorage.getItem("kept") !== "yes"', 'localStorage.getItem("token") ?? ""', 'localStorage.setItem("token", its);'],
+  ];
+  const known = [goes, comes, ...atDoor];
+  for (const each of known) assert.equal(code.split(each).length, 2, each);
+  assert.doesNotMatch(known.reduce<string>((text, each) => text.replace(each, ""), code), ways);
+  assert.doesNotMatch(code, /\bWorker|postMessage|Notification|readText|\bnavigator\.(?!clipboard\.writeText\()|\bhistory\.(?!state|pushState\(|replaceState\(history\.state, "", `\$\{location\.pathname)/);
   const all = (pattern: RegExp) => scripts.flatMap((name) => [...codeOf(name).matchAll(pattern)].map(([, what]) => `${name}: ${what}`));
-  assert.deepEqual(all(/\bfetch\((.*?),/g), ['page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
+  assert.deepEqual(all(/\bfetch\((.*?),/g), ['door.ts: "/api/enter"', 'page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
   // The only links made by code lead to Ringi's own pages, whatever the id behind them is. One more isn't on the page: with
   // it the browser saves the file for Neuron, and that's no page, whatever stands in it.
   assert.deepEqual(all(/(\w+\.href\b.*)/g), [
@@ -132,7 +137,6 @@ const quick: Check = async (file) => json(wordsFor(file, NOW));
 
 async function enter(check: Check = quick, port = 0): Promise<Tab> {
   const ringi = await start({ check, open: () => {}, port });
-  assert.ok(ringi.isNew);
   return chrome.open(ringi.launchLink());
 }
 
@@ -160,9 +164,9 @@ test("each page says which Ringi it belongs to", () => {
     [true, "/check", "works on testnet only."],
   ] as const;
   for (const [hasGroup, path, words] of pages) {
-    const { body = "" } = pageFiles(hasGroup).open(path, "00") ?? {};
+    const { body = "" } = pageFiles(hasGroup).open(path) ?? {};
     assert.ok(body.includes(`<p>Ringi ${version} ${words}`), path);
-    assert.doesNotMatch(body, /TOKEN|VERSION/, "nothing is left that Ringi fills in");
+    assert.doesNotMatch(body, /VERSION/, "nothing is left that Ringi fills in");
   }
 });
 

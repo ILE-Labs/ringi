@@ -2,9 +2,11 @@
 // from Ringi's own check, and becomes text on the screen, never HTML.
 
 import type { PaymentWords, RefusalWords } from "../words/index.ts";
+import { LABELS } from "../words/labels.ts";
 import { FAILED, GONE, TOO_LARGE } from "../words/refusals.ts";
 import { compare } from "./compare.ts";
 import { addressOf, fill, find, folded, lineOf, make, section, tableOf } from "./dom.ts";
+import { enter } from "./door.ts";
 
 const FILE_BYTES = 5 * 1024 * 1024;
 
@@ -12,7 +14,6 @@ const input = find<HTMLInputElement>("file");
 const drop = find("drop");
 const status = find("status");
 const result = find("result");
-const token = document.querySelector<HTMLMetaElement>('meta[name="ringi-token"]')?.content ?? "";
 
 function comparing(words: PaymentWords): HTMLElement {
   const pasted = make("textarea", "");
@@ -98,6 +99,8 @@ async function look(file: File) {
 }
 
 async function ask(file: File, signal: AbortSignal): Promise<PaymentWords | RefusalWords> {
+  const { token, why } = await enter();
+  if (why !== null) return GONE;
   try {
     const answer = await fetch("/api/check", {
       method: "POST",
@@ -128,3 +131,6 @@ for (const name of ["dragenter", "dragover", "dragleave", "drop"] as const) {
     if (file !== undefined) void look(file);
   });
 }
+void enter().then(({ why }) => {
+  if (why !== null) status.textContent = LABELS[why];
+});

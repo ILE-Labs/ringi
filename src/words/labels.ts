@@ -74,6 +74,8 @@ export const LABELS = {
   silent: "Ringi doesn't answer. If it isn't running, start it on this computer: it opens a new page.",
   late: "Ringi takes too long to answer.",
   closed: "This page is closed: Ringi was stopped, or started anew. Start it on this computer, and it opens a new page.",
+  used: "Somebody has opened this link already, and it works only once. If that was you, go on in that page, or start Ringi again: it opens a new one. If it wasn't you, close the window where Ringi runs, and then start it again: that locks everybody out.",
+  forgets: "This browser keeps nothing for Ringi's page, so Ringi can't tell that it's you. Let it keep data for this page (its settings often call that cookies), or open the link in another browser.",
   strange: "Ringi's answer can't be right, so nothing of it is shown. If that stays so, start Ringi anew.",
   unsure: "So this page can't say whether that was done. Look here once more before you press anything again.",
 } as const;

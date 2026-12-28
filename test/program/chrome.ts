@@ -48,23 +48,23 @@ function notNow(error: Error): boolean {
 const AWAKE = 40_000;
 
 /** Starts a browser. One that doesn't answer gives way to another. */
-export async function startChrome(program: string): Promise<Chrome> {
-  const chrome = start(program);
+export async function startChrome(program: string, more: readonly string[] = []): Promise<Chrome> {
+  const chrome = start(program, more);
   const isAwake = await Promise.race([
     chrome.tryTab().then(() => true, () => false),
     new Promise<false>((resolve) => void setTimeout(resolve, AWAKE, false).unref()),
   ]);
   if (isAwake) return chrome;
   await chrome.close();
-  return start(program);
+  return start(program, more);
 }
 
-function start(program: string): Chrome & { readonly tryTab: () => Promise<unknown> } {
+function start(program: string, more: readonly string[]): Chrome & { readonly tryTab: () => Promise<unknown> } {
   const profile = mkdtempSync(join(tmpdir(), "ringi-chrome-"));
   const flags = [
     ...["--headless", "--remote-debugging-pipe", "--no-first-run", "--disable-gpu", "--disable-background-networking"],
     // Containers and some servers don't let a program build a sandbox. The only page opened here is Ringi's own.
-    ...["--no-sandbox", "--disable-dev-shm-usage", `--user-data-dir=${profile}`],
+    ...["--no-sandbox", "--disable-dev-shm-usage", `--user-data-dir=${profile}`, ...more],
   ];
   const chrome = spawn(program, flags, { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
   const [, , , into, outOf] = chrome.stdio as unknown as [null, null, null, Writable, Readable];
@@ -138,6 +138,8 @@ function start(program: string): Chrome & { readonly tryTab: () => Promise<unkno
       };
       await tab("Page.navigate", { url: link });
       await until('document.readyState === "complete" && location.pathname === "/"');
+      // Ringi's own link: once its page has the token, every other page of Ringi has it too.
+      if (link.includes("/#")) await until('localStorage.getItem("token") !== null');
       return { send: tab, run, until, requests, problems };
     },
     close: async () => {

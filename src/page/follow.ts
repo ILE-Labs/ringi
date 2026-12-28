@@ -37,7 +37,7 @@ export function follow<Answer extends { readonly outcome: string }>(question: ()
     answered = number;
     if (isTrouble(answer)) {
       trouble = answer.outcome === "no" ? answer.text : [LABELS[answer.why]];
-      isClosed = answer.outcome === "silent" && answer.why === "closed";
+      isClosed = answer.outcome === "silent" && (answer.why === "closed" || answer.why === "used" || answer.why === "forgets");
       return show(null);
     }
     answeredAt = Date.now();

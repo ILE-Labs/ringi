@@ -13,7 +13,7 @@ import { createLauncher } from "../src/program/browser.ts";
 import { closeAll, start } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
 
-const LINK = "http://127.0.0.1:1/launch?code=0123456789abcdef";
+const LINK = "http://127.0.0.1:1/#0123456789abcdef";
 const place = mkdtempSync(join(tmpdir(), "ringi-browser-"));
 after(() => rmSync(place, { recursive: true, force: true }));
 afterEach(closeAll);
@@ -78,7 +78,6 @@ after(async () => {
 test("a real browser that opens the file gets to Ringi's page, and the file is gone", CHROME, async () => {
   const { folder, started, open, done } = launcherIn("Kévin's home, 王");
   const ringi = await start({ check: async () => new Uint8Array(), open: () => {}, entered: () => void done(), port: 0 });
-  assert.ok(ringi.isNew);
   await open(ringi.launchLink());
   const tab = await chrome.open(pathToFileURL(started[0] ?? "").href);
   assert.equal(await tab.run("document.querySelector('h1').textContent"), "Check before you sign");

@@ -54,7 +54,6 @@ export type Headers = (more?: Record<string, string>) => Record<string, string>;
 
 export interface Launched {
   readonly ringi: Started;
-  readonly cookie: string;
   readonly token: string;
   readonly headers: Headers;
   /** The files that reached the check. */
@@ -66,16 +65,19 @@ export interface Launched {
 
 export const FILE = { "Content-Type": "application/octet-stream" };
 
-export async function enter(link: string): Promise<{ cookie: string; token: string; headers: Headers }> {
-  const { host, port, pathname, search } = new URL(link);
-  const entered = await ask(Number(port), { path: pathname + search, headers: { Host: host } });
-  assert.equal(entered.status, 200, "the link lets a browser in");
-  assert.match(entered.body, /<meta http-equiv="refresh" content="0; url=\/" \/>/, "and leads it on to the page");
-  const cookie = entered.headers["set-cookie"]?.[0]?.split(";")[0] ?? "";
-  const page = await ask(Number(port), { headers: { Host: host, Cookie: cookie } });
-  const token = /name="ringi-token" content="([0-9a-f]+)"/.exec(page.body)?.[1] ?? "";
-  assert.equal(token.length, 64);
-  return { cookie, token, headers: (more = {}) => ({ Host: host, Cookie: cookie, "X-Ringi-Token": token, ...more }) };
+/** Hands in the code behind a link, or whatever a test puts there. */
+export function handIn(link: string, more: Record<string, string> = {}): Promise<Answer> {
+  const { origin, host, port, hash } = new URL(link);
+  return ask(Number(port), { method: "POST", path: "/api/enter", headers: { Host: host, Origin: origin, ...FILE, ...more }, body: hash.slice(1) });
+}
+
+/** Goes in with a link, as Ringi's page does. */
+export async function enter(link: string): Promise<{ token: string; headers: Headers }> {
+  const { status, body } = await handIn(link);
+  assert.equal(status, 200, "the link lets a browser in");
+  const { token } = JSON.parse(body);
+  assert.match(token, /^[0-9a-f]{64}$/);
+  return { token, headers: (more = {}) => ({ Host: new URL(link).host, "X-Ringi-Token": token, ...more }) };
 }
 
 const running = new Set<{ close: () => Promise<void> }>();

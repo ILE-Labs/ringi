@@ -148,7 +148,7 @@ test("the program is asked what the page asked, and the page gets its answer", a
 test("whatever isn't one of the page's own questions is refused, and never reaches the program", async () => {
   const { asked, calls } = remembering();
   const its = await launch(desksOf(calls));
-  const { ringi, headers, cookie, token } = its;
+  const { ringi, headers, token } = its;
   const right = (name: keyof AllCalls) => (FILES.has(name) ? "x" : JSON.stringify(ASKED[name]));
   for (const name of NAMES) {
     const path = pathOf(name);
@@ -157,10 +157,9 @@ test("whatever isn't one of the page's own questions is refused, and never reach
       [403, headers({ ...FILE, Origin: "https://elsewhere.example" })],
       [403, headers({ ...FILE, Origin: ringi.origin, "Sec-Fetch-Site": "cross-site" })],
       [403, without("Origin")],
-      [401, without("Cookie")],
       [401, without("X-Ringi-Token")],
       [401, headers({ ...FILE, Origin: ringi.origin, "X-Ringi-Token": token.replace(/^./, (one) => (one === "0" ? "1" : "0")) })],
-      [401, headers({ ...FILE, Origin: ringi.origin, Cookie: cookie.replace(/.$/, "") })],
+      [401, headers({ ...FILE, Origin: ringi.origin, "X-Ringi-Token": token.slice(1) })],
       [415, headers({ "Content-Type": "application/json", Origin: ringi.origin })],
       [415, headers({ "Content-Type": "text/plain", Origin: ringi.origin })],
       [421, headers({ ...FILE, Origin: ringi.origin, Host: `localhost:${ringi.port}` })],
