@@ -330,7 +330,7 @@ for (const name of ["refuse", "takeBack", "sign", "load"] as const) {
       globalThis.held = [];
       fetch = async (where, options) => {
         const answer = await others(where, options);
-        if (where === "/api/view") await new Promise((resolve) => held.push(resolve));
+        if (where.startsWith("/api/view?")) await new Promise((resolve) => held.push(resolve));
         return answer;
       };
     }`);
