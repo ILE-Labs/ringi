@@ -35,12 +35,12 @@ What works:
 - **The group's chat on Discord** ([`src/chat`](src/chat)) hears whose turn it is and what has landed, but never an amount, an address or a link.
 - **The page** ([`src/page`](src/page)) says in plain words who gets how much, what the fee is and who has signed, or why Ringi refuses the file. It also compares the payee's address with one that you paste.
 - **The program behind it** runs on your computer only, and sends no payment file anywhere that you open there. It checks each file in a process of its own.
-- **The engine** ([`src/engine`](src/engine)) checks a payment file, joins the copies that members signed, and finishes the payment. It agrees with Sigsheet's own reader on every [test vector](test/vectors) of the locks it knows, and on thousands of damaged files.
+- **The engine** ([`src/engine`](src/engine)) checks a payment file, joins the copies that members signed, and finishes the payment. It agrees with Sigsheet's own reader on every [test vector](test/vectors), and on thousands of damaged files.
 
 What doesn't:
 - **The real world:** the tests bring nodes, relays, a chat and a Neuron of their own. The real Neuron has signed ten test payments, and all of them landed on testnet. Everything together, with real relays and a real chat, is still to come.
 - **Mainnet:** Ringi refuses mainnet payments for now.
-- **CKB's quantum-resistant lock:** Ringi refuses its files for now, as the specification allows.
+- **CKB's quantum-resistant lock:** Ringi checks its payment files, but no group with this lock can be set up in Ringi yet. The [library](https://github.com/paulmillr/noble-post-quantum) that checks the signatures says itself that nobody independent has audited it.
 - **Real money:** nobody outside the project has reviewed Ringi yet, so use it on testnet only.
 
 To run the tests: `npm ci`, then `npm test`. Those of the page need Chrome or Chromium, and are left out without it.
