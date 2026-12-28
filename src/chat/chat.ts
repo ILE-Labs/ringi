@@ -63,6 +63,11 @@ export class Chat {
   #mark = "";
   /** From when on each message is this program's to tell, by the clock that never jumps. */
   #due = new Map<string, number>();
+  /**
+   * Before when a message isn't sent again: it may be in the chat, or Discord hasn't taken it. This stands apart, because
+   * what's due is forgotten while no relay answers.
+   */
+  readonly #again = new Map<string, number>();
   /** Nothing is sent before this moment. */
   #until = -Infinity;
   /** How often in a row the chat couldn't be reached. */
@@ -140,6 +145,7 @@ export class Chat {
     if (mark !== this.#mark) {
       this.#mark = mark;
       this.#due.clear();
+      this.#again.clear();
       [this.#until, this.#tries, this.#trouble] = [-Infinity, 0, null];
     }
     const keys = group?.members.flatMap(({ keys }) => keys) ?? [];
@@ -148,7 +154,8 @@ export class Chat {
     const isOpen = !this.#isClosed && counts && webhook !== null && mark !== this.#gone;
     const posts = isOpen ? postsFor(known, items(), whenOf(clocks.now(), zone)).filter((post) => !this.#told.has(nameOf(post))) : [];
     const passed = clocks.passed();
-    this.#due = new Map(posts.map((post) => [nameOf(post), this.#due.get(nameOf(post)) ?? passed + waitFor(post, key, keys)]));
+    const dueAt = (post: Post): number => Math.max(this.#due.get(nameOf(post)) ?? passed + waitFor(post, key, keys), this.#again.get(nameOf(post)) ?? -Infinity);
+    this.#due = new Map(posts.map((post) => [nameOf(post), dueAt(post)]));
     if (webhook === null || passed < this.#until) return null;
     const post = posts.find((each) => passed >= (this.#due.get(nameOf(each)) as number));
     return post === undefined ? null : { webhook, post };
@@ -174,7 +181,7 @@ export class Chat {
         return;
       case "refused":
         // It may be this message only, and the next one is taken.
-        this.#due.set(name, passed + LIMITS.refused);
+        this.#again.set(name, passed + LIMITS.refused);
         this.#refused.add(name);
         [this.#tries, this.#trouble] = [0, null];
         return;
@@ -189,7 +196,7 @@ export class Chat {
         // It may have called people often enough. Now it counts as told, so that the others don't begin anew.
         if (pause === undefined) return this.#write(name, told);
         this.#unsure.set(name, times + 1);
-        this.#due.set(name, passed + pause);
+        this.#again.set(name, passed + pause);
         this.#trouble = "chat.silent";
       }
     }

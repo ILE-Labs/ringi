@@ -48,7 +48,7 @@ export class Heard {
   /** What one of them would tell the chat now. It has just heard from the others, unless it says otherwise. */
   postsOf(ringi: Ringi, known: Partial<Known> = {}): readonly Post[] {
     const { now } = this.stage;
-    return postsFor({ answer: ringi.look(), heard: now, onlyHere: new Set(), troubles: [], ...known }, ringi.items.values(), whenOf(now, this.zone));
+    return postsFor({ answer: ringi.look(), heard: now, isAllHere: true, onlyHere: new Set(), troubles: [], ...known }, ringi.items.values(), whenOf(now, this.zone));
   }
 
   /** Everybody comes to the same, and one of them tells the chat. */

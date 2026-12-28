@@ -12,6 +12,7 @@ import { publicKeyOf } from "../nostr/event.ts";
 import { CLOCK } from "../post/clock.ts";
 import { Post, type Item as Mail, type Outside as Around } from "../post/index.ts";
 import { together } from "../store/together.ts";
+import { faultOf } from "./fault.ts";
 import type { Cannot } from "./group.ts";
 import { newlyBad } from "./notes.ts";
 import type { Heard, Nodes, Others, Outside } from "./outside.ts";
@@ -61,6 +62,7 @@ interface Letter extends Mail {
 function letterOf(item: Item | Newer): Letter {
   const { id, key, time, type } = item;
   if (item.type === "request") return { id, key, time, type, names: item.content.earlier };
+  if (item.type === "told") return { id, key, time, type, names: item.content.request === undefined ? [] : [item.content.request] };
   return item.type === "signature" || item.type === "refused" ? { id, key, time, type, names: [item.content.request] } : { id, key, time, type };
 }
 
@@ -71,7 +73,7 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
   const { clocks } = outside;
   const { clock = CLOCK } = own;
   const pause = (milliseconds: number) => new Promise<void>((resolve) => void clock.after(milliseconds, resolve));
-  const failed = (error: unknown): void => outside.log?.(`a fault in Ringi: ${error instanceof Error ? error.stack : String(error)}`);
+  const failed = (error: unknown): void => outside.log?.(`a fault in Ringi: ${faultOf(error)}`);
 
   /** The time in the world outside, in milliseconds, and what this computer's clocks said then. */
   let heard: { readonly time: number; readonly now: number; readonly passed: number } | undefined;

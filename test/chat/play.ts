@@ -66,7 +66,7 @@ export class Home {
   get known(): Known {
     const silent = { about: "relays", reason: "relays.silent", sentence: "" } as const;
     const answer = this.#answer === null || !this.isFull ? this.#answer : { ...this.#answer, group: { ...this.#answer.group, full: [this.ringi.key] } };
-    return { answer, heard: this.#heard, onlyHere: this.onlyHere, troubles: this.#isDeaf ? [silent] : [] };
+    return { answer, heard: this.#heard, isAllHere: true, onlyHere: this.onlyHere, troubles: this.#isDeaf ? [silent] : [] };
   }
 
   /** What it would tell the chat by what it knows, if nobody else did. */

@@ -313,4 +313,18 @@ test("a payment that nothing explains is told only when both nodes have had it f
   assert.deepEqual(heard.postsOf(lin), []);
   kai.nodes = () => [stage.says(), stage.says()];
   assert.deepEqual(heard.postsOf(kai).map(({ request, reminder, from }) => [request, reminder, from]), [[null, 0, null]]);
+  // One relay alone may have lost what explains it. It's the same as with the button "That was by hand".
+  assert.deepEqual(heard.postsOf(kai, { isAllHere: false }), []);
+});
+
+test("whoever has lost items on their disk tells nothing before most relays have given back all they have: the chat may know it", () => {
+  const heard = new Heard();
+  const [kai] = heard.people;
+  heard.asks();
+  const lost = [{ about: "files", reason: "files.items", sentence: "" }] as const;
+  const count = (known: Partial<Known>) => heard.postsOf(kai, known).length;
+  assert.deepEqual([count({}), count({ isAllHere: false })], [1, 1]);
+  assert.deepEqual([count({ troubles: lost, isAllHere: false }), count({ troubles: lost })], [0, 1]);
+  // Notes that are lost say nothing about the chat.
+  assert.equal(count({ troubles: [{ about: "files", reason: "files.notes", sentence: "" }], isAllHere: false }), 1);
 });

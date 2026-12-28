@@ -16,7 +16,7 @@ import { LIMITS } from "./limits.ts";
 import { fingerprint, standingOf, type Standing } from "./standing.ts";
 
 /** Where everything stands, as this program knows it. */
-export type Known = Pick<Facts, "answer" | "heard" | "onlyHere" | "troubles">;
+export type Known = Pick<Facts, "answer" | "heard" | "isAllHere" | "onlyHere" | "troubles">;
 
 /** One message that the chat should hear. */
 export interface Post extends Pick<Standing, "state" | "from"> {
@@ -53,9 +53,12 @@ const inOrder = (a: Request, b: Request): number =>
 /**
  * Whether this program knows what the others and the nodes do, and gets through to the others. At a start it sees at
  * once what has landed meanwhile, and only then the relays bring what explains it, and what the chat was told of it.
+ * If items were lost on this computer's disk, what the chat was told can be among them: first most relays have to have
+ * given back all they have.
  */
-function isUpToDate({ nodes }: Answer, { heard, troubles }: Known, now: number): boolean {
-  return nodes.answered > 0 && heard !== null && now - heard <= LIMITS.fresh && troubles.every(({ about }) => about !== "relays");
+function isUpToDate({ nodes }: Answer, { heard, isAllHere, troubles }: Known, now: number): boolean {
+  const isLost = !isAllHere && troubles.some(({ reason }) => reason === "files.items");
+  return nodes.answered > 0 && heard !== null && now - heard <= LIMITS.fresh && !isLost && troubles.every(({ about }) => about !== "relays");
 }
 
 /**
@@ -77,8 +80,9 @@ export function postsFor(known: Known, items: Iterable<Item | Newer>, when: When
   const since = chatSince(counted.filter((item) => item.type === "group")) - LIMITS.before;
   const [people, codes] = [peopleOf(answer), codesOf(requests)];
 
+  // Before that, the page doesn't let anybody say that it was by hand either (`canBeByHand`).
   const alarms = unexplained
-    .filter(({ byBoth, depth }) => byBoth && depth >= DEPTH)
+    .filter(({ byBoth, depth }) => known.isAllHere && byBoth && depth >= DEPTH)
     .map(({ payment }): Post => ({ request: null, state: fingerprint("unexplained", payment), reminder: 0, words: UNEXPLAINED, from: null }))
     .filter(({ state }) => !states.has(state));
   // Whatever the others can't have yet, they couldn't find in their Ringi either.

@@ -36,7 +36,8 @@ test("damaged files are told once, and what's gone comes back from the others", 
     await person.running?.close();
     change(path(name, person));
     const running = await start(person);
-    assert.deepEqual(running.program.facts().answer, null);
+    const { answer } = running.facts();
+    assert.ok(answer?.outcome !== "worked out" || answer.requests.every(({ turn, paid }) => turn === null && paid === null), "nothing is said yet of any payment");
     await running.look();
     return running;
   };
@@ -49,6 +50,8 @@ test("damaged files are told once, and what's gone comes back from the others", 
   const all = readFileSync(path("items"), "utf8").trimEnd().split("\n").length;
   // The group itself, and the last item: Ada's own signature.
   let running = await again("items", spoil(0, all - 1));
+  assert.ok(running.facts().troubles.some(({ reason }) => reason === "files.items"), "the chat asks as well, and nobody has been told by that");
+  running = await again("items", () => {});
   assert.deepEqual(aboutFiles(running), ["files.items"]);
   await running.look();
   assert.deepEqual(aboutFiles(running), ["files.items"], "for as long as this program runs");

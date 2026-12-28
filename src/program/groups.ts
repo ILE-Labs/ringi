@@ -8,6 +8,7 @@ import { publicKeyOf } from "../nostr/event.ts";
 import { findGroups, type Disk } from "../store/index.ts";
 import * as words from "../words/setup/index.ts";
 import type { Calls, No } from "./calls.ts";
+import { faultOf } from "./fault.ts";
 import type { Cannot } from "./group.ts";
 import type { Running, Where } from "./run.ts";
 import type { GroupCard } from "./setup-calls.ts";
@@ -70,7 +71,7 @@ export async function openGroups(options: GroupsOptions): Promise<Groups> {
   const { data, run, keep, desk, passed = () => performance.now(), log = () => {}, disk } = options;
   const over = new AbortController();
   const all = new Map<string, One>();
-  const failed = (error: unknown): void => log(`a fault in Ringi: ${error instanceof Error ? error.stack : String(error)}`);
+  const failed = (error: unknown): void => log(`a fault in Ringi: ${faultOf(error)}`);
 
   async function begin(one: One): Promise<void> {
     const running = await run({ data, group: one.group });
@@ -136,7 +137,8 @@ export async function openGroups(options: GroupsOptions): Promise<Groups> {
       await Promise.all(
         Array.from(all.values(), async (one) => {
           await one.opening;
-          await Promise.all([one.open?.running.close(), one.open?.looking]);
+          // A fault in one of them keeps none of the others from their end.
+          await Promise.all([one.open?.running.close().catch(failed), one.open?.looking]);
         }),
       );
     },

@@ -473,6 +473,57 @@ What for: ‹Chairs›
 > In a block, 3 of 24, 12 Dec, 14:01
 
 
+=== Lin, Ringi has just started
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached both public nodes since it was started. | [Ask for a payment]
+# Your turn
+  Nothing that Ringi knows of waits for you.
+# Ringi can't say yet where these stand
+  Ringi has just started and is still looking.
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  [Open]
+    Needed by 15 Dec
+  ‹Chairs›  100 CKB  [Open]
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ‹Server costs, October›  45,000 CKB  to ‹Hostline›  [Open]
+# Not paid
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Taken back by ‹Rui›, 11 Dec
+Ringi can't say yet how much is in the wallet
+
+=== Lin, a request, and Ringi has just started
+== Nothing can be signed right now
+Ringi has just started and is still looking. That takes a few seconds.
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+> Asked by ‹Rui›, 9 Dec, 10:02
+[Don't sign, say why]
+
+=== Lin, no node has answered since the start
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date: Ringi hasn't reached both public nodes since it was started. | [Ask for a payment]
+# Your turn
+  Nothing that Ringi knows of waits for you.
+# Ringi can't say yet where these stand
+  Neither of the two public nodes answers.
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  [Open]
+    Needed by 14 Dec
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  [Open]
+    Needed by 15 Dec
+  ‹Chairs›  100 CKB  [Open]
+  ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+  ‹Server costs, October›  45,000 CKB  to ‹Hostline›  [Open]
+# Not paid
+  ‹Hall for the meeting›  100 CKB  [Open]
+    Taken back by ‹Rui›, 11 Dec
+Ringi can't say yet how much is in the wallet
+
 === Lin, both nodes are silent
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 11 Dec, 13:50. Neither of the two public nodes answers. | [Ask for a payment]
 # Your turn

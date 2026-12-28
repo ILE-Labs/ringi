@@ -26,7 +26,9 @@ test("a request, two signatures, and it has landed: nobody presses 'send', and a
   const look = async (): Promise<void> => {
     for (const each of everybody) await each.look();
   };
-  assert.equal(ada.program.facts().answer, null, "nothing is said before the first look");
+  // What's on the disk is there before the first look, and nothing is said of the chain.
+  const { answer: atStart } = ada.program.facts();
+  assert.ok(atStart?.outcome === "worked out" && atStart.group.name === "Orchard" && atStart.balance === null && atStart.nodes.answered === 0);
   await look();
 
   const id = await ask(cleo.program);

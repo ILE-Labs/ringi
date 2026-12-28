@@ -11,6 +11,7 @@ import { BUSY, TOO_LARGE } from "../words/refusals.ts";
 import { NOT_HERE } from "../words/setup/joining.ts";
 import type { Check } from "./checker.ts";
 import { VERSION } from "./code.ts";
+import { faultOf } from "./fault.ts";
 import { pageFiles, type PageFile } from "./page.ts";
 import type { AllCalls, Desks } from "./setup-calls.ts";
 import { QUESTIONS, WITH_FILE, isOfOne } from "./shapes.ts";
@@ -323,7 +324,7 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
 
   const server = createServer((message, response) => {
     answer(message, response).catch((error: unknown) => {
-      log(`failed: ${String(error)}`);
+      log(`failed: ${faultOf(error)}`);
       if (response.headersSent) response.destroy();
       else deny(response, 500, "something went wrong");
     });

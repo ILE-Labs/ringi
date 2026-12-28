@@ -13,6 +13,7 @@ import type { PaymentWords, RefusalWords } from "../words/index.ts";
 import { ckb } from "../words/numbers.ts";
 import type { Calls, Changed, Done, Look, Looked, Mistakes, No, Reason, Wish } from "./calls.ts";
 import type { Check } from "./checker.ts";
+import { faultOf } from "./fault.ts";
 import type { Facts, GroupProgram, Made } from "./group.ts";
 
 export interface DeskOptions {
@@ -164,7 +165,7 @@ export function deskOf(program: GroupProgram, options: DeskOptions): Calls {
     const before = known?.result ?? null;
     const next: Making = { since: now(), result: before, isRunning: true, work: Promise.resolve() };
     const work = prepare(request, answer, before !== null && "made" in before ? before : null).catch((error: unknown) => {
-      log(`failed: make: ${String(error)}`);
+      log(`failed: make: ${faultOf(error)}`);
       return words.SLOW;
     });
     // A press waits longer than this. So it can still say that nothing was written.
@@ -209,7 +210,7 @@ export function deskOf(program: GroupProgram, options: DeskOptions): Calls {
     (question: Question): Promise<A | No> =>
       inTurn(async () => {
         const work = run(question).catch((error: unknown) => {
-          log(`failed: ${name}: ${String(error)}`);
+          log(`failed: ${name}: ${faultOf(error)}`);
           return words.FAILED;
         });
         const answer = await within(work, limit, null);
@@ -224,7 +225,7 @@ export function deskOf(program: GroupProgram, options: DeskOptions): Calls {
       try {
         return await run(question);
       } catch (error) {
-        log(`failed: ${name}: ${String(error)}`);
+        log(`failed: ${name}: ${faultOf(error)}`);
         return words.CANT_SHOW;
       }
     };

@@ -189,13 +189,36 @@ test("a group that's in use, one that isn't a folder and one that's still being 
   assert.deepEqual(logged, []);
 });
 
+test("a group that fails at its end keeps none of the others from theirs", { timeout: 600_000 }, async (t) => {
+  const { data, groups: ids, options } = await computer(t, ["Treasury", "Garden club"]);
+  const logged: string[] = [];
+  const groups = await openGroups({
+    ...options,
+    log: (line) => void logged.push(line),
+    run: async (where) => {
+      const running = await options.run(where);
+      if (running.outcome === "can't") return running;
+      const isFirst = where.group === [...ids].sort()[0];
+      return { ...running, close: async () => { if (!isFirst) await new Promise((resolve) => setTimeout(resolve, 200)); await running.close(); if (isFirst) throw new Error("the reason"); } };
+    },
+  });
+  await until("both are open", async () => (await Promise.all(ids.map((group) => groups.of(group)!.view({ open: null })))).every(({ outcome }) => outcome === "view"));
+  await groups.close();
+  assert.ok(logged.length === 1 && !logged[0]?.includes("the reason"), logged.join());
+  for (const group of ids) {
+    const store = await openStore(data, group, idOf);
+    assert.equal(store.outcome, "opened", "its folder is free again");
+    if (store.outcome === "opened") await store.close();
+  }
+});
+
 test("a fault while a group is opened stays inside, and a computer without groups has an empty list and a form", async (t) => {
   const { groups: ids, options } = await computer(t, ["Treasury"]);
   const logged: string[] = [];
   const groups = await openGroups({ ...options, run: async () => Promise.reject(new Error("the reason")), log: (line) => void logged.push(line) });
   await until("it has failed", () => cardsIn(groups)[0]?.includes("can't open") ?? false);
   assert.equal(cardsIn(groups)[0], `A group that Ringi can't open | Its folder begins with ${ids[0]?.slice(0, 8)}. | Something went wrong while Ringi opened it. It tries again.`);
-  assert.ok(logged.length === 1 && logged[0]?.includes("the reason"));
+  assert.ok(logged.length === 1 && /^a fault in Ringi: Error, groups\.test\.ts:\d+/.test(logged[0] ?? "") && !logged[0]?.includes("the reason"), logged[0]);
   await groups.close();
 
   const none = await openGroups({ ...options, data: join(options.data, "nothing") });

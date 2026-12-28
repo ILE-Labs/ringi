@@ -34,13 +34,16 @@ function asKnown(now: Request, last: Request | undefined, isSeen: boolean): Requ
 }
 
 /**
- * The answer for the page, from the one before and what `workOut` says now. Null as long as no node has answered since
- * the start: then nothing can be said of any payment. `byHand`: the payments that this member has explained.
+ * The answer for the page, from the one before and what `workOut` says now. As long as no node has answered since the
+ * start, it says what was asked for and by whom, and of nothing whose turn it is: by the items alone, what landed last month
+ * is still open. `byHand`: the payments that this member has explained.
  */
-export function stillKnown(before: Answer | null, now: Answer, byHand: readonly string[]): Answer | null {
+export function stillKnown(before: Answer | null, now: Answer, byHand: readonly string[]): Answer {
   const { answered } = now.nodes;
   if (answered === 2 || (before === null && answered === 1)) return now;
-  if (before === null) return null;
+  // Without the signatures, a request that some said no to may have landed as well.
+  const atStart = (each: Request): Request => ({ ...each, state: each.state === "refused" ? "open" : each.state, turn: null });
+  if (before === null) return { ...now, requests: now.requests.map(atStart), unexplained: [] };
   const last = new Map(before.requests.map((request) => [request.id, request]));
   const requests = now.requests.map((request) => asKnown(request, last.get(request.id), answered === 1));
   if (answered === 1) return { ...now, requests };

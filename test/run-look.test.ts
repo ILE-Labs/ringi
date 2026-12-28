@@ -106,7 +106,7 @@ test("a look that fails is told, and doesn't end the looking", async (t) => {
   isBroken = false;
   await twice();
   assert.deepEqual(reasons(), []);
-  assert.ok(lines.length >= 1 && lines.every((line) => line.includes("nobody has thought of this")), "a line for whoever looks for the fault");
+  assert.ok(lines.length >= 1 && lines.every((line) => /^a fault in Ringi: Error, [\w.-]+:\d+/.test(line) && !line.includes("nobody")), "a line for whoever looks for the fault, without what the fault says");
 
   const id = await ask(running.program);
   isRuleBroken = true;

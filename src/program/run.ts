@@ -14,6 +14,7 @@ import type { Answer, Draft, Item, Missing, Newer, NoAnswer, NodeSays, Written }
 import { publicKeyOf } from "../nostr/event.ts";
 import { openStore, type Damage, type Note, type Store } from "../store/index.ts";
 import { ClockCheck } from "./clock.ts";
+import { faultOf } from "./fault.ts";
 import type { Cannot, Facts, GroupProgram, Kept, Trouble } from "./group.ts";
 import { stillKnown } from "./known.ts";
 import type { Pace } from "./loop.ts";
@@ -65,6 +66,8 @@ export interface Running {
   readonly outcome: "running";
   /** What the page's desk gets. */
   readonly program: GroupProgram;
+  /** What `program.facts` gives, for whoever isn't a page: no person has been told of anything in it. */
+  readonly facts: () => Facts;
   /**
    * Looks at the chain, asks the others, and does what's to be done now. One at a time: a second call waits for the
    * first. It never throws: what nobody has thought of is told as a trouble, and the next look tries again.
@@ -139,7 +142,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
 
   /** For what nobody waits for: a fault in it mustn't end the program. */
   const aside = (work: Promise<unknown>): void => void work.catch((error: unknown) => failed(error));
-  const failed = (error: unknown): void => outside.log?.(`a fault in Ringi: ${error instanceof Error ? error.stack : String(error)}`);
+  const failed = (error: unknown): void => outside.log?.(`a fault in Ringi: ${faultOf(error)}`);
 
   const note: Store["note"] = async (all: readonly Note[]) => {
     const answer = await store.note(all);
@@ -319,28 +322,31 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   };
 
   /** Only an open page asks for the facts. So once they were asked for, somebody has been told, and the next start is silent. */
-  const tellDamage = (): readonly Trouble[] => {
-    if (!isTold && hasLooked) {
-      isTold = true;
-      aside(note([damageNote(store.damage)]));
-    }
-    return damaged.map((file) => DAMAGED[file]);
+  const tellDamage = (): void => {
+    if (isTold || !hasLooked) return;
+    isTold = true;
+    aside(note([damageNote(store.damage)]));
   };
 
+  const facts = (): Facts => ({
+    answer: shown,
+    ...times,
+    sent: new Map(sending.waiting),
+    own,
+    onlyHere,
+    atNeuron: signing.atNeuron(),
+    troubles: [
+      ...(hasFailed ? [FAILED] : []),
+      ...troublesOf(memory.nodes, hasLooked, isDeaf, clock.trouble, notSaved ?? sending.trouble),
+      ...damaged.map((file) => DAMAGED[file]),
+    ],
+  });
+
   const program: GroupProgram = {
-    facts: (): Facts => ({
-      answer: hasLooked ? shown : null,
-      ...times,
-      sent: new Map(sending.waiting),
-      own,
-      onlyHere,
-      atNeuron: signing.atNeuron(),
-      troubles: [
-        ...(hasFailed ? [FAILED] : []),
-        ...troublesOf(memory.nodes, hasLooked, isDeaf, clock.trouble, notSaved ?? sending.trouble),
-        ...tellDamage(),
-      ],
-    }),
+    facts: () => {
+      tellDamage();
+      return facts();
+    },
     before: (wish) => memory.before(wish),
     paidBefore: (address) => memory.paidBefore(address),
     tryOut: (item) => memory.tryOut(item),
@@ -359,9 +365,12 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     load: (request, file) => signing.load(request, file),
   };
 
+  // Nobody has to wait for a node or a relay to see what's on this computer's disk.
+  workOut();
   return Object.freeze({
     outcome: "running",
     program,
+    facts,
     look,
     take: async (texts: readonly string[]) => {
       await take(texts);

@@ -155,6 +155,26 @@ test("what the others don't have yet is called so, until a relay has given it ba
   await close(ada);
 });
 
+test("whoever has told the chat of a request has it, and that's how the others hear of it", async (t) => {
+  const { close, look, people, relays, start } = await villageOf(t);
+  const [ada, , cleo] = people as [Person, Person, Person];
+  for (const person of people) await start(person);
+  await look(...people);
+  // They say that they take what's for Cleo, and don't.
+  for (const keeper of relays.keepers) keeper.refuses = ({ tags }) => (tags.some(([, key]) => key === publicKeyOf(cleo.key)) ? "lie" : undefined);
+  const id = await ask(programOf(ada));
+  await relays.pass(MINUTE);
+  assert.ok(programOf(ada).facts().onlyHere.has(id), "Cleo can't have it yet");
+  // It gets there in another way, and Cleo's Ringi tells the chat of it.
+  await relays.during(cleo.running!.take(ada.running!.texts()));
+  const told = programOf(cleo).write("told", { request: id, state: "0x0123456789abcdef", reminder: 0 });
+  assert(told.outcome === "written");
+  await relays.during(programOf(cleo).add(told));
+  await relays.pass(5 * SECOND);
+  assert.ok(holds(ada, told.item.id) && !programOf(ada).facts().onlyHere.has(id));
+  await close(...people);
+});
+
 test("away for two days: whoever comes back is never asked about a payment that the others have explained, not for a moment", async (t) => {
   const kinds: Record<string, (village: Village) => void> = {
     "three good ones": () => {},
@@ -750,7 +770,7 @@ test("a fault while something comes in: the program goes on, and what came is th
   isBad = true;
   const id = await ask(programOf(ada));
   await relays.pass(MINUTE, () => faults.length > 0);
-  assert.ok(faults.length > 0 && faults.every((line) => line.includes("made for the test")), `these faults: ${faults.join("\n")}`);
+  assert.ok(faults.length > 0 && faults.every((line) => /^Ben: a fault in Ringi: Error, run-others\.test\.ts:\d+/.test(line)), `these faults: ${faults.join("\n")}`);
   assert.ok(ben.running!.items.has(id));
   faults.length = 0;
   isBad = false;

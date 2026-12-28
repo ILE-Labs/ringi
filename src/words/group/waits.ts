@@ -19,6 +19,7 @@ const ON = "Ringi goes on by itself";
 
 /** Each in two parts: what's so, for the list, and what comes next, for the payment's own page. */
 const WAITS: Readonly<Record<string, readonly [now: string, next: string]>> = {
+  "wait.first": ["Ringi has just started and is still looking", "That takes a few seconds."],
   "wait.no-node": ["Neither of the two public nodes answers", "So nobody knows where the group's money is now. Ringi keeps asking."],
   "wait.one-node": ["Only one of the two public nodes answers", "Ringi believes neither of them alone, and keeps asking."],
   "wait.node-wrong": ["What one of the two public nodes says can't be right", "Ringi keeps asking."],
@@ -64,7 +65,9 @@ export function onlyAsker({ offer }: Request): string | null {
 const UNSURE = ["wait.no-node", "wait.nodes-apart", "wait.node-wrong", "nodes.oldest", "nodes.cells", "wait.transactions"];
 
 /** What an open request waits for, if nobody can sign it now. Without any node that's always so. */
-export function waitOf({ offer }: Request, { answer: { nodes } }: Scene): Reasoned | null {
+export function waitOf({ offer }: Request, { answer: { nodes }, facts: { looked, troubles } }: Scene): Reasoned | null {
+  // Nobody has asked the nodes yet, so it can't be said that they don't answer.
+  if (nodes.answered === 0 && looked === null && troubles.every(({ about }) => about !== "nodes")) return { reason: "wait.first", sentence: "" };
   if (offer?.do === "wait") return offer;
   return nodes.answered === 0 ? { reason: "wait.no-node", sentence: "" } : null;
 }

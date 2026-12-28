@@ -71,7 +71,7 @@ export interface Fresh {
 }
 
 export interface Block {
-  readonly kind: "yours" | "others" | "landed" | "ended";
+  readonly kind: "yours" | "unknown" | "others" | "landed" | "ended";
   readonly title: string;
   readonly cards: readonly Card[];
   /** What's said when there's no card, or when there are more than are listed here. */

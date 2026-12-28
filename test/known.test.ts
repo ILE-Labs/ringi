@@ -93,9 +93,14 @@ test("without any node, what whoever asked says counts, and nothing more is conc
   assert.deepEqual([fresh?.state, fresh?.turn], ["open", null]);
 });
 
-test("nothing is said of any payment until a node has answered", () => {
-  const before = answerFor(LIN, every);
-  assert.equal(stillKnown(null, silenced(before, 0), []), null);
+test("until a node has answered it's said what was asked for, and of nothing whose turn it is, or that it can't be paid any more", () => {
+  const before = answerFor(LIN, every, { unexplained: [strange()] });
+  const start = stillKnown(null, silenced(before, 0), []);
+  assert.deepEqual([start.requests.map(({ id }) => id), start.unexplained], [before.requests.map(({ id }) => id), []]);
+  for (const { state, turn } of start.requests) assert.ok(turn === null && state !== "refused", state);
+  const { blocks } = viewFor({ answer: start, facts: { ...FACTS, looked: null, heard: null }, open: null });
+  const shown = new Map(blocks.map((block) => [block.kind, block]));
+  assert.deepEqual([shown.get("yours")?.cards.length, shown.get("landed"), shown.get("unknown")?.note], [0, undefined, "Ringi has just started and is still looking."]);
   const one = silenced(before, 1);
   assert.equal(stillKnown(null, one, []), one);
 });

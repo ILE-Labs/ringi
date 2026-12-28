@@ -11,7 +11,8 @@ import type { Hex } from "../engine/sheet.ts";
 export interface Facts {
   /**
    * What `workOut` says, put through `stillKnown` with the answer before (`known.ts`), so that nothing that was known
-   * goes away while a node is silent. Null until a node has answered.
+   * goes away while a node is silent. Straight after a start it's what the items say, without a word on whose turn it is.
+   * Null: nothing has been worked out yet.
    */
   readonly answer: Answer | NoAnswer | null;
   /** When both nodes last answered. Null: not since the start. */
@@ -45,9 +46,10 @@ export interface Trouble {
   /**
    * Where it matters. `nodes`: one of the two doesn't answer, or neither. `relays`: none can be reached, so nothing that
    * this member does gets to the others. `clock`: this computer's clock is far off, so what's written now gets a wrong
-   * time. `files`: some of this program's own files were damaged, as it found out at its start.
+   * time. `files`: some of this program's own files were damaged, as it found out at its start. `chat`: the group's chat
+   * doesn't hear what it should.
    */
-  readonly about: "nodes" | "relays" | "clock" | "files";
+  readonly about: "nodes" | "relays" | "clock" | "files" | "chat";
   readonly reason: string;
   /** What's wrong, and what to do. The page shows it as it is. */
   readonly sentence: string;
@@ -102,7 +104,7 @@ export interface GroupProgram {
   /** `workOut` with this item among the others: that says who'll be asked, before anybody hears of it. */
   readonly tryOut: (item: Item) => Answer | NoAnswer;
   /** `writeItem` with this program's message key and its clock. Nothing is kept yet. */
-  readonly write: <T extends "request" | "refused">(type: T, content: Contents[T]) => Written | Refusal;
+  readonly write: <T extends "request" | "refused" | "told">(type: T, content: Contents[T]) => Written | Refusal;
 
   // What a press does. Each comes back when `facts` counts it in, so that the next press already knows of it. After a
   // press the page says what the answer here was, and nothing else: "kept" may only be said of what's on the disk.

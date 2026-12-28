@@ -172,6 +172,22 @@ test("a chat that takes everything and never answers gets each message nine time
   assert.equal(play.hears().length, 1);
 });
 
+test("a moment without any relay brings no try closer: what may be in the chat, or wasn't taken, waits as long as before", async () => {
+  for (const [outcome, pauses] of [["unsure", LIMITS.unsure], ["refused", [LIMITS.refused, LIMITS.refused]]] as const) {
+    const play = new Play();
+    const [, , , rui] = play.four;
+    rui.open().sends = async () => ({ outcome });
+    rui.ringi.asks();
+    // For two hours and a half the relays come and go, in another rhythm than that in which Ringi looks.
+    for (const end = play.now + 2.5 * HOUR; play.now < end; rui.hasRelays = !rui.hasRelays) await play.passes((rui.hasRelays ? 40 : 30) * SECOND);
+    const [first = 0, second = 0, third = 0] = play.said.map(({ at }) => at);
+    assert.ok(second - first >= pauses[0] && third - second >= pauses[1], `${outcome}: ${[first, second, third].map((at) => (at - first) / SECOND)}`);
+    // Not much later either: the next time that a relay is there.
+    assert.ok(second - first <= pauses[0] + 5 * MINUTE && third - second <= pauses[1] + 5 * MINUTE, outcome);
+    assert.equal(play.said.length, 3, outcome);
+  }
+});
+
 test("a chat that hangs for five minutes, and has nothing of what came meanwhile, gets the message after that, and once", async () => {
   for (const areAllOpen of [true, false]) {
     const play = new Play();

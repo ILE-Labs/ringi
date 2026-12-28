@@ -9,7 +9,7 @@ import { addressOf } from "./address.ts";
 import type { People } from "./people.ts";
 import { backupText, blockText, isCurrent, isOffered, neuronFor, paidText, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, say, theirs } from "./text.ts";
-import { isUnsure, onlyAsker, waitOf, waitText } from "./waits.ts";
+import { hindranceText, isUnsure, onlyAsker, waitOf, waitText } from "./waits.ts";
 
 /** Longer lists than that are cut. The rules put what still needs somebody first. */
 const MOST = 50;
@@ -19,17 +19,20 @@ const FRESH = 10 * 60_000;
 type Kind = Block["kind"];
 const TITLES: Record<Kind, string> = {
   yours: "Your turn",
+  unknown: "Ringi can't say yet where these stand",
   others: "Waiting for others",
   landed: "Landed",
   ended: "Not paid",
 };
 
 function kindOf(request: Request, scene: Scene): Kind {
-  const { state, seat, turn, canStillLand, paid } = request;
+  const { state, seat, turn, canStillLand, paid, signing } = request;
   const { me } = scene.answer;
   const isMine = seat === me.seat && !me.isRemoved;
   // Whatever is on the chain stays in one place, also while a node is silent and nobody can say that it has landed.
   if (paid !== null) return "landed";
+  // It came while no node answers, or Ringi has just started: it may have landed long ago.
+  if (state === "open" && turn === null && signing?.isComplete !== true && scene.answer.nodes.answered === 0) return "unknown";
   switch (state) {
     case "open":
       return (turn?.me === "asked" && (isOffered(request) || isUnsure(request, scene))) || (isMine && onlyAsker(request) !== null) ? "yours" : "others";
@@ -79,7 +82,8 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
   const { id, content, state, paid, story } = request;
   const { facts, when, codes } = scene;
   const isLive = state === "open" && paid === null;
-  const [stand, backup, same] = [standOf(request, scene), backupText(request, scene), isLive ? sameText(request, scene, true) : null];
+  // For those of which nothing can be said yet, the same reason stands below them all.
+  const [stand, backup, same] = [kind === "unknown" ? null : standOf(request, scene), backupText(request, scene), isLive ? sameText(request, scene, true) : null];
   const others = paidWith(request, scene);
   const day = content.due === undefined ? null : when.date(content.due);
   const due = day === null ? null : `${day.isOver ? "Late: needed" : "Needed"} by ${day.text}`;
@@ -123,11 +127,13 @@ export function blocksOf(scene: Scene): Block[] {
   const none = isAll && answer.ignored.every(({ reason }) => reason === "counts.other-group") ? "Nobody has asked for a payment yet. Everybody in the group can." : "There's no request here yet.";
   const nothing = isAll ? "Nothing waits for you." : "Nothing that Ringi knows of waits for you.";
   const empty = answer.unexplained.length > 0 ? "Only what's above waits for you." : shown.length === 0 ? none : nothing;
-  return (["yours", "others", "landed", "ended"] as const).flatMap((kind): Block[] => {
+  return (["yours", "unknown", "others", "landed", "ended"] as const).flatMap((kind): Block[] => {
     const all = kind === "landed" ? (by.get(kind) ?? []).toSorted(byBlock) : (by.get(kind) ?? []);
     if (all.length === 0 && kind !== "yours") return [];
     const cards = all.slice(0, MOST).map((request) => cardOf(request, kind, scene));
-    const note = all.length === 0 ? empty : all.length > MOST ? `These are ${MOST} of ${grouped(all.length)}.` : "";
+    const [first] = all;
+    const wait = kind === "unknown" && first !== undefined ? waitOf(first, scene) : null;
+    const note = first === undefined ? empty : [...(wait === null ? [] : [hindranceText(wait)]), ...(all.length > MOST ? [`These are ${MOST} of ${grouped(all.length)}.`] : [])].join(" ");
     return [{ kind, title: TITLES[kind], cards, note }];
   });
 }
