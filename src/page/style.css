@@ -900,6 +900,14 @@ dd {
   list-style: none;
 }
 
+.computers .buttons {
+  margin-top: 0.25rem;
+}
+
+.computers li + li {
+  margin-top: 0.75rem;
+}
+
 .proof .field {
   margin-top: 0.5rem;
 }
