@@ -15,7 +15,7 @@ import { GROUP, closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
 import { BREAK, BROKEN, CLOSED, MEND, WAYS } from "./screens/broken.ts";
 import { chooseCharacter, tabTo, write } from "./screens/keys.ts";
-import { inFront, type Front, type FrontOptions } from "./setup/front.ts";
+import { held, inFront, type Front, type FrontOptions } from "./setup/front.ts";
 import { peopleOnPage, planOnPage, startOnPage } from "./setup/onpage.ts";
 import { EMPTY, FORM, KAI, SCENES } from "./setup/scenes.ts";
 import { formFor, isIn, townOf, type Neighbor } from "./setup/town.ts";
@@ -274,22 +274,6 @@ test("nothing typed gets lost on the way back and forth, whichever way that is",
   await isAt(front, ITS.none);
 });
 
-/** Lets answers wait until a test says so. */
-function held<Question, Answer>(answer: (question: Question) => Promise<Answer>) {
-  let waiting: (() => void)[] | null = null;
-  return {
-    hold: () => void (waiting = []),
-    count: () => waiting?.length ?? 0,
-    free: () => {
-      for (const go of waiting ?? []) go();
-      waiting = null;
-    },
-    call: async (question: Question): Promise<Answer> => {
-      if (waiting !== null) await new Promise<void>((resolve) => void waiting?.push(resolve));
-      return answer(question);
-    },
-  };
-}
 const soon = () => new Promise((resolve) => setTimeout(resolve, 300));
 
 test("only what was on the screen is set up: after any change the page shows it anew", CHROME, async () => {
@@ -372,14 +356,18 @@ test("one press or five: one step, one group, one line, and whoever has gone els
   for (const each of [front, one, other]) assert.deepEqual([...each.tab.problems], []);
 });
 
-type Pressed = "settings" | "plan" | "setUp" | "invite" | "join";
+type Pressed = "settings" | "plan" | "setUp" | "invite" | "join" | "takeOut" | "compare" | "forNeuron" | "change";
 interface Press {
   readonly path: string;
+  /** Which group it is, if it isn't one that was just set up. */
+  readonly people?: string;
   /** Goes to where it's pressed. */
   readonly come: (front: Front) => Promise<unknown>;
   readonly press: (front: Front) => Promise<void>;
   /** What's on the page once it's done, and never before. */
   readonly done: string;
+  /** The other way round: it's there until it's done. */
+  readonly isGone?: true;
 }
 const PRESSES: Record<Pressed, Press> = {
   settings: { path: "/", come: ({ press }) => press(ITS.add), press: ({ choose }) => choose(FILE), done: ITS.signersAbout },
@@ -395,15 +383,33 @@ const PRESSES: Record<Pressed, Press> = {
     press: ({ press }) => press(ITS.join),
     done: ITS.people,
   },
+  takeOut: { path: PEOPLE, people: "Lin, all are in, and Kai with two computers", come: ({ press }) => press("Take Sam out"), press: ({ press }) => press("Yes, take Sam out"), done: "Sam can still sign in Neuron", isGone: true },
+  compare: {
+    path: PEOPLE,
+    people: "Kai, just joined",
+    come: ({ fill }) => fill(`${ITS.codeTyped} ${ITS.code}`, "qpzr"),
+    press: ({ pressNamed }) => pressNamed(`${ITS.compare} ${ITS.code}`),
+    done: "The same: the group has your key",
+  },
+  forNeuron: { path: PEOPLE, people: "Kai, just joined", come: async () => {}, press: ({ press }) => press(ITS.save), done: "Press the arrow that points up" },
+  change: {
+    path: PEOPLE,
+    come: async ({ tab, sees }) => {
+      await tab.run('document.querySelector("summary").click()');
+      await sees(ITS.keep);
+    },
+    press: ({ press }) => press(ITS.keep),
+    done: ITS.saved,
+  },
 };
-for (const [name, { path, come, press, done }] of Object.entries(PRESSES) as [Pressed, Press][]) {
+for (const [name, { path, people, come, press, done, isGone = false }] of Object.entries(PRESSES) as [Pressed, Press][]) {
   test(`${name}: the page claims nothing that Ringi hasn't answered, and stays of use`, CHROME, async () => {
-    const front = await inFront(chrome, path, { answers: { plan, settings: oneGroup } });
+    const front = await inFront(chrome, path, { chosen: people === undefined ? {} : { people }, answers: { plan, settings: oneGroup } });
     const { sees, text } = front;
     await come(front);
     const before = await text();
     const start = front.count(name);
-    assert.ok(!before.includes(done));
+    assert.equal(before.includes(done), isGone);
     const breaks = async (ways: Readonly<Record<string, readonly [way: string, what: string]>>) => {
       for (const [kind, [way, what]] of Object.entries(ways)) {
         await front.tab.run(BREAK(name, way));
@@ -418,7 +424,8 @@ for (const [name, { path, come, press, done }] of Object.entries(PRESSES) as [Pr
     await breaks(BROKEN);
     await front.tab.run(MEND);
     await press(front);
-    await sees(done);
+    if (isGone) while ((await text()).includes(done)) await new Promise((resolve) => setTimeout(resolve, 50));
+    else await sees(done);
     assert.deepEqual([...front.tab.problems], []);
   });
 }
@@ -631,6 +638,24 @@ test("a line and a webhook stand nowhere but on their own page: not in an addres
   await inviting.sees(ITS.people);
   await has(inviting, true, "back from another page, after a line was made");
 
+  const changing = await inFront(chrome, PEOPLE, { chosen: { people: "Lin, just set up" } });
+  const field = `${ITS.newWebhook} (optional)`;
+  const opens = async () => {
+    await changing.tab.run('document.querySelector("summary").click()');
+    await changing.tab.until('document.querySelector("details .row") !== null');
+  };
+  await opens();
+  await changing.fill(field, FORM.chat);
+  await has(changing, false, "while another webhook is typed");
+  assert.equal(await changing.tab.run('[...document.querySelectorAll("input, textarea")].every((each) => each.type === "checkbox" || each.autocomplete === "off")'), true);
+  await changing.press(ITS.keep);
+  await changing.sees(ITS.saved);
+  await has(changing, true, "once the webhook is saved");
+  await opens();
+  await changing.fill(field, FORM.chat);
+  await leave(changing);
+  await has(changing, true, "back from another page, with another webhook");
+
   // A browser can keep the whole page for the way back. As soon as it's left, nothing of it is in there.
   const kept = 'dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));';
   const webhook = await inFront(chrome, "/", { answers: { plan } });
@@ -646,6 +671,11 @@ test("a line and a webhook stand nowhere but on their own page: not in an addres
   await inviting.sees(line.line);
   await inviting.tab.run(kept);
   await has(inviting, true, "in the page that the browser keeps");
+  await changing.sees(ITS.people);
+  await opens();
+  await changing.fill(field, FORM.chat);
+  await changing.tab.run(kept);
+  assert.equal((await changing.fields())[field], "");
 });
 
 test("a group is set up, somebody is let in, and a line is pasted with the keyboard alone, on a small screen", CHROME, async () => {
