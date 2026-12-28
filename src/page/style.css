@@ -433,7 +433,7 @@ button.back {
   text-decoration: underline;
 }
 
-button.back::before {
+.back::before {
   content: "← " / "";
 }
 
@@ -701,7 +701,7 @@ section > label {
   font-size: 0.95rem;
 }
 
-input:not([type="file"]) {
+input:not([type="file"], [type="radio"]) {
   display: block;
   width: 100%;
   padding: 0.6rem;
@@ -874,10 +874,104 @@ dd {
   color: #fff;
 }
 
+.lines:empty {
+  display: none;
+}
+
+/* The groups on this computer: setting one up, and who's in it. */
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+}
+
+.ways a {
+  font-weight: 700;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.3rem;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+legend ~ * {
+  clear: left;
+}
+
+.field .choice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.3rem 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+/* Where a browser can do that, a whole address is on the screen. */
+.add textarea {
+  field-sizing: content;
+  min-height: 4.6rem;
+}
+
+.choice input {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  align-items: center;
+}
+
+.who ~ .told:empty {
+  margin: 0;
+}
+
+.who h2,
+.who p {
+  margin: 0;
+}
+
+.state {
+  margin-left: auto;
+}
+
+/* One press marks all of it, for whoever copies it without the button. */
+.line {
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.4rem;
+  user-select: all;
+}
+
+details.card > :nth-child(2) {
+  margin-top: 1rem;
+}
+
 /* On a narrow screen everything goes below what it belongs to: a field, a row's text, and a time. */
 @media (max-width: 30rem) {
   .fields .field {
     grid-column: 1 / -1;
+  }
+
+  .state {
+    flex-basis: 100%;
   }
 
   dl {

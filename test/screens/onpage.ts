@@ -6,8 +6,8 @@ import { LABELS } from "../../src/words/labels.ts";
 import { plain } from "../../src/words/group/text.ts";
 
 const TAGS = { stop: "Stop ", careful: "Careful ", note: "" } as const;
-const sayText = ({ tone, text }: Say): string => `${TAGS[tone]}${plain(text)}`;
-const addressText = ({ label, text }: Address): string => `${label}${text}`;
+export const sayText = ({ tone, text }: Say): string => `${TAGS[tone]}${plain(text)}`;
+export const addressText = ({ label, text }: Address): string => `${label}${text}`;
 const sealText = ({ kind, letter, text }: Seal): string => `${letter === "" ? "" : kind === "refused" ? "✗" : letter}${plain(text)}`;
 const rowText = ({ name, text }: { readonly name: string; readonly text: Words }): string => `${name}${plain(text)}`;
 

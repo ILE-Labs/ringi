@@ -104,6 +104,26 @@ export function folded(title: string, content: () => Node): HTMLElement {
   return all;
 }
 
+/** A link to one of Ringi's own pages about a group, whatever stands in its id. */
+export function linkTo(page: "group" | "people", group: string, ...children: (Node | string)[]): HTMLAnchorElement {
+  const link = make("a", "", ...children);
+  link.href = `/${page}?${new URLSearchParams({ group })}`;
+  return link;
+}
+
+/** A link to the first page. */
+export function linkHome(text: string): HTMLAnchorElement {
+  const link = make("a", "back", text);
+  link.href = "/";
+  return link;
+}
+
+/** Goes on to who's in the group. The browser's way back doesn't lead to what was filled in here. */
+export const moveTo = (group: string): void => location.replace(`/people?${new URLSearchParams({ group })}`);
+
+/** For whatever nobody may find on this page once it was left: a browser can keep all of a page for the way back. */
+export const whenLeft = (forget: () => void): void => addEventListener("pagehide", forget);
+
 const rowOf = ([label, value]: Row): HTMLElement => {
   const head = make("th", "", label);
   head.scope = "row";

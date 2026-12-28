@@ -65,8 +65,8 @@ test("an address is the same only when every character is", () => {
 test("the page's own files hold no code in HTML, no way to make HTML, no outside address and no place for a key", () => {
   const names = readdirSync(new URL("../src/page/", import.meta.url));
   assert.deepEqual(names.sort(), [
-    ...["ask.ts", "closed.html", "compare.ts", "dom.ts", "follow.ts", "group.html", "group.ts", "groups.html", "groups.ts", "home.ts", "icon.svg", "index.html"],
-    ...["launch.html", "page.ts", "payment.ts", "people.html", "people.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
+    ...["add.ts", "ask.ts", "closed.html", "compare.ts", "dom.ts", "follow.ts", "group.html", "group.ts", "groups.html", "groups.ts", "home.ts", "icon.svg"],
+    ...["index.html", "join.ts", "launch.html", "page.ts", "payment.ts", "people.html", "people.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
   ]);
   // The only links in Ringi's own files go from the groups' pages to the one for files, and from the page that lets the
   // browser in to the first one.
@@ -88,20 +88,23 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   const code = scripts.map(codeOf).join("\n");
   const ways =
     /innerHTML|outerHTML|insertAdjacent|setHTML|\bwrite\b|DOMParser|parseFrom|Fragment|srcdoc|\beval\b|Function|\bimport\(|\.(src|action)\b|setAttribute\("(?!aria-|role)|(local|session)Storage|indexedDB|cookie|Beacon|Socket|EventSource|XMLHttp|window|(?<!new URLSearchParams\()location|location(?!\.search\))|console|contentEditable/;
-  assert.doesNotMatch(code, ways);
+  // A page leaves itself in one case alone, for who's in the group that was just set up or joined.
+  const goes = "location.replace(`/people?${new URLSearchParams({ group })}`)";
+  assert.equal(code.split(goes).length, 2);
+  assert.doesNotMatch(code.replace(goes, ""), ways);
   assert.doesNotMatch(code, /\bWorker|postMessage|Notification|readText|\bnavigator\.(?!clipboard\.writeText\()|\bhistory\.(?!state|pushState\()/);
   const all = (pattern: RegExp) => scripts.flatMap((name) => [...codeOf(name).matchAll(pattern)].map(([, what]) => `${name}: ${what}`));
   assert.deepEqual(all(/\bfetch\((.*?),/g), ['page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
-  // The only link made by code leads to one of Ringi's own pages, whatever the id behind it is.
-  assert.deepEqual(all(/(\w+\.href\b.*)/g), ['groups.ts: link.href = `/${isIn ? "group" : "people"}?${new URLSearchParams({ group })}`;']);
+  // The only links made by code lead to Ringi's own pages, whatever the id behind them is.
+  assert.deepEqual(all(/(\w+\.href\b.*)/g), ["dom.ts: link.href = `/${page}?${new URLSearchParams({ group })}`;", 'dom.ts: link.href = "/";']);
   // Nothing opens but the link that whoever asked has written, and it learns nothing about where it was.
   assert.deepEqual(all(/(?<![.\w])open\((.*?)\)/g), ['payment.ts: link, "_blank", "noopener,noreferrer"']);
   // Every place where something can be typed or chosen. None of them is for a password.
   assert.deepEqual(all(/make\("(input|textarea|select|form|a|img|script|iframe|style|link)"/g), [
-    ...["ask.ts: textarea", "ask.ts: input", "groups.ts: a", "page.ts: textarea", "payment.ts: textarea", "press.ts: input"],
+    ...["add.ts: input", "ask.ts: textarea", "ask.ts: input", "dom.ts: a", "dom.ts: a", "page.ts: textarea", "payment.ts: textarea", "press.ts: input"],
   ]);
   assert.deepEqual(all(/(?<!event)\.type = (.*?);/g), [
-    ...['ask.ts: kind === "day" ? "date" : "text"', 'dom.ts: "button"', 'press.ts: "button"', 'press.ts: "file"'],
+    ...['add.ts: "radio"', 'ask.ts: kind === "day" ? "date" : "text"', 'dom.ts: "button"', 'press.ts: "button"', 'press.ts: "file"'],
   ]);
   assert.doesNotMatch(code, /createElement(?!\(name\))|password|passphrase|mnemonic|private/i);
 });

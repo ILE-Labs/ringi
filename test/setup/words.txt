@@ -715,4 +715,42 @@ This group isn't on this computer.
 === Always the same on the pages
 Your groups
 There's no group on this computer yet.
+Add a group
+Paste the line you were sent
+Your line
+Whoever has set up the group sends it to you. It starts with ringi1
+Join the group
+Back
+It's in Neuron already
+In Neuron, choose “Tools”, then “Multisig Addresses”, tick your group, and press the arrow that points down. Neuron saves a file. Open it here.
+It's a new one
+Ask everybody who's going to sign for their address. Neuron shows it to them under “Receive”.
+Type the addresses in
+Who signs?
+Write whose address each one is. They find their own in Neuron under “Receive”, or in the “Address Book”.
+Name of the group
+Everybody in it sees that.
+Person
+Name
+Address in Neuron
+Which one is you?
+None of them: I have no key
+How many of them have to sign
+One more person
+Take away
+Who can ask without a key?
+They see everything and can ask for payments, but they can't sign. If there's nobody like that, just go on.
+Where do you talk to each other?
+Ringi can write into your group's chat on Discord whose turn it is.
+Address of the webhook
+In Discord, under “Server Settings” and “Integrations”, press “Create Webhook”, then “Copy Webhook URL”. Whoever has this address can write there.
+Rarely needed
+Their numbers in Discord
+With somebody's number, the chat calls them when it's their turn. In Discord, switch on “Developer Mode” under “User Settings” and “Advanced”. Then click on them with the right button, and choose “Copy User ID”.
+Relays
+Everything that you write to each other goes through them. They can't read it. Once the group is set up, they stay the same.
+The group's address
+Set the group up
 Who's in the group
+You're joining a group
+Copy the line
