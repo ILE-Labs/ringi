@@ -14,9 +14,6 @@ export interface RefusalWords {
 /** Files that may well be right, and that this version can't read. */
 const UNREAD: ReadonlySet<CheckId> = new Set([
   "schema.version",
-  "schema.multisig-configs",
-  "schema.signatures",
-  "multisig-configs.missing",
   "signatures.carried-limit",
   "limit.file-size",
   "limit.messages",

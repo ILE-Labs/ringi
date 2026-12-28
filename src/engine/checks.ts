@@ -17,9 +17,8 @@ export const CHECKS = {
   "schema.inclusion-proofs":
     "The proofs that a transaction is in a block aren't in the right form.",
   "schema.multisig-configs":
-    "The group settings in the file aren't in a form that this program reads.",
-  "schema.signatures":
-    "The signatures in the file aren't in a form that this program reads.",
+    "The group settings in the file aren't in the right form.",
+  "schema.signatures": "The signatures in the file aren't in the right form.",
   "transaction.outputs-data":
     "The transaction doesn't have exactly one piece of data for each output.",
   "transaction.duplicate-input": "The transaction spends the same cell twice.",
@@ -48,7 +47,7 @@ export const CHECKS = {
   "multisig-configs.unused":
     "The file carries settings of a group that no input belongs to.",
   "multisig-configs.missing":
-    "The file lacks the settings of a group whose money it spends, or this program can't read them.",
+    "The file lacks the settings of a group whose money it spends.",
   "multisig-configs.shared-key":
     "One member is in two groups of the quantum-resistant lock.",
   "template.missing":
@@ -62,7 +61,7 @@ export const CHECKS = {
   "inclusion-proofs.verify":
     "A proof that a transaction is in a block is wrong.",
   "signatures.carried-limit":
-    "The file carries more than 255 signatures for a lock that this program doesn't know.",
+    "For a lock that this program doesn't know, the file carries more than 255 signatures, or one for the quantum-resistant lock.",
   "merge.unsigned-id": "The files are for different payments.",
   "merge.carried-conflict":
     "The files hold two different signatures of one signer for a lock that this program doesn't know.",

@@ -28,8 +28,8 @@ test("the engine offers eight things and nothing else", () => {
   assert.deepEqual(Object.keys(engine).toSorted(), names);
 });
 
-test("the engine imports only itself and three libraries", () => {
-  const libraries = new Set<string>();
+test("the engine imports only itself and four libraries, one of them in one place only", () => {
+  const libraries = new Map<string, string[]>();
   for (const { name, code } of SOURCES) {
     assert.match(name, /^[a-z]+\.ts$/);
     assert.doesNotMatch(code, /\bimport\s*\(|\brequire\b|\bimport\.meta\b/, name);
@@ -39,16 +39,19 @@ test("the engine imports only itself and three libraries", () => {
       if (path.startsWith("./")) {
         assert.ok(SOURCES.some((source) => `./${source.name}` === path), path);
       } else {
-        libraries.add(path);
+        libraries.set(path, [...(libraries.get(path) ?? []), name]);
       }
     }
   }
-  assert.deepEqual([...libraries].toSorted(), [
+  assert.deepEqual([...libraries.keys()].toSorted(), [
     "@noble/curves/secp256k1.js",
     "@noble/hashes/blake2.js",
     "@noble/hashes/utils.js",
+    "@noble/post-quantum/slh-dsa.js",
     "@scure/base",
   ]);
+  // Nobody independent has audited this one yet, so nothing else may come to lean on it.
+  assert.deepEqual(libraries.get("@noble/post-quantum/slh-dsa.js"), ["slhdsa.ts"]);
 });
 
 test("the engine's code has no clock, no chance, no network, no disk and no `any`", () => {

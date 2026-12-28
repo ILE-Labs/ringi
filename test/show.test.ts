@@ -22,7 +22,7 @@ function shownOf(file: Uint8Array, chain = {}): Loose {
 test("every vector is shown exactly as it expects", () => {
   let count = 0;
   for (const entry of INDEX) {
-    if (entry.kind === "mainnet" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind === "mainnet") continue;
     const expected = valueOf(entry.id, "expected.json");
     if (expected.outcome !== "accepted") continue;
     const name = entry.kind === "case" ? "merged.json" : "attack.json";
@@ -30,13 +30,13 @@ test("every vector is shown exactly as it expects", () => {
     assert.deepEqual(shown, expected.shown, entry.id);
     count += 1;
   }
-  assert.equal(count, 35);
+  assert.equal(count, 44);
 });
 
 test("random valid files are shown as Sigsheet's own reader shows them", (t) => {
   const counts = compare(new URL("./shown/answers.txt", import.meta.url), shownFile);
   t.diagnostic(`${counts.get("accepted")} files`);
-  assert.deepEqual([...counts], [["accepted", 3000]]);
+  assert.deepEqual([...counts], [["accepted", 3600]]);
 });
 
 // The sample payment, after a change. Its input 0 is a single key's, input 1 a group's, which withdraws from the

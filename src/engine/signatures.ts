@@ -9,6 +9,8 @@ import { LIMITS } from "./limits.ts";
 import { toBytes, toHex } from "./molecule.ts";
 import type { Checked } from "./reader.ts";
 import type { Hex } from "./sheet.ts";
+import { isKeyHash } from "./signers.ts";
+import { isSignedBy } from "./slhdsa.ts";
 
 export type DropReason =
   | "drop.no-group"
@@ -30,7 +32,7 @@ export interface Drop extends Place {
 export type Entries = ReadonlyMap<Hex, ReadonlyMap<Hex, Hex>>;
 
 export interface Signatures {
-  /** The members' signatures that are right, each in its low-s form. */
+  /** The members' signatures that are right, those of the older locks in their low-s form. */
   readonly verified: Entries;
   /** The entries of carried groups, as they came: this reader can't tell whether they're right. */
   readonly carried: Entries;
@@ -58,7 +60,7 @@ export function recoverSigner(message: Hex, signature: Hex): Hex | null {
   return blake160((to) => to.bytes(publicKey));
 }
 
-/** The locks also accept a signature's high-s twin. Keeping only the low-s form leaves one form of each signature. */
+/** The older locks also accept a signature's high-s twin. Keeping only the low-s form leaves one form of each. */
 export function lowS(signature: Hex): Hex {
   const s = BigInt(`0x${signature.slice(66, 130)}`);
   if (s <= ORDER / 2n) return signature;
@@ -67,28 +69,40 @@ export function lowS(signature: Hex): Hex {
   return `${signature.slice(0, 66)}${low}0${recovery}` as Hex;
 }
 
+/** Why a signature over a message isn't this signer's. Null if it is. */
+function faultOf(message: Hex, signer: Hex, signature: Hex): DropReason | null {
+  // No key can be recovered from a signature of the quantum-resistant lock: it's checked against the signer's own.
+  if (!isKeyHash(signer)) {
+    return isSignedBy(signer, message, signature) ? null : "drop.mismatch";
+  }
+  const actual = recoverSigner(message, signature);
+  if (actual === null) return "drop.invalid";
+  return actual === signer ? null : "drop.mismatch";
+}
+
 /**
- * Which key made each signature, remembered: copies of one payment hold the same signatures, and recovering a key takes
+ * What was found of each signature, remembered: copies of one payment hold the same signatures, and checking them takes
  * longer than everything else in reading a file.
  */
-export class Recovered {
-  readonly #signers = new Map<string, Hex | null>();
+export class Verdicts {
+  readonly #faults = new Map<string, DropReason | null>();
 
-  signer(message: Hex, signature: Hex): Hex | null {
-    const name = message + signature;
-    let signer = this.#signers.get(name);
-    if (signer === undefined) {
-      signer = recoverSigner(message, signature);
-      this.#signers.set(name, signer);
+  /** Why a signature over a message isn't this signer's. Null if it is. */
+  faultOf(message: Hex, signer: Hex, signature: Hex): DropReason | null {
+    const name = message + signer + signature;
+    let fault = this.#faults.get(name);
+    if (fault === undefined) {
+      fault = faultOf(message, signer, signature);
+      this.#faults.set(name, fault);
     }
-    return signer;
+    return fault;
   }
 }
 
 /** Every entry is looked at in the file's order: by group, then by signer. */
 export function verifySignatures(
   file: Checked,
-  recovered: Recovered,
+  verdicts: Verdicts,
 ): Signatures {
   const verified = new Map<Hex, Map<Hex, Hex>>();
   const carried = new Map<Hex, ReadonlyMap<Hex, Hex>>();
@@ -114,15 +128,14 @@ export function verifySignatures(
         }
         members += 1;
         if (members > LIMITS.signatures) throw new Refused("limit.signatures");
-        const actual = recovered.signer(message, signature);
-        if (actual !== signer) {
-          const reason = actual === null ? "drop.invalid" : "drop.mismatch";
+        const reason = verdicts.faultOf(message, signer, signature);
+        if (reason !== null) {
           dropped.push({ group, signer, reason });
           continue;
         }
-        const low = lowS(signature);
-        if (low !== signature) normalized.push({ group, signer });
-        kept.set(signer, low);
+        const its = isKeyHash(signer) ? lowS(signature) : signature;
+        if (its !== signature) normalized.push({ group, signer });
+        kept.set(signer, its);
       }
       if (kept.size > 0) verified.set(group, kept);
     }

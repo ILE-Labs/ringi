@@ -6,8 +6,8 @@ import { canonicalText } from "./json.ts";
 import type { PaymentRecord } from "./payment.ts";
 import type { Entries } from "./signatures.ts";
 import type {
+  GroupConfig,
   Hex,
-  MultisigConfig,
   Sheet,
   TransactionProof,
 } from "./sheet.ts";
@@ -40,7 +40,7 @@ export function unite(sheet: Sheet, copies: readonly Copy[]): Sheet {
     throw new Refused("merge.unsigned-id");
   }
   const proofs = new Map<Hex, TransactionProof>();
-  const configs = new Map<Hex, MultisigConfig>();
+  const configs = new Map<Hex, GroupConfig>();
   const signatures = new Map<Hex, Map<Hex, Hex>>();
   const entriesOf = (group: Hex): Map<Hex, Hex> => {
     const entries = signatures.get(group) ?? new Map<Hex, Hex>();

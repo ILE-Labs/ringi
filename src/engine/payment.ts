@@ -5,26 +5,29 @@ import { Refused } from "./checks.ts";
 import { chosenOf, isUsable } from "./finish.ts";
 import { textOf } from "./json.ts";
 import { LIMITS } from "./limits.ts";
-import type { Chain, SignedKind } from "./locks.ts";
+import type { Chain, Kind } from "./locks.ts";
 import { check, type Checked } from "./reader.ts";
 import { readSheet, type Hex } from "./sheet.ts";
 import {
   verifySignatures,
   type Drop,
   type Place,
-  type Recovered,
   type Signatures,
+  type Verdicts,
 } from "./signatures.ts";
 
 /** Inputs with one lock that this program can check signatures for. */
 export interface KnownGroup {
   readonly lockHash: Hex;
-  readonly kind: SignedKind;
+  readonly kind: Kind;
   /** The positions of its inputs in the transaction. */
   readonly inputs: readonly number[];
   /** What each member signs. */
   readonly message: Hex;
-  /** Its members' key hashes, in the order of the group's settings. */
+  /**
+   * Its members, in the order of the group's settings: key hashes, or for the quantum-resistant lock public keys, each
+   * with its parameter byte before it.
+   */
   readonly members: readonly Hex[];
   /** This many of the first members must be among those who sign. */
   readonly required: number;
@@ -116,11 +119,11 @@ function groupsOf({ file, signatures }: PaymentRecord): Payment["groups"] {
 export function open(
   bytes: Uint8Array,
   chain: Chain,
-  recovered: Recovered,
+  verdicts: Verdicts,
 ): Payment {
   if (bytes.length > LIMITS.fileBytes) throw new Refused("limit.file-size");
   const file = check(readSheet(textOf(bytes)), chain);
-  const signatures = verifySignatures(file, recovered);
+  const signatures = verifySignatures(file, verdicts);
   const record: PaymentRecord = { file, signatures };
   const groups = groupsOf(record);
   const payment: Payment = Object.freeze({

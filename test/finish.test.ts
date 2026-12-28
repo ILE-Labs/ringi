@@ -53,7 +53,7 @@ const known = (from: Payment): KnownGroup[] =>
 test("the vectors finish as they expect, byte for byte", () => {
   const counts = { whole: 0, partial: 0, "not ready": 0 };
   for (const entry of INDEX) {
-    if (entry.kind === "mainnet" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind === "mainnet") continue;
     const expected = valueOf(entry.id, "expected.json");
     if (expected.outcome !== "accepted") continue;
     const isCase = entry.kind === "case";
@@ -75,13 +75,13 @@ test("the vectors finish as they expect, byte for byte", () => {
     }
     counts[result.partial ? "partial" : "whole"] += 1;
   }
-  assert.deepEqual(counts, { whole: 20, partial: 3, "not ready": 12 });
+  assert.deepEqual(counts, { whole: 23, partial: 3, "not ready": 18 });
 });
 
 test("who signed, and whether it's enough, is what the vectors expect", () => {
   let groups = 0;
   for (const entry of INDEX) {
-    if (entry.kind === "mainnet" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind === "mainnet") continue;
     const expected = valueOf(entry.id, "expected.json");
     if (expected.outcome !== "accepted") continue;
     const name = entry.kind === "case" ? "merged.json" : "attack.json";
@@ -105,7 +105,7 @@ test("who signed, and whether it's enough, is what the vectors expect", () => {
       groups += 1;
     }
   }
-  assert.equal(groups, 41);
+  assert.equal(groups, 52);
 });
 
 /** A group of which only the choice of signatures is looked at. */

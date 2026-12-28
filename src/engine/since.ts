@@ -44,12 +44,15 @@ export function sinceOf(written: Hex): Since | null {
   return { unit, relative, value: `${number} ${index}/${length}` };
 }
 
-/** The since that a group's lock asks of every input, or null when it doesn't look at it. */
+/** The since that a group's lock asks of every input, or null when it doesn't look at it. Only multisig locks do. */
 export function requiredSince({
   kind,
   lock,
 }: Pick<Group, "kind" | "lock">): bigint | null {
-  if (kind === null || kind === "single-key") return null;
+  // The quantum-resistant lock never does.
+  if (kind === null || kind === "single-key" || kind === "multisig-slh-dsa") {
+    return null;
+  }
   if (sizeOf(lock.args) === 28) {
     const bytes = lock.args.slice(-16).match(/../g) ?? [];
     return BigInt(`0x${bytes.reverse().join("")}`);

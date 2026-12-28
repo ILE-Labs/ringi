@@ -44,10 +44,8 @@ interface Base {
   readonly chain: Chain;
 }
 
-/** The accepted files of the vectors, but those of the quantum-resistant lock, which this reader leaves out. */
-const VECTORS: readonly Base[] = INDEX.filter(
-  ({ id, kind }) => kind !== "mainnet" && !id.startsWith("slh-dsa-"),
-).flatMap((entry) =>
+/** The files of the vectors. */
+const VECTORS: readonly Base[] = INDEX.filter(({ kind }) => kind !== "mainnet").flatMap((entry) =>
   namesOf(entry)
     .filter((name) => /^(attack|file|merged|partial\/.*)\.json$/.test(name))
     .map((name) => ({

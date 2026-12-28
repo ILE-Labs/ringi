@@ -7,6 +7,7 @@ import {
   blake160,
   ckbHash,
   headerHash,
+  quantumArgs,
   scriptHash,
   transactionHash,
 } from "./hash.ts";
@@ -16,7 +17,6 @@ import {
   kindOf,
   type Chain,
   type Kind,
-  type SignedKind,
 } from "./locks.ts";
 import { provesTransaction } from "./merkle.ts";
 import { messagesOf } from "./message.ts";
@@ -27,7 +27,8 @@ import {
   writeWitnesses,
   type WitnessArgs,
 } from "./molecule.ts";
-import type { CellOutput, Hex, MultisigConfig, Script, Sheet } from "./sheet.ts";
+import { membersOf, type CellOutput, type GroupConfig, type Hex, type Script, type Sheet } from "./sheet.ts";
+import { isKeyHash } from "./signers.ts";
 
 const CARRIED_LIMIT = 255;
 
@@ -40,13 +41,13 @@ export interface Spent {
 
 /** Who signs a group. A single key is the one member of one, with no script before its signature. */
 export interface Rule {
-  /** Each member's key hash, and its position. */
+  /** Each member as a signer is named, and its position. */
   readonly members: ReadonlyMap<Hex, number>;
   /** R: the members at the first R positions must all sign. */
   readonly first: number;
   /** M: how many must sign. */
   readonly threshold: number;
-  /** What the final lock holds before the signatures. */
+  /** The multisig script: what the final lock says of the group, besides the signatures. */
   readonly script: Hex;
 }
 
@@ -63,7 +64,7 @@ export interface CarriedGroup extends Inputs {
 }
 
 export interface SignedGroup extends Inputs {
-  readonly kind: SignedKind;
+  readonly kind: Kind;
   readonly rule: Rule;
   readonly template: WitnessArgs;
 }
@@ -92,17 +93,22 @@ function need(ok: boolean, check: CheckId): asserts ok {
   if (!ok) throw new Refused(check);
 }
 
-/** S || R || M || N || the key hashes (section 2.6). */
-function multisigScript(config: MultisigConfig): Hex {
-  const { public_key_hashes: keys, require_first_n, threshold } = config;
-  const head = [0, require_first_n, threshold, keys.length].map((value) =>
-    value.toString(16).padStart(2, "0"),
-  );
-  return `0x${head.join("")}${keys.map((key) => key.slice(2)).join("")}`;
+/** S || R || M || N || the members, and what a config with this script is filed under (sections 2.6 and 6.3). */
+function multisigScript(config: GroupConfig): { script: Hex; key: Hex } {
+  const members = membersOf(config);
+  const { require_first_n, threshold } = config;
+  const isQuantum = "public_keys" in config;
+  const head = [isQuantum ? 0x80 : 0, require_first_n, threshold, members.length];
+  const bytes = head.map((value) => value.toString(16).padStart(2, "0"));
+  const script: Hex = `0x${bytes.join("")}${members.map((member) => member.slice(2)).join("")}`;
+  return {
+    script,
+    key: isQuantum ? quantumArgs(script) : blake160((to) => to.bytes(script)),
+  };
 }
 
 /** What the args of a group's lock begin with: its settings make them. The numbers in it have to be right. */
-export const configKey = (config: MultisigConfig): Hex => blake160((to) => to.bytes(multisigScript(config)));
+export const configKey = (config: GroupConfig): Hex => multisigScript(config).key;
 
 /** Whether each of these 20-byte keys occurs in some args, at any byte. */
 function areIn(args: readonly Hex[], keys: Iterable<Hex>): boolean {
@@ -205,41 +211,50 @@ export function readConfigs(
   groups: readonly Pick<Found, "lock">[],
 ): Map<Hex, Rule> {
   for (const config of configs.values()) {
-    const { public_key_hashes: keys, require_first_n, threshold } = config;
+    const { length } = membersOf(config);
+    const { require_first_n, threshold } = config;
     // 1 <= M <= N, so there's at least one member.
     need(
-      keys.length <= 255 &&
+      length <= 255 &&
         threshold >= 1 &&
-        threshold <= keys.length &&
+        threshold <= length &&
         require_first_n <= threshold,
       "multisig-configs.values",
     );
   }
+  for (const config of configs.values()) {
+    const members = membersOf(config);
+    need(new Set(members).size === members.length, "multisig-configs.repeated-key");
+  }
   const rules = new Map<Hex, Rule>();
   for (const [key, config] of configs) {
-    const { public_key_hashes: keys, require_first_n, threshold } = config;
-    const members = new Map(keys.map((member, position) => [member, position]));
-    need(members.size === keys.length, "multisig-configs.repeated-key");
-    const script = multisigScript(config);
-    rules.set(key, { members, first: require_first_n, threshold, script });
+    const members = new Map(membersOf(config).map((member, position) => [member, position]));
+    const { require_first_n: first, threshold } = config;
+    const { script, key: its } = multisigScript(config);
+    need(its === key, "multisig-configs.hash");
+    rules.set(key, { members, first, threshold, script });
   }
-  for (const [key, { script }] of rules) {
-    need(blake160((to) => to.bytes(script)) === key, "multisig-configs.hash");
-  }
+  // A key of 32 bytes is all of a quantum-resistant lock's args. One of 20 can stand anywhere in any lock's.
   const args = groups.map(({ lock }) => lock.args);
-  need(areIn(args, rules.keys()), "multisig-configs.unused");
+  const isQuantum = ({ lock }: Pick<Found, "lock">) => kindOf(lock, {}) === "multisig-slh-dsa";
+  const whole = new Set(groups.filter(isQuantum).map(({ lock }) => lock.args));
+  const keys = [...rules.keys()].filter((key) => !whole.has(key));
+  need(keys.every((key) => sizeOf(key) === 20) && areIn(args, keys), "multisig-configs.unused");
   return rules;
 }
 
 /** Who signs a group, from its args and the configs; undefined if its config isn't there. */
 function ruleOf(
-  kind: SignedKind,
+  kind: Kind,
   { args }: Script,
   configs: ReadonlyMap<Hex, Rule>,
 ): Rule | undefined {
-  return kind === "single-key"
-    ? { members: new Map([[args, 0]]), first: 0, threshold: 1, script: "0x" }
-    : configs.get(args.slice(0, 2 + 2 * 20) as Hex);
+  if (kind === "single-key") {
+    return { members: new Map([[args, 0]]), first: 0, threshold: 1, script: "0x" };
+  }
+  // The older locks' args can end with a since.
+  const size = kind === "multisig-slh-dsa" ? 32 : 20;
+  return configs.get(args.slice(0, 2 + 2 * size) as Hex);
 }
 
 /** Checks 26 to 29: gives every group, with what signing it needs. */
@@ -251,13 +266,15 @@ function readGroups(
   const signed: Omit<SignedGroup, "template">[] = [];
   for (const { kind, ...group } of found) {
     if (kind === null) continue;
-    // No config of the quantum-resistant lock is ever read, so a group of it always lacks its config, and check 27,
-    // `multisig-configs.shared-key`, has nothing to look at.
-    need(kind !== "multisig-slh-dsa", "multisig-configs.missing");
     const rule = ruleOf(kind, group.lock, configs);
     need(rule !== undefined, "multisig-configs.missing");
     signed.push({ ...group, kind, rule });
   }
+  // What a member of the quantum-resistant lock signs doesn't say for which group it is. So a signature for one of a
+  // member's groups would count for the other as well.
+  const quantum = signed.filter(({ kind }) => kind === "multisig-slh-dsa");
+  const members = quantum.flatMap(({ rule }) => [...rule.members.keys()]);
+  need(new Set(members).size === members.length, "multisig-configs.shared-key");
   for (const { first } of signed) {
     need(first < witnesses.length, "template.missing");
   }
@@ -305,7 +322,11 @@ export function check(sheet: Sheet, chain: Chain): Checked {
   checkProofs(sheet, spent);
   for (const [lockHash, entries] of signatures) {
     if (groups.get(lockHash)?.kind !== null) continue;
-    need(entries.size <= CARRIED_LIMIT, "signatures.carried-limit");
+    // Nobody here could check a signature of the quantum-resistant lock for one that isn't.
+    need(
+      entries.size <= CARRIED_LIMIT && [...entries.keys()].every(isKeyHash),
+      "signatures.carried-limit",
+    );
   }
   const hash = transactionHash(transaction);
   const signed = [...groups.values()].filter((group) => group.kind !== null);
@@ -314,7 +335,7 @@ export function check(sheet: Sheet, chain: Chain): Checked {
     chain,
     spent,
     groups,
-    messages: messagesOf(hash, transaction, signed),
+    messages: messagesOf(hash, transaction, signed, spent),
     transactionHash: hash,
     unsignedId: unsignedIdOf(hash, transaction.witnesses),
   };

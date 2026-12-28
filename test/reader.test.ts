@@ -27,6 +27,7 @@ import {
   singleKey,
   spentFrom,
 } from "./build.ts";
+import { argsOf, quantumConfig, quantumLock } from "./quantum.ts";
 import {
   INDEX,
   chainOf,
@@ -62,37 +63,25 @@ const verdict = (file: Uint8Array | string, chain: Chain = {}): string => {
 const first = (map: Loose): Loose => Object.values(map)[0];
 
 test("every vector is accepted or refused as it expects", () => {
-  const counts = { accepted: 0, refused: 0, quantum: 0 };
+  const counts = { accepted: 0, refused: 0 };
   for (const entry of INDEX) {
     if (entry.kind === "mainnet") continue;
     const expected = valueOf(entry.id, "expected.json");
     for (const name of namesOf(entry)) {
       if (!/^(attack|file|merged|partial\/.*)\.json$/.test(name)) continue;
-      let wanted = "accepted";
-      if (entry.id === "slh-dsa-signature-in-a-carried-group") {
-        // Section 6.3, for a reader that leaves the quantum-resistant lock out.
-        wanted = "schema.signatures";
-        counts.quantum += 1;
-      } else if (entry.id.startsWith("slh-dsa-")) {
-        wanted = "schema.multisig-configs";
-        counts.quantum += 1;
-      } else if (expected.outcome === "refused") {
-        wanted = expected.check;
-        counts.refused += 1;
-      } else {
-        counts.accepted += 1;
-      }
+      const wanted = expected.outcome === "refused" ? expected.check : "accepted";
+      counts[wanted === "accepted" ? "accepted" : "refused"] += 1;
       const got = verdict(fileOf(entry, name), chainOf(entry));
       assert.equal(got, wanted, `${entry.id}/${name}`);
     }
   }
-  assert.deepEqual(counts, { accepted: 127, refused: 10, quantum: 30 });
+  assert.deepEqual(counts, { accepted: 152, refused: 15 });
 });
 
 test("ids, hashes and each group's message are those the vectors expect", () => {
   let messages = 0;
   for (const entry of INDEX) {
-    if (entry.kind !== "case" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind !== "case") continue;
     const expected = valueOf(entry.id, "expected.json");
     if (expected.outcome !== "accepted") continue;
     for (const name of ["file.json", "merged.json"]) {
@@ -104,7 +93,7 @@ test("ids, hashes and each group's message are those the vectors expect", () => 
       messages += file.messages.size;
     }
   }
-  assert.equal(messages, 2 * 27);
+  assert.equal(messages, 2 * 33);
 });
 
 test("the sample file is accepted, with its three groups in order", () => {
@@ -226,6 +215,18 @@ const FAULTS: readonly Fault[] = [
       }),
   },
   {
+    // One member of both groups, under one parameter byte.
+    check: "multisig-configs.shared-key",
+    inside: (f) => {
+      const member = (byte: string): Hex => `0x62${byte.repeat(32)}`;
+      for (const other of ["37", "38"]) {
+        const settings = quantumConfig(0, 1, [member("36"), member(other)]);
+        f.multisig_configs[argsOf(settings)] = settings;
+        addInput(f, 0x3600 + Number(other), quantumLock(settings));
+      }
+    },
+  },
+  {
     // The first input of a last group has no witness. Without the witness beyond the inputs there's one too few.
     check: "template.missing",
     inside: (f) => {
@@ -306,8 +307,7 @@ test("each check from 11 to 33 refuses a file with its fault alone", () => {
   for (const fault of FAULTS) {
     assert.equal(verdict(damaged(fault)), fault.check);
   }
-  // All but `multisig-configs.shared-key`, which needs two configs of the quantum-resistant lock.
-  assert.equal(FAULTS.length, 33 - 10 - 1);
+  assert.equal(FAULTS.length, 33 - 10);
 });
 
 test("of any two faults, the check that comes first refuses the file", () => {
@@ -320,7 +320,7 @@ test("of any two faults, the check that comes first refuses the file", () => {
       pairs += 1;
     }
   }
-  assert.equal(pairs, (22 * 21) / 2);
+  assert.equal(pairs, (23 * 22) / 2);
   assert.equal(verdict(damaged(...FAULTS)), FAULTS[0]?.check);
 });
 

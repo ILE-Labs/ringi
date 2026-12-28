@@ -8,6 +8,8 @@ import {
   type JsonObject,
   type JsonValue,
 } from "./json.ts";
+import { sizeOf } from "./molecule.ts";
+import { isKeyHash, signatureSizeOf } from "./signers.ts";
 
 /** Bytes, or an integer: "0x" and lowercase hex digits. Two digits per byte; an integer has no leading zero. */
 export type Hex = `0x${string}`;
@@ -75,11 +77,25 @@ export type TransactionProof = {
   readonly witnesses_root: Hex;
 };
 
+/** A group's settings: its members, how many of the first ones have to sign in any case, and how many have to sign. */
 export type MultisigConfig = {
   readonly public_key_hashes: readonly Hex[];
   readonly require_first_n: number;
   readonly threshold: number;
 };
+
+/** The same for a group on the quantum-resistant lock. Each public key has its parameter byte before it. */
+export type QuantumConfig = {
+  readonly public_keys: readonly Hex[];
+  readonly require_first_n: number;
+  readonly threshold: number;
+};
+
+export type GroupConfig = MultisigConfig | QuantumConfig;
+
+/** The members in their order, each as a signer is named. */
+export const membersOf = (config: GroupConfig): readonly Hex[] =>
+  "public_keys" in config ? config.public_keys : config.public_key_hashes;
 
 /** A file of the right shape. Nothing else about it is checked yet, so it must stay inside the engine. */
 export type Sheet = {
@@ -88,21 +104,22 @@ export type Sheet = {
   readonly context: ReadonlyMap<Hex, RawTransaction>;
   readonly headers: ReadonlyMap<Hex, Header>;
   readonly inclusion_proofs: ReadonlyMap<Hex, TransactionProof>;
-  readonly multisig_configs: ReadonlyMap<Hex, MultisigConfig>;
+  readonly multisig_configs: ReadonlyMap<Hex, GroupConfig>;
   readonly signatures: ReadonlyMap<Hex, ReadonlyMap<Hex, Hex>>;
 };
 
 /** Reads one form: gives the value back typed, or refuses the file with the check it's reading for. */
 type Form<T> = (value: JsonValue, check: CheckId) => T;
 
+/** Bytes of one of these sizes, or of any. */
 const bytes =
-  (size?: number): Form<Hex> =>
+  (...sizes: readonly number[]): Form<Hex> =>
   (value, check) => {
     if (
       typeof value !== "string" ||
       !value.startsWith("0x") ||
       value.length % 2 !== 0 ||
-      (size !== undefined && value.length !== 2 + 2 * size) ||
+      (sizes.length > 0 && !sizes.includes(sizeOf(value as Hex))) ||
       /[^0-9a-f]/.test(value.slice(2))
     ) {
       throw new Refused(check);
@@ -174,17 +191,21 @@ const record =
     return Object.freeze(read) as T;
   };
 
-/** An object whose keys are data. */
-const mapOf =
-  <T>(key: Form<Hex>, item: Form<T>): Form<ReadonlyMap<Hex, T>> =>
+/** An object whose keys are data, and where each key says which form its item has. */
+const mapBy =
+  <T>(key: Form<Hex>, itemOf: (key: Hex) => Form<T>): Form<ReadonlyMap<Hex, T>> =>
   (value, check) => {
     if (!isObject(value)) throw new Refused(check);
     const read = new Map<Hex, T>();
     for (const [name, each] of value) {
-      read.set(key(name, check), item(each, check));
+      const its = key(name, check);
+      read.set(its, itemOf(its)(each, check));
     }
     return read;
   };
+
+/** An object whose keys are data. */
+const mapOf = <T>(key: Form<Hex>, item: Form<T>) => mapBy(key, () => item);
 
 const notEmpty =
   <T>(map: Form<ReadonlyMap<Hex, T>>): Form<ReadonlyMap<Hex, T>> =>
@@ -251,14 +272,33 @@ const transactionProof = record<TransactionProof>({
   witnesses_root: hash,
 });
 
-// The quantum-resistant lock's forms, a config under 32 bytes and a signer of 33 or more, aren't read: this is a reader
-// that leaves that lock out (section 6.3), so these two refuse every file that carries one.
+const signer: Form<Hex> = (value, check) => {
+  const read = bytes()(value, check);
+  if (signatureSizeOf(read) === 0) throw new Refused(check);
+  return read;
+};
+const publicKey: Form<Hex> = (value, check) => {
+  const read = signer(value, check);
+  if (isKeyHash(read)) throw new Refused(check);
+  return read;
+};
+
 const multisigConfig = record<MultisigConfig>({
   public_key_hashes: listOf(keyHash),
   require_first_n: byte,
   threshold: byte,
 });
-const signatures = notEmpty(mapOf(keyHash, bytes(65)));
+const quantumConfig = record<QuantumConfig>({
+  public_keys: listOf(publicKey),
+  require_first_n: byte,
+  threshold: byte,
+});
+/** The settings of a group on the quantum-resistant lock are filed under 32 bytes, all others under 20 (section 2.6). */
+const configUnder = (key: Hex): Form<GroupConfig> =>
+  sizeOf(key) === 32 ? quantumConfig : multisigConfig;
+const signatures = notEmpty(
+  mapBy(signer, (its) => bytes(signatureSizeOf(its))),
+);
 
 const FIELDS: readonly (keyof Sheet)[] = [
   "version",
@@ -297,7 +337,7 @@ export function readSheet(text: string): Sheet {
       field("inclusion_proofs"),
       "schema.inclusion-proofs",
     ),
-    multisig_configs: mapOf(keyHash, multisigConfig)(
+    multisig_configs: mapBy(bytes(20, 32), configUnder)(
       field("multisig_configs"),
       "schema.multisig-configs",
     ),

@@ -6,7 +6,7 @@ import { encodeAddress, type Network } from "./address.ts";
 import { feeOf, type Fee, type Problem } from "./fee.ts";
 import { finishedSize } from "./finish.ts";
 import { ckbHash, scriptHash } from "./hash.ts";
-import { wrongFormOf, type SignedKind, type WrongForm } from "./locks.ts";
+import { wrongFormOf, type Kind, type WrongForm } from "./locks.ts";
 import { sizeOf } from "./molecule.ts";
 import { networksOf } from "./networks.ts";
 import type { KnownGroup, Payment, PaymentRecord, UnknownGroup } from "./payment.ts";
@@ -79,7 +79,7 @@ interface AnyGroup {
 }
 
 export interface ShownKnownGroup extends AnyGroup {
-  readonly kind: SignedKind;
+  readonly kind: Kind;
   readonly members: readonly Hex[];
   /** Not there for a single key. */
   readonly require_first_n?: number;

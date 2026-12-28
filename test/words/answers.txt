@@ -506,34 +506,75 @@ What this payment does
     Member 20: Not signed yet
 
 == slh-dsa-2of3-testnet
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+What this payment does
+  note: It pays 2 addresses, 400.12345678 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 250.12345678 CKB. (payee)
+  note: Payee 2 gets 150 CKB. (payee)
+  * Payee 1: 250.12345678 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wnlzw9rdea97a2pa2348dffg5gfmgn3hcn49q4h
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 150 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wm07uepn5epq5t2654yn5q5krcp7ue6lc7r5ns8
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 10,000 CKB
+  $ The 2 payees get: 400.12345678 CKB
+  $ The fee, for a miner: 0.00017969 CKB
+  $ The group has left: 9,599.87636353 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 2 have signed. That's enough.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Signed
 
 == slh-dsa-every-set
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
 
 == slh-dsa-every-set, on testnet
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Don't sign this payment.
+  stop: This payment can never be sent, because one part of it belongs to testnet and another to mainnet: don't sign it, ask for a new one. (network-conflict)
+  careful: The payee also puts money into this payment, so this may look like change, but it isn't: the payee gets 999.999 CKB more than they put in, so check that the group wants to pay that. (looks-like-change)
+  note: It pays 1,499.999 CKB to one address, from the money of 2 addresses. (pays)
+  note: The money comes from 2 addresses: group 1 (1,200 CKB) and group 2 (500 CKB). (several-sources)
+  note: Group 1 gets 1,000,000 units of a token back. (token-back)
+  note: Ringi doesn't know the name or the decimals of the token, so it counts in the smallest unit. Its id is 0x34fd2ab334a161b56db56e08a5478a8722cc4398c2f6572abe0fd80cd87b5133. (token)
+  * 1,499.999 CKB to this address: On testnet ckt1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|5evtp2g3eac8tvt7n9gkgj6w7w8rrmn4gttr49u, On mainnet ckb1qqmvjudc6s0mm992hjnhm367sfnjntycg3a5d7g7qpukz4wamvxjjq|5evtp2g3eac8tvt7n9gkgj6w7w8rrmn4g9eg60y
+    Only the bold part differs between two addresses of this kind.
+  $ Group 1 had: 1,200 CKB and 1,000,000 units of a token
+  $ Group 2 had: 500 CKB
+  $ The payee gets: 1,499.999 CKB
+  $ The fee, for a miner: 0.001 CKB
+  $ Group 1 has left: 200 CKB and 1,000,000 units of a token
+    Each address may have more money in other cells: this payment doesn't touch it.
+  # Group 1: 2 of 12 members have to sign, among them member 1. Nobody has signed yet. 2 signatures are needed, among them member 1's.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Not signed yet
+    Member 12: Not signed yet
+  # Group 2: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
 
 == slh-dsa-two-groups
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
 
 == slh-dsa-first-R-missing-required
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Ringi refuses this file.
+  This payment is for mainnet. This version of Ringi works on testnet only.
+  
+  (network.mainnet)
 
 == falsified-input-cell
 Ringi refuses this file.
@@ -859,64 +900,134 @@ Don't sign this payment.
     Member 3: Not signed yet
 
 == slh-dsa-wrong-signature-size
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Ringi refuses this file.
+  The signatures in the file aren't in the right form.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (schema.signatures)
 
 == slh-dsa-wrong-key-type
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+What this payment does
+  note: It pays 2 addresses, 400.12345678 CKB in all, from the group's money. (pays)
+  note: 2 signatures in this file are from people who don't have to sign, so they don't count. (drop.not-member)
+  note: Payee 1 gets 250.12345678 CKB. (payee)
+  note: Payee 2 gets 150 CKB. (payee)
+  * Payee 1: 250.12345678 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wnlzw9rdea97a2pa2348dffg5gfmgn3hcn49q4h
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 150 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wm07uepn5epq5t2654yn5q5krcp7ue6lc7r5ns8
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 10,000 CKB
+  $ The 2 payees get: 400.12345678 CKB
+  $ The fee, for a miner: 0.00017969 CKB
+  $ The group has left: 9,599.87636353 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
 
 == slh-dsa-non-member-signature
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+What this payment does
+  note: It pays 2 addresses, 400.12345678 CKB in all, from the group's money. (pays)
+  note: 1 signature in this file is from somebody who doesn't have to sign, so it doesn't count. (drop.not-member)
+  note: Payee 1 gets 250.12345678 CKB. (payee)
+  note: Payee 2 gets 150 CKB. (payee)
+  * Payee 1: 250.12345678 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wnlzw9rdea97a2pa2348dffg5gfmgn3hcn49q4h
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 150 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wm07uepn5epq5t2654yn5q5krcp7ue6lc7r5ns8
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 10,000 CKB
+  $ The 2 payees get: 400.12345678 CKB
+  $ The fee, for a miner: 0.00017969 CKB
+  $ The group has left: 9,599.87636353 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
 
 == slh-dsa-misfiled-signature
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Read this before you sign.
+  careful: 1 signature in this file isn't for this payment, so it doesn't count: the payment may have been changed after it was signed, so ask that member what they signed. (drop.mismatch)
+  note: It pays 2 addresses, 400.12345678 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 250.12345678 CKB. (payee)
+  note: Payee 2 gets 150 CKB. (payee)
+  * Payee 1: 250.12345678 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wnlzw9rdea97a2pa2348dffg5gfmgn3hcn49q4h
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 150 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wm07uepn5epq5t2654yn5q5krcp7ue6lc7r5ns8
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 10,000 CKB
+  $ The 2 payees get: 400.12345678 CKB
+  $ The fee, for a miner: 0.00017969 CKB
+  $ The group has left: 9,599.87636353 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed yet
+    Member 2: Not signed: the signature here isn't for this payment
+    Member 3: Not signed yet
 
 == slh-dsa-altered-output
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Read this before you sign.
+  careful: The fee is 50.00017969 CKB, far more than a payment needs, and all of it would go to a miner: don't sign before you know why. (high-fee)
+  careful: 2 signatures in this file aren't for this payment, so they don't count: the payment may have been changed after it was signed, so ask those members what they signed. (drop.mismatch)
+  note: It pays 2 addresses, 350.12345678 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 250.12345678 CKB. (payee)
+  note: Payee 2 gets 100 CKB. (payee)
+  * Payee 1: 250.12345678 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wnlzw9rdea97a2pa2348dffg5gfmgn3hcn49q4h
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wm07uepn5epq5t2654yn5q5krcp7ue6lc7r5ns8
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 10,000 CKB
+  $ The 2 payees get: 350.12345678 CKB
+  $ The fee, for a miner: 50.00017969 CKB
+  $ The group has left: 9,599.87636353 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+    Member 1: Not signed: the signature here isn't for this payment
+    Member 2: Not signed yet
+    Member 3: Not signed: the signature here isn't for this payment
 
 == slh-dsa-second-signature
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+What this payment does
+  note: It pays 2 addresses, 400.12345678 CKB in all, from the group's money. (pays)
+  note: Payee 1 gets 250.12345678 CKB. (payee)
+  note: Payee 2 gets 150 CKB. (payee)
+  * Payee 1: 250.12345678 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wnlzw9rdea97a2pa2348dffg5gfmgn3hcn49q4h
+    Only the bold part differs between two addresses of this kind.
+  * Payee 2: 150 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|wm07uepn5epq5t2654yn5q5krcp7ue6lc7r5ns8
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 10,000 CKB
+  $ The 2 payees get: 400.12345678 CKB
+  $ The fee, for a miner: 0.00017969 CKB
+  $ The group has left: 9,599.87636353 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. 1 has signed. 1 more signature is needed.
+    Member 1: Signed
+    Member 2: Not signed yet
+    Member 3: Not signed yet
 
 == slh-dsa-member-twice
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Ringi refuses this file.
+  A group's settings list one member twice.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (multisig-configs.repeated-key)
 
 == slh-dsa-shared-key
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Ringi refuses this file.
+  One member is in two groups of the quantum-resistant lock.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (multisig-configs.shared-key)
 
 == slh-dsa-under-data1
-Ringi can't check this file.
-  The group settings in the file aren't in a form that this program reads.
-  So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.multisig-configs)
+Ringi refuses this file.
+  An input is locked by the quantum-resistant lock under a hash type it can't be used with.
+  So it shows nothing of it. Don't sign this file in another program either: ask whoever sent it for a new one.
+  (lock.hash-type)
 
 == slh-dsa-signature-in-a-carried-group
 Ringi can't check this file.
-  The signatures in the file aren't in a form that this program reads.
+  For a lock that this program doesn't know, the file carries more than 255 signatures, or one for the quantum-resistant lock.
   So it shows nothing of it. Don't sign a payment that you can't check: ask whoever sent it for another file.
-  (schema.signatures)
+  (signatures.carried-limit)
 
 == slh-dsa-signature-in-a-carried-group, on testnet
 What this payment does

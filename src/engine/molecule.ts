@@ -144,7 +144,7 @@ function writeCellInput(to: Writer, input: CellInput): void {
   writeOutPoint(to, input.previous_output);
 }
 
-function writeCellOutput(to: Writer, output: CellOutput): void {
+export function writeCellOutput(to: Writer, output: CellOutput): void {
   to.fields(
     () => to.integer(output.capacity, 8),
     () => writeScript(to, output.lock),

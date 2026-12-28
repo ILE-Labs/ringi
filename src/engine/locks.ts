@@ -5,17 +5,13 @@ import type { Network } from "./address.ts";
 import { sizeOf } from "./molecule.ts";
 import type { Hex, Script } from "./sheet.ts";
 
-export type SignedKind =
+export type Kind =
   | "single-key"
   | "multisig-genesis"
   | "multisig-2024"
-  | "multisig-v2";
-
-/**
- * The quantum-resistant lock is recognized and never signed: this reader leaves it out, as section 6.3 allows. Its
- * files are refused, and an input under it is never carried like an unknown lock.
- */
-export type Kind = SignedKind | "multisig-slh-dsa";
+  | "multisig-v2"
+  /** The quantum-resistant lock. */
+  | "multisig-slh-dsa";
 
 /** The lock of an ordinary address: one key, whose hash is its args. */
 export const SINGLE_KEY = {

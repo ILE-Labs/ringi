@@ -10,10 +10,11 @@ import { JsonRpcTransformers } from "@ckb-ccc/core/advanced";
 import { encodeAddress } from "../src/engine/address.ts";
 import { finishedSize } from "../src/engine/finish.ts";
 import { textOf } from "../src/engine/json.ts";
-import { kindOf, type SignedKind } from "../src/engine/locks.ts";
+import { kindOf, type Kind } from "../src/engine/locks.ts";
 import { depOf, networksOf } from "../src/engine/networks.ts";
 import { check, type Checked, type SignedGroup } from "../src/engine/reader.ts";
 import { readSheet, type Script } from "../src/engine/sheet.ts";
+import { signatureSizeOf } from "../src/engine/signers.ts";
 import { tokenOf } from "../src/engine/tokens.ts";
 import { repeat } from "./build.ts";
 import { Random, randomPayment } from "./random.ts";
@@ -50,12 +51,44 @@ async function clientFor(file: Checked): Promise<ccc.Client> {
   return client;
 }
 
+/**
+ * The same for the quantum-resistant lock. CCC's signer for it is a package of its own, which knows groups of one
+ * member only, so this puts CCC's hash and its forms of the parts together as the lock's own program does.
+ */
+async function quantumMessage(
+  client: ccc.Client,
+  tx: ccc.Transaction,
+  { lock, rule, inputs }: SignedGroup,
+): Promise<string> {
+  const named = (name: string) => new ccc.HasherCkb(32, ccc.bytesFrom(name, "utf8"));
+  assert.equal(named("ckb-sphincs+-sct").update(rule.script).digest(), lock.args);
+  const hasher = named("ckb-sphincs+-msg").update(tx.hash());
+  const sized = (part: ccc.BytesLike) => {
+    const bytes = ccc.bytesFrom(part);
+    hasher.update(ccc.numLeToBytes(bytes.length, 4)).update(bytes);
+  };
+  for (const input of tx.inputs) {
+    const { cellOutput, outputData } = await input.getCell(client);
+    hasher.update(cellOutput.toBytes());
+    sized(outputData);
+  }
+  const [first = 0, ...others] = inputs;
+  const { inputType, outputType } = tx.getWitnessArgs(first) ?? {};
+  for (const field of [inputType, outputType]) sized(ccc.mol.BytesOpt.encode(field));
+  const { witnesses } = tx;
+  for (const input of others) if (input < witnesses.length) sized(witnesses[input] ?? "0x");
+  for (const witness of witnesses.slice(tx.inputs.length)) sized(witness);
+  return hasher.digest();
+}
+
 /** The message that CCC's own signers would have this group sign. */
 async function messageByCcc(
   client: ccc.Client,
   tx: ccc.Transaction,
-  { kind, lock, rule }: SignedGroup,
+  group: SignedGroup,
 ): Promise<string | undefined> {
+  const { kind, lock, rule } = group;
+  if (kind === "multisig-slh-dsa") return quantumMessage(client, tx, group);
   const script = scriptOf(lock);
   if (kind === "single-key") {
     // As CCC's signer for one key does: 65 zero bytes first, then the hash.
@@ -117,7 +150,7 @@ test("CCC agrees on every group of the vectors", async () => {
   let files = 0;
   let groups = 0;
   for (const entry of INDEX) {
-    if (entry.kind === "mainnet" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind === "mainnet") continue;
     if (valueOf(entry.id, "expected.json").outcome !== "accepted") continue;
     for (const name of namesOf(entry)) {
       if (!/^(attack|file|merged)\.json$/.test(name)) continue;
@@ -126,20 +159,21 @@ test("CCC agrees on every group of the vectors", async () => {
       files += 1;
     }
   }
-  assert.deepEqual({ files, groups }, { files: 58, groups: 68 });
+  assert.deepEqual({ files, groups }, { files: 71, groups: 85 });
 });
 
-test("CCC agrees on 400 random payments", async () => {
+test("CCC agrees on 600 random payments", async () => {
   let groups = 0;
   const kinds = new Set<string | null>();
-  for (let seed = 0; seed < 400; seed++) {
-    const { file } = randomPayment(new Random(seed));
+  for (let seed = 0; seed < 600; seed++) {
+    // The last 200 have groups of the quantum-resistant lock among the others.
+    const { file } = randomPayment(new Random(seed), seed < 400 ? 0 : 0.4);
     const checked = check(readSheet(textFrom(file)), {});
     for (const { kind } of checked.groups.values()) kinds.add(kind);
     groups += await compare(checked);
   }
-  assert.equal(kinds.size, 5);
-  assert.ok(groups > 800, `${groups}`);
+  assert.equal(kinds.size, 6);
+  assert.ok(groups > 1200, `${groups}`);
 });
 
 test("the message changes with every byte it covers", () => {
@@ -193,11 +227,12 @@ test("CCC's tables have the same scripts on the same networks", async () => {
 
 test("each lock's program is where CCC says", async () => {
   const { KnownScript } = ccc;
-  const LOCKS = new Map<ccc.KnownScript, SignedKind>([
+  const LOCKS = new Map<ccc.KnownScript, Kind>([
     [KnownScript.Secp256k1Blake160, "single-key"],
     [KnownScript.Secp256k1Multisig, "multisig-genesis"],
     [KnownScript.Secp256k1MultisigV2Beta, "multisig-2024"],
     [KnownScript.Secp256k1MultisigV2, "multisig-v2"],
+    [KnownScript.Sphincs, "multisig-slh-dsa"],
   ]);
   for (const [network, Client] of [["mainnet", ccc.ClientPublicMainnet], ["testnet", ccc.ClientPublicTestnet]] as const) {
     const client = new Client({ url: CLOSED_PORT });
@@ -222,14 +257,23 @@ test("a payment that has landed on testnet names the same program", () => {
 
 test("a finished transaction is as large as CCC counts it", () => {
   let count = 0;
+  let mixed = 0;
   for (const entry of INDEX) {
-    if (!namesOf(entry).includes("final-tx.json") || entry.id.startsWith("slh-dsa-")) continue;
-    const size = finishedSize(check(readSheet(textOf(fileOf(entry, "file.json"))), chainOf(entry)));
+    if (!namesOf(entry).includes("final-tx.json")) continue;
+    const file = check(readSheet(textOf(fileOf(entry, "file.json"))), chainOf(entry));
+    const size = finishedSize(file);
     if (size === null) continue;
     const final = JsonRpcTransformers.transactionTo(valueOf(entry.id, "final-tx.json"));
     // CCC as well counts the 4 bytes of its place in a block.
-    assert.equal(size, final.toBytes().length + 4, entry.id);
+    const its = final.toBytes().length + 4;
+    // Only where the members' signatures have different sizes it can be smaller than what's counted beforehand.
+    const isMixed = [...file.groups.values()].some(
+      (group) => group.kind !== null && new Set([...group.rule.members.keys()].map(signatureSizeOf)).size > 1,
+    );
+    if (isMixed) assert.ok(its < size, entry.id);
+    else assert.equal(size, its, entry.id);
+    mixed += isMixed ? 1 : 0;
     count += 1;
   }
-  assert.equal(count, 17);
+  assert.deepEqual([count, mixed], [20, 1]);
 });

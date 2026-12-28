@@ -14,10 +14,11 @@ import type {
   ShownOutput,
 } from "../engine/index.ts";
 import { SINGLE_KEY, kindOf } from "../engine/locks.ts";
+import { isKeyHash } from "../engine/signers.ts";
 import { ckb, grouped, listed } from "./numbers.ts";
 
 export interface Address {
-  /** When Ringi can't tell the network: for which one this form is. */
+  /** When Ringi can't tell the network: for which one this form is. And what it is, when it's no address. */
   readonly label: string;
   readonly text: string;
   /** How many characters at its start are the same in every address of its kind. */
@@ -41,9 +42,11 @@ export function addressesOf(lock: Script, network: Shown["network"]): Address[] 
   }));
 }
 
-/** The ordinary address of a member's key. */
-export const memberAddresses = (keyHash: Hex, network: Shown["network"]): Address[] =>
-  addressesOf({ ...SINGLE_KEY, args: keyHash }, network);
+/** The ordinary address of a member's key. A key for the quantum-resistant lock has none, and is shown itself. */
+export const memberAddresses = (member: Hex, network: Shown["network"]): Address[] =>
+  isKeyHash(member)
+    ? addressesOf({ ...SINGLE_KEY, args: member }, network)
+    : [{ label: "Public key", text: member, common: 0 }];
 
 /** One text for each script: equal scripts, equal texts. */
 export const nameOf = ({ code_hash, hash_type, args }: Script): string =>

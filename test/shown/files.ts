@@ -18,6 +18,7 @@ import {
   repeat,
   seal,
 } from "../build.ts";
+import { SETS, type Parameter } from "../quantum.ts";
 import { Random, randomPayment } from "../random.ts";
 import { DEVELOPMENT_CHAIN, encoded, type Loose } from "../vectors.ts";
 
@@ -207,9 +208,12 @@ function addWithdrawals(random: Random, file: Loose, first: ReadonlyMap<Hex, num
   transaction.header_deps = deps;
 }
 
+/** The files from this one on have groups of the quantum-resistant lock. Nobody can sign for those. */
+export const QUANTUM_FROM = 3001;
+
 export function shownFile(seed: number) {
   const random = new Random(seed);
-  const { file, keys } = randomPayment(random);
+  const { file, keys } = randomPayment(random, seed < QUANTUM_FROM ? 0 : 0.5);
   const { transaction, context } = file;
   const chain: Chain = random.chance(0.1) ? DEVELOPMENT_CHAIN : {};
 
@@ -265,6 +269,13 @@ export function shownFile(seed: number) {
   for (const [input, signers] of keys) {
     // The keys sign nothing on a development chain.
     if (chain.multisig2024 !== undefined || random.chance(0.6)) continue;
+    if (signers.length === 0) {
+      // What stands under the first of these members is no signature.
+      const [member]: Hex[] = file.multisig_configs[locks[input].args].public_keys;
+      const { signature } = SETS[member?.slice(0, 4) as Parameter];
+      if (signature < 10_000) sealed.signatures[groupOf(sealed, input)] = { [member ?? ""]: repeat("5a", signature) };
+      continue;
+    }
     addSignatures(sealed, input, ...random.shuffled(signers).slice(0, random.int(1, 3)));
   }
   for (const [input, { code_hash }] of locks.entries()) {

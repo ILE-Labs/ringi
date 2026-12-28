@@ -24,7 +24,7 @@ import { cannot, type Cannot, type Wait } from "./reasons.ts";
 import type { PaymentRequest } from "./request.ts";
 import type { Hex, OutPoint, RawTransaction, Sheet } from "./sheet.ts";
 import { showRecord, type Shown } from "./show.ts";
-import { Recovered } from "./signatures.ts";
+import { Verdicts } from "./signatures.ts";
 
 export type { Network } from "./address.ts";
 export type { Built } from "./build.ts";
@@ -33,12 +33,13 @@ export type { CheckId } from "./checks.ts";
 export type { Chosen } from "./choose.ts";
 export type { Finished, NotReady } from "./finish.ts";
 export type { Allowed, Earlier } from "./follow.ts";
-export type { Chain, SignedKind } from "./locks.ts";
+export type { Chain, Kind } from "./locks.ts";
 export type { KnownGroup, Payment, UnknownGroup } from "./payment.ts";
 export type { Amounts, Cannot, Reason, Wait } from "./reasons.ts";
 export type { GroupSettings, PaymentRequest } from "./request.ts";
 export type {
   CellOutput,
+  GroupConfig,
   Hex,
   MultisigConfig,
   OutPoint,
@@ -89,7 +90,7 @@ function refusal(error: unknown, file?: number): Refusal {
 /** `chain` is for a development chain only: it has its own code hash for the 2024 multisig. */
 export function read(file: Uint8Array, chain: Chain = {}): Accepted | Refusal {
   try {
-    const payment = open(file, chain, new Recovered());
+    const payment = open(file, chain, new Verdicts());
     return Object.freeze({ outcome: "accepted", payment });
   } catch (error) {
     return refusal(error);
@@ -100,13 +101,13 @@ export function join(
   files: readonly [Uint8Array, ...Uint8Array[]],
   chain: Chain = {},
 ): Joined | Refusal {
-  const recovered = new Recovered();
+  const verdicts = new Verdicts();
   // Only one file is held whole, however many there are: the largest take over 100 MB each.
   let whole: Sheet | undefined;
   const copies: Copy[] = [];
   for (const [position, file] of files.entries()) {
     try {
-      const record = recordOf(open(file, chain, recovered));
+      const record = recordOf(open(file, chain, verdicts));
       whole ??= record.file.sheet;
       copies.push(copyOf(record));
     } catch (error) {
@@ -117,7 +118,7 @@ export function join(
   try {
     const file = bytesOf(canonicalText(unite(whole, copies)));
     // Read like any other file: what's handed out has passed every check itself.
-    const payment = open(file, chain, recovered);
+    const payment = open(file, chain, verdicts);
     return Object.freeze({ outcome: "joined", file, payment });
   } catch (error) {
     return refusal(error);

@@ -14,6 +14,7 @@ import {
   seal,
   singleKey,
 } from "./build.ts";
+import { argsOf, nobodyIn, quantumConfig, quantumLock } from "./quantum.ts";
 import type { Loose } from "./vectors.ts";
 
 /** Numbers that look random and are the same for the same seed (mulberry32). */
@@ -91,10 +92,19 @@ export interface RandomPayment {
   readonly keys: ReadonlyMap<number, readonly number[]>;
 }
 
-export function randomPayment(random: Random): RandomPayment {
+/** `quantum` is the share of groups on the quantum-resistant lock. Nobody has their members' keys. */
+export function randomPayment(random: Random, quantum = 0): RandomPayment {
   const configs: Record<string, Loose> = {};
   const locks: { lock: Script; keys: readonly number[] | null }[] = [];
   for (let i = random.int(1, 4); i > 0; i--) {
+    if (quantum > 0 && random.chance(quantum)) {
+      const n = random.chance(0.1) ? random.int(11, 24) : random.int(1, 5);
+      const m = random.int(1, n);
+      const rule = quantumConfig(random.int(0, m), m, Array.from({ length: n }, () => nobodyIn(random)));
+      configs[argsOf(rule)] = rule;
+      locks.push({ lock: quantumLock(rule), keys: [] });
+      continue;
+    }
     const kind = random.int(0, 9);
     if (kind < 2) {
       const key = random.pick(KEYS);

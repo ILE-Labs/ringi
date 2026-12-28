@@ -7,12 +7,12 @@ import { inOrder, isAt, isPlain, sumOf, type Cell } from "./choose.ts";
 import { transactionHash } from "./hash.ts";
 import { bytesOf, canonicalText } from "./json.ts";
 import { LIMITS } from "./limits.ts";
-import { SIGNATURE_SIZE } from "./message.ts";
 import { open, type Payment } from "./payment.ts";
 import { Stopped } from "./reasons.ts";
 import { termsOf, type PaymentRequest, type Terms } from "./request.ts";
 import { readEarlier, type Hex, type OutPoint, type RawTransaction, type Transaction } from "./sheet.ts";
-import { Recovered } from "./signatures.ts";
+import { SIGNATURE_SIZE } from "./signers.ts";
+import { Verdicts } from "./signatures.ts";
 import { Budget, transactionFor } from "./transaction.ts";
 
 export interface Built {
@@ -135,7 +135,7 @@ function fileOf<T extends Cell>(
     }
   }
   const file = bytesOf(textWith(transaction));
-  const payment = open(file, {}, new Recovered());
+  const payment = open(file, {}, new Verdicts());
   return Object.freeze({ outcome: "built", file, payment });
 }
 

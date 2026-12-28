@@ -2,8 +2,8 @@
 // the payment that the engine has checked. Nothing else in a file counts.
 
 import type { Hex, Place } from "../engine/index.ts";
-import { SIGNATURE_SIZE } from "../engine/message.ts";
 import { lowS, recoverSigner } from "../engine/signatures.ts";
+import { SIGNATURE_SIZE } from "../engine/signers.ts";
 import type { Signable } from "./signable.ts";
 
 /** A member's signature over the payment, checked. */

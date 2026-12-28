@@ -49,32 +49,24 @@ const rename = (map: Loose, name: string) => {
   map[name] = value;
 };
 
-test("every file of a vector has the shape, except those with the quantum-resistant lock's forms", () => {
+test("every file of a vector has the shape, except two that attack just that", () => {
+  const attacks: Record<string, string> = {
+    "display-field": "schema.fields",
+    "slh-dsa-wrong-signature-size": "schema.signatures",
+  };
   let read = 0;
-  let refused = 0;
   for (const entry of INDEX) {
     for (const name of Object.keys(entry.files)) {
       if (!/^(attack|file|merged|partial\/.*)\.json$/.test(name)) continue;
       if (entry.kind === "mainnet") continue;
       const text = textOf(fileOf(entry, name));
       const check = refusal(text);
-      if (!entry.id.startsWith("slh-dsa-")) {
-        const wanted = entry.id === "display-field" ? "schema.fields" : null;
-        assert.equal(check, wanted, `${entry.id}/${name}`);
-        if (check === null) assert.equal(canonicalText(readSheet(text)), text);
-        read += 1;
-      } else {
-        // Section 6.3: a reader that leaves the lock out refuses its config, and its signature where no config is.
-        const wanted =
-          entry.id === "slh-dsa-signature-in-a-carried-group"
-            ? "schema.signatures"
-            : "schema.multisig-configs";
-        assert.equal(check, wanted, `${entry.id}/${name}`);
-        refused += 1;
-      }
+      assert.equal(check, attacks[entry.id] ?? null, `${entry.id}/${name}`);
+      if (check === null) assert.equal(canonicalText(readSheet(text)), text);
+      read += 1;
     }
   }
-  assert.deepEqual([read, refused], [137, 30]);
+  assert.equal(read, 167);
 });
 
 test("the file has exactly seven fields", () => {
@@ -167,6 +159,7 @@ test("bytes are lowercase hex, two digits each, of the right number", () => {
     ["schema.inclusion-proofs", 32, (f, v) => (first(f.inclusion_proofs).block_hash = v)],
     ["schema.inclusion-proofs", 32, (f, v) => (first(f.inclusion_proofs).witnesses_root = v)],
     ["schema.inclusion-proofs", 32, (f, v) => (first(f.inclusion_proofs).proof.lemmas[0] = v)],
+    // Another form, under names of 32 bytes: the quantum-resistant lock's (`quantum.test.ts`).
     ["schema.multisig-configs", 20, (f, v) => rename(f.multisig_configs, v)],
     ["schema.multisig-configs", 20, (f, v) => (first(f.multisig_configs).public_key_hashes[2] = v)],
     ["schema.signatures", 32, (f, v) => rename(f.signatures, v)],
@@ -244,13 +237,10 @@ test("a config's R and M are integers from 0 to 255", () => {
   gives(null, [[], Array(300).fill(`0x${"11".repeat(20)}`)], (f, v) => (first(f.multisig_configs).public_key_hashes = v));
 });
 
-test("signatures are maps that aren't empty, of 20-byte signers and 65-byte signatures", () => {
+test("signatures are maps that aren't empty", () => {
   gives("schema.signatures", [{}, [], null, "0x"], (f, v) => (f.signatures[HASH] = v));
   gives(null, [{}], (f, v) => (f.signatures = v));
   gives("schema.signatures", [[], null], (f, v) => (f.signatures = v));
-  // A signer and a signature of the quantum-resistant lock (section 2.7), under any group.
-  const signer = `0x62${"11".repeat(32)}`;
-  gives("schema.signatures", [7856, 65], (f, size) => (f.signatures[HASH] = { [signer]: `0x${"00".repeat(size)}` }));
 });
 
 test("the checks run in the specification's order", () => {

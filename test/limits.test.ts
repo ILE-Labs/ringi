@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { transactionHash } from "../src/engine/hash.ts";
+import { scriptHash, transactionHash } from "../src/engine/hash.ts";
 import { LIMITS } from "../src/engine/limits.ts";
 import type { Hex, Script } from "../src/engine/sheet.ts";
 import {
@@ -20,6 +20,7 @@ import {
   repeat,
   singleKey,
 } from "./build.ts";
+import { SETS, argsOf, quantumConfig, quantumLock, type Parameter } from "./quantum.ts";
 import { encoded, textFrom, type Loose } from "./vectors.ts";
 
 const SECONDS = 15;
@@ -105,6 +106,21 @@ function groups(count: number): Loose {
   return file;
 }
 
+/** So many members of the quantum-resistant lock: each has a key that nobody made. */
+const people = (parameter: Parameter, count: number, from = 0): Hex[] =>
+  list(count, (i) => `${parameter}${number(from + i, SETS[parameter].key).slice(2)}` as Hex);
+
+/** One group with this lock, and what stands for the signatures of so many of its members. Each has to be checked. */
+function signedBy(parameter: Parameter, count: number): Loose {
+  const members = people(parameter, count);
+  const settings = quantumConfig(0, 1, members);
+  const file = spending([quantumLock(settings)], ["0x"]);
+  file.multisig_configs[argsOf(settings)] = settings;
+  const signature = repeat("5a", SETS[parameter].signature);
+  file.signatures[scriptHash(quantumLock(settings))] = Object.fromEntries(members.map((member) => [member, signature]));
+  return file;
+}
+
 const { fileBytes, signatures } = LIMITS;
 
 const text = (written: string) => new TextEncoder().encode(written);
@@ -152,6 +168,32 @@ const FILES: Record<string, [make: () => Uint8Array, answer: string]> = {
       const file = filled(fileBytes - 200 * signatures, 8_400, groups);
       addSignatures(file, 0, ...list(signatures, (i) => i + 1));
       return encoded(file);
+    },
+    "accepted",
+  ],
+  // Of the twelve parameter sets this one takes the longest for its size: 122 signatures are all that fit.
+  "the quantum-resistant lock's slowest signatures": [
+    () => encoded(filled(fileBytes, 122, (count) => signedBy("0x6c", count))),
+    "accepted",
+  ],
+  "the quantum-resistant lock's shortest signatures, more than are checked": [
+    () => encoded(signedBy("0x6e", 255)),
+    "limit.signatures",
+  ],
+  "groups with that lock, whose members all sign one large cell": [
+    () => {
+      const make = (count: number) => {
+        const all = list(count, (i) => quantumConfig(0, 255, people("0x62", 255, 255 * i)));
+        const file = spending([...all.map(quantumLock), UNKNOWN_LOCK], all.map((): Hex => "0x"));
+        const [[name, from]] = Object.entries<Loose>(file.context) as [[Hex, Loose]];
+        from.outputs_data[count] = repeat("ab", 1_000_000);
+        const hash = transactionHash(from);
+        file.context = { [hash]: from };
+        for (const { previous_output } of file.transaction.inputs) if (previous_output.tx_hash === name) previous_output.tx_hash = hash;
+        for (const settings of all) file.multisig_configs[argsOf(settings)] = settings;
+        return file;
+      };
+      return encoded(filled(fileBytes, 110, make));
     },
     "accepted",
   ],

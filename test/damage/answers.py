@@ -2,7 +2,8 @@
 about each one that the engine builds.
 
     node test/damage/print.ts damaged 4000 | python3 -B test/damage/answers.py <Sigsheet> > test/damage/answers.txt
-    node test/damage/print.ts shown 3000 | python3 -B test/damage/answers.py <Sigsheet> > test/shown/answers.txt
+    node test/damage/print.ts quantum 1500 | python3 -B test/damage/answers.py <Sigsheet> > test/damage/quantum.txt
+    node test/damage/print.ts shown 3600 | python3 -B test/damage/answers.py <Sigsheet> > test/shown/answers.txt
     node test/damage/print.ts built 500 | python3 -B test/damage/answers.py <Sigsheet> > test/built/answers.txt
 
 <Sigsheet> is a clone of https://github.com/ILE-Labs/Sigsheet at the commit in test/vectors-source.txt. Nothing here
@@ -22,19 +23,11 @@ import sys
 sys.path.insert(0, sys.argv[1] + "/generator")
 from sigsheet_vectors.ckb import dao, rpc_json, scripts  # noqa: E402
 from sigsheet_vectors.ckb.molecule import transaction_hash  # noqa: E402
-from sigsheet_vectors.sigsheet import canonical, fee, finalize, messages, reader, schema, show, signatures  # noqa: E402
+from sigsheet_vectors.sigsheet import canonical, fee, finalize, messages, reader, show, signatures  # noqa: E402
 from sigsheet_vectors.sigsheet.reader import Refused  # noqa: E402
 
 
 # ---- The corrections ----
-
-
-def configs_without_quantum(value):
-    return schema._map(value, "schema.multisig-configs", "multisig_configs", 20, schema.config_from_json)
-
-
-def size_without_quantum(signer):
-    return schema.SECP256K1_SIGNATURE_SIZE if len(signer) == schema.KEY_HASH_SIZE else None
 
 
 def groups_in_order(spent, development_chain, groups_as_they_are=reader._groups):
@@ -85,11 +78,6 @@ def withdrawal_or_stop(accepted, i, deposit_number, withdrawal_as_it_is=fee._dao
 
 
 CORRECTIONS = {
-    # Section 6.3: a reader may leave the quantum-resistant lock out. The Python has it, this engine doesn't.
-    "the quantum-resistant lock left out": [
-        (schema, "_configs", configs_without_quantum),
-        (schema, "signature_size", size_without_quantum),
-    ],
     # Section 5: the checks run in their order, and the first that fails is named.
     "checks 19 to 21 in order": [(reader, "_groups", groups_in_order)],
     "checks 28 and 29 in order": [(reader, "_templates", templates_in_order)],

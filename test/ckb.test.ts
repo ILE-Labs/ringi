@@ -44,12 +44,12 @@ const DEPRECATED = [
   "ckb1qjda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xw3vumhs9nvu786dj9p0q5elx66t24n3kxgj53qks",
 ];
 
-const sheets = INDEX.filter(
-  ({ id, kind }) => kind !== "mainnet" && !id.startsWith("slh-dsa-"),
-).flatMap((entry) =>
+/** Two of the attacks have a form that no file may have. */
+const UNREADABLE = ["display-field", "slh-dsa-wrong-signature-size"];
+const sheets = INDEX.filter(({ kind }) => kind !== "mainnet").flatMap((entry) =>
   Object.keys(entry.files)
     .filter((name) => /^(attack|file|merged)\.json$/.test(name))
-    .filter(() => entry.id !== "display-field")
+    .filter(() => !UNREADABLE.includes(entry.id))
     .map((name) => ({ entry, sheet: readSheet(textOf(fileOf(entry, name))) })),
 );
 
@@ -68,7 +68,7 @@ test("every transaction and header in the vectors hashes to its key", () => {
       headers += 1;
     }
   }
-  assert.deepEqual([transactions, headers], [75, 28]);
+  assert.deepEqual([transactions, headers], [92, 28]);
 });
 
 test("hashes and addresses are those the vectors expect", () => {

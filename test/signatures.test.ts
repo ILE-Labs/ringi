@@ -10,7 +10,7 @@ import type { Chain } from "../src/engine/locks.ts";
 import { check } from "../src/engine/reader.ts";
 import { readSheet, type Hex } from "../src/engine/sheet.ts";
 import {
-  Recovered,
+  Verdicts,
   lowS,
   recoverSigner,
   verifySignatures,
@@ -47,10 +47,10 @@ const P = secp256k1.Point.Fp.ORDER;
 function verify(
   file: Uint8Array | Loose,
   chain: Chain = {},
-  recovered = new Recovered(),
+  verdicts = new Verdicts(),
 ): Signatures {
   const text = file instanceof Uint8Array ? textOf(file) : textFrom(file);
-  return verifySignatures(check(readSheet(text), chain), recovered);
+  return verifySignatures(check(readSheet(text), chain), verdicts);
 }
 
 const count = (entries: Signatures["verified"]) =>
@@ -60,7 +60,7 @@ test("the vectors' signatures are kept, dropped and normalized as they expect", 
   let kept = 0;
   const reasons: Record<string, number> = {};
   for (const entry of INDEX) {
-    if (entry.kind === "mainnet" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind === "mainnet") continue;
     const expected = valueOf(entry.id, "expected.json");
     if (expected.outcome !== "accepted") continue;
     const name = entry.kind === "case" ? "merged.json" : "attack.json";
@@ -87,8 +87,8 @@ test("the vectors' signatures are kept, dropped and normalized as they expect", 
     }
     kept += verified;
   }
-  assert.deepEqual(reasons, { "drop.mismatch": 7, "drop.not-member": 34 });
-  assert.equal(kept, 76);
+  assert.deepEqual(reasons, { "drop.mismatch": 10, "drop.not-member": 37 });
+  assert.equal(kept, 89);
 });
 
 test("a member's signature over the group's message is kept", () => {
@@ -209,15 +209,15 @@ test("of a signature's two forms only the low-s one is kept", () => {
   assert.equal(lowS(signatureOf(1n, ORDER - 1n, 3)), signatureOf(1n, 1n, 2));
 });
 
-class Counting extends Recovered {
+class Counting extends Verdicts {
   calls = 0;
-  override signer(message: Hex, signature: Hex): Hex | null {
+  override faultOf(message: Hex, signer: Hex, signature: Hex) {
     this.calls += 1;
-    return super.signer(message, signature);
+    return super.faultOf(message, signer, signature);
   }
 }
 
-test("entries that nobody could count cost no key recovery", () => {
+test("entries that nobody could count cost no check of a signature", () => {
   const file = sample();
   addSignatures(file, 1, 11);
   const junk: Loose = {};
@@ -226,9 +226,9 @@ test("entries that nobody could count cost no key recovery", () => {
   }
   Object.assign(file.signatures[groupOf(file, 1)], junk);
   file.signatures[repeat("99", 32)] = junk;
-  const recovered = new Counting();
-  const { dropped, verified } = verify(file, {}, recovered);
-  assert.equal(recovered.calls, 1);
+  const verdicts = new Counting();
+  const { dropped, verified } = verify(file, {}, verdicts);
+  assert.equal(verdicts.calls, 1);
   assert.equal(count(verified), 1);
   assert.equal(dropped.length, 2000);
 });
@@ -238,20 +238,22 @@ test("a carried group's entries are kept as they are", () => {
   const group = groupOf(file, 2);
   const entries = { [keyHash(1)]: repeat("00", 65), [keyHash(2)]: repeat("ff", 65) };
   file.signatures[group] = entries;
-  const recovered = new Counting();
-  const { carried, verified, dropped } = verify(file, {}, recovered);
+  const verdicts = new Counting();
+  const { carried, verified, dropped } = verify(file, {}, verdicts);
   assert.deepEqual(Object.fromEntries(carried.get(group) ?? []), entries);
-  assert.deepEqual([count(verified), dropped.length, recovered.calls], [0, 0, 0]);
+  assert.deepEqual([count(verified), dropped.length, verdicts.calls], [0, 0, 0]);
 });
 
-test("the same signature is recovered once, however often it comes up", () => {
-  const recovered = new Recovered();
+test("the same signature is checked once, however often it comes up", () => {
+  const verdicts = new Verdicts();
   const [message, signature] = [repeat("07", 32), sign(repeat("07", 32), 1)];
-  assert.equal(recovered.signer(message, signature), keyHash(1));
+  assert.equal(verdicts.faultOf(message, keyHash(1), signature), null);
   const start = performance.now();
-  for (let i = 0; i < 1000; i++) recovered.signer(message, signature);
+  for (let i = 0; i < 1000; i++) verdicts.faultOf(message, keyHash(1), signature);
   assert.ok(performance.now() - start < 500); // without the memory it's over 2 seconds
-  assert.notEqual(recovered.signer(repeat("08", 32), signature), keyHash(1));
+  // Another message, or another signer, is another question.
+  assert.equal(verdicts.faultOf(repeat("08", 32), keyHash(1), signature), "drop.mismatch");
+  assert.equal(verdicts.faultOf(message, keyHash(2), signature), "drop.mismatch");
 });
 
 test("over 128 members' signatures in one file are refused, however they're spread", () => {

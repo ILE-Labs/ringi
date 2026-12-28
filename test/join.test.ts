@@ -67,7 +67,7 @@ test("the vectors' copies join to the same file in any order and grouping", () =
   const random = new Random(20261222);
   let cases = 0;
   for (const entry of INDEX) {
-    if (entry.kind !== "case" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind !== "case") continue;
     const copies = namesOf(entry)
       .filter((name) => name.startsWith("partial/"))
       .map((name) => fileOf(entry, name));
@@ -79,13 +79,13 @@ test("the vectors' copies join to the same file in any order and grouping", () =
     }
     cases += 1;
   }
-  assert.equal(cases, 22);
+  assert.equal(cases, 26);
 });
 
 test("an attack's file joined with the real one gives what the vectors expect", () => {
   const counts = { refused: 0, merged: 0 };
   for (const entry of INDEX) {
-    if (entry.kind !== "attack" || entry.id.startsWith("slh-dsa-")) continue;
+    if (entry.kind !== "attack") continue;
     const expected = valueOf(entry.id, "expected.json");
     const wanted = expected.merge_with_base;
     if (wanted == null) continue;
@@ -107,7 +107,7 @@ test("an attack's file joined with the real one gives what the vectors expect", 
       }
     }
   }
-  assert.deepEqual(counts, { refused: 28, merged: 6 });
+  assert.deepEqual(counts, { refused: 34, merged: 14 });
 });
 
 test("random payments join to one file, which holds every member's signature", () => {

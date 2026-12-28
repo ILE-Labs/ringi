@@ -21,7 +21,7 @@ import { NOW } from "./words/text.ts";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /** All that the packer reads. */
 const SOURCE = ["LICENSE", "README.md", "pack", "package-lock.json", "package.json", "src", "tsconfig.json"];
-const LIBRARIES = ["@esbuild", "@noble/curves", "@noble/hashes", "@scure/base", "esbuild", "ws"];
+const LIBRARIES = ["@esbuild", "@noble/curves", "@noble/hashes", "@noble/post-quantum", "@scure/base", "esbuild", "ws"];
 
 // macOS calls its folder for temporary files by a second name.
 const place = realpathSync(mkdtempSync(join(tmpdir(), "ringi-pack-")));
@@ -114,7 +114,7 @@ test("the README leads to the repository from npm's page too, where nothing lies
 test("the licence of every library goes with the packed file, and Ringi's own", () => {
   const comment = (text: string) => text.trimEnd().split("\n").map((line) => `// ${line}`.trimEnd()).join("\n");
   const inside = [...packed.matchAll(/^\/\/ (node_modules\/(?:@[^/]+\/)?[^/]+)\//gm)].map(([, library]) => library ?? "");
-  assert.deepEqual([...new Set(inside)].sort(), ["node_modules/@noble/curves", "node_modules/@noble/hashes", "node_modules/@scure/base", "node_modules/ws"]);
+  assert.deepEqual([...new Set(inside)].sort(), ["node_modules/@noble/curves", "node_modules/@noble/hashes", "node_modules/@noble/post-quantum", "node_modules/@scure/base", "node_modules/ws"]);
   const lock = JSON.parse(readFileSync(join(ROOT, "package-lock.json"), "utf8"));
   for (const library of new Set(inside)) {
     const title = `// ${library.slice("node_modules/".length)} ${lock.packages[library].version}\n//\n`;

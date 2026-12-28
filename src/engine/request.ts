@@ -2,7 +2,7 @@
 
 import { decodeAddress, isOldAddress } from "./address.ts";
 import { LIMITS } from "./limits.ts";
-import { kindOf, wrongFormOf, type SignedKind } from "./locks.ts";
+import { kindOf, wrongFormOf, type Kind } from "./locks.ts";
 import { sizeOf } from "./molecule.ts";
 import { readConfigs, type Rule } from "./reader.ts";
 import { Stopped } from "./reasons.ts";
@@ -34,7 +34,7 @@ export interface PaymentRequest {
 
 /** A request that can be paid, if the money is there. */
 export interface Terms {
-  readonly kind: SignedKind;
+  readonly kind: Kind;
   /** The group's lock: where the money comes from, and where the change goes. */
   readonly lock: Script;
   readonly configKey: Hex;

@@ -236,6 +236,7 @@ const KINDS: Record<ShownGroup["kind"], string> = {
   "multisig-genesis": "the first multisig of CKB",
   "multisig-2024": "the multisig of 2024",
   "multisig-v2": "the multisig of 2025",
+  "multisig-slh-dsa": "the quantum-resistant lock",
   carried: "unknown to Ringi",
 };
 
