@@ -298,7 +298,7 @@ test("Lin sets the group up and lets the others in, Rui asks, Lin and Kai sign i
       const tab = await chrome.open(await member.again());
       await tab.until(`document.querySelector("main a") !== null`);
       await tab.run(`document.querySelector("main a").click()`);
-      for (const word of ["Landed", "Hall for the meeting", "100 CKB", "Orchard"]) await tab.until(`document.body.innerText.includes(${JSON.stringify(word)})`);
+      for (const word of ["Landed", "Hall for the meeting", "100 CKB", "Orchard"]) await tab.until(`document.body?.innerText.includes(${JSON.stringify(word)})`);
       assert.deepEqual([...tab.problems], []);
     }
   }
@@ -466,7 +466,7 @@ test("before any node or relay has answered, the page shows what's on this compu
     const tab = await chrome.open(await later.again());
     await tab.until(`document.querySelector("main a") !== null`);
     await tab.run(`document.querySelector("main a").click()`);
-    for (const word of ["Ringi can't say yet where these stand", "Hall for the meeting", "100 CKB"]) await tab.until(`document.body.innerText.includes(${JSON.stringify(word)})`);
+    for (const word of ["Ringi can't say yet where these stand", "Hall for the meeting", "100 CKB"]) await tab.until(`document.body?.innerText.includes(${JSON.stringify(word)})`);
     assert.deepEqual([...tab.problems], []);
   }
   assert.equal(await later.end("close"), WINDOWS ? "0" : "SIGINT", "it ends in time, though nobody answers");
