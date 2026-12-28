@@ -30,7 +30,7 @@ To try it, with Node.js 26:
 
 What works:
 - **A payment, from the request until it has landed** ([`src/program`](src/program)). Anyone in the group asks. Each member's Ringi builds the same payment by itself, the members sign in Neuron, and all of them see the same. In the tests, three programs do this while they're closed, started again or killed at any moment: nothing is lost, and each payment lands once.
-- **Setting a group up** ([`src/setup`](src/setup)) from the settings file that Neuron exports, or from addresses typed in. Each of the others joins with one line of text that works once, for a day.
+- **Setting a group up** ([`src/setup`](src/setup)) from the settings file that Neuron exports, or from addresses typed in. Each of the others joins with one line of text that works once, for a day. Everybody compares the group's addresses with Neuron's, and its code with somebody else in the group. Whoever set it up can take somebody out, and change the names and the chat.
 - **Delivery** ([`src/post`](src/post)), encrypted, over Nostr relays that others run. The members don't have to be online at the same time.
 - **The group's chat on Discord** ([`src/chat`](src/chat)) hears whose turn it is and what has landed, but never an amount, an address or a link.
 - **The page** ([`src/page`](src/page)) says in plain words who gets how much, what the fee is and who has signed, or why Ringi refuses the file. It also compares the payee's address with one that you paste.
@@ -38,7 +38,6 @@ What works:
 - **The engine** ([`src/engine`](src/engine)) checks a payment file, joins the copies that members signed, and finishes the payment. It agrees with Sigsheet's own reader on every [test vector](test/vectors) of the locks it knows, and on thousands of damaged files.
 
 What doesn't:
-- **Some buttons for a group:** taking somebody out, changing names or the chat's link, and comparing the addresses with those in Neuron. The program can do it, and the pages can't yet.
 - **The real world:** the tests bring nodes, relays, a chat and a Neuron of their own. The real Neuron has signed ten test payments, and all of them landed on testnet. Everything together, with real relays and a real chat, is still to come.
 - **Mainnet:** Ringi refuses mainnet payments for now.
 - **CKB's quantum-resistant lock:** Ringi refuses its files for now, as the specification allows.
