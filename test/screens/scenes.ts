@@ -48,6 +48,11 @@ const server = request(SERVER, {
   paid: paid(3, idOf(SERVER), at(3, "09:12"), 20_000n, { signed: signed([KAI, at(2)], [SAM, at(3)]) }),
 });
 const three = [lantern, docs, server];
+/** In a group with a chat, by the names that the chat has for them. The ids of all these differ only at their ends. */
+const chatting = (seat: number): Answer => {
+  const { group, ...rest } = answerFor(seat, [lantern, docs, server].map((each, i) => ({ ...each, story: ["3f2a", "77c1", "5a5a"][i]?.padEnd(64, "0") as string })));
+  return { ...rest, group: { ...group, chat: "https://chat.example/orchard" } };
+};
 
 const ended = { turn: null, missing: 0 } as const;
 export const strange = (changes: Partial<Unexplained> = {}): Unexplained => ({
@@ -103,6 +108,8 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   ),
   "Lin, nothing asked yet": scene(answerFor(LIN, [], { balance: 0n })),
   "Lin, one for them, one for others, one landed": scene(answerFor(LIN, three)),
+  "Lin, the same in a group with a chat": scene(chatting(LIN)),
+  "Lin, one of them, in a group with a chat": scene(chatting(LIN), 0x3f2a),
   "Rui, the same without a key": scene(answerFor(RUI, three)),
   "Sam, the same as the backup": scene(answerFor(SAM, three)),
   "Kai, who has signed": scene(answerFor(KAI, three)),

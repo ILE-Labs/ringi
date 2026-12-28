@@ -6,6 +6,7 @@ import { LIMITS } from "../../group/limits.ts";
 import type { Opened, Say, View } from "../../program/calls.ts";
 import type { Facts } from "../../program/group.ts";
 import { ckb } from "../numbers.ts";
+import { codesOf } from "./chat.ts";
 import { alarmsOf, blocksOf, freshOf, meText, noticesOf, ruleOf } from "./home.ts";
 import { peopleOf } from "./people.ts";
 import type { Scene } from "./scene.ts";
@@ -27,7 +28,14 @@ export const sceneOf = (
   paidBefore: (address: string) => readonly PaidBefore[],
   now: number,
   zone?: string,
-): Scene => ({ answer, facts, paidBefore, people: peopleOf(answer), when: whenOf(now, zone) });
+): Scene => ({
+  answer,
+  facts,
+  paidBefore,
+  people: peopleOf(answer),
+  when: whenOf(now, zone),
+  codes: answer.group.chat === null ? new Map() : codesOf(answer.requests),
+});
 
 export function viewOf(scene: Scene, opened: Opened | null): View {
   const { answer, facts } = scene;

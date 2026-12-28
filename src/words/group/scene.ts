@@ -15,6 +15,8 @@ export interface Scene {
   readonly when: When;
   /** What the group has paid an address, the newest first. */
   readonly paidBefore: (address: string) => readonly PaidBefore[];
+  /** What the group's chat calls each request, by its first version. Empty if the group has no chat. */
+  readonly codes: ReadonlyMap<string, string>;
 }
 
 /** Of a request with several versions, the one that counts: the one that was paid, otherwise the latest. */

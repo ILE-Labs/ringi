@@ -38,6 +38,46 @@ In the wallet: 0 CKB
     Landed 3 Dec, 09:12
 In the wallet: 12,400,000 CKB
 
+=== Lin, the same in a group with a chat
+‹Treasury› | 2 of 3 sign | You are ‹Lin› | Up to date, 14:05 | [Ask for a payment]
+# Your turn
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Check and sign]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L Your turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+    In the chat: 3f2a
+# Waiting for others
+  ‹Docs translation, last part›  120,000 CKB  to ‹Mira›  <New address>  [Open]
+    (X) L You signed, 8 Dec
+    ( ) S ‹Sam›'s turn: 4 days (since 8 Dec)
+    ‹Kai› is the backup
+    Needed by 15 Dec
+    In the chat: 77c1
+# Landed
+  ✓ ‹Server costs, November›  45,000 CKB  to ‹Hostline›  [Open]
+    Landed 3 Dec, 09:12
+    In the chat: 5a5a
+In the wallet: 12,400,000 CKB
+
+=== Lin, one of them, in a group with a chat
+== Check before you sign
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02. In the chat: 3f2a
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Your turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Sign in Neuron] [Don't sign, say why]
+
 === Rui, the same without a key
 ‹Treasury› | 2 of 3 sign | You are ‹Rui›, no key needed | Up to date, 14:05 | [Ask for a payment]
 # Your turn

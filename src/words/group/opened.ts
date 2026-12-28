@@ -242,7 +242,7 @@ function standingOf(request: Request, offered: Offered, scene: Scene): Standing 
 }
 
 /** What was asked, in the asker's own words. With an address and an amount only where no payment says them itself. */
-function askedOf({ content, seat, time, paid }: Request, isKnown: boolean, { people, when }: Scene): Asked {
+function askedOf({ content, seat, time, paid, story }: Request, isKnown: boolean, { people, when, codes }: Scene): Asked {
   const { purpose, recipient, note: their, due, link, payee, amount, earlier } = content;
   const row = (name: string, text: Words) => ({ name, text });
   const verb = earlier.length === 0 ? "Asked" : "Corrected";
@@ -251,7 +251,7 @@ function askedOf({ content, seat, time, paid }: Request, isKnown: boolean, { peo
   const isLate = day?.isOver === true && paid === null;
   return {
     title: people.isMe(seat) ? ["What you wrote"] : say`Written by ${people.name(seat)}, not checked`,
-    by: say`${verb} by ${people.who(seat)}, ${when.moment(time)}`,
+    by: say`${verb} by ${people.who(seat)}, ${when.moment(time)}${codes.has(story) ? `. In the chat: ${codes.get(story)}` : ""}`,
     rows: [
       ...(isKnown ? [] : [row("Amount", [ckb(amount)])]),
       row("What for", [theirs(purpose, LIMITS.purpose)]),

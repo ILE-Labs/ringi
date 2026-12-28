@@ -75,8 +75,8 @@ function isNewAddress(address: string, { answer: { nodes }, paidBefore }: Scene)
 }
 
 function cardOf(request: Request, kind: Kind, scene: Scene): Card {
-  const { id, content, state, paid } = request;
-  const { facts, when } = scene;
+  const { id, content, state, paid, story } = request;
+  const { facts, when, codes } = scene;
   const isLive = state === "open" && paid === null;
   const [stand, backup, same] = [standOf(request, scene), backupText(request, scene), isLive ? sameText(request, scene, true) : null];
   const others = paidWith(request, scene);
@@ -89,6 +89,7 @@ function cardOf(request: Request, kind: Kind, scene: Scene): Card {
     // Two rows that say "Landed", and the money has gone only once.
     ...(others.length === 0 ? [] : [say`One payment was for ${others.length === 1 ? "both" : "all of them"}: ${listed([["this"], ...others.map((other) => say`“${purposeOf(other)}”`)])}`]),
     ...(facts.onlyHere.has(id) ? [["Not with the others yet: leave Ringi open"]] : []),
+    ...(codes.has(story) ? [[`In the chat: ${codes.get(story)}`]] : []),
   ];
   return {
     request: id,
