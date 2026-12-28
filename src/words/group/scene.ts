@@ -23,6 +23,22 @@ export interface Scene {
 export const isCurrent = ({ id, paid, correctedBy }: Request): boolean =>
   paid === null ? correctedBy.length === 0 : paid.version === id;
 
+/**
+ * So many of them, taken from each asker in turn: whoever asks for a thousand things can't push out what the others have
+ * asked for. They stay in their order.
+ */
+export function fairly(all: readonly Request[], most: number): readonly Request[] {
+  if (all.length <= most) return all;
+  const asked = new Map<number, number>();
+  const turns = all.map((request) => {
+    const turn = asked.get(request.seat) ?? 0;
+    asked.set(request.seat, turn + 1);
+    return { request, turn };
+  });
+  const taken = new Set(turns.toSorted((a, b) => a.turn - b.turn).slice(0, most).map(({ request }) => request));
+  return all.filter((request) => taken.has(request));
+}
+
 export const purposeOf = ({ content }: Request): Words => [theirs(content.purpose, LIMITS.purpose)];
 
 /** "1 day", "4 days". */

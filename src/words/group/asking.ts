@@ -148,8 +148,8 @@ const ENDS: Readonly<Record<Request["state"], string>> = {
 };
 
 /** "Rui's “Hall for the meeting” of 9 Dec, landed" */
-const otherWords = (request: Request, { people, when }: Scene): Words =>
-  say`“${purposeOf(request)}”, asked by ${people.who(request.seat)} on ${when.day(request.time)}, ${ENDS[request.state]}`;
+export const otherWords = (request: Request, { people, when }: Scene): Words =>
+  say`“${purposeOf(request)}”, asked by ${people.who(request.seat)} on ${when.day(request.time)}, ${request.state === "open" && request.paid !== null ? "in a block already" : ENDS[request.state]}`;
 
 export function sameWords({ same, oneMore }: CanAsk, scene: Scene): Same {
   const { answer } = scene;

@@ -6,6 +6,7 @@ import { after, afterEach, before, test } from "node:test";
 
 import type { Calls } from "../src/program/calls.ts";
 import { LABELS } from "../src/words/labels.ts";
+import { singleKey } from "./build.ts";
 import { PAYEE, addressOf } from "./chain.ts";
 import { closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
@@ -89,7 +90,8 @@ test("what's old says since when, whatever comes instead of an answer, and nothi
 test("an answer that comes too late changes nothing on the page any more", CHROME, async () => {
   const { stage, tab, sees, text, renew, press } = await play(chrome, LIN, (its) => {
     its.ask(1);
-    its.ask(2, { content: { purpose: "Paint" } });
+    // For somebody else: two requests for one address name each other.
+    its.ask(2, { content: { purpose: "Paint", payee: addressOf(singleKey(204)) } });
   });
   await sees("Paint");
   const HOLD = `{

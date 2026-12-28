@@ -3,8 +3,9 @@
 import type { Answer, Request, Unexplained } from "../../src/group/answer.ts";
 import type { Facts } from "../../src/program/group.ts";
 import { stillKnown } from "../../src/program/known.ts";
+import { singleKey } from "../build.ts";
 import { CKB, PAYEE, addressOf } from "../chain.ts";
-import { idOf, messageKey } from "../group/items.ts";
+import { cellAt, idOf, messageKey } from "../group/items.ts";
 import { FACTS, KAI, LIN, NOW, RUI, SAM, SETTINGS, TEAM, answerFor, at, fileFor, hashOf, members, no, paid, request, signed, signing, turn, waiting } from "./answers.ts";
 import { silenced } from "./silence.ts";
 
@@ -32,7 +33,7 @@ export const lantern = request(0x3f2a, {
   turn: turn([[LIN, at(10)]], [SAM]),
 });
 const docs = request(0x77c1, {
-  content: { purpose: "Docs translation, last part", recipient: "Mira", amount: 120_000n * CKB, due: "2026-12-15" },
+  content: { purpose: "Docs translation, last part", recipient: "Mira", payee: addressOf(singleKey(201)), amount: 120_000n * CKB, due: "2026-12-15" },
   time: at(7),
   signing: signing(2, [[LIN, at(8)]]),
   missing: 1,
@@ -40,7 +41,7 @@ const docs = request(0x77c1, {
 });
 const SERVER = 0x5a5a;
 const server = request(SERVER, {
-  content: { purpose: "Server costs, November", recipient: "Hostline", amount: 45_000n * CKB },
+  content: { purpose: "Server costs, November", recipient: "Hostline", payee: addressOf(singleKey(202)), amount: 45_000n * CKB },
   state: "landed",
   turn: null,
   missing: 0,
@@ -79,8 +80,8 @@ const [first, second] = [
   once({ correctedBy: [idOf(0x4b4b)], state: "corrected", turn: null, refusals: [no(LIN, at(10, "18:20"), "Their post names another address.")] }),
   request(0x4b4b, { content: { ...TEAM, amount: 450_000n * CKB, earlier: [idOf(0x3f2a)] }, time: at(11, "08:15"), turn: turn([[KAI, at(11, "08:15")], [LIN, at(11, "08:15")]], [SAM]) }),
 ];
-const older = request(0x5b5b, { ...ended, content: { purpose: "Server costs, October", recipient: "Hostline", amount: 45_000n * CKB }, state: "landed", time: at(1, "09:00", 11), paid: paid(4, idOf(0x5b5b), at(3, "10:40", 11), 280_000n) });
-const fresh = request(0x5d5d, { ...ended, content: { purpose: "Chairs" }, paid: paid(5, idOf(0x5d5d), at(12, "14:01"), 3n) });
+const older = request(0x5b5b, { ...ended, content: { purpose: "Server costs, October", recipient: "Hostline", payee: addressOf(singleKey(202)), amount: 45_000n * CKB }, state: "landed", time: at(1, "09:00", 11), paid: paid(4, idOf(0x5b5b), at(3, "10:40", 11), 280_000n) });
+const fresh = request(0x5d5d, { ...ended, content: { payee: addressOf(singleKey(203)), purpose: "Chairs" }, paid: paid(5, idOf(0x5d5d), at(12, "14:01"), 3n) });
 /** One in each place of the first page, and three on the chain. */
 export const ALL = [lantern, docs, fresh, server, older, request(0x2345, { ...ended, state: "taken back", takenBack: { seat: RUI, time: at(11), why: null } })];
 const known = (seat: number, requests: readonly Request[], answered: 0 | 1): Answer => {
@@ -104,7 +105,7 @@ const oneForTwo = answerFor(LIN, [
 export const SCENES: Readonly<Record<string, SceneOf>> = {
   // The first page.
   "Lin, a day after it was needed, and on the day": scene(
-    answerFor(LIN, [once({ content: { ...TEAM, due: "2026-12-11" } }), request(0x5f5f, { content: { purpose: "Chairs", due: "2026-12-12" } })]),
+    answerFor(LIN, [once({ content: { ...TEAM, due: "2026-12-11" } }), request(0x5f5f, { content: { payee: addressOf(singleKey(203)), purpose: "Chairs", due: "2026-12-12" } })]),
   ),
   "Lin, nothing asked yet": scene(answerFor(LIN, [], { balance: 0n })),
   "Lin, one for them, one for others, one landed": scene(answerFor(LIN, three)),
@@ -116,7 +117,7 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Rui, refused and over": scene(answerFor(RUI, [once({ state: "refused", turn: null, refusals }), request(0x1234, { ...ended, state: "over" })])),
   "Kai, all that's on its way": scene(
     answerFor(KAI, [
-      request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) }),
+      request(0x11, { content: { payee: addressOf(singleKey(203)), purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) }),
       request(0x12, { content: { purpose: "Paint" }, signing: { ...both, payment: hashOf(2) }, missing: 0, turn: turn([], [SAM]) }),
       request(0x13, { content: { purpose: "Lamps" }, ...ended, paid: paid(3, idOf(0x13), at(12, "14:01"), 3n) }),
       request(0x14, { turn: turn([[KAI, at(12, "11:30")], [LIN, at(12, "11:30")]], [SAM]) }),
@@ -175,11 +176,11 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Rui, both nodes are silent": scene(known(RUI, ALL, 0), null, sinceThen),
   "Lin, both nodes are silent while it's their turn": scene(known(LIN, ALL, 0), 0x3f2a, sinceThen),
   "Lin, both nodes are silent, and enough have signed": scene(
-    known(LIN, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) })], 0),
+    known(LIN, [request(0x11, { content: { payee: addressOf(singleKey(203)), purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) })], 0),
     0x11,
     sinceThen,
   ),
-  "Kai, the same on the first page": scene(known(KAI, [request(0x11, { content: { purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) })], 0), null, sinceThen),
+  "Kai, the same on the first page": scene(known(KAI, [request(0x11, { content: { payee: addressOf(singleKey(203)), purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) })], 0), null, sinceThen),
   "Lin, no relay answers": scene(answerFor(LIN, [lantern]), null, {
     heard: at(12, "13:20"),
     onlyHere: new Set([idOf(0x3f2a)]),
@@ -213,7 +214,7 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
     0x3f2a,
   ),
   "Lin, Kai signed after a no, and said no after another signature": scene(
-    answerFor(LIN, [regretted, request(0x5e5e, { content: { purpose: "Chairs" }, refusals: [no(KAI, at(10), null, false)], signing: signing(6, [[KAI, at(11)]]), turn: turn([[LIN, at(9)]], [SAM]) })]),
+    answerFor(LIN, [regretted, request(0x5e5e, { content: { payee: addressOf(singleKey(203)), purpose: "Chairs" }, refusals: [no(KAI, at(10), null, false)], signing: signing(6, [[KAI, at(11)]]), turn: turn([[LIN, at(9)]], [SAM]) })]),
   ),
   "Lin, who said no": scene(answerFor(LIN, [once({ refusals: [no(LIN, at(10), "The review isn't published yet.")], turn: turn([[KAI, at(9)], [SAM, at(10)]]) })]), 0x3f2a),
   "Lin, now in Neuron": scene(answerFor(LIN, [once({})]), 0x3f2a, { atNeuron: [{ ...fileFor(0x3f2a), payment: hashOf(1) }] }),
@@ -293,6 +294,13 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Lin, one payment ends two requests": scene(answerFor(LIN, twice)),
   "Lin, one of two requests that one payment ends": scene(answerFor(LIN, twice), 0x3f2a),
   "Kai, one of three requests that one payment ends": scene(answerFor(KAI, together(...twice, request(0x6d6d, { content: { ...TEAM, purpose: "Lantern" } }))), 0x3f2a),
+  // Others want money for the same thing, and each gets a payment of its own.
+  "Sam, the same address in another request": scene(answerFor(SAM, [lantern, request(0x5c5c, { content: { ...TEAM, purpose: "Lantern, second half of November", first: cellAt(2) }, seat: KAI, time: at(11) })]), 0x3f2a),
+  "Sam, the same link in eight other requests, one of them landed": scene(answerFor(SAM, [
+    lantern,
+    ...Array.from({ length: 7 }, (_, i) => request(0x61 + i, { content: { ...TEAM, payee: addressOf(singleKey(210 + i)), purpose: `Lantern, part ${i + 1}`, first: cellAt(3 + i) }, seat: i === 6 ? LIN : KAI, time: at(11) })),
+    { ...landed, id: idOf(0x6d6d), story: idOf(0x6d6d), seat: LIN, content: { ...landed.content, payee: addressOf(singleKey(209)), purpose: "Lantern, milestone 2" }, paid: paid(4, idOf(0x6d6d), at(5), 20_000n) },
+  ]), 0x3f2a),
   "Rui, another version can still be paid": scene(answerFor(RUI, [{ ...second, offer: waiting("wait.elsewhere") }, first]), 0x4b4b, { own: new Set([idOf(0x4b4b)]) }),
   "Rui, nothing goes on before they take it back": scene(answerFor(RUI, [{ ...second, offer: waiting("wait.version-removed") }])),
   "Rui, what they have to take back": scene(answerFor(RUI, [{ ...second, offer: waiting("wait.version-removed") }]), 0x4b4b),

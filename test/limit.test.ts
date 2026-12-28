@@ -34,7 +34,7 @@ test("a file that's soon over isn't held up by its limit", { timeout: 900_000 },
 
 test("everybody's tests have the limit, and the computers that check every change a shorter one, well within the job's own", () => {
   const read = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
-  assert.equal(JSON.parse(read("package.json")).scripts.test, 'node --import ./test/limit.ts --test "test/*.test.ts"');
+  assert.equal(JSON.parse(read("package.json")).scripts.test, 'node --import ./test/limit.ts --test "test/*.test.ts" "test/attacks/*.test.ts"');
   const checks = read(".github/workflows/checks.yml");
   assert.match(checks, /^ +run: npm test$/m);
   const [, seconds] = /RINGI_TEST_SECONDS: (\d+)/.exec(checks) ?? [];

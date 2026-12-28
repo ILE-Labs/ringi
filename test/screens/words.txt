@@ -448,7 +448,7 @@ In the wallet: 12,400,000 CKB
 == In a block
 Only one of the two public nodes answers right now, and it takes both.
 Once both of them say so, it counts as landed. Nobody has to do anything.
-45,000 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+45,000 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqw9pthz73slhzr2rxdyvzf9uh8yt6puauq7cvdpy
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 1 Dec, 10:02
 What for: ‹Server costs, November›
@@ -463,7 +463,7 @@ Who gets it: ‹Hostline›
 == In a block, 3 of 24
 It counts as landed when 24 more blocks lie on top of its own. That takes a few minutes, and nobody has to do anything.
 Only one of the two public nodes answers right now, and it takes both.
-100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqv86tu8x8rre8xlswd25gm6h8fxmzmj6mqjlt4s4
 -- Written by ‹Rui›, not checked
 Asked by ‹Rui›, 9 Dec, 10:02
 What for: ‹Chairs›
@@ -607,7 +607,7 @@ Neither of the two public nodes answers. Ringi sends the payment as soon as one 
 Asked by ‹Rui›, 9 Dec, 10:02
 Amount: 100 CKB
 What for: ‹Chairs›
-to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqv86tu8x8rre8xlswd25gm6h8fxmzmj6mqjlt4s4
 (X) K ‹Kai› signed, 10 Dec
 (X) L You signed, 12 Dec
 > Asked by ‹Rui›, 9 Dec, 10:02
@@ -1699,6 +1699,53 @@ link https://talk.example/t/lantern-wallet/42
 ( ) L ‹Lin›'s turn: 3 days (since 9 Dec)
     S ‹Sam› is the backup
 > Asked by ‹Rui›, 9 Dec, 10:02
+[Sign in Neuron] [Don't sign, say why]
+
+=== Sam, the same address in another request
+== Check before you sign
+It's ‹Lin›'s turn. You're the backup, and can sign as well.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+CAREFUL This address is in another request too: “‹Lantern, second half of November›”, asked by ‹Kai› on 11 Dec, still open. Each of them gets a payment of its own, so don't sign both if they're for the same thing.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Sign in Neuron] [Don't sign, say why]
+
+=== Sam, the same link in eight other requests, one of them landed
+== Check before you sign
+It's ‹Lin›'s turn. You're the backup, and can sign as well.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+CAREFUL This link is in another request too: “‹Lantern, part 1›”, asked by ‹Kai› on 11 Dec, still open. Each of them gets a payment of its own, so don't sign both if they're for the same thing.
+CAREFUL This link is in another request too: “‹Lantern, part 2›”, asked by ‹Kai› on 11 Dec, still open. Each of them gets a payment of its own, so don't sign both if they're for the same thing.
+CAREFUL This link is in another request too: “‹Lantern, part 3›”, asked by ‹Kai› on 11 Dec, still open. Each of them gets a payment of its own, so don't sign both if they're for the same thing.
+CAREFUL This link is in another request too: “‹Lantern, part 7›”, asked by ‹Lin› on 11 Dec, still open. Each of them gets a payment of its own, so don't sign both if they're for the same thing.
+CAREFUL This link was in another request: “‹Lantern, milestone 2›”, asked by ‹Lin› on 9 Dec, landed. Has this been paid already?
+CAREFUL And 3 more with the same address or link.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
 [Sign in Neuron] [Don't sign, say why]
 
 === Rui, another version can still be paid

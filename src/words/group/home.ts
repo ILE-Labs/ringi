@@ -7,7 +7,7 @@ import type { Alarm, Block, Card, Fresh, Say, Words } from "../../program/calls.
 import { ckb, grouped } from "../numbers.ts";
 import { addressOf } from "./address.ts";
 import type { People } from "./people.ts";
-import { backupText, blockText, isCurrent, isOffered, neuronFor, paidText, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, blockText, fairly, isCurrent, isOffered, neuronFor, paidText, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, say, theirs } from "./text.ts";
 import { hindranceText, isUnsure, onlyAsker, waitOf, waitText } from "./waits.ts";
 
@@ -130,7 +130,7 @@ export function blocksOf(scene: Scene): Block[] {
   return (["yours", "unknown", "others", "landed", "ended"] as const).flatMap((kind): Block[] => {
     const all = kind === "landed" ? (by.get(kind) ?? []).toSorted(byBlock) : (by.get(kind) ?? []);
     if (all.length === 0 && kind !== "yours") return [];
-    const cards = all.slice(0, MOST).map((request) => cardOf(request, kind, scene));
+    const cards = fairly(all, MOST).map((request) => cardOf(request, kind, scene));
     const [first] = all;
     const wait = kind === "unknown" && first !== undefined ? waitOf(first, scene) : null;
     const note = first === undefined ? empty : [...(wait === null ? [] : [hindranceText(wait)]), ...(all.length > MOST ? [`These are ${MOST} of ${grouped(all.length)}.`] : [])].join(" ");

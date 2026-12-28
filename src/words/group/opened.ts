@@ -4,11 +4,12 @@ import type { Request } from "../../group/answer.ts";
 import { LIMITS } from "../../group/limits.ts";
 import type { Asked, Can, Form, Opened, Payment, Say, Seal, Step, Words } from "../../program/calls.ts";
 import type { Cannot } from "../../program/group.ts";
-import { ckb } from "../numbers.ts";
+import { ckb, grouped } from "../numbers.ts";
 import type { PlainWords } from "../plain.ts";
 import { addressOf } from "./address.ts";
+import { otherWords } from "./asking.ts";
 import { neuronWords } from "./neuron.ts";
-import { backupText, backupsOf, blockText, isOffered, isStopped, neuronFor, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
+import { backupText, backupsOf, blockText, fairly, isCurrent, isOffered, isStopped, neuronFor, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, plain, say, theirs } from "./text.ts";
 import { waitOf, waitWords } from "./waits.ts";
 
@@ -241,6 +242,41 @@ function standingOf(request: Request, offered: Offered, scene: Scene): Standing 
   }
 }
 
+/** Somebody can still get money for it, or has got some a moment ago. */
+const isLive = ({ state, paid, canStillLand }: Request): boolean => state === "open" || state === "refused" || canStillLand || paid?.isSettled === false;
+
+/** So many requests that are like this one are named. */
+const ALIKE = 5;
+
+/**
+ * Other requests for the same address, or with the same link. The rules see two of them as the same only while one payment
+ * would end both (`sameText`). Any others each get a payment of their own, however much alike they are: whether both are
+ * meant, only people know. What was paid to this address before stands beside the payment.
+ */
+function alikeSays(request: Request, scene: Scene): Say[] {
+  const { answer, people } = scene;
+  const { sameAs, story, content } = request;
+  const payee = addressOf(content.payee).text;
+  const isSamePayee = (other: Request): boolean => addressOf(other.content.payee).text === payee;
+  const isSameLink = (other: Request): boolean => content.link !== undefined && other.content.link === content.link;
+  const isSigned = ({ signing }: Request): boolean => signing?.signed.some(({ seat }) => people.isMe(seat)) === true;
+  const all = answer.requests
+    .filter((other) => other.story !== story && !sameAs.includes(other.id) && isCurrent(other))
+    .filter((other) => isSameLink(other) ? isLive(other) || other.state === "landed" : isLive(other) && isSamePayee(other))
+    // What this member has signed already comes first.
+    .sort((a, b) => Number(isSigned(b)) - Number(isSigned(a)));
+  const named = fairly(all, ALIKE);
+  const more = all.length - named.length;
+  return [
+    ...named.map((other) =>
+      isLive(other)
+        ? say`${isSamePayee(other) ? "This address" : "This link"} is in another request too: ${otherWords(other, scene)}. Each of them gets a payment of its own, so don't sign both if they're for the same thing.`
+        : say`This link was in another request: ${otherWords(other, scene)}. Has this been paid already?`,
+    ),
+    ...(more === 0 ? [] : [[`And ${grouped(more)} more with the same address or link.`]]),
+  ].map(careful);
+}
+
 /** What was asked, in the asker's own words. With an address and an amount only where no payment says them itself. */
 function askedOf({ content, seat, time, paid, story }: Request, isKnown: boolean, { people, when, codes }: Scene): Asked {
   const { purpose, recipient, note: their, due, link, payee, amount, earlier } = content;
@@ -386,6 +422,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
       ...(isHere ? [careful(["The others don't have your part of this yet: no relay has given it back. Leave Ringi open, and it goes on trying."])] : []),
       ...says,
       ...(same === null ? [] : [careful(same)]),
+      ...(request.state === "open" && request.paid === null ? alikeSays(request, scene) : []),
     ],
     instead: insteadOf(request),
     paid: isPaid ? { title: `${ckb(request.content.amount)} to this address`, address: addressOf(request.content.payee) } : null,
