@@ -1,6 +1,6 @@
 // When the chat hears something, and how much. No study gives the numbers of the reminders: they're ours.
 
-const [SECOND, MINUTE, DAY] = [1_000, 60_000, 86_400_000];
+const [SECOND, MINUTE, HOUR, DAY] = [1_000, 60_000, 3_600_000, 86_400_000];
 
 export const LIMITS = {
   /** So long after the last word about a request, those who are asked are reminded. */
@@ -20,6 +20,14 @@ export const LIMITS = {
   /** The most characters of one message, and the most people whom it can call (`allowed_mentions`). */
   characters: 2_000,
   called: 100,
+  /** If the one before hasn't told the chat after so long, it's the next one's turn. */
+  turn: 1 * MINUTE,
+  /** In a group with many programs the turns are shorter, so that the last one's comes after this time at most. */
+  turns: 8 * MINUTE,
+  /** So long after the chat couldn't be reached it's tried again: the first time, and at most. */
+  retry: { first: 15 * SECOND, most: 4 * MINUTE },
+  /** A message that Discord doesn't take isn't tried again before this. */
+  refused: 1 * HOUR,
   /** Discord has so long for its answer, and the text of it can have so many characters. */
   answer: 15 * SECOND,
   said: 10_000,

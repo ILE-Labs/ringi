@@ -11,8 +11,7 @@ import { senderTo, type Sent } from "../src/chat/send.ts";
 import { NOBODYS } from "./chain/servers.ts";
 import { numberOf, webhook } from "./chat/heard.ts";
 import { closeAll, mockChat, says, type Behaviour, type MockChat } from "./chat/mock.ts";
-
-const [SECOND, MINUTE] = [1_000, 60_000];
+import { MINUTE, Play, SECOND } from "./chat/play.ts";
 
 after(closeAll);
 
@@ -130,4 +129,27 @@ test("nobody gets a message who can't show that they're Discord, whatever this c
   }
   assert.equal(came, 0);
   for (const at of ["https://chat.example/api/v10", "http://discord.com/api/v10", "http://127.0.0.1.chat.example", "http://localhost"]) assert.throws(() => senderTo({ at }), TypeError, at);
+});
+
+test("many messages at once: Discord turns none of them away, and each one is in the chat once", async () => {
+  const play = new Play();
+  const { four: [, , , rui] } = play;
+  const chat = await chatWith(() => play.now);
+  rui.sends = senderTo({ at: chat.at });
+  for (let i = 0; i < 17; i += 1) rui.ringi.asks({ purpose: `Chairs ${i}` });
+  rui.open();
+  await play.passes(2 * MINUTE);
+  assert.equal(chat.shown.length, 17);
+  assert.deepEqual(chat.shown.map(({ content }) => /Chairs \d+/.exec(content)?.[0]), Array.from({ length: 17 }, (_, i) => `Chairs ${i}`));
+  assert.equal(chat.came.length, 17, "nothing was sent in vain");
+  // Whoever doesn't know how much has been sent already is told to wait, and does.
+  const { length } = chat.shown;
+  rui.ringi.asks({ purpose: "Tables" });
+  for (let i = 0; i < 5; i += 1) await sendTo(chat);
+  await play.passes(0);
+  assert.equal(chat.came.length, 17 + 5 + 1);
+  await play.passes(30 * SECOND);
+  assert.equal(chat.came.length, 17 + 5 + 2);
+  assert.match(chat.shown.at(-1)?.content ?? "", /“Tables”/);
+  assert.equal(chat.shown.length, length + 6);
 });
