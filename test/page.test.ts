@@ -143,11 +143,11 @@ const FOCUSED = '(({ id, textContent }) => ["file", "pasted"].includes(id) ? id 
 test("each page says which Ringi it belongs to", () => {
   const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const pages = [
-    [false, "/", "only checks payments."],
+    [false, "/", "works on testnet only."],
     [true, "/", "works on testnet only."],
     [true, "/group", "works on testnet only."],
     [true, "/people", "works on testnet only."],
-    [true, "/check", "only checks payments."],
+    [true, "/check", "works on testnet only."],
   ] as const;
   for (const [hasGroup, path, words] of pages) {
     const { body = "" } = pageFiles(hasGroup).open(path, "00") ?? {};

@@ -482,9 +482,14 @@ interface Run {
   readonly ended: Promise<string>;
 }
 
+/** Each has a home of its own, without a group: whoever runs these tests may use Ringi, and their groups are none of our business. */
+const home = mkdtempSync(join(tmpdir(), "ringi-home-"));
+after(() => rmSync(home, { recursive: true, force: true }));
+const OWN = { HOME: home, USERPROFILE: home, LOCALAPPDATA: join(home, "AppData", "Local"), XDG_DATA_HOME: "" };
+
 /** Starts Ringi in a terminal. Without a word more it only writes the link, or each of these would open a browser. */
 function run(words: readonly string[] = ["--link"], { flags = [], env = {} }: { readonly flags?: readonly string[]; readonly env?: NodeJS.ProcessEnv } = {}): Run {
-  const program = spawn(process.execPath, [...flags, ...START, ...words], { cwd: ROOT, env: { ...process.env, ...env } });
+  const program = spawn(process.execPath, [...flags, ...START, ...words], { cwd: ROOT, env: { ...process.env, ...OWN, ...env } });
   programs.push(program);
   let written = "";
   for (const stream of [program.stdout, program.stderr]) stream.setEncoding("utf8").on("data", (part: string) => (written += part));
@@ -521,11 +526,15 @@ async function checks(link: string, headers: Headers): Promise<string> {
 }
 
 test("one command, one link, one file, and a second start gets in again", async () => {
-  // Node itself holds Ringi to what it says it does: it reads its own code, and writes nothing.
-  const reads = `--allow-fs-read=${join(ROOT, isPacked ? MAIN : "")}`;
-  const ringi = run(["--link"], { flags: ["--permission", "--allow-net", "--allow-child-process", reads] });
+  // Node itself holds Ringi to what it says it does: it reads its own code, looks for groups, and writes nothing.
+  const reads = [join(ROOT, isPacked ? MAIN : ""), home].map((each) => `--allow-fs-read=${each}`);
+  const ringi = run(["--link"], { flags: ["--permission", "--allow-net", "--allow-child-process", ...reads] });
   const link = await ringi.says(LINK);
   const { headers } = await enter(link);
+  const { origin, port, host } = new URL(link);
+  const { body } = await ask(Number(port), { method: "POST", path: "/api/groups", headers: headers({ ...FILE, Origin: origin }), body: "{}" });
+  assert.deepEqual([JSON.parse(body).outcome, JSON.parse(body).groups], ["groups", []], "no group yet, and the first page says so");
+  for (const path of ["/", "/check"]) assert.match((await ask(Number(port), { path, headers: headers({ Host: host }) })).body, new RegExp(`Ringi ${VERSION} works on testnet only\\.`));
   assert.equal(await checks(link, headers), PAYS);
 
   const again = run();
@@ -542,6 +551,14 @@ test("`--version` says which Ringi this is, and nothing is started", async () =>
   const ringi = run(["--version"]);
   assert.equal(await ringi.ended, "0");
   assert.equal(await ringi.says(/^[^]*$/), `${VERSION}\n`);
+});
+
+test("where Ringi can't start, it says so in one line, and ends", async () => {
+  // The system lets no program listen any more.
+  const NONE = `data:text/javascript,import { Server } from "node:net"; Server.prototype.listen = function () { setImmediate(() => this.emit("error", Object.assign(new Error("a secret"), { code: "EMFILE" }))); return this; };`;
+  const ringi = run(["--link"], { flags: ["--import", NONE] });
+  assert.equal(await ringi.ended, "1");
+  assert.match(await ringi.says(/^[^]*$/), /^Ringi can't start on this computer\. For whoever repairs it: Error EMFILE\b(?!.*secret).*\n$/);
 });
 
 test("another version that still runs has to be closed first, and the terminal says so", async () => {
@@ -583,13 +600,29 @@ test("the browser is started with a file, never with the link, and where none op
 });
 
 test("Ringi ends with its window, and with Ctrl+C", NO_WINDOWS, async () => {
-  for (const signal of ["SIGHUP", "SIGINT"] as const) {
+  for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"] as const) {
     const ringi = run();
     const { port } = new URL(await ringi.says(LINK));
     ringi.program.kill(signal);
+    await ringi.says(/Ringi is closing\./);
     assert.equal(await ringi.ended, signal);
     assert.equal(await reach("127.0.0.1", Number(port)), "ECONNREFUSED");
   }
+});
+
+test("no program can open Node's debugger in Ringi, and a fault that nobody caught ends nothing", NO_WINDOWS, async () => {
+  const FAULT = `data:text/javascript,process.on("SIGUSR2", () => setTimeout(() => { throw new RangeError("https://discord.com/api/webhooks/1/secret"); }));`;
+  const ringi = run(["--link"], { flags: ["--import", FAULT] });
+  const link = await ringi.says(LINK);
+  await ringi.says(/Ringi runs until .*\n/);
+  // Node's documentation: "SIGUSR1 is reserved by Node.js to start the debugger."
+  ringi.program.kill("SIGUSR1");
+  ringi.program.kill("SIGUSR2");
+  assert.match(await ringi.says(/^[^]*For whoever repairs it: .*\n/), /^Something went wrong inside Ringi, and it goes on\. For whoever repairs it: a fault that nobody caught: RangeError[^/]*\n$/);
+  assert.equal(await checks(link, (await enter(link)).headers), PAYS);
+  ringi.program.kill("SIGINT");
+  await ringi.says(/^\s*Ringi is closing\./);
+  assert.equal(await ringi.ended, "SIGINT");
 });
 
 /** Its clock jumps ahead by nine hours when it's told to. */
@@ -620,9 +653,9 @@ test("the computer sleeps for a night: the page that's open works on, a link fro
 test("the disk, the network and other programs are used in these places only", () => {
   // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes, only `post/socket.ts` connects to relays, and only
   // `chat/send.ts` writes to a chat.
-  // What runs the groups uses these parts, the one for Neuron and the store, and nobody starts it yet: so the program as
-  // it's started asks nobody on the network, reads no other file, and writes only the small one for the browser.
-  const RUNS_A_GROUP = /^program[\\/](?:clock|groups|loop|memory|notes|others|outside|payments|run|sending|setup|signing)\.ts$/;
+  // What runs the groups uses these parts, the one for Neuron and the store. Without a group, the program asks nobody on
+  // the network, reads no other file, and writes only the small one for the browser.
+  const RUNS_A_GROUP = /^program[\\/](?:clock|groups|loop|main|memory|notes|others|outside|payments|ringi|run|sending|setup|signing|telling)\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
@@ -676,9 +709,13 @@ test("the disk, the network and other programs are used in these places only", (
     'program/code.ts: readFileSync(at("../../package.json"',
     "program/code.ts: readFileSync(at(`..${path}`",
     "program/desk.ts: node:crypto",
+    "program/end.ts: node:timers/promises",
+    "program/folders.ts: node:os",
+    "program/folders.ts: node:path",
     "program/loop.ts: node:timers/promises",
     "program/payments.ts: node:fs",
     "program/payments.ts: node:path",
+    "program/ringi.ts: node:timers/promises",
     "program/run.ts: node:path",
     "program/run.ts: node:timers/promises",
     "program/server.ts: createServer((message",

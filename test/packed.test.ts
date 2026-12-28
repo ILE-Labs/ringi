@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { MAIN, ROOT, isPacked } from "./program/started.ts";
 
 test(`these tests run against ${MAIN}`, () => {
-  for (const name of ["browser", "checker", "page", "server"]) {
+  for (const name of ["browser", "checker", "end", "page", "ringi", "server"]) {
     const { pathname } = new URL(import.meta.resolve(`../src/program/${name}.ts`));
     assert.ok(pathname.endsWith(isPacked ? "/dist/ringi.mjs" : `/src/program/${name}.ts`), pathname);
   }

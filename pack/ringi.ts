@@ -10,6 +10,8 @@ if (isStarted !== false) await (process.argv[2] === WORKER[1] ? import("../src/p
 
 export { createLauncher } from "../src/program/browser.ts";
 export { createChecker } from "../src/program/checker.ts";
+export { endWell } from "../src/program/end.ts";
 export { PATHS, pageFiles } from "../src/program/page.ts";
+export { startRingi } from "../src/program/ringi.ts";
 export { DEFAULT_PORT, startServer } from "../src/program/server.ts";
 export { wordsFor } from "../src/words/index.ts";

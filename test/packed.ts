@@ -17,8 +17,8 @@ process.env["RINGI_PACKED"] = MAIN;
 
 const TESTS = new URL(".", import.meta.url).href;
 const PACKED = new URL(`../${MAIN}`, import.meta.url).href;
-/** The parts that `pack/ringi.ts` gives out: what opens the browser, the checker, the page's files and the server. */
-const PARTS = new Set(["browser", "checker", "page", "server"].map((name) => new URL(`../src/program/${name}.ts`, import.meta.url).href));
+/** The parts that `pack/ringi.ts` gives out: what opens the browser, the checker, the end, the page's files, all of Ringi, and the server. */
+const PARTS = new Set(["browser", "checker", "end", "page", "ringi", "server"].map((name) => new URL(`../src/program/${name}.ts`, import.meta.url).href));
 
 registerHooks({
   resolve(specifier, context, next) {
