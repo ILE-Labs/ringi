@@ -15,6 +15,7 @@ import type { Hex, OutPoint } from "../../src/engine/sheet.ts";
 import { copyWith } from "../../src/neuron/index.ts";
 import { publicKeyOf } from "../../src/nostr/event.ts";
 import type { Cannot, GroupProgram, Made } from "../../src/program/group.ts";
+import { runWithOthers, type Own } from "../../src/program/others.ts";
 import { nodesWith, type Clocks, type Others, type Outside } from "../../src/program/outside.ts";
 import { runGroup, type Running } from "../../src/program/run.ts";
 import { createStore, openStore, type Disk } from "../../src/store/index.ts";
@@ -80,7 +81,9 @@ export const clocksWith = (chain: Chain): Clocks => ({
 
 /**
  * Sets up a group: the first one makes it and lets the others in, and everybody has a folder with the same items.
- * `content`: a group with other names, or with somebody who has no key and can only ask.
+ * `content`: a group with other names, or with somebody who has no key and can only ask. `own`: the delivery is in their
+ * programs, and at each start one gets this for it (`relays.ts`). Otherwise each has at every look what the others' programs
+ * hold.
  */
 export async function peopleOf(
   t: TestContext,
@@ -89,6 +92,7 @@ export async function peopleOf(
   settings: GroupSettings = groupOf(),
   diskFor: (seat: number) => Disk | undefined = () => undefined,
   content = groupContent(settings),
+  own?: (person: Person) => Own,
 ): Promise<People> {
   const home = await mkdtemp(join(tmpdir(), "ringi-run-"));
   const people = content.seats.map(({ signer = "0x" }, seat): Person => {
@@ -135,16 +139,18 @@ export async function peopleOf(
     await each.close();
   }
   const start: People["start"] = async (person, change = (outside) => outside) => {
-    const outside = change({
-      nodes: nodesWith({ nodes, limits: ROOMY }),
-      others: othersOf(people, person),
-      clocks: clocksWith(chain),
-      signHere: person.signHere,
-      usual: async () => [],
-      filePause: 20,
-      ...on(person),
-    });
-    const running = await runGroup({ data: person.data, group }, outside);
+    const outsideWith = (others: Others): Outside =>
+      change({
+        nodes: nodesWith({ nodes, limits: ROOMY }),
+        others,
+        clocks: clocksWith(chain),
+        signHere: person.signHere,
+        usual: async () => [],
+        filePause: 20,
+        ...on(person),
+      });
+    const where = { data: person.data, group };
+    const running = await (own === undefined ? runGroup(where, outsideWith(othersOf(people, person))) : runWithOthers(where, outsideWith, own(person)));
     assert(running.outcome === "running", told(running));
     person.running = running;
     return running;

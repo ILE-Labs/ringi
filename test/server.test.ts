@@ -618,10 +618,10 @@ test("the computer sleeps for a night: the page that's open works on, a link fro
 });
 
 test("the disk, the network and other programs are used in these places only", () => {
-  // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes. What runs a group uses that part, the one for
-  // Neuron and the store, and nobody starts it yet: so the program as it's started asks nobody on the network, reads no
-  // other file, and writes only the small one for the browser.
-  const RUNS_A_GROUP = /^program[\\/](?:clock|loop|memory|notes|outside|payments|run|sending|signing)\.ts$/;
+  // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes, and only `post/socket.ts` connects to relays.
+  // What runs a group uses these parts, the one for Neuron and the store, and nobody starts it yet: so the program as it's
+  // started asks nobody on the network, reads no other file, and writes only the small one for the browser.
+  const RUNS_A_GROUP = /^program[\\/](?:clock|loop|memory|notes|others|outside|payments|run|sending|signing)\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
@@ -629,7 +629,7 @@ test("the disk, the network and other programs are used in these places only", (
     const text = readFileSync(new URL(file.replaceAll("\\", "/"), folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
     if (!/^(?:chain|neuron|post|store)/.test(file) && !RUNS_A_GROUP.test(file)) {
       assert.doesNotMatch(text, /from "[^"]*\/(?:chain|neuron|post|store)\//, file);
-      if (file.startsWith("program")) assert.doesNotMatch(text, /from "\.\/run\.ts"/, file);
+      if (file.startsWith("program")) assert.doesNotMatch(text, /from "\.\/(?:others|run)\.ts"/, file);
     }
     for (const [use] of text.matchAll(/\b(?:readFileSync|spawn|request|fetch|connect|createServer)\([^,)]*/g)) {
       found.push(`${file.replaceAll("\\", "/")}: ${use}`);

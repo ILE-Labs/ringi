@@ -28,7 +28,7 @@ export const nodesWith = (options: Options = {}): Nodes => ({
   send: (payment) => send(payment, options),
 });
 
-/** The way to the other members' programs. The relays take this place later. Neither of the two may throw. */
+/** The way to the other members' programs: `others.ts` takes it over the group's relays. Neither of the two may throw. */
 export interface Others {
   /** Passes on an item that's on this computer's disk. Whether anybody got it, only `ask` shows. */
   readonly give: (text: string) => Promise<void>;

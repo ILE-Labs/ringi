@@ -65,9 +65,9 @@ const sizeOf = (tx: Transaction) => {
 
 const NONE: Hex = `0x${"00".repeat(32)}`;
 /** A block's header with a real one's form. Of what's in it, the tests need the number, the time and the hash. */
-const headerOf = (number: number, parent_hash: Hex, nonce: number): Header => ({
+const headerOf = (number: number, parent_hash: Hex, nonce: number, late = 0): Header => ({
   ...{ version: "0x0", compact_target: "0x1d0992bd", epoch: "0x708044a003857" },
-  ...{ number: hex(number), parent_hash, nonce: hex(nonce), timestamp: hex(FIRST_TIME + 8000 * number + (nonce % 1000)) },
+  ...{ number: hex(number), parent_hash, nonce: hex(nonce), timestamp: hex(FIRST_TIME + late + 8000 * number + (nonce % 1000)) },
   ...{ transactions_root: NONE, proposals_hash: NONE, extra_hash: NONE, dao: NONE },
 });
 /** 1 December 2026, in milliseconds. */
@@ -76,8 +76,8 @@ const FIRST: Block = { hash: FIRST_BLOCK, header: headerOf(0, NONE, 0), txs: [] 
 
 let blocksMade = 0;
 /** No two blocks are the same, also when they have the same number and nothing in them. */
-const newBlock = (below: Block, txs: readonly Transaction[]): Block => {
-  const header = headerOf(Number(below.header.number) + 1, below.hash, ++blocksMade);
+const newBlock = (below: Block, txs: readonly Transaction[], late: number): Block => {
+  const header = headerOf(Number(below.header.number) + 1, below.hash, ++blocksMade, late);
   return { hash: headerHash(header), header, txs };
 };
 
@@ -113,6 +113,8 @@ export class Chain {
   refused = new Map<Hex, string>();
   /** Payments that had to give way to another one. The node keeps them, and tries again when their money is free. */
   aside = new Map<Hex, Transaction>();
+  /** So much later than usual the next blocks are dated, in milliseconds: then days go by without thousands of blocks. */
+  late = 0;
   /** Whether a payment with a higher fee takes the place of a waiting one. */
   replaces = true;
   /** What the locks and rules say of a payment, for the tests that need a "no". */
@@ -126,6 +128,7 @@ export class Chain {
   copy(): Chain {
     const other = new Chain();
     other.blocks = [...this.blocks];
+    other.late = this.late;
     other.pool = new Map([...this.pool].map(([hash, entry]) => [hash, { ...entry }]));
     return other;
   }
@@ -139,7 +142,7 @@ export class Chain {
         landed.push(entry.tx);
         this.pool.delete(hash);
       }
-      this.blocks.push(newBlock(this.blocks.at(-1)!, landed));
+      this.blocks.push(newBlock(this.blocks.at(-1)!, landed, this.late));
     }
     return this;
   }
@@ -155,7 +158,7 @@ export class Chain {
 
   /** A block with these payments in it. What waits and spends the same money is dropped. */
   land(...txs: Transaction[]): this {
-    this.blocks.push(newBlock(this.blocks.at(-1)!, txs));
+    this.blocks.push(newBlock(this.blocks.at(-1)!, txs, this.late));
     for (const tx of txs) this.pool.delete(idOf(tx));
     const spent = new Set(txs.flatMap((tx) => tx.inputs.map((input) => key(input.previous_output))));
     for (const [hash, { tx }] of [...this.pool]) {
