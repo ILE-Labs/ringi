@@ -76,9 +76,23 @@ test("as long as nobody can say what's so, or it's settled in a few minutes, the
   assert.equal(heard.tells().length, 1);
 });
 
+test("while only one node has the newest payment, the chat hears of no other request that it can't be signed", () => {
+  const heard = new Heard();
+  const { stage, people: [kai, lin, , rui] } = heard;
+  const wallet = heard.asks();
+  const chairs = rui.asks(OTHER);
+  for (const ringi of [kai, lin]) ringi.signs(wallet);
+  heard.lands(0);
+  for (const ringi of stage.ringis) ringi.nodes = () => [stage.says(), stage.says(stage.chain.tip - 1n)];
+  assert.equal(kai.of(chairs).offer?.do, "wait");
+  assert.deepEqual(heard.tells(), []);
+  stage.chain.mine(1);
+  assert.equal(heard.tells().length, 1);
+});
+
 test("nobody says anything before their Ringi knows what the others and the nodes do, or while it can't tell them", () => {
   const heard = new Heard();
-  const { stage, people: [kai] } = heard;
+  const { stage, people: [kai, , , rui] } = heard;
   const wallet = heard.asks();
   const [first] = stage.cells;
   assert.ok(first !== undefined);
@@ -98,6 +112,11 @@ test("nobody says anything before their Ringi knows what the others and the node
   kai.nodes = () => [stage.says(), stage.says()];
   // A clock that's known to be wrong is good enough to say what's so.
   assert.equal(count({ troubles: [{ about: "clock", reason: "clock.off", sentence: "" }] }), 2);
+  // This much is known without any node. But nobody knows what else is so.
+  rui.refuses(wallet);
+  assert.equal(count({}), 1);
+  kai.nodes = () => [null, null];
+  assert.deepEqual([kai.of(wallet).state, count({})], ["taken back", 0]);
 });
 
 test("whatever any seat of the group has told counts, and nothing that comes from outside", () => {

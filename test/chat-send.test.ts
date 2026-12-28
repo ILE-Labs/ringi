@@ -97,7 +97,7 @@ test("whatever a chat does, this comes back: it hangs, it breaks off, or nobody 
   assert.deepEqual(await sendTo(chat, 30 * SECOND), { outcome: "wait", rest: 5_000 });
   // It breaks off.
   chat.next.push((response) => void response.destroy(), (response) => void head(response).write("{", () => response.destroy()));
-  assert.deepEqual([await sendTo(chat), await sendTo(chat)], [{ outcome: "silent" }, { outcome: "silent" }]);
+  assert.deepEqual([await inTime(sendTo(chat, MINUTE)), await inTime(sendTo(chat, MINUTE))], [{ outcome: "silent" }, { outcome: "silent" }]);
   // With the first line of its answer the message is in the chat, whatever comes after it.
   chat.next.push((response) => void response.writeHead(200, { "Content-Length": "100" }).write("{"));
   assert.deepEqual(await sendTo(chat), { outcome: "posted", rest: 0 });
