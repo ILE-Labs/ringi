@@ -232,7 +232,7 @@ test("nobody can call themselves something that makes a sentence of Ringi's say 
     const { group, ...rest } = answerFor(seat, []);
     return peopleOf({ ...rest, group: { ...group, members: members(names) } });
   };
-  for (const name of ["You", "you ", "Ｙｏｕ", "YOUR key", "Ringi", "Nobody", "Everybody", "I", "Neuron"]) {
+  for (const name of ["You", "you ", "Ｙｏｕ", "YOUR key", "Ringi", "Nobody", "Everybody", "I", "Neuron", "Y\u043eu", "\u200byou", "R\u0456ngi"]) {
     const people = named([name, "Lin", "Sam", "Rui"], LIN);
     assert.equal(plain(people.Who(KAI)), `“${name.trim()}”`, name);
     assert.equal(plain(people.Who(LIN)), "You");
@@ -240,6 +240,9 @@ test("nobody can call themselves something that makes a sentence of Ringi's say 
   assert.equal(plain(named(["Yousef", "Lin", "Sam", "Ida"], LIN).Who(KAI)), "Yousef");
   const alike = named(["Kai", "Lin", " KAI", "Ｋai"], LIN);
   assert.deepEqual([KAI, 2, 3].map((seat) => plain(alike.name(seat))), ["Kai (number 1 in the group)", "KAI (number 3 in the group)", "Ｋai (number 4 in the group)"]);
+  // With letters of another script, or one that nobody sees.
+  const twins = named(["Kai", "Lin", "K\u0430i", "Ka\u200bi"], LIN);
+  assert.deepEqual([KAI, 2, 3].map((seat) => / \(number \d in the group\)$/.test(plain(twins.name(seat)))), [true, true, true]);
   assert.equal(plain(named(["Kai"], KAI).name(7)), "somebody");
 });
 

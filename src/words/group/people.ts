@@ -1,7 +1,7 @@
 // The people of a group, as sentences name them. Whoever reads a sentence is "you" in it.
 
-import type { Answer } from "../../group/answer.ts";
 import { LIMITS } from "../../group/limits.ts";
+import { asRead, looksOf } from "../../group/text.ts";
 import type { Words } from "../../program/calls.ts";
 import { listed, say, theirs } from "./text.ts";
 
@@ -23,15 +23,14 @@ export interface People {
 /** A member with such a name could make "You signed" out of their own signature. */
 const OURS = /^(you|your|i|me|nobody|somebody|everybody|ringi|neuron)\b/i;
 
-export function peopleOf({ group: { members }, me }: Pick<Answer, "group" | "me">): People {
+export function peopleOf({ group: { members }, me }: { readonly group: { readonly members: readonly { readonly name: string }[] }; readonly me: { readonly seat: number | null } }): People {
   const names = members.map(({ name }) => theirs(name, LIMITS.name));
-  const alike = Map.groupBy(names, ({ theirs: text }) => text.normalize("NFKC").trim().toLowerCase());
+  const alike = Map.groupBy(names, ({ theirs: text }) => looksOf(text));
   const name = (seat: number): Words => {
     const own = names[seat];
     if (own === undefined) return ["somebody"];
-    const text = own.theirs.normalize("NFKC").trim();
-    const isShared = (alike.get(text.toLowerCase())?.length ?? 0) > 1;
-    const quoted: Words = OURS.test(text) ? say`“${own}”` : [own];
+    const isShared = (alike.get(looksOf(own.theirs))?.length ?? 0) > 1;
+    const quoted: Words = OURS.test(asRead(own.theirs)) ? say`“${own}”` : [own];
     return isShared ? say`${quoted} (number ${`${seat + 1}`} in the group)` : quoted;
   };
   const isMe = (seat: number) => seat === me.seat;
