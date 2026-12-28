@@ -76,6 +76,10 @@ export interface Running {
   readonly take: (texts: readonly string[]) => Promise<void>;
   /** All items on this computer's disk, for the others. */
   readonly texts: () => string[];
+  /** The same as they were read, by their ids. */
+  readonly items: ReadonlyMap<string, Item | Newer>;
+  /** The group's folder, for whoever brings the items to the others: the message key, and room for notes. Items only come in by `take`. */
+  readonly store: Pick<Store, "items" | "notes" | "note" | "key" | "damage">;
   /** Ends it, once everything that has begun is on the disk. */
   readonly close: () => Promise<void>;
 }
@@ -374,6 +378,8 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
       return requests.some(({ state }) => state === "open" || state === "refused") ? "later" : "seldom";
     },
     texts: () => Array.from(store.items, ([, text]) => text),
+    items: memory.items,
+    store,
     close: async () => {
       isClosed = true;
       signing.close();
