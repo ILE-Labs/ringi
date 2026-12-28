@@ -96,6 +96,7 @@ export const DISK = { outcome: "can't", reason: "disk.full", sentence: "The prog
 export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<string, Answers<Name>>> } = {
   groups: {
     "Nothing yet": { outcome: "groups", groups: [], form: EMPTY },
+    "Two with the same address": { outcome: "groups", groups: [LINS, KAIS].map((key) => ({ ...cardFor(all, key), says: [words.twinWords(["Treasury"])] })), form: EMPTY },
     "In one group, taken out of another, joining two": {
       outcome: "groups",
       groups: [

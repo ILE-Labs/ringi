@@ -10,7 +10,7 @@ import type { Computer, FoundGroup, GroupForm, Invitation, People, Person, Plan,
 import { addressOf } from "../group/address.ts";
 import { ruleOf } from "../group/home.ts";
 import { peopleOf, type People as Names } from "../group/people.ts";
-import { say, theirs } from "../group/text.ts";
+import { listed, say, theirs } from "../group/text.ts";
 import type { When } from "../group/when.ts";
 import { memberAddresses, type Address } from "../parts.ts";
 
@@ -84,6 +84,15 @@ export function planWords({ name, lock, config, seats }: Contents["group"], me: 
     ],
   };
 }
+
+/**
+ * Other groups on this computer have the same address, by their names. If one was set up anew after a loss, that's how it's
+ * meant to be. Otherwise somebody else may have set it up: address, names and all can be known from outside.
+ */
+export const twinWords = (others: readonly string[]): Say =>
+  careful(
+    say`Another group on this computer has the same address: ${listed(others.map((name) => [theirs(name, LIMITS.name)]))}. What's asked for in one of them isn't seen in the other. If you haven't agreed with the others to set it up anew, somebody may be posing as them: ask them, and sign nothing in either until you know.`,
+  );
 
 /** What to press in Neuron v0.210, so that it knows the group. */
 export const IMPORT: readonly Words[] = [

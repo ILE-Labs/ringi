@@ -21,7 +21,7 @@ import { no, noAnswer } from "../words/group/noes.ts";
 import { peopleOf } from "../words/group/people.ts";
 import { whenOf } from "../words/group/when.ts";
 import * as words from "../words/setup/index.ts";
-import type { Done, No, Words } from "./calls.ts";
+import type { Done, No, Say, Words } from "./calls.ts";
 import type { Groups, Here as Open } from "./groups.ts";
 import type { GroupForm, Here, Proof, SetupCalls } from "./setup-calls.ts";
 
@@ -90,6 +90,18 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
   }
   const nameIn = ({ known: { members } }: In, seat: number): Words => peopleOf({ group: { members }, me: { seat: null } }).name(seat);
 
+  /** The names of the other groups here that have the same address. */
+  function twinsOf(group: string): string[] {
+    const own = groups.here(group);
+    if (own === null || "outcome" in own || own.known === null) return [];
+    const { lock } = own.known.group;
+    return groups.all().flatMap(({ running, known }) => (running !== own.running && known !== null && isSameScript(known.group.lock, lock) ? [known.group.name] : []));
+  }
+  const saysOfTwins = (group: string): Say[] => {
+    const twins = twinsOf(group);
+    return twins.length === 0 ? [] : [words.twinWords(twins)];
+  };
+
   const compared = (here: In): ReadonlySet<Proof["what"]> =>
     new Set((["own", "group"] as const).filter((what) => here.running.store.notes.get(COMPARED + what) === toCompare(here, what)));
 
@@ -107,7 +119,8 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
   return {
     groups: async () => {
       const cards = groups.cards();
-      return "outcome" in cards ? cards : { outcome: "groups", groups: cards, form: EMPTY };
+      if ("outcome" in cards) return cards;
+      return { outcome: "groups", groups: cards.map((card) => ({ ...card, says: [...card.says, ...saysOfTwins(card.group)] })), form: EMPTY };
     },
 
     settings: async (_, file) => {
@@ -155,7 +168,9 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
       const here = groups.here(group);
       if (here !== null && !("outcome" in here) && here.joining !== null) return words.waitingWords(here.joining);
       const it = inside(group);
-      return "outcome" in it ? it : words.peopleWords({ ...it, lines: linesOf(it), compared: compared(it) }, when, now());
+      if ("outcome" in it) return it;
+      const people = words.peopleWords({ ...it, lines: linesOf(it), compared: compared(it) }, when, now());
+      return { ...people, says: [...saysOfTwins(group), ...people.says] };
     },
 
     compare: async ({ group, what, address }) => {

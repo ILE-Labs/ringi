@@ -1,6 +1,17 @@
 === groups: Nothing yet
 
 
+=== groups: Two with the same address
+groups:
+  - name: ‹Treasury›
+    me: You are ‹Lin›
+    says:
+      - CAREFUL Another group on this computer has the same address: ‹Treasury›. What's asked for in one of them isn't seen in the other. If you haven't agreed with the others to set it up anew, somebody may be posing as them: ask them, and sign nothing in either until you know.
+  - name: ‹Treasury›
+    me: You are ‹Kai›
+    says:
+      - CAREFUL Another group on this computer has the same address: ‹Treasury›. What's asked for in one of them isn't seen in the other. If you haven't agreed with the others to set it up anew, somebody may be posing as them: ask them, and sign nothing in either until you know.
+
 === groups: In one group, taken out of another, joining two
 groups:
   - name: ‹Treasury›
