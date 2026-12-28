@@ -19,9 +19,9 @@ const holds = (member: Member, item: Known) => member.disk.items.has(item.id);
 test("an item reaches everybody, and it's shown who has it and how each relay is doing", async () => {
   const at = new Group(4).start();
   const [lin, kai, rui, max] = at.members as [Member, Member, Member, Member];
-  assert.deepEqual(lin.post!.relays.map(({ standing }) => standing.state), ["starting", "starting", "starting"]);
+  assert.deepEqual(lin.post!.relays.map(({ standing, isRead }) => [standing.state, isRead]), [["starting", false], ["starting", false], ["starting", false]]);
   await at.pass(5 * SECOND);
-  assert.ok(lin.post!.relays.every(({ standing }) => standing.state === "fine"));
+  assert.ok(lin.post!.relays.every(({ standing, isRead }) => standing.state === "fine" && isRead));
   const changes = lin.changes;
   const request = lin.word("request");
   await at.pass(5 * SECOND);
@@ -47,6 +47,8 @@ test("an item reaches everybody, and it's shown who has it and how each relay is
   await at.pass(5 * MINUTE);
   const standings = lin.post!.relays.map(({ standing }) => standing);
   assert.deepEqual(standings, [{ state: "refuses", reason: "rate-limited" }, { state: "wants-login" }, { state: "unreachable" }]);
+  // The first one doesn't take anything, but it gave all it had.
+  assert.deepEqual(lin.post!.relays.map(({ isRead }) => isRead), [true, false, false]);
 });
 
 test("what comes before its sender is in waits for that, and what there's no room for is read again", async () => {

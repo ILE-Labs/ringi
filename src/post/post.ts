@@ -257,8 +257,9 @@ export class Post {
     return this.#owed.shown(id);
   }
 
-  get relays(): readonly { readonly address: string; readonly standing: Standing }[] {
-    return this.#relays.map(({ address, standing }) => ({ address, standing }));
+  /** How each of them is doing, and whether all that it had for me has been read. */
+  get relays(): readonly { readonly address: string; readonly standing: Standing; readonly isRead: boolean }[] {
+    return this.#relays.map(({ address, standing }, i) => ({ address, standing, isRead: this.#readings[i]!.isWhole }));
   }
 
   /** The keys of which nothing more is taken, because they've made too much. */
