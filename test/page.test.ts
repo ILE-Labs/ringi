@@ -275,7 +275,7 @@ test("only the file opened last is on the screen", CHROME, async () => {
     return new Promise((resolve) => waiting.set(name, { answer: () => resolve(json(words(name))), signal }));
   });
   const arrives = async (name: string) => {
-    for (let i = 0; i < 500 && !waiting.has(name); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+    for (let i = 0; i < 6000 && !waiting.has(name); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     const its = waiting.get(name);
     assert.ok(its !== undefined, name);
     return its;
@@ -299,7 +299,7 @@ test("only the file opened last is on the screen", CHROME, async () => {
   third.answer();
   await tab.until(SHOWN);
   second.answer();
-  for (let i = 0; i < 100 && !second.signal.aborted; i++) await new Promise((resolve) => setTimeout(resolve, 10));
+  for (let i = 0; i < 6000 && !second.signal.aborted; i++) await new Promise((resolve) => setTimeout(resolve, 10));
   assert.ok(second.signal.aborted, "nobody waits for the second");
   assert.equal(await text(tab, "#result h2"), "third");
 

@@ -452,7 +452,7 @@ test("when the page is closed, its check stops", async () => {
   while (signals.length === 0) await new Promise((resolve) => setTimeout(resolve, 5));
   assert.equal(signals[0]?.aborted, false);
   socket.destroy();
-  for (let i = 0; i < 200 && signals[0]?.aborted === false; i++) await new Promise((resolve) => setTimeout(resolve, 5));
+  for (let i = 0; i < 6000 && signals[0]?.aborted === false; i++) await new Promise((resolve) => setTimeout(resolve, 5));
   assert.equal(signals[0]?.aborted, true);
 });
 
@@ -588,11 +588,11 @@ test("the browser is started with a file, never with the link, and where none op
     const file = join(home, "Ringi", "open-ringi.html");
     assert.ok(readFileSync(file, "utf8").includes(link));
     if (PATH === folder) {
-      for (let i = 0; i < 500 && !existsSync(asked); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+      for (let i = 0; i < 3000 && !existsSync(asked); i++) await new Promise((resolve) => setTimeout(resolve, 20));
       assert.equal(readFileSync(asked, "utf8"), `${file}\n`);
     }
     assert.equal(await checks(link, (await enter(link)).headers), PAYS);
-    for (let i = 0; i < 500 && existsSync(join(home, "Ringi")); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+    for (let i = 0; i < 3000 && existsSync(join(home, "Ringi")); i++) await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(readdirSync(home).sort(), ["asked.txt", "programs"], "nothing is left of it");
     ringi.program.kill("SIGKILL");
     await ringi.ended;

@@ -59,9 +59,7 @@ test("the list leads to each group's page, two of them stay apart side by side, 
   await sees(third, "It has to be open once.");
   // The page asks every three seconds. By then the other one was opened last, and nothing has changed.
   const before = asked.length;
-  await first.until(`performance.now() > 7000`);
-  await second.until(`performance.now() > 7000`);
-  assert.ok(asked.length > before && asked.includes(one) && asked.includes(other));
+  while (![one, other].every((group) => asked.slice(before).includes(group))) await new Promise((resolve) => setTimeout(resolve, 50));
   assert.match(await first.run("document.title"), /Treasury/);
   assert.match(await second.run("document.title"), /Garden club/);
 

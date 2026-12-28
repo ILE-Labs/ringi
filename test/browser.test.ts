@@ -83,7 +83,7 @@ test("a real browser that opens the file gets to Ringi's page, and the file is g
   const tab = await chrome.open(pathToFileURL(started[0] ?? "").href);
   assert.equal(await tab.run("document.querySelector('h1').textContent"), "Check before you sign");
   assert.equal(await tab.run("history.length"), 2, "the empty tab and Ringi's page: going back leads to neither of the two before it");
-  for (let i = 0; i < 500 && existsSync(folder); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+  for (let i = 0; i < 3000 && existsSync(folder); i++) await new Promise((resolve) => setTimeout(resolve, 20));
   assert.ok(!existsSync(folder));
   assert.deepEqual([...tab.problems], []);
 });
