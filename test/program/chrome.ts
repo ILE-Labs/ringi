@@ -44,7 +44,22 @@ function notNow(error: Error): boolean {
   throw error;
 }
 
+/** So long a browser may take until its first tab answers. GitHub's Mac has started one that never did. */
+const AWAKE = 40_000;
+
+/** Starts a browser. One that doesn't answer gives way to another. */
 export async function startChrome(program: string): Promise<Chrome> {
+  const chrome = start(program);
+  const isAwake = await Promise.race([
+    chrome.tryTab().then(() => true, () => false),
+    new Promise<false>((resolve) => void setTimeout(resolve, AWAKE, false).unref()),
+  ]);
+  if (isAwake) return chrome;
+  await chrome.close();
+  return start(program);
+}
+
+function start(program: string): Chrome & { readonly tryTab: () => Promise<unknown> } {
   const profile = mkdtempSync(join(tmpdir(), "ringi-chrome-"));
   const flags = [
     ...["--headless", "--remote-debugging-pipe", "--no-first-run", "--disable-gpu", "--disable-background-networking"],
@@ -83,10 +98,16 @@ export async function startChrome(program: string): Promise<Chrome> {
       into.write(`${JSON.stringify({ id: last, method, params, sessionId })}\0`);
     });
 
+  const newTab = async () => {
+    const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+    return { targetId, sessionId };
+  };
+
   return {
+    tryTab: async () => send("Target.closeTarget", { targetId: (await newTab()).targetId }),
     open: async (link) => {
-      const { targetId } = await send("Target.createTarget", { url: "about:blank" });
-      const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+      const { sessionId } = await newTab();
       const [requests, problems]: [string[], string[]] = [[], []];
       listeners.add((message) => {
         if (message.sessionId !== sessionId) return;
