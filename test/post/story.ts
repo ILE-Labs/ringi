@@ -20,10 +20,10 @@ export interface Told {
 }
 
 /** It passes new things on only after hours, each after another time: so they come in any order. */
-const holdBack = (keeper: Keeper, { random }: Group): void => void (keeper.holdsBack = () => random() * 3 * HOUR);
+const holdBack = (keeper: Keeper, { random }: Pick<Group, "random">): void => void (keeper.holdsBack = () => random() * 3 * HOUR);
 
 /** What can be wrong with a relay, until it's mended. */
-const FAULTS: readonly ((keeper: Keeper, at: Group) => void)[] = [
+export const FAULTS: readonly ((keeper: Keeper, at: Pick<Group, "random"> & { readonly members: readonly Pick<Member, "key">[] }) => void)[] = [
   // It says that it takes everything, and drops half of it.
   (keeper, { random }) => void (keeper.refuses = () => (random() < 0.5 ? "lie" : undefined)),
   (keeper) => void (keeper.refuses = () => "lie"),
@@ -56,7 +56,7 @@ const FAULTS: readonly ((keeper: Keeper, at: Group) => void)[] = [
   },
 ];
 
-function mend(keeper: Keeper): void {
+export function mend(keeper: Keeper): void {
   keeper.refuses = keeper.declines = () => undefined;
   keeper.hides = () => false;
   keeper.breaksOffAfter = Infinity;

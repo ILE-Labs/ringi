@@ -3,6 +3,9 @@
 // anything, the rules throw now and then, old backups come back, clocks jump, blocks are undone. People correct and refuse, take back, pay by hand, and
 // sign last in Neuron. In the end everything arrives, everybody is willing, and it's counted: was anything paid twice,
 // forgotten, or said wrongly? What's true is worked out here from the mock chain alone.
+//
+// Between the programs there's either a post box that's made here, or the whole delivery with three relays. Those lie,
+// refuse, forget and go away, computers sleep, and some have no network.
 
 import assert from "node:assert/strict";
 import type { TestContext } from "node:test";
@@ -11,6 +14,7 @@ import { transactionHash } from "../../src/engine/hash.ts";
 import type { CellOutput, Hex, OutPoint } from "../../src/engine/sheet.ts";
 import type { Answer, Request } from "../../src/group/index.ts";
 import { ENGINE } from "../../src/group/signatures.ts";
+import { publicKeyOf } from "../../src/nostr/event.ts";
 import { nodesWith } from "../../src/program/outside.ts";
 import type { Running } from "../../src/program/run.ts";
 import { singleKey } from "../build.ts";
@@ -18,10 +22,13 @@ import { addressOf, groupOf } from "../chain.ts";
 import { Chain, type MockNode } from "../chain/node.ts";
 import { ROOMY } from "../chain/servers.ts";
 import { money, pay, to, two } from "../chain/story.ts";
+import { AT, groupContent } from "../group/items.ts";
+import { FAULTS, mend } from "../post/story.ts";
 import { Random } from "../random.ts";
 import { MemoryDisk } from "../store/disk.ts";
 import { Life } from "./life.ts";
 import { openFor, paymentIn, peopleOf, seen, signedFile, told, type Person } from "./people.ts";
+import { MINUTE, Relays } from "./relays.ts";
 
 const DAY = 86_400_000;
 const nameOf = ({ tx_hash, index }: OutPoint): string => `${tx_hash}:${Number(index)}`;
@@ -101,18 +108,22 @@ export interface Told {
   readonly count: Map<string, number>;
 }
 
-export async function live(t: TestContext, seed: number, { story, count }: Told): Promise<void> {
+export async function live(t: TestContext, seed: number, { story, count }: Told, isDelivered = false): Promise<void> {
   // What a program does at the same time as others mustn't change what happens next here.
-  const [random, mail, faults] = [new Random(seed), new Random(seed + 1_000_000), new Random(seed + 2_000_000)];
+  const [random, mail, faults, weather] = [0, 1, 2, 3].map((i) => new Random(seed + i * 1_000_000)) as [Random, Random, Random, Random];
   const say = (line: string): void => void story.push(line);
   const add = (what: string): void => void count.set(what, (count.get(what) ?? 0) + 1);
   const [threshold, keys] = random.pick([[2, [11, 12, 13]], [2, [11, 12, 13]], [1, [11, 12]], [2, [11, 12]], [3, [11, 12, 13]]] as const);
   const settings = groupOf(random.pick(["multisig-v2", "multisig-genesis"] as const), 0, threshold, keys);
   const amounts = Array.from({ length: random.int(1, 4) }, () => random.int(150, 900));
-  const chain = new Chain().land(money(amounts, settings.lock)).mine(30);
+  const chain = new Chain();
+  if (isDelivered) chain.late = AT + DAY - Number(chain.blocks[0]!.header.timestamp);
+  chain.land(money(amounts, settings.lock)).mine(30);
   const { one, other, nodes } = await two(chain);
+  const relays = isDelivered ? new Relays(chain, seed) : null;
   const [bad, fair] = random.chance(0.5) ? [one, other] : [other, one];
-  const { people, start } = await peopleOf(t, chain, nodes, settings, (seat) => new MemoryDisk(new Random(seed * 10 + seat)));
+  const content = groupContent(settings, relays === null ? {} : { relays: relays.keepers.map(({ address }) => address) });
+  const { people, start } = await peopleOf(t, chain, nodes, settings, (seat) => new MemoryDisk(new Random(seed * 10 + seat)), content, relays?.own);
   const payees = [201, 202, 203].map(singleKey);
   say(`${threshold} of ${keys.length}, cells of ${amounts} CKB`);
 
@@ -159,6 +170,15 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
 
   // ---- The members and their programs.
   const members = people.map((person): Member => ({ person, life: new Life(), off: 0, kept: new Set(), backup: null, byHand: new Set(), lostPower: false, hadFault: false }));
+  /** With relays in between, time has to pass until something is done. */
+  const during = <T>(work: Promise<T>): Promise<T> => relays?.during(work) ?? work;
+  /** So much time passes. */
+  const pass = async (milliseconds: number): Promise<void> => {
+    skipped += milliseconds;
+    if (relays === null) return;
+    chain.late += milliseconds;
+    await relays.pass(milliseconds);
+  };
   const everything = (): string[] => [...new Set([...post, ...members.flatMap(({ person }) => person.running?.texts() ?? [])])];
 
   async function begin(member: Member): Promise<Running> {
@@ -167,7 +187,7 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
     member.life = life;
     const running = await start(person, (outside) => ({
       ...outside,
-      nodes: life.nodes(outside.nodes, first),
+      nodes: life.nodes(relays?.nodes(person, outside.nodes) ?? outside.nodes, first),
       disk: life.disk(person.disk as MemoryDisk),
       engine: {
         ...ENGINE,
@@ -178,8 +198,11 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
           throw new Error(FAULT);
         },
       },
-      clocks: { now: () => outside.clocks.now() + member.off, passed: () => performance.now() + skipped },
-      others: {
+      clocks:
+        relays === null
+          ? { now: () => outside.clocks.now() + member.off, passed: () => performance.now() + skipped }
+          : { now: () => relays.date() + member.off, passed: relays.clocks(person).passed },
+      others: relays !== null ? outside.others : {
         give: async (text) => {
           if (isCalm || mail.chance(0.7)) post.add(text);
         },
@@ -190,7 +213,7 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
           return [...some, ...some.slice(0, 2)];
         },
       },
-      log: (line) => assert.ok(line.includes(FAULT), `${person.name}: ${line}`),
+      log: (line) => assert.ok(member.life !== life || line.includes(FAULT), `${person.name}: ${line}`),
     }));
     const texts = running.texts();
     for (const kept of member.kept) assert.ok(texts.some((text) => text.includes(kept)), `${person.name}'s program had said that ${short(kept)} is kept`);
@@ -204,7 +227,7 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
       assert.ok(error.message === FAULT, error);
       return DEAD;
     });
-    const answer = await Promise.race([done, life.end.then((): typeof DEAD => DEAD)]);
+    const answer = await during(Promise.race([done, life.end.then((): typeof DEAD => DEAD)]));
     if (answer !== DEAD || !life.isOver) return answer as T;
     const isPower = random.chance(0.5);
     say(`${person.name}'s ${isPower ? "computer loses its power" : "program is killed"} in the middle of "${life.calls.at(-1)}"`);
@@ -215,11 +238,15 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
     return DEAD;
   }
   async function restart(member: Member, disk: MemoryDisk): Promise<void> {
-    // Nothing that the old one does gets through any more. This only stops its clocks.
-    member.life.endIn(0);
-    void member.person.running?.close();
-    Object.assign(member.person, { disk, running: null });
+    // Nothing that the old one does gets through any more. This only ends what's left of it here.
+    const { life, person } = member;
+    life.endIn(0);
+    relays?.kill(person);
+    const last = person.running;
+    Object.assign(person, { disk, running: null });
     await begin(member);
+    life.bury();
+    void last?.close().catch(() => {});
   }
 
   const answerOf = ({ person, lostPower, hadFault }: Member): Answer | null => {
@@ -367,6 +394,25 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
     add("paid by hand");
   }
 
+  /** Something happens to a relay, or to somebody's network or computer. */
+  async function disturb(relays: Relays): Promise<void> {
+    const [keeper, member, dice] = [weather.pick(relays.keepers), weather.pick(members), weather.next()];
+    const at = { random: () => weather.next(), members: people.map(({ key }) => ({ key: publicKeyOf(key) })) };
+    if (dice < 0.35) weather.pick(FAULTS)(keeper, at);
+    else if (dice < 0.6) mend(keeper);
+    else if (dice < 0.7) keeper.forget();
+    else if (dice < 0.75) keeper.hangUp();
+    else if (dice < 0.8) keeper.forgetQuestions();
+    else if (dice < 0.95) relays.network(member.person, weather.chance(0.6));
+    else {
+      say(`${member.person.name}'s computer sleeps for a while`);
+      add("sleeps");
+      relays.sleep(member.person);
+      await pass(weather.int(1, 600) * MINUTE);
+      relays.wake(member.person, weather.chance(0.5));
+    }
+  }
+
   // ---- The life itself.
   const mood = random.pick(Object.keys(MOODS));
   const isAlwaysSo = random.chance(0.5);
@@ -375,7 +421,8 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
   add(`a node: ${mood}`);
   for (const member of members) await begin(member);
   for (let step = 0; step < 70; step += 1) {
-    skipped += random.int(5, 200) * 1000;
+    await pass(random.int(5, 200) * 1000);
+    if (relays !== null && weather.chance(0.4)) await disturb(relays);
     const member = random.pick(members);
     const { person } = member;
     const dice = random.next();
@@ -394,7 +441,7 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
       }
     } else if (dice < 0.18) await payByHand();
     else if (dice < 0.56) await act(member);
-    else if (dice < 0.6) await Promise.all([act(member), (person.running as Running).take(random.shuffled(everything()).slice(0, 5))]);
+    else if (dice < 0.6) await Promise.all([act(member), relays === null && (person.running as Running).take(random.shuffled(everything()).slice(0, 5))]);
     else if (dice < 0.78) chain.mine(random.pick([1, 1, 2, 5, 13, 30]));
     else if (dice < 0.81) {
       const blocks = random.pick([1, 2, 3, 8, 20]);
@@ -429,11 +476,25 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
   become(one, "right", random);
   become(other, "right", random);
   for (const member of members) member.off = 0;
+  if (relays !== null) {
+    // Whoever lacks something hears of it by the others' first lists.
+    relays.keepers.forEach(mend);
+    for (const member of members) {
+      relays.network(member.person, true);
+      await during((member.person.running as Running).close());
+      await begin(member);
+    }
+    for (let i = 0; i < 15; i += 1) {
+      await pass(2 * MINUTE);
+      chain.mine();
+      await during(Promise.all(members.map(({ person }) => (person.running as Running).look())));
+    }
+  }
   // What a wrong node once said stays for so many looks at most (`LIMITS.looks` in `src/chain/nodes.ts`).
-  for (const { person } of members) for (let i = 0; i <= ROOMY.looks; i += 1) await (person.running as Running).look();
+  for (const { person } of members) for (let i = 0; i <= ROOMY.looks; i += 1) await during((person.running as Running).look());
   for (let round = 0, idle = 0; idle < 3; round += 1) {
     assert.ok(round < 80, "it never comes to an end");
-    skipped += 61_000;
+    await pass(61_000);
     let isBusy = false;
     for (const member of members) for (let i = 0; i < 4 && (await act(member)); i += 1) isBusy = true;
     chain.mine(isBusy ? 3 : 27);
@@ -460,7 +521,7 @@ export async function live(t: TestContext, seed: number, { story, count }: Told)
     if (ends.has(known)) assert.deepEqual(end, ends.get(known), "all who know the same see the same");
     ends.set(known, end);
   }
-  await Promise.all(members.map(({ person }) => (person.running as Running).close()));
+  await during(Promise.all(members.map(({ person }) => (person.running as Running).close())));
   for (const { person } of members) person.running = null;
   await Promise.all([one.close(), other.close()]);
 }

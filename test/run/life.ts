@@ -4,19 +4,25 @@
 import type { Nodes } from "../../src/program/outside.ts";
 import type { Disk, File } from "../../src/store/index.ts";
 
-const FOREVER = new Promise<never>(() => {});
-
 export class Life {
   /** What was asked, in order. */
   readonly calls: string[] = [];
   #last: number;
   #end: () => void = () => {};
+  #fail: (error: Error) => void = () => {};
+  readonly #forever = new Promise<never>((_, reject) => (this.#fail = reject));
   /** Comes back once it's over, and what's still done of the last call is done. */
   readonly end = new Promise<void>((resolve) => (this.#end = resolve));
 
   /** It ends in the middle of this call, counted from 1. */
   constructor(last = Infinity) {
     this.#last = last;
+    this.#forever.catch(() => {});
+  }
+
+  /** All that it still waits for fails, so that what's left of it in this test's memory comes to its end. */
+  bury(): void {
+    this.#fail(new Error("it was killed"));
   }
 
   /** It ends in the middle of the call that comes after so many more. */
@@ -30,15 +36,15 @@ export class Life {
 
   /** `half` is what's still done of the last call. */
   async #through<T>(name: string, work: () => Promise<T>, half: () => Promise<unknown> = async () => {}): Promise<T> {
-    if (this.isOver) return FOREVER;
+    if (this.isOver) return this.#forever;
     this.calls.push(name);
     if (this.isOver) {
       await half();
       this.#end();
-      return FOREVER;
+      return this.#forever;
     }
     const answer = await work();
-    return this.isOver ? FOREVER : answer;
+    return this.isOver ? this.#forever : answer;
   }
 
   disk(disk: Disk): Disk {
