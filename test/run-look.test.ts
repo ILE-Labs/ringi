@@ -257,7 +257,7 @@ test("the others don't answer, or asking them fails: the chain is looked at all 
     assert.equal(lines.length, count, how);
     ask = async () => assert.fail("a fault in the delivery");
   }
-  ask = async () => [];
+  ask = async () => ({ texts: [], isAll: true });
   await one.look();
   assert.deepEqual(one.program.facts().troubles, []);
 });

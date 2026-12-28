@@ -67,7 +67,7 @@ const othersOf = (people: readonly Person[], self: Person): Others => ({
   give: async () => {},
   ask: async () => {
     const running = people.flatMap((person) => (person === self || person.running === null ? [] : [person.running]));
-    return running.length === 0 ? null : running.flatMap((each) => each.texts());
+    return running.length === 0 ? null : { texts: running.flatMap((each) => each.texts()), isAll: true };
   },
 });
 

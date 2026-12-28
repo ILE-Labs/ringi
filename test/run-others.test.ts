@@ -8,13 +8,16 @@ import { after, test } from "node:test";
 import { readItem, type Draft } from "../src/group/index.ts";
 import { publicKeyOf } from "../src/nostr/event.ts";
 import { KEPT, PASSING, wrap } from "../src/post/wrap.ts";
+import { deskOf } from "../src/program/desk.ts";
 import type { GroupProgram } from "../src/program/group.ts";
 import type { Outside } from "../src/program/outside.ts";
 import { closeAll } from "./chain/servers.ts";
+import { coin, pay } from "./chain/story.ts";
 import { messageKey, secretOf } from "./group/items.ts";
 import type { Keeper } from "./post/keeper.ts";
 import { ask, itemBy, requestIn, seen, signByFile, type Person } from "./run/people.ts";
 import { DAY, HOUR, MINUTE, SECOND, villageOf, type Village } from "./run/relays.ts";
+import { quickCheck } from "./screens/stage.ts";
 import { between, failure, flushing, type MemoryDisk } from "./store/disk.ts";
 
 after(closeAll);
@@ -85,6 +88,15 @@ const slowNodes = ({ relays }: Pick<Village, "relays">) => (outside: Outside): O
   ...outside,
   nodes: { ...outside.nodes, newestBlocks: () => relays.wait(400).then(() => outside.nodes.newestBlocks()) },
 });
+
+/** What this member's page says: about a payment that nothing explains, and whether "That was by hand" can be pressed for it. */
+async function alarmOf(person: Person, { relays }: Village) {
+  const desk = deskOf(programOf(person), { check: quickCheck, now: () => relays.date(), zone: "UTC" });
+  const view = await desk.view({ open: null });
+  assert.ok(view.outcome === "view");
+  const [alarm] = view.alarms;
+  return { isThere: alarm !== undefined, canSay: alarm?.ways.some(({ isByHand }) => isByHand) ?? false, say: () => desk.byHand({ payment: alarm?.payment ?? "" }) };
+}
 
 /** So much later. */
 async function later({ chain, relays }: Village, milliseconds: number): Promise<void> {
@@ -228,6 +240,50 @@ test("whoever comes back is asked whether a payment was made by hand only while 
   }
 });
 
+test("a relay that has lost everything answers alone: nobody can say on its word that a payment was made by hand", async (t) => {
+  const village = await villageOf(t);
+  const { close, goOn, look, people, relays, start } = village;
+  const [ada, ben, cleo] = people as [Person, Person, Person];
+  for (const person of people) await start(person);
+  await look(ada, ben, cleo);
+  await waits(village, ada, ben, cleo);
+  await close(cleo);
+  await payment(village, ada, ben);
+  await close(ada, ben);
+  const [forgetful, ...silent] = relays.keepers as [Keeper, Keeper, Keeper];
+  forgetful.forget();
+  for (const keeper of silent) keeper.delay = () => HOUR;
+  await start(cleo);
+  for (const minutes of [1, 30]) {
+    await goOn(minutes, [cleo]);
+    const { isThere, canSay, say } = await alarmOf(cleo, village);
+    assert.deepEqual([isThere, canSay, (await say()).outcome], [true, false, "no"], `after ${minutes} minutes`);
+  }
+  // One of the two is back, and knows whose payment it was.
+  silent[0]!.delay = () => 100;
+  await goOn(15, [cleo], () => programOf(cleo).facts().isAllHere);
+  assert.deepEqual([programOf(cleo).facts().isAllHere, (await alarmOf(cleo, village)).isThere], [true, false]);
+  await close(cleo);
+});
+
+test("a payment that was made by hand: two of three relays know nothing of it, and that's enough to say so", async (t) => {
+  const village = await villageOf(t);
+  const { cash, chain, close, look, people, relays, start } = village;
+  const [ada, ben, cleo] = people as [Person, Person, Person];
+  for (const person of people) await start(person);
+  await look(ada, ben, cleo);
+  await waits(village, ada, ben, cleo);
+  await close(ada, ben, cleo);
+  chain.land(pay([coin(cash, 0)], 100)).mine(30);
+  relays.keepers[2]!.delay = () => HOUR;
+  await start(cleo);
+  await look(cleo);
+  const { isThere, canSay, say } = await alarmOf(cleo, village);
+  assert.deepEqual([isThere, canSay, (await say()).outcome], [true, true, "done"]);
+  assert.ok(!(await alarmOf(cleo, village)).isThere);
+  await close(cleo);
+});
+
 test("a computer that slept for two days, and one whose network was gone for two minutes: nobody is asked for nothing", async (t) => {
   for (const way of ["slept, and its clock stood still", "slept, and its clock went on", "no network: it looks at once", "no network: it looks later"]) {
     const village = await villageOf(t);
@@ -316,10 +372,11 @@ test("a full disk: what comes isn't there, and that's said. Once there's room it
   await goOn(5, [ben]);
   assert.ok(!holds(ben, id));
   assert.deepEqual(reasons(ben), ["files disk.full"]);
+  assert.ok(!programOf(ben).facts().isAllHere);
   isFull = false;
   await goOn(11, [ben], () => holds(ben, id));
   await look(ben);
-  assert.deepEqual([holds(ben, id), reasons(ben)], [true, []]);
+  assert.deepEqual([holds(ben, id), reasons(ben), programOf(ben).facts().isAllHere], [true, [], true]);
   await close(ada, ben);
 });
 

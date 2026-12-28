@@ -166,6 +166,7 @@ export const FACTS: Facts = {
   answer: null,
   looked: NOW,
   heard: NOW,
+  isAllHere: true,
   sent: new Map(),
   own: new Set(),
   onlyHere: new Set(),

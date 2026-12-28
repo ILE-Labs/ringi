@@ -19,7 +19,7 @@ import { stillKnown } from "./known.ts";
 import type { Pace } from "./loop.ts";
 import { Memory } from "./memory.ts";
 import { backNote, byHandNote, damageNote, missingNote, newlyBad, readNotes } from "./notes.ts";
-import type { Outside } from "./outside.ts";
+import type { Heard, Outside } from "./outside.ts";
 import { PaymentFiles } from "./payments.ts";
 import { Sending } from "./sending.ts";
 import { Signing } from "./signing.ts";
@@ -123,8 +123,9 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   /** When both nodes and the others last answered. */
   let looked: number | null = null;
   let heard: number | null = null;
+  let isAllHere = false;
   /** The same for what was last handed out: a new time never stands with an old answer. */
-  let times: Pick<Facts, "looked" | "heard"> = { looked, heard };
+  let times: Pick<Facts, "looked" | "heard" | "isAllHere"> = { looked, heard, isAllHere };
   let isDeaf = false;
   let notSaved: Cannot | null = null;
   let isClosed = false;
@@ -154,7 +155,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     onlyHere = new Set(unheard.flatMap(requestsOf));
     const before = shown?.outcome === "worked out" ? shown : null;
     shown = answer.outcome === "worked out" ? stillKnown(before, answer, [...memory.byHand]) : answer;
-    times = { looked, heard };
+    times = { looked, heard, isAllHere };
     return answer.outcome === "worked out" ? answer : null;
   }
 
@@ -248,23 +249,24 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   }, notes.given);
 
   /** What the others have. Null if they can't be reached, if they take too long, or if asking them fails. */
-  async function heardFromOthers(): Promise<readonly string[] | null> {
+  async function heardFromOthers(): Promise<Heard | null> {
     const over = new AbortController();
     const asked = others.ask().catch((error: unknown) => {
       failed(error);
       return null;
     });
     const tooLate = sleep(outside.patience ?? PATIENCE, null, { signal: over.signal }).catch(() => null);
-    const texts = await Promise.race([asked, tooLate]);
+    const answer = await Promise.race([asked, tooLate]);
     over.abort();
-    return texts;
+    return answer;
   }
 
   async function askOthers(): Promise<void> {
-    const texts = await heardFromOthers();
-    isDeaf = texts === null;
-    if (texts === null) return;
-    await take(texts);
+    const answer = await heardFromOthers();
+    isDeaf = answer === null;
+    isAllHere = answer?.isAll ?? false;
+    if (answer === null) return;
+    await take(answer.texts);
     heard = clocks.now();
     // What nobody has shown to have may have got lost on its way.
     for (const [id, text] of store.items) {

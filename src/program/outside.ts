@@ -28,12 +28,20 @@ export const nodesWith = (options: Options = {}): Nodes => ({
   send: (payment) => send(payment, options),
 });
 
+/** What came back when the others were asked. */
+export interface Heard {
+  /** The texts of the items that they have. */
+  readonly texts: readonly string[];
+  /** Whether everything is here now that more than half of the group's relays have. */
+  readonly isAll: boolean;
+}
+
 /** The way to the other members' programs: `others.ts` takes it over the group's relays. Neither of the two may throw. */
 export interface Others {
   /** Passes on an item that's on this computer's disk. Whether anybody got it, only `ask` shows. */
   readonly give: (text: string) => Promise<void>;
-  /** The texts of all items that the others have. Null if nobody answered. */
-  readonly ask: () => Promise<readonly string[] | null>;
+  /** Null if nobody answered. */
+  readonly ask: () => Promise<Heard | null>;
 }
 
 export interface Clocks {

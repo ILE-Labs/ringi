@@ -19,6 +19,11 @@ export interface Facts {
   /** When the other members' items were last asked for, and somebody answered. Null: not since the start. */
   readonly heard: number | null;
   /**
+   * Whether everything was here, when they were last asked, that more than half of the group's relays have. One relay
+   * alone may have lost it all, and it doesn't say so: then it looks as if the others had written nothing.
+   */
+  readonly isAllHere: boolean;
+  /**
    * The payments that a node has and that aren't in a block yet, by their hash, each with the time when this program
    * first saw it there. Only these are called "sent". While no node answers, it stays as it was.
    */

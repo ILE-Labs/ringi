@@ -424,6 +424,8 @@ test("“by hand” counts for a payment that nothing explains, and for no other
     stage.so = { heard };
     assert.equal((await desk.byHand({ payment })).outcome, "no", `${heard}`);
   }
+  stage.so = { isAllHere: false };
+  assert.equal((await desk.byHand({ payment })).outcome, "no", "only one of the relays has answered");
   stage.so = { heard: stage.now - 9 * 60_000 };
   stage.nodes = 0;
   assert.equal((await desk.byHand({ payment })).outcome, "no", "no node");

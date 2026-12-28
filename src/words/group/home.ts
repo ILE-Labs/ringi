@@ -194,9 +194,9 @@ const NAMED: Readonly<Record<string, string>> = {
 
 /**
  * Whether it can be said now that a payment was made by hand. That lets the group sign for the same money again. So first
- * Ringi has to know all that the others and the nodes do.
+ * Ringi has to know all that the others and the nodes do, and not on the word of a single relay.
  */
-export const canBeByHand = (scene: Scene): boolean => scene.answer.nodes.answered > 0 && isHeard(scene);
+export const canBeByHand = (scene: Scene): boolean => scene.answer.nodes.answered > 0 && isHeard(scene) && scene.facts.isAllHere;
 
 export function alarmsOf(scene: Scene): Alarm[] {
   const { answer, people, when } = scene;

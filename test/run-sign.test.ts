@@ -306,7 +306,7 @@ test("what this program wrote is given to the others at every look, until one of
   const [ada] = people as [Person];
   let given: string[] = [];
   let shown: string[] | null = [];
-  const others = { give: async (text: string) => void given.push(text), ask: async () => shown };
+  const others = { give: async (text: string) => void given.push(text), ask: async () => (shown === null ? null : { texts: shown, isAll: true }) };
   const begin = () => start(ada, (outside) => ({ ...outside, others }));
   let one = await begin();
   await one.look();

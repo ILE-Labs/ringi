@@ -14,7 +14,7 @@ import { Post, type Item as Mail, type Outside as Around } from "../post/index.t
 import { together } from "../store/together.ts";
 import type { Cannot } from "./group.ts";
 import { newlyBad } from "./notes.ts";
-import type { Nodes, Others, Outside } from "./outside.ts";
+import type { Heard, Nodes, Others, Outside } from "./outside.ts";
 import { runGroup, type Running, type Where } from "./run.ts";
 
 /** This computer's two clocks don't go so far apart by themselves, in milliseconds. While it sleeps, one may stand still. */
@@ -106,9 +106,15 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
   /** Many come at once, and each time the rules work everything out. */
   const takeIn = together(running.take);
   let taken: Promise<void> = Promise.resolve();
+  /** What has come and couldn't be kept. The relays bring it once more. */
+  const missed = new Set<string>();
   const add: Around["store"]["add"] = async (some) => {
     taken = Promise.all(some.map(({ text }) => takeIn(text))).then(() => {}, failed);
     await taken;
+    for (const { id } of some) {
+      if (items.has(id)) missed.delete(id);
+      else missed.add(id);
+    }
     return { outcome: some.every(({ id }) => items.has(id)) ? "saved" : "can't" };
   };
 
@@ -189,7 +195,10 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
     const since = clock.now();
     fresh.start();
     while (!isRead(fresh.relays, clock.now() - since)) await pause(OFTEN);
-    // What has come may have let somebody in whose items were there already.
+  }
+
+  /** Comes back once everything that has come is in the program. It may have let somebody in whose items were there already. */
+  async function settled(): Promise<void> {
     let before: Promise<void>;
     do {
       before = taken;
@@ -212,15 +221,18 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
    * The delivery brings everything by itself. Here a look only waits for it, before it sees the chain: a payment that has
    * landed, and of which nothing is known here, looks as if somebody had made it by hand.
    */
-  async function ask(): Promise<readonly string[] | null> {
+  async function ask(): Promise<Heard | null> {
     const at = { now: clocks.now(), passed: clocks.passed() };
     const gone = Math.max(at.passed - last.passed, Math.abs(at.now - last.now));
     last = at;
     // The computer slept, or it had no network. By themselves relays are tried again, and read again, only after minutes.
     if (gone > ASLEEP || (reached !== "somebody" && reach() !== "all")) connected = connected.then(startPost).catch(failed);
     await connected;
+    await settled();
     reached = reach();
-    return reached === "all" && post?.relays.some(({ standing }) => standing.state === "fine") ? [] : null;
+    const relays = post?.relays ?? [];
+    if (reached !== "all" || !relays.some(({ standing }) => standing.state === "fine")) return null;
+    return { texts: [], isAll: missed.size === 0 && relays.filter(({ isRead }) => isRead).length > relays.length / 2 };
   }
 
   return Object.freeze({

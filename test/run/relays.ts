@@ -7,6 +7,7 @@ import type { TestContext } from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
 
 import type { GroupSettings } from "../../src/engine/index.ts";
+import type { Transaction } from "../../src/engine/sheet.ts";
 import type { Clock } from "../../src/post/clock.ts";
 import type { Own } from "../../src/program/others.ts";
 import { nodesWith, type Clocks, type Nodes, type Outside } from "../../src/program/outside.ts";
@@ -194,6 +195,8 @@ export class Relays {
 /** A group whose members have the delivery in their programs. */
 export interface Village extends People {
   readonly chain: Chain;
+  /** The group's money at the beginning: one cell for each amount. */
+  readonly cash: Transaction;
   readonly nodes: readonly [MockNode, MockNode];
   readonly relays: Relays;
   /** Faults that nobody has thought of: each program's log. */
@@ -213,7 +216,8 @@ export async function villageOf(
   const chain = new Chain();
   // The group was made a month ago, so its first items are nothing new.
   chain.late = AT + 30 * DAY - Number(chain.blocks[0]!.header.timestamp);
-  chain.land(money(amounts, settings.lock)).mine(30);
+  const cash = money(amounts, settings.lock);
+  chain.land(cash).mine(30);
   const { one, other, nodes } = await two(chain);
   const relays = new Relays(chain, seed);
   const faults: string[] = [];
@@ -233,6 +237,7 @@ export async function villageOf(
   return {
     ...people,
     chain,
+    cash,
     nodes: [one, other],
     relays,
     faults,

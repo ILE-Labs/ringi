@@ -207,10 +207,10 @@ export async function live(t: TestContext, seed: number, { story, count }: Told,
           if (isCalm || mail.chance(0.7)) post.add(text);
         },
         ask: async () => {
-          if (isCalm) return everything();
+          if (isCalm) return { texts: everything(), isAll: true };
           if (mail.chance(0.1)) return null;
           const some = mail.shuffled(everything().filter(() => mail.chance(0.6)));
-          return [...some, ...some.slice(0, 2)];
+          return { texts: [...some, ...some.slice(0, 2)], isAll: false };
         },
       },
       log: (line) => assert.ok(member.life !== life || line.includes(FAULT), `${person.name}: ${line}`),
