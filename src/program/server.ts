@@ -2,7 +2,7 @@
 // checks files, and passes on what the group's page asks (`calls.ts`), but only for a page that Ringi has opened itself: any
 // other page, program or computer is refused. How such a page shows that it's one stands in `../page/door.ts`.
 
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -15,10 +15,14 @@ import { pageFiles } from "./page.ts";
 import type { AllCalls, Desks } from "./setup-calls.ts";
 import { QUESTIONS, WITH_FILE, isOfOne } from "./shapes.ts";
 
-/** Nobody has registered it, and it lies below those that Linux, macOS and Windows hand out at random. */
-export const DEFAULT_PORT = 24472;
-/** The ports after the first that are tried before any free one. */
-const MORE_PORTS = 9;
+/**
+ * Ringi draws a port at each start, from those that nobody can register. A browser keeps things for an address, port and
+ * all, and a program that had the port once could leave something there that answers in Ringi's place from then on. The
+ * system isn't asked for a free one: whoever holds nearly all of them could choose which one that is.
+ */
+const PORTS = [49_152, 65_536] as const;
+/** So many are tried. Some are always in use, and Windows keeps whole blocks for itself. */
+const DRAWS = 20;
 const ADDRESS = "127.0.0.1";
 export const LAUNCH_SECONDS = 60;
 /** What a code is once a browser has come in with it. */
@@ -38,7 +42,8 @@ export interface ServerOptions {
   readonly open: (link: string) => void;
   /** A browser has come in with such a link. */
   readonly entered?: () => void;
-  readonly port?: number;
+  /** Only for tests: 0 for any that's free, or some to try, in place of those that are drawn. */
+  readonly port?: 0 | readonly number[];
   /** What a second start knows of this run (`alone.ts`). Without it nobody can ask for the page again. */
   readonly runSecret?: string;
   /** What was refused, and why. Never a secret. */
@@ -111,7 +116,7 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
 }
 
 export async function startServer(options: ServerOptions): Promise<Started> {
-  const { check, desks, open, entered = () => {}, port: wanted = DEFAULT_PORT, runSecret = secret(32), log = () => {} } = options;
+  const { check, desks, open, entered = () => {}, port: wanted, runSecret = secret(32), log = () => {} } = options;
   const files = pageFiles(desks !== undefined);
   /** The code of each link, and until when it lets a browser in. */
   const launches = new Map<string, number>();
@@ -255,7 +260,7 @@ export async function startServer(options: ServerOptions): Promise<Started> {
     });
   });
 
-  const ports = wanted === 0 ? [0] : [...Array.from({ length: MORE_PORTS + 1 }, (_, i) => wanted + i), 0];
+  const ports = wanted === 0 ? [0] : (wanted ?? Array.from({ length: DRAWS }, () => randomInt(...PORTS)));
   for (const each of ports) {
     try {
       port = await listen(server, each);
@@ -265,6 +270,7 @@ export async function startServer(options: ServerOptions): Promise<Started> {
       if (code !== "EADDRINUSE" && code !== "EACCES") throw error;
     }
   }
+  if (!server.listening) throw new Error(`none of ${ports.length} ports is free`);
   return {
     isNew: true,
     port,

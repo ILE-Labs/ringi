@@ -17,10 +17,14 @@ export interface Entry {
 const no = (why: Why): Entry => ({ token: "", why });
 const PATIENCE = 10_000;
 
-const code = location.hash.slice(1);
+/** The code in this page's address, if one is there. A page can also have the name of one of its parts there. */
+const codeIn = (): string => /^#([0-9a-f]{48})$/.exec(location.hash)?.[1] ?? "";
+const code = codeIn();
 if (code !== "") history.replaceState(history.state, "", `${location.pathname}${location.search}`);
 // Whoever pastes a new link into the address of a page that's open changes nothing but this.
-addEventListener("hashchange", () => location.reload());
+addEventListener("hashchange", () => {
+  if (codeIn() !== "") location.reload();
+});
 
 /** A browser can be told to keep nothing. Most of them stop a page that tries, and others only forget it. */
 function isForgetful(): boolean {

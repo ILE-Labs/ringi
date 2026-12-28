@@ -128,7 +128,7 @@ test("one link is enough for this browser: the code goes from the address at onc
   const token = await tab.run(TOKEN);
   const used = ringi.launchLink();
   await handIn(used);
-  for (const link of ["/", "/#00", `/#${codeOf(used)}`]) {
+  for (const link of ["/", `/#${"0".repeat(48)}`, `/#${codeOf(used)}`]) {
     const second = await chrome.open(`${ringi.origin}${link}`);
     await second.until(IS_IN);
     assert.deepEqual(await second.run(`[location.href, ${TOKEN}]`), [`${ringi.origin}/`, token], link);

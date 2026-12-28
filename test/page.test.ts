@@ -93,7 +93,7 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   const comes = 'location.hash === "#compare"';
   // All else there is the door's, and only there anything is kept: the token, and whether it can be.
   const atDoor = [
-    ...["const code = location.hash.slice(1);", "location.reload()", 'history.replaceState(history.state, "", `${location.pathname}${location.search}`);'],
+    ...['/^#([0-9a-f]{48})$/.exec(location.hash)?.[1] ?? ""', "location.reload()", 'history.replaceState(history.state, "", `${location.pathname}${location.search}`);'],
     ...['localStorage.setItem("kept", "yes");', 'localStorage.getItem("kept") !== "yes"', 'localStorage.getItem("token") ?? ""', 'localStorage.setItem("token", its);'],
   ];
   const known = [goes, comes, ...atDoor];
@@ -136,7 +136,7 @@ const json = (words: unknown) => new TextEncoder().encode(JSON.stringify(words))
 const quick: Check = async (file) => json(wordsFor(file, NOW));
 
 async function enter(check: Check = quick, port = 0): Promise<Tab> {
-  const ringi = await start({ check, open: () => {}, port });
+  const ringi = await start({ check, open: () => {}, port: [port] });
   return chrome.open(ringi.launchLink());
 }
 
@@ -333,7 +333,7 @@ test("only the file opened last is on the screen", CHROME, async () => {
   await open("fourth");
   await tab.until(SHOWN);
   assert.equal(await text(tab), expected(GONE), "Ringi was stopped");
-  await start({ check: quick, open: () => {}, port });
+  await start({ check: quick, open: () => {}, port: [port] });
   await open("fifth");
   await tab.until(SHOWN);
   assert.equal(await text(tab), expected(GONE), "and started again: that one has a page of its own");

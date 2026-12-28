@@ -14,7 +14,6 @@ import { takeAlone } from "../src/program/alone.ts";
 import type { Calls } from "../src/program/calls.ts";
 import { dataFolder } from "../src/program/folders.ts";
 import { PATHS } from "../src/program/page.ts";
-import { DEFAULT_PORT } from "../src/program/server.ts";
 import { TOO_SLOW } from "../src/words/refusals.ts";
 import { FILE, ask, closeAll, desksWith, enter, handIn, launch, squatOn, start, type Headers, type Launched } from "./program/browser.ts";
 import { MAIN, ROOT, START, isPacked } from "./program/started.ts";
@@ -298,20 +297,23 @@ test("8b. another site can open a page in a tab of its own, and nothing else: no
   assert.deepEqual(checked, []);
 });
 
-test("9. the port: always the same, the next one when another program has it, and any when all are taken", async () => {
+test("9. the port: drawn anew at each start, another one when it's taken, and no start at all when none of them is free", async () => {
   const options = { check: async () => new Uint8Array(), open: () => {} };
-  const { port: usual } = await start(options);
-  assert.equal(usual, DEFAULT_PORT, "stop your own Ringi before the tests");
-  await closeAll();
-  // This one never answers.
-  await squatOn(DEFAULT_PORT);
-  const { port: next } = await start(options);
-  assert.equal(next, DEFAULT_PORT + 1);
-  await closeAll();
-  for (let i = 0; i <= 9; i++) await squatOn(DEFAULT_PORT + i, (_, response) => response.end("busy"));
-  const { port: any } = await start(options);
-  assert.ok(any < DEFAULT_PORT || any > DEFAULT_PORT + 9);
-  assert.equal(await reach("127.0.0.1", any), "connected");
+  const drawn = new Set<number>();
+  for (let i = 0; i < 6; i += 1) {
+    const { port } = await start(options);
+    assert.ok(port >= 49_152 && port <= 65_535, `${port}`);
+    drawn.add(port);
+    await closeAll();
+  }
+  // Once in a thousand times two of the six are the same, and that's no mistake.
+  assert.ok(drawn.size > 4, [...drawn].join());
+
+  // The first one never answers.
+  const [silent, busy, free] = [await squatOn(0), await squatOn(0, (_, response) => response.end("busy")), await squatOn(0)];
+  await free.close();
+  assert.equal((await start({ ...options, port: [silent.port, busy.port, free.port] })).port, free.port);
+  await assert.rejects(start({ ...options, port: [silent.port, busy.port] }), /none of 2 ports is free/);
 });
 
 test("a file arrives byte for byte, also when a letter is split between two packets", async () => {

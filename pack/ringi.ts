@@ -13,5 +13,5 @@ export { createChecker } from "../src/program/checker.ts";
 export { endWell } from "../src/program/end.ts";
 export { PATHS, pageFiles } from "../src/program/page.ts";
 export { startRingi } from "../src/program/ringi.ts";
-export { DEFAULT_PORT, startServer } from "../src/program/server.ts";
+export { startServer } from "../src/program/server.ts";
 export { wordsFor } from "../src/words/index.ts";
