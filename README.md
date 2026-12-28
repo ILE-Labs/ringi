@@ -40,7 +40,7 @@ What works:
 What doesn't:
 - **The real world:** the tests bring nodes, relays, a chat and a Neuron of their own. The real Neuron has signed ten test payments, and all of them landed on testnet. Everything together, with real relays and a real chat, is still to come.
 - **Mainnet:** Ringi refuses mainnet payments for now.
-- **CKB's quantum-resistant lock:** Ringi checks its payment files, but no group with this lock can be set up in Ringi yet. The [library](https://github.com/paulmillr/noble-post-quantum) that checks the signatures says itself that nobody independent has audited it.
+- **CKB's quantum-resistant lock:** no group with this lock can be set up in Ringi yet. The engine builds, checks and finishes its payments, and a test group has made two of them on testnet ([one of the two](test/payments/quantum.json)), signed in a wallet made for this lock. The [library](https://github.com/paulmillr/noble-post-quantum) that checks the signatures says itself that nobody independent has audited it.
 - **Real money:** nobody outside the project has reviewed Ringi yet, so use it on testnet only.
 
 To run the tests: `npm ci`, then `npm test`. Those of the page need Chrome or Chromium, and are left out without it.
