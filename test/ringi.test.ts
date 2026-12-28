@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { createServer, type AddressInfo } from "node:net";
-import { after, test, type TestContext } from "node:test";
+import { after, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import type { View } from "../src/program/calls.ts";
@@ -43,12 +43,12 @@ async function until<T>(what: string, look: () => Promise<T | null | undefined |
   }
 }
 
-async function start(t: TestContext, { aroundOf, group }: Village, person: Person, change: (world: World) => World = (world) => world): Promise<Home> {
+async function start({ aroundOf, group, ends }: Village, person: Person, change: (world: World) => World = (world) => world): Promise<Home> {
   const [opened, logged]: [string[], string[]] = [[], []];
   const log = (line: string): void => void (line.startsWith("refused") || logged.push(line));
   const ringi = await startRingi(change(worldOf(aroundOf(person), (link) => opened.push(link), log)));
   assert.ok(ringi.isNew);
-  t.after(() => ringi.close());
+  ends.push(() => ringi.close());
   const { headers } = await enter(ringi.launchLink());
   const call = async (name: string, question: unknown): Promise<Loose> => {
     const { status, body } = await ask(ringi.port, { method: "POST", path: `/api/${name}?group=${group}`, headers: headers({ ...FILE, Origin: ringi.origin }), body: JSON.stringify(question) });
@@ -82,7 +82,7 @@ test("whoever starts Ringi a second time gets the page of the first one, and no 
   const { port } = free.address() as AddressInfo;
   await new Promise((resolve) => free.close(resolve));
   const own = (world: World): World => ({ ...world, own: { ...world.own, port, owner: "Lin" } });
-  const first = await start(t, village, lin, own);
+  const first = await start(village, lin, own);
   let asked = 0;
   const nodes = new Proxy({}, { get: () => () => ((asked += 1), Promise.reject(new Error("nobody may be asked"))) }) as World["nodes"];
   const second = await startRingi(own({ ...worldOf(village.aroundOf(kai), () => {}, () => {}), nodes }));
@@ -90,7 +90,7 @@ test("whoever starts Ringi a second time gets the page of the first one, and no 
   await sleep(500);
   assert.deepEqual([asked, first.opened.length], [0, 1]);
   // Kai's own folder is still free: so the second one hasn't opened it.
-  const other = await start(t, village, kai);
+  const other = await start(village, kai);
   await until("it runs", async () => (await other.call("view", { open: null })).outcome === "view");
   assert.deepEqual([first.logged, other.logged], [[], []]);
 });
@@ -99,8 +99,8 @@ test("a chat that fails in a way that nobody has thought of: the page and the pa
   const village = await together(t);
   const { rui, lin } = village.people;
   const address = `https://discord.com/api/webhooks/${WEBHOOK}/${TOKEN}`;
-  const home = await start(t, village, rui, (world) => ({ ...world, send: () => { throw new Error(`no way to ${address}`); } }));
-  const other = await start(t, village, lin);
+  const home = await start(village, rui, (world) => ({ ...world, send: () => { throw new Error(`no way to ${address}`); } }));
+  const other = await start(village, lin);
   const request = await home.asks(101);
   await until("Lin has it", async () => (await other.call("view", { open: null })).blocks?.some(({ cards }: Loose) => cards.some((card: Loose) => card.request === request)));
   await until("it's written down", async () => home.logged.some((line) => line.startsWith("a fault with the chat: Error, ")));
@@ -118,7 +118,7 @@ test("a fault in what the chat says of itself: the page shows all the rest", asy
     if (isBroken) throw new Error(address);
     return clock();
   };
-  const home = await start(t, village, village.people.rui, (world) => {
+  const home = await start(village, village.people.rui, (world) => {
     const { now, passed } = world.own!.chatClocks!;
     return { ...world, own: { ...world.own, chatClocks: { now: broken(now), passed: broken(passed) } } };
   });
@@ -141,7 +141,7 @@ test("a fault in what the chat says of itself: the page shows all the rest", asy
 test("closed while a message to the chat is on its way: it's written down that it was told, and the next start doesn't tell it again", async (t) => {
   const village = await together(t);
   const { chat } = village;
-  let home = await start(t, village, village.people.rui);
+  let home = await start(village, village.people.rui);
   let reached = (): void => {};
   const isThere = new Promise<void>((resolve) => (reached = resolve));
   chat.next.push((response, came) => {
@@ -152,7 +152,7 @@ test("closed while a message to the chat is on its way: it's written down that i
   await home.asks(101);
   await isThere;
   await home.ringi.close();
-  home = await start(t, village, village.people.rui);
+  home = await start(village, village.people.rui);
   await until("it has looked", async () => (await home.call("view", { open: null })).fresh?.isNow);
   await sleep(2_000);
   assert.equal(chat.came.length, 1);
@@ -161,12 +161,12 @@ test("closed while a message to the chat is on its way: it's written down that i
 test("a webhook that's gone gets one message and no more, also after a start, and the page says what to do", async (t) => {
   const village = await together(t);
   village.webhooks.clear();
-  let home = await start(t, village, village.people.rui);
+  let home = await start(village, village.people.rui);
   await home.asks(101);
   const gone = (says: readonly string[]): boolean => says.some((text) => text.startsWith("Discord doesn't know the group's webhook any more, the one whose address ends with “-Zq9”."));
   await until("the page says so", async () => gone(await home.says()));
   await home.ringi.close();
-  home = await start(t, village, village.people.rui);
+  home = await start(village, village.people.rui);
   await until("it says so at once", async () => gone(await home.says()));
   await home.asks(102);
   await sleep(2_000);
@@ -177,7 +177,7 @@ test("a webhook that's gone gets one message and no more, also after a start, an
 test("a fault between two looks: Ringi goes on looking", async (t) => {
   const village = await together(t);
   let faults = 0;
-  const home = await start(t, village, village.people.rui, (world) => ({
+  const home = await start(village, village.people.rui, (world) => ({
     ...world,
     clocks: {
       now: world.clocks.now,

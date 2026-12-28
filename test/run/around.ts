@@ -84,6 +84,8 @@ export interface Place {
 export interface Village extends Place {
   readonly group: string;
   readonly people: Trio;
+  /** What has to end before the folders go: see `peopleOf`. */
+  readonly ends: (() => Promise<unknown>)[];
 }
 export interface Trio {
   readonly lin: Person;
@@ -120,9 +122,12 @@ async function placeFor(t: TestContext) {
 /** They're in one group already, all three. */
 export async function together(t: TestContext): Promise<Village> {
   const { nodes, place } = await placeFor(t);
+  // `t.after` goes by the order in which it's asked for, so this comes before the folders are deleted.
+  const ends: Village["ends"] = [];
+  t.after(() => Promise.all(ends.map((end) => end())));
   const { people, group } = await peopleOf(t, place.chain, nodes, place.settings, undefined, place.content);
   const [lin, kai, , rui] = people as [Person, Person, Person, Person];
-  return { ...place, group, people: { lin, kai, rui } };
+  return { ...place, group, people: { lin, kai, rui }, ends };
 }
 
 /** Each of them has a computer on which there's nothing of Ringi's yet, below `home`. */
