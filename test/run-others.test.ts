@@ -669,7 +669,9 @@ test("closed at any moment, while it connects or while a look waits for a relay:
   }
 });
 
-test("a member's 2,001 items: whoever was away has 2,000 of them after one look, and doesn't ask for the last one for ever", async (t) => {
+// Half a minute of signing and checking on a fast computer, and six on GitHub's Mac. Nothing in it depends on the system.
+const LONG = { skip: process.platform === "darwin" ? "that would take six minutes on this system's machine" : false };
+test("a member's 2,001 items: whoever was away has 2,000 of them after one look, and doesn't ask for the last one for ever", LONG, async (t) => {
   const { close, group, look, people, relays, start } = await villageOf(t);
   const [ada, ben, cleo] = people as [Person, Person, Person];
   for (const person of [ada, cleo]) await start(person);
