@@ -19,6 +19,13 @@ import type { Desks } from "./setup-calls.ts";
 import { setupOf } from "./setup.ts";
 import { runWithChat, type Telling } from "./telling.ts";
 
+/** What the pages hear until it's known which groups there are. */
+const soon = async () => OPENING;
+const BEFORE: Desks = {
+  setup: { groups: soon, settings: soon, plan: soon, setUp: soon, forNeuron: soon, people: soon, compare: soon, invite: soon, takeOut: soon, change: soon, join: soon },
+  of: () => null,
+};
+
 /** Everything around Ringi. */
 export interface World extends Pick<Outside, "nodes" | "clocks" | "signHere" | "usual">, Pick<ServerOptions, "check" | "open" | "entered">, Pick<Telling, "send"> {
   /** The folder with all groups. */
@@ -36,7 +43,7 @@ export interface World extends Pick<Outside, "nodes" | "clocks" | "signHere" | "
 export async function startRingi({ data, nodes, clocks, signHere, usual, send, check, open, entered, log, own = {} }: World): Promise<Started | Already> {
   const { pauses = PAUSES, chatClocks = clocks, filePause, port, owner, ...delivery } = own;
   // Until it's known that no other Ringi runs, no group is touched. Nobody can ask before that: there's no link yet.
-  const desks: { -readonly [name in keyof Desks]: Desks[name] } = { setup: setupOf({ cards: () => OPENING }), of: () => null };
+  const desks: { -readonly [name in keyof Desks]: Desks[name] } = { ...BEFORE };
   const server = await startServer({
     ...{ check, desks, open, log },
     ...(entered === undefined ? {} : { entered }),

@@ -655,7 +655,7 @@ test("the disk, the network and other programs are used in these places only", (
   // `chat/send.ts` writes to a chat.
   // What runs the groups uses these parts, the one for Neuron and the store. Without a group, the program asks nobody on
   // the network, reads no other file, and writes only the small one for the browser.
-  const RUNS_A_GROUP = /^program[\\/](?:clock|groups|loop|main|memory|notes|others|outside|payments|ringi|run|sending|setup|signing|telling)\.ts$/;
+  const RUNS_A_GROUP = /^(?:program[\\/](?:clock|groups|loop|main|memory|notes|others|outside|payments|ringi|run|sending|setup|signing|telling)|setup[\\/](?:door|folder|notes))\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
@@ -724,6 +724,8 @@ test("the disk, the network and other programs are used in these places only", (
     "program/server.ts: node:net",
     "program/server.ts: node:os",
     "program/server.ts: request({ host: ADDRESS",
+    "program/setup.ts: node:crypto",
+    "setup/notes.ts: node:crypto",
     "store/disk.ts: node:fs",
     "store/disk.ts: node:fs/promises",
     "store/folder.ts: node:fs",

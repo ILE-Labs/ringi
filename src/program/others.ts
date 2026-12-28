@@ -6,11 +6,13 @@
 // was closed is explained by what the others wrote meanwhile. At the end the delivery stops first, because it still has
 // notes to write.
 
-import { LIMITS, readItem, type Item, type Newer } from "../group/index.ts";
-import { membersOf } from "../group/members.ts";
+import { LIMITS, readItem, writeItem, type Item, type Newer } from "../group/index.ts";
+import { membersIn, membersOf } from "../group/members.ts";
 import { publicKeyOf } from "../nostr/event.ts";
 import { CLOCK } from "../post/clock.ts";
 import { Post, type Item as Mail, type Outside as Around } from "../post/index.ts";
+import { Door } from "../setup/door.ts";
+import { pastedIn, type Pasted } from "../setup/notes.ts";
 import { together } from "../store/together.ts";
 import { faultOf } from "./fault.ts";
 import type { Cannot } from "./group.ts";
@@ -43,10 +45,11 @@ interface Who {
   readonly relays: readonly string[];
 }
 
-function whoIn(items: Iterable<Item | Newer>, group: string): Who {
+/** Before the group's first item is here, there's only the line that was pasted: it names the relays, and who made it. */
+function whoIn(items: Iterable<Item | Newer>, group: string, pasted: Pasted | null): Who {
   const about = [...items].filter(({ type }) => type === "group" || type === "joined" || type === "removed");
   const known = membersOf(about, group);
-  if (known === null) return { keys: new Set(), removed: new Map(), relays: [] };
+  if (known === null) return { keys: new Set(pasted === null ? [] : [pasted.creator]), removed: new Map(), relays: pasted?.relays ?? [] };
   const removed = new Map(known.removed.map((key) => [key, new Set<string>()]));
   for (const item of known.items) {
     if (item.type === "removed") for (const id of item.content.items) removed.get(item.content.key)?.add(id);
@@ -66,8 +69,13 @@ function letterOf(item: Item | Newer): Letter {
   return item.type === "signature" || item.type === "refused" ? { id, key, time, type, names: [item.content.request] } : { id, key, time, type };
 }
 
-/** Runs a group as `runGroup` does, and takes its items to the others and theirs here. */
-export async function runWithOthers(where: Where, outsideWith: (others: Others) => Outside, own: Own = {}): Promise<Running | Cannot> {
+export interface Connected extends Running {
+  /** None of the group's relays can be reached. */
+  readonly isAlone: () => boolean;
+}
+
+/** Runs a group as `runGroup` does, takes its items to the others and theirs here, and opens its door. */
+export async function runWithOthers(where: Where, outsideWith: (others: Others) => Outside, own: Own = {}): Promise<Connected | Cannot> {
   const { group } = where;
   const outside = outsideWith({ give: async (text) => give(text), ask: () => ask() });
   const { clocks } = outside;
@@ -98,12 +106,13 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
   const running = started;
   const { items, store } = running;
   const me = publicKeyOf(store.key());
+  const pasted = pastedIn(store.notes);
 
   let post: Post | undefined;
   let isOver = false;
   /** Worked out anew after every item that was written or has come. */
   let known: Who | undefined;
-  const who = (): Who => (known ??= whoIn(items.values(), group));
+  const who = (): Who => (known ??= whoIn(items.values(), group, pasted));
 
   /** Many come at once, and each time the rules work everything out. */
   const takeIn = together(running.take);
@@ -144,6 +153,23 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
     changed();
   }
 
+  const door = new Door({
+    group,
+    secret: store.key,
+    me,
+    notes: store.notes,
+    note: async (notes) => (await store.note(notes)).outcome === "saved",
+    known: membersIn(items, group),
+    letIn: async (seat, key, notes) => {
+      const written = writeItem({ type: "joined", group, content: { seat, key } }, store.key(), clocks.now());
+      return written.outcome === "written" && (await running.add(written, notes)).outcome === "kept";
+    },
+    tell: (key, text) => post?.tell(key, text) ?? (() => {}),
+    sendAll: (key) => post?.sendAll(key),
+    now: clocks.now,
+    failed,
+  });
+
   async function stop(): Promise<void> {
     const last = post;
     post = undefined;
@@ -179,7 +205,9 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
       },
       takes: ({ id, key, type }: Letter) => {
         const { keys, removed } = who();
-        if (id === group || keys.has(key)) return "yes";
+        // Whoever has pasted a line takes the group only from the one who made it.
+        if (id === group) return pasted === null || key === pasted.creator ? "yes" : "no";
+        if (keys.has(key)) return "yes";
         const counting = removed.get(key);
         if (counting === undefined) return "later";
         // Signatures prove themselves, so they count whoever they come from.
@@ -190,12 +218,17 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
       time,
       date: () => clocks.now() / 1000,
       isOpen: () => running.pace() !== "seldom",
-      arrived: () => void (known = undefined),
+      arrived: () => {
+        known = undefined;
+        door.arrived();
+      },
       changed,
+      other: (text) => door.hears(text),
     });
     post = fresh;
     const since = clock.now();
     fresh.start();
+    door.starts();
     while (!isRead(fresh.relays, clock.now() - since)) await pause(OFTEN);
   }
 
@@ -231,6 +264,7 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
     if (gone > ASLEEP || (reached !== "somebody" && reach() !== "all")) connected = connected.then(startPost).catch(failed);
     await connected;
     await settled();
+    await door.look();
     reached = reach();
     const relays = post?.relays ?? [];
     if (reached !== "all" || !relays.some(({ standing }) => standing.state === "fine")) return null;
@@ -239,6 +273,7 @@ export async function runWithOthers(where: Where, outsideWith: (others: Others) 
 
   return Object.freeze({
     ...running,
+    isAlone: () => (post?.relays.length ?? 0) > 0 && post!.relays.every(({ standing }) => OUT.has(standing.state)),
     close: async () => {
       isOver = true;
       await stop();

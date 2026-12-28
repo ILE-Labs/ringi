@@ -6,9 +6,9 @@ import { Chat, type Outside as Around } from "../chat/chat.ts";
 import { publicKeyOf } from "../nostr/event.ts";
 import type { Cannot, Facts, Trouble } from "./group.ts";
 import { faultOf } from "./fault.ts";
-import { runWithOthers, type Own } from "./others.ts";
+import { runWithOthers, type Connected, type Own } from "./others.ts";
 import type { Clocks, Others, Outside } from "./outside.ts";
-import type { Running, Where } from "./run.ts";
+import type { Where } from "./run.ts";
 
 /** The note about the last webhook that turned out to be gone: without it, each start would ask Discord once more. */
 const GONE = "chat gone";
@@ -20,7 +20,7 @@ export interface Telling extends Pick<Around, "send"> {
 }
 
 /** Runs a group with its delivery, and tells its chat what it should hear. */
-export async function runWithChat(where: Where, outsideWith: (others: Others) => Outside, { send, clocks, log }: Telling, own: Own = {}): Promise<Running | Cannot> {
+export async function runWithChat(where: Where, outsideWith: (others: Others) => Outside, { send, clocks, log }: Telling, own: Own = {}): Promise<Connected | Cannot> {
   const running = await runWithOthers(where, outsideWith, own);
   if (running.outcome === "can't") return running;
   const { program, items, store, facts } = running;

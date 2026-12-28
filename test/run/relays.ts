@@ -32,20 +32,23 @@ export const DAY = 24 * HOUR;
 /** Nobody answers there. */
 const NOWHERE = nodesWith({ nodes: ["http://127.0.0.1:1", "http://127.0.0.1:1"], limits: ROOMY });
 
+/** Whose computer it is. */
+export type Somebody = Pick<Person, "name">;
+
 export class Relays {
   readonly time = new Time();
   readonly random: () => number;
   readonly keepers: readonly Keeper[];
   /** Whose computers have no network now. */
-  readonly #offline = new Set<Person>();
+  readonly #offline = new Set<Somebody>();
   /** So far somebody's date is off, in milliseconds. */
-  readonly off = new Map<Person, number>();
+  readonly off = new Map<Somebody, number>();
   /** What's looked at whenever anything may have happened. */
   readonly watches: (() => void)[] = [];
   /** How a program's own part of all this ends, and its connections alone. */
-  readonly #ends = new Map<Person, () => void>();
-  readonly #cuts = new Map<Person, () => void>();
-  readonly #sleepers = new Map<Person, { since: number | null; lost: number; readonly waiting: (() => void)[] }>();
+  readonly #ends = new Map<Somebody, () => void>();
+  readonly #cuts = new Map<Somebody, () => void>();
+  readonly #sleepers = new Map<Somebody, { since: number | null; lost: number; readonly waiting: (() => void)[] }>();
   readonly #chain: Chain;
   /** Calls to the nodes that haven't come back yet. */
   #calls = 0;
@@ -68,7 +71,7 @@ export class Relays {
   };
 
   /** What one program has of all this from its start on, until it's killed. */
-  readonly own = (person: Person): Own => {
+  readonly own = (person: Somebody): Own => {
     let isDead = false;
     let lines: { readonly cut: () => void }[] = [];
     const cut = (): void => {
@@ -96,7 +99,7 @@ export class Relays {
   };
 
   /** The clock that this person's timers go by. While their computer sleeps it stands still, or the timers wait at least. */
-  #clockOf(person: Person): Clock {
+  #clockOf(person: Somebody): Clock {
     const sleeper = this.#sleepers.get(person) ?? { since: null, lost: 0, waiting: [] };
     this.#sleepers.set(person, sleeper);
     const now = (): number => (sleeper.since ?? this.time.now()) - sleeper.lost;
@@ -118,19 +121,19 @@ export class Relays {
     };
   }
 
-  clocks(person: Person): Clocks {
+  clocks(person: Somebody): Clocks {
     const { now } = this.#clockOf(person);
     return { now: () => this.date() + (this.off.get(person) ?? 0), passed: now };
   }
 
   /** Their computer sleeps: nothing runs there, and its connections end without a word. */
-  sleep(person: Person): void {
+  sleep(person: Somebody): void {
     this.#sleepers.get(person)!.since = this.time.now();
     this.#cuts.get(person)!();
   }
 
   /** It wakes up. On Linux the clock for timers stood still meanwhile, on Windows it went on. */
-  wake(person: Person, stoodStill: boolean): void {
+  wake(person: Somebody, stoodStill: boolean): void {
     const sleeper = this.#sleepers.get(person)!;
     if (stoodStill) sleeper.lost += this.time.now() - sleeper.since!;
     sleeper.since = null;
@@ -138,14 +141,14 @@ export class Relays {
   }
 
   /** Their network goes, and the connections with it, or it comes back. */
-  network(person: Person, isThere: boolean): void {
+  network(person: Somebody, isThere: boolean): void {
     if (isThere) return void this.#offline.delete(person);
     this.#offline.add(person);
     for (const keeper of this.keepers) keeper.hangUp();
   }
 
   /** The nodes for one program. */
-  nodes(person: Person, nodes: Nodes): Nodes {
+  nodes(person: Somebody, nodes: Nodes): Nodes {
     const counted = Object.keys(nodes).map((name) => [
       name,
       async (...asked: unknown[]): Promise<unknown> => {
@@ -161,7 +164,7 @@ export class Relays {
   }
 
   /** The program that runs now never reaches anybody again. Its disk and its nodes are another matter (`life.ts`). */
-  kill(person: Person): void {
+  kill(person: Somebody): void {
     this.#ends.get(person)?.();
   }
 

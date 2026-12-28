@@ -75,6 +75,8 @@ export interface Running {
   readonly look: () => Promise<void>;
   /** How soon the next look should come. */
   readonly pace: () => Pace;
+  /** `program.add`, with notes that belong to the item: they go to the disk before it, in one go. */
+  readonly add: (written: Written, notes?: readonly Note[]) => Promise<Kept | Cannot>;
   /** Items that come from the others at any moment. It comes back when `facts` counts them in. */
   readonly take: (texts: readonly string[]) => Promise<void>;
   /** All items on this computer's disk, for the others. */
@@ -225,8 +227,8 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
   }
 
   /** Keeps an item of this program's own, counts it in, and only then gives it to the others. */
-  async function add({ item, text }: Written): Promise<Kept | Cannot> {
-    const kept = await store.add([{ id: item.id, text }]);
+  async function add({ item, text }: Written, some: readonly Note[] = []): Promise<Kept | Cannot> {
+    const kept = await store.add([{ id: item.id, text }], some);
     if (kept.outcome === "can't") return kept;
     memory.items.set(item.id, item);
     workOut();
@@ -371,6 +373,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     outcome: "running",
     program,
     facts,
+    add,
     look,
     take: async (texts: readonly string[]) => {
       await take(texts);

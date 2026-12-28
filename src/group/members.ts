@@ -46,6 +46,18 @@ function keepsSigners(first: Contents["group"], later: Contents["group"]): boole
   );
 }
 
+/** What the group is by all these items, worked out anew only when there are more of them. */
+export function membersIn(items: ReadonlyMap<string, Item | Newer>, id: string): () => Membership | null {
+  let last: { readonly size: number; readonly known: Membership | null } | null = null;
+  return () => {
+    if (last?.size !== items.size) {
+      const about = [...items.values()].filter(({ type }) => type === "group" || type === "joined" || type === "removed");
+      last = { size: items.size, known: membersOf(about, id) };
+    }
+    return last.known;
+  };
+}
+
 /**
  * What the group is by these items, whatever their order. Null as long as its very first item isn't among them: then
  * nobody can say who set it up.
