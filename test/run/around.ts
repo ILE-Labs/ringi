@@ -17,7 +17,7 @@ import { groupOf } from "../chain.ts";
 import { Chain } from "../chain/node.ts";
 import { ROOMY } from "../chain/servers.ts";
 import { money, two } from "../chain/story.ts";
-import { mockChat, type MockChat } from "../chat/mock.ts";
+import { mockChat, toldBy, type MockChat } from "../chat/mock.ts";
 import { groupContent } from "../group/items.ts";
 import { openFront } from "../post/front.ts";
 import type { Keeper } from "../post/keeper.ts";
@@ -114,7 +114,7 @@ async function placeFor(t: TestContext) {
   const place: Place = {
     ...{ chain, chat, webhooks, settings, content },
     relays: fronts.map(({ keeper }) => keeper),
-    aroundOf: ({ data, signHere }) => ({ data, signHere, nodes, ways, chat: chat.at }),
+    aroundOf: ({ name, data, signHere }) => ({ data, signHere, nodes, ways, chat: toldBy(chat, name) }),
   };
   return { nodes, place };
 }

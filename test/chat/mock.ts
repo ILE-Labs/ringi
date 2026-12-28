@@ -16,6 +16,8 @@ export interface Shown {
   readonly content: string;
   readonly username: string;
   readonly mentions: readonly string[];
+  /** Whose program said it, if each has an address of its own here: see `toldBy`. */
+  readonly by?: string;
 }
 export type Behaviour = (response: ServerResponse, came: Came) => void;
 
@@ -28,6 +30,9 @@ export interface MockChat {
   readonly next: Behaviour[];
   readonly close: () => Promise<void>;
 }
+
+/** The same chat at an address that says whose program it is. */
+export const toldBy = ({ at }: Pick<MockChat, "at">, name: string): string => at.replace("/api/", `/${name}/api/`);
 
 const standing = new Set<MockChat>();
 export async function closeAll(): Promise<void> {
@@ -50,7 +55,7 @@ export async function mockChat(webhooks: ReadonlyMap<string, string>, clock: () 
 
   const usual: Behaviour = (response, one) => {
     const { method, path, headers, body } = one;
-    const [, id = "", token = "", query] = /^\/api\/v10\/webhooks\/(\d+)\/([\w-]+)(\?wait=true)?$/.exec(path) ?? [];
+    const [, by, id = "", token = "", query] = /^(?:\/(\w+))?\/api\/v10\/webhooks\/(\d+)\/([\w-]+)(\?wait=true)?$/.exec(path) ?? [];
     const answer = (...all: Parameters<typeof says>): void => says(...all)(response, one);
     const invalid = (what: string): void => answer(400, {}, { message: "Invalid Form Body", code: 50035, errors: { [what]: {} } });
     // Whoever doesn't say which program they are gets no further than what stands before Discord's own servers.
@@ -75,7 +80,7 @@ export async function mockChat(webhooks: ReadonlyMap<string, string>, clock: () 
     const named = [...content.matchAll(/<@!?(\d+)>/g)].map(([, number]) => number as string);
     const mentions = [...new Set(named)].filter((number) => parse.includes("users") || users.includes(number));
     if (parse.includes("everyone") && /@(everyone|here)/.test(content)) mentions.push("everyone");
-    shown.push({ content, username, mentions });
+    shown.push({ content, username, mentions, ...(by === undefined ? {} : { by }) });
     if (query === undefined) return void response.writeHead(204, limits(MANY - window.count)).end();
     answer(200, limits(MANY - window.count), { id: `${shown.length}`, type: 0, content, mentions });
   };
