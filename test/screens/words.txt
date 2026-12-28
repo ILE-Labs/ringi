@@ -1701,6 +1701,32 @@ link https://talk.example/t/lantern-wallet/42
 > Asked by ‹Rui›, 9 Dec, 10:02
 [Sign in Neuron] [Don't sign, say why]
 
+=== Kai, two computers
+‹Treasury› | 2 of 3 sign | You are ‹Kai› | Up to date, 14:05 | [Ask for a payment]
+More than one computer speaks for you in this group. If you have only this one there, tell the others: with another, somebody can ask and say no in your name.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K You signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    ‹Sam› is the backup
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
+=== Sam, something from a computer that was taken out doesn't count
+‹Treasury› | 2 of 3 sign | You are ‹Sam› | Up to date, 14:05 | [Ask for a payment]
+CAREFUL Something that came from a computer doesn't count any more, because that computer was taken out. Whoever set up the group chose what still does. It may have been somebody's no: ask them before you sign.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    You're the backup
+    Needed by 14 Dec
+In the wallet: 12,400,000 CKB
+
 === Sam, the same address in another request
 == Check before you sign
 It's ‹Lin›'s turn. You're the backup, and can sign as well.

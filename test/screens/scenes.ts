@@ -1,6 +1,6 @@
 // Every state that the group's page can show, by name: for the words, for the screens and for the pictures.
 
-import type { Answer, Request, Unexplained } from "../../src/group/answer.ts";
+import type { Answer, Member, Request, Unexplained } from "../../src/group/answer.ts";
 import type { Facts } from "../../src/program/group.ts";
 import { stillKnown } from "../../src/program/known.ts";
 import { singleKey } from "../build.ts";
@@ -53,6 +53,12 @@ const three = [lantern, docs, server];
 const chatting = (seat: number): Answer => {
   const { group, ...rest } = answerFor(seat, [lantern, docs, server].map((each, i) => ({ ...each, story: ["3f2a", "77c1", "5a5a"][i]?.padEnd(64, "0") as string })));
   return { ...rest, group: { ...group, chat: "https://chat.example/orchard" } };
+};
+
+/** With other people in the group than usual. */
+const grouped = (seat: number, change: (member: Member) => Member): Answer => {
+  const { group, ...rest } = answerFor(seat, [lantern]);
+  return { ...rest, group: { ...group, members: group.members.map(change) } };
 };
 
 const ended = { turn: null, missing: 0 } as const;
@@ -294,6 +300,9 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Lin, one payment ends two requests": scene(answerFor(LIN, twice)),
   "Lin, one of two requests that one payment ends": scene(answerFor(LIN, twice), 0x3f2a),
   "Kai, one of three requests that one payment ends": scene(answerFor(KAI, together(...twice, request(0x6d6d, { content: { ...TEAM, purpose: "Lantern" } }))), 0x3f2a),
+  // Whoever set the group up has changed something.
+  "Kai, two computers": scene(grouped(KAI, (member) => (member.seat === KAI ? { ...member, keys: [...member.keys, messageKey(9)] } : member))),
+  "Sam, something from a computer that was taken out doesn't count": scene(answerFor(SAM, [lantern], { ignored: [{ id: idOf(6), ...why("counts.removed") }] })),
   // Others want money for the same thing, and each gets a payment of its own.
   "Sam, the same address in another request": scene(answerFor(SAM, [lantern, request(0x5c5c, { content: { ...TEAM, purpose: "Lantern, second half of November", first: cellAt(2) }, seat: KAI, time: at(11) })]), 0x3f2a),
   "Sam, the same link in eight other requests, one of them landed": scene(answerFor(SAM, [

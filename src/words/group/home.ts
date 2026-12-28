@@ -181,6 +181,12 @@ export function noticesOf({ answer: { me, group, ignored }, people }: Scene): Sa
   else if (!me.canSign && (group.members[me.seat]?.signer ?? null) !== null) {
     careful(["The group's old kind of address doesn't take your signature, so somebody else has to sign."]);
   }
+  if (!me.isRemoved && me.seat !== null && (group.members[me.seat]?.keys.length ?? 0) > 1) {
+    all.push({ tone: "note", text: ["More than one computer speaks for you in this group. If you have only this one there, tell the others: with another, somebody can ask and say no in your name."] });
+  }
+  if (ignored.some(({ reason }) => reason === "counts.removed")) {
+    careful(["Something that came from a computer doesn't count any more, because that computer was taken out. Whoever set up the group chose what still does. It may have been somebody's no: ask them before you sign."]);
+  }
   const full = group.members.filter(({ keys }) => keys.some((key) => group.full.includes(key))).map(({ seat }) => seat);
   if (full.length > 0) {
     const [first = -1] = full;
