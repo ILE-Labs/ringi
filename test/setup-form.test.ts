@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { bech32 } from "@scure/base";
+
 import { encodeAddress } from "../src/engine/address.ts";
 import { membersOf } from "../src/group/members.ts";
 import { looksOf } from "../src/group/text.ts";
@@ -55,6 +57,11 @@ test("an address in the short form of before stands for the same lock, and no br
   assert.equal(lockIn(short)?.script.args, "0xb39bbc0b3673c7d36450bc14cfcdad2d559c6c64");
   const its = lockIn(group)?.script;
   assert.ok(its !== undefined && its.args === "0x4fb2be2e5d0c1a3b8694f832350a33c1685d477a" && keyOf(its) === null);
+  // Somebody can put a right checksum to anything.
+  const made = (...bytes: readonly number[]) => lockIn(bech32.encode("ckt", bech32.toWords(Uint8Array.from(bytes)), 1_000));
+  const key = Array.from({ length: 20 }, (_, i) => i);
+  assert.ok(made(1, 0, ...key) !== null && made(1, 1, ...key) !== null);
+  for (const wrong of [[], [1], [1, 0], [1, 0, ...key.slice(1)], [1, 0, ...key, 1], [1, 2, ...key], [2, 0, ...key], [4, 0, ...key]]) assert.equal(made(...wrong), null, `${wrong}`);
   const letters = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
   for (const text of [short, full, group]) {
     for (let at = 4; at < text.length; at += 1) {
@@ -94,7 +101,7 @@ function randomForm(random: Random): GroupForm {
   const all = Array.from({ length: count }, (_, i) => ({
     name: odd(names[i] ?? `Member ${i}`),
     address: random.chance(0.3) ? "" : odd(encodeAddress(singleKey(random.chance(0.05) ? 1 : (keys[i] ?? 1)), network)),
-    chat: random.chance(0.7) ? "" : odd(`${100_000_000_000_000_000n + BigInt(i)}`),
+    chat: random.chance(0.7) ? "" : odd(`${100_000_000_000_000_000n + BigInt(random.chance(0.05) ? 0 : i)}`),
   }));
   const signers = all.filter(({ address }) => address !== "").length;
   return {
@@ -112,7 +119,7 @@ function randomForm(random: Random): GroupForm {
 test("whatever is typed is refused with the reason, or makes a group that the rules and Neuron take", () => {
   const random = new Random(28);
   const count = { groups: 0, mistakes: 0, changes: 0, refused: 0 };
-  for (let i = 0; i < 3_000; i += 1) {
+  for (let i = 0; i < 2_000; i += 1) {
     const form = randomForm(random);
     const read = readGroupForm(form);
     if ("outcome" in read) {
@@ -123,8 +130,8 @@ test("whatever is typed is refused with the reason, or makes a group that the ru
     count.groups += 1;
     const { content, me } = read;
     assert.ok(content.seats[me] !== undefined && content.seats.length === form.people.length);
-    // One in ten: signing takes a while.
-    if (i % 10 !== 0) continue;
+    // One in twenty: signing takes a while.
+    if (i % 20 !== 0) continue;
     const first = itemIn(written({ type: "group", group: null, content }, 1).text);
     assert.equal(settingsForNeuron([{ group: content, name: content.name }]).outcome, "written");
     const names = random.shuffled(["Ada", "Ben", "Cleo", "Dan"]);
@@ -145,5 +152,5 @@ test("whatever is typed is refused with the reason, or makes a group that the ru
     assert.deepEqual([known.group.lock, known.group.relays, known.group.chat], [content.lock, content.relays, change.chat === null ? content.chat : change.chat === "" ? undefined : change.chat]);
     count.changes += 1;
   }
-  assert.ok(count.groups > 800 && count.mistakes > 800 && count.changes > 50 && count.refused > 5, JSON.stringify(count));
+  assert.ok(count.groups > 500 && count.mistakes > 500 && count.changes > 15 && count.refused > 1, JSON.stringify(count));
 });

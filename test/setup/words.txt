@@ -288,7 +288,7 @@ name: ‹Treasury›
 rule: 2 of 3 sign
 me: You are ‹Lin›
 says:
-  - CAREFUL Somebody whose Ringi was taken out still knows the link to the group's chat, and can write there. Make a new webhook, and put it in here.
+  - CAREFUL Somebody whose Ringi was taken out still knows the link to the group's chat, and can write there. In Discord, delete that webhook, make a new one, and put it in here.
   - Whoever was taken out also knows the group's relays. There they can see when the group does something, and not what.
   - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
 proofs:
@@ -586,10 +586,10 @@ text: The same: the group has your key, and you can sign.
 text: The same: Neuron and Ringi have the same group.
 
 === compare: Not Kai's own address
-text: Not the same: the group has another address for you. If you have several in Neuron, look for the one that you gave to ‹Lin›. If the group's isn't yours at all, tell ‹Lin›: without its key you can't sign.
+text: Not the same: the group has another address for you. If you have several in Neuron, look for the one that you gave to ‹Lin›. If the group's isn't yours at all, tell ‹Lin› and the others: without your key in the group you can't sign.
 
 === compare: Not the group's address
-text: Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't sign anything here, and send no money there: ask ‹Lin› first.
+text: Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't sign anything here, and send no money there: ask ‹Lin› and the others first.
 
 === compare: Not Lin's own address
 text: Not the same: you've put in another address for yourself. If you have several in Neuron, look for that one. If it isn't yours, set the group up anew, with the right one.

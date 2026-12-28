@@ -83,11 +83,11 @@ export function comparedWords(what: Proof["what"], isSame: boolean, creator: Wor
   const own =
     creator === null
       ? "Not the same: you've put in another address for yourself. If you have several in Neuron, look for that one. If it isn't yours, set the group up anew, with the right one."
-      : say`Not the same: the group has another address for you. If you have several in Neuron, look for the one that you gave to ${creator}. If the group's isn't yours at all, tell ${creator}: without its key you can't sign.`;
+      : say`Not the same: the group has another address for you. If you have several in Neuron, look for the one that you gave to ${creator}. If the group's isn't yours at all, tell ${creator} and the others: without your key in the group you can't sign.`;
   const group =
     creator === null
       ? "Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't use it, and set it up anew with the settings file from Neuron."
-      : say`Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't sign anything here, and send no money there: ask ${creator} first.`;
+      : say`Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't sign anything here, and send no money there: ask ${creator} and the others first.`;
   return { outcome: "compared", isSame, text: say`${what === "own" ? own : group}` };
 }
 

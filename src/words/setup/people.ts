@@ -185,7 +185,7 @@ export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (n
     says: [
       ...(isRemoved ? [careful(["This Ringi was taken out of the group. Nothing can be asked for or signed here any more."])] : []),
       ...(isCreator && knows.length > 0
-        ? [careful(["Somebody whose Ringi was taken out still knows the link to the group's chat, and can write there. Make a new webhook, and put it in here."])]
+        ? [careful(["Somebody whose Ringi was taken out still knows the link to the group's chat, and can write there. In Discord, delete that webhook, make a new one, and put it in here."])]
         : []),
       ...(isCreator && gone.length > 0 ? [note(["Whoever was taken out also knows the group's relays. There they can see when the group does something, and not what."])] : []),
       note(isCreator ? onlyHere("can") : say`Only ${elsewhere} can let people in and take them out.`),
