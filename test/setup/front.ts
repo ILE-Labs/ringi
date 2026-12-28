@@ -69,6 +69,21 @@ export interface Front extends Fingers {
   readonly logged: readonly string[];
 }
 
+/**
+ * Whether a file that's saved really goes through the browser to the disk. GitHub's Mac has one that never says anything
+ * again as soon as it saves something.
+ */
+export const SAVES = process.platform !== "darwin";
+
+/** Takes the next file from the page at the last step before the browser has it, so that nothing is saved. */
+export const catches = (tab: Tab): Promise<void> =>
+  tab.run(`(() => {
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (file) => make(window.caught = file);
+    HTMLAnchorElement.prototype.click = function () { window.caughtAs = this.download; };
+  })()`);
+export const caught = (tab: Tab): Promise<readonly [name: string, text: string]> => tab.run("(async () => [window.caughtAs, await window.caught.text()])()");
+
 export interface FrontOptions {
   /** Which scene a call is answered with. It can change on the way. Without one it's the first. */
   readonly chosen?: { [Name in Call]?: string };

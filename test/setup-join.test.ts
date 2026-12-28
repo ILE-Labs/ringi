@@ -62,13 +62,13 @@ test("whoever has Neuron's settings file sets a group up and sends one line, and
   assert.match(await its(Kai, "own", addressOfKey(11)), /^Not the same: the group has another address for you/);
   assert.match(await its(Kai, "group", addressOfKey(12)), /^Not the same: Neuron shows another group/);
   assert.match(await its(Kai, "own", "ckt1"), /^This isn't a whole CKB address/);
-  assert.deepEqual((await peopleAt(town, Kai, group)).proofs.map(({ isDone }) => isDone), [false, false]);
+  assert.deepEqual((await peopleAt(town, Kai, group)).proofs.map(({ isDone }) => isDone), [false, false, false]);
   assert.match(await its(Kai, "own", ` ${addressOfKey(12)} `), /^The same: the group has your key/);
   assert.match(await its(Kai, "group", addressOf(settings.lock)), /^The same: Neuron and Ringi have the same group/);
   await close(Kai);
   await start(Kai);
   await until("Kai's Ringi has read it", () => isIn(Kai, group));
-  assert.deepEqual((await peopleAt(town, Kai, group)).proofs.map(({ isDone }) => isDone), [true, true]);
+  assert.deepEqual((await peopleAt(town, Kai, group)).proofs.map(({ what, isDone }) => [what, isDone]), [["own", true], ["group", true], ["code", false]]);
 
   // The secret is on nobody's disk but, until Kai was in, on Kai's.
   const read = readLine(line);

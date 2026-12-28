@@ -23,7 +23,7 @@ import { tabTo } from "./screens/keys.ts";
 import { isUsable } from "./screens/player.ts";
 import { SCENES as SCREENS } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
-import { held, inFront, leavesBy, type Front, type FrontOptions } from "./setup/front.ts";
+import { SAVES, catches, caught, held, inFront, leavesBy, type Front, type FrontOptions } from "./setup/front.ts";
 import { changeOnPage, peopleOnPage, sureOnPage, type Pressed } from "./setup/onpage.ts";
 import { FORM, KAI, LIN, SAM, SCENES } from "./setup/scenes.ts";
 
@@ -252,19 +252,22 @@ test("the file for Neuron is saved with the name and the text that the program g
   const none = SCENES.forNeuron["No such group"];
   assert.ok(none?.outcome === "no");
   const front = await inFront(chrome, PEOPLE, { answers: { people: async () => JOINED, forNeuron: async () => (isThere ? { outcome: "file", name, text, steps: IMPORT } : none) } });
-  await front.tab.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: folder });
+  if (SAVES) await front.tab.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: folder });
+  else await catches(front.tab);
   await front.press(ITS.save);
   await front.sees(`${ITS.save}${plain(none.text)}`);
   isThere = true;
   await front.press(ITS.save);
   await shows(front, "saved", JOINED, { steps: IMPORT });
   assert.equal(await front.at(), IMPORT.map(plain).join(""), "the keyboard goes on with the steps");
-  let files: string[] = [];
-  while (!files.includes(name)) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    files = await readdir(folder);
-  }
-  assert.deepEqual([files, await readFile(join(folder, name), "utf8")], [[name], text]);
+  if (SAVES) {
+    let files: string[] = [];
+    while (!files.includes(name)) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      files = await readdir(folder);
+    }
+    assert.deepEqual([files, await readFile(join(folder, name), "utf8")], [[name], text]);
+  } else assert.deepEqual(await caught(front.tab), [name, text]);
   // The page asks on, and the steps stay for whoever is on their way through Neuron.
   await asksOn(front);
   await shows(front, "still there", JOINED, { steps: IMPORT });

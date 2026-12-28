@@ -15,7 +15,7 @@ import { GROUP, closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
 import { BREAK, BROKEN, CLOSED, MEND, WAYS } from "./screens/broken.ts";
 import { chooseCharacter, tabTo, write } from "./screens/keys.ts";
-import { held, inFront, type Front, type FrontOptions } from "./setup/front.ts";
+import { catches, held, inFront, type Front, type FrontOptions } from "./setup/front.ts";
 import { peopleOnPage, planOnPage, startOnPage } from "./setup/onpage.ts";
 import { EMPTY, FORM, KAI, SCENES } from "./setup/scenes.ts";
 import { formFor, isIn, townOf, type Neighbor } from "./setup/town.ts";
@@ -391,7 +391,8 @@ const PRESSES: Record<Pressed, Press> = {
     press: ({ pressNamed }) => pressNamed(`${ITS.compare} ${ITS.code}`),
     done: "The same: the group has your key",
   },
-  forNeuron: { path: PEOPLE, people: "Kai, just joined", come: async () => {}, press: ({ press }) => press(ITS.save), done: "Press the arrow that points up" },
+  // Without this, the file would go to the folder for downloads of whoever runs the tests.
+  forNeuron: { path: PEOPLE, people: "Kai, just joined", come: ({ tab }) => catches(tab), press: ({ press }) => press(ITS.save), done: "Press the arrow that points up" },
   change: {
     path: PEOPLE,
     come: async ({ tab, sees }) => {
