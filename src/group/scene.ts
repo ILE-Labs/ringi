@@ -76,13 +76,17 @@ export const genuineOn = ({ hash, transaction }: Past, { signaturesOn, signature
 export const spends = ({ inputs }: RawTransaction, { content: { cells } }: Item<"signature">): boolean =>
   cells.map(nameOf).join() === inputs.map(({ previous_output }) => nameOf(previous_output)).join();
 
-/** Who signed, each member once and with their first signature, in the order of the seats. */
-export function signedBy(items: readonly Item<"signature">[], { seatOf }: Scene): readonly Signed[] {
-  const first = new Map<Hex, Signed>();
-  for (const { time, content } of items) {
-    const seat = seatOf.get(content.signer);
-    if (seat === undefined || time >= (first.get(content.signer)?.time ?? Infinity)) continue;
-    first.set(content.signer, { seat, signer: content.signer, time });
+/**
+ * Who signed, each member once and with their first signature, in the order of the seats. Anybody can pass a signature on,
+ * with any time. So what a member's own program says of it goes before what others do.
+ */
+export function signedBy(items: readonly Item<"signature">[], { seatOf, group: { seats } }: Scene): readonly Signed[] {
+  const first = new Map<Hex, Signed & { readonly isOwn: boolean }>();
+  for (const { key, time, content: { signer } } of items) {
+    const seat = seatOf.get(signer);
+    if (seat === undefined) continue;
+    const [known, isOwn] = [first.get(signer), seats.get(key) === seat];
+    if (known === undefined || (known.isOwn === isOwn ? time < known.time : isOwn)) first.set(signer, { seat, signer, time, isOwn });
   }
-  return [...first.values()].sort((a, b) => a.seat - b.seat);
+  return [...first.values()].map(({ isOwn: _, ...signed }) => signed).sort((a, b) => a.seat - b.seat);
 }
