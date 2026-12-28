@@ -3,7 +3,8 @@
 
 import type { Alarm, Block, Card, Seal, View } from "../program/calls.ts";
 import { LABELS } from "../words/labels.ts";
-import { addressOf, goTo, make, named, said, sayOf } from "./dom.ts";
+import { SETUP_LABELS } from "../words/setup/labels.ts";
+import { addressOf, goTo, linkHome, linkTo, make, named, ownGroup, said, sayOf } from "./dom.ts";
 import { about, button, presses, told, type Host, type Page } from "./press.ts";
 import { part, parts, type Part } from "./renew.ts";
 import { ask } from "./talk.ts";
@@ -99,8 +100,9 @@ export function homePage(host: Host): Page<View> {
   start.hidden = true;
   const blocks = parts<Block>("div", "blocks", ({ kind }) => kind, ({ kind }) => blockOf(kind, host));
   const balance = make("p", "soft");
+  const ways = make("p", "ways", linkHome(SETUP_LABELS.groups), linkTo("people", ownGroup(), SETUP_LABELS.people));
   return {
-    element: make("div", "home", heading, alarms.element, says.element, make("p", "start", start), blocks.element, balance),
+    element: make("div", "home", ways, heading, alarms.element, says.element, make("p", "start", start), blocks.element, balance),
     heading,
     enter: () => {},
     show(view) {

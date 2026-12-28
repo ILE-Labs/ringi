@@ -890,6 +890,20 @@ dd {
   font-weight: 700;
 }
 
+.person > .buttons {
+  margin-top: 0.75rem;
+}
+
+.computers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof .field {
+  margin-top: 0.5rem;
+}
+
 fieldset {
   min-width: 0;
   padding: 0;

@@ -177,21 +177,40 @@ export function peopleWords({ id, known, me, seat, lines, compared }: Crew, when
   /** When the last computer of somebody who has none any more was taken out. */
   const goneFrom = (seat: number): number | null => gone.reduce<number | null>((last, { content: { key }, time }) => (seats.get(key) === seat ? Math.max(last ?? 0, time) : last), null);
 
-  /** Taking out this computer of theirs. It's the one press here that hurts somebody. */
-  const takeOutOf = (seat: number, isLast: boolean): TakeOut => {
+  /** The line for this place that nobody has used yet ends with it. */
+  const lineEnds = (seat: number, whom: Words): Say[] => (lines.some((line) => line.seat === seat) ? [note(say`The line for ${whom} that nobody has used yet won't work any more.`)] : []);
+  /** Taking out the only computer that somebody has here: then they're out themselves. It's the one press here that hurts somebody. */
+  const takeSomebodyOut = (seat: number): TakeOut => {
     const name = people.name(seat);
-    const its = people.isMe(seat) ? say`${name}'s other computer` : isLast ? say`${name}'s Ringi` : say`This computer of ${name}'s`;
     return {
-      button: isLast ? say`Take ${name} out` : ["Take this computer out"],
+      button: say`Take ${name} out`,
       says: [
-        note(say`${its} gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ${name} has read stays with ${name}.`),
-        ...(isLast && (members[seat]?.signer ?? null) !== null
+        note(say`${name}'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ${name} has read stays with ${name}.`),
+        ...((members[seat]?.signer ?? null) !== null
           ? [careful(say`${name} can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.`)]
           : []),
         ...(group.chat === undefined ? [] : [careful(say`${name} still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.`)]),
-        ...(lines.some((line) => line.seat === seat) ? [note(say`The line for ${name} that nobody has used yet won't work any more.`)] : []),
+        ...lineEnds(seat, name),
       ],
-      yes: isLast ? say`Yes, take ${name} out` : people.isMe(seat) ? say`Yes, take ${name}'s other computer out` : say`Yes, take this computer of ${name}'s out`,
+      yes: say`Yes, take ${name} out`,
+    };
+  };
+  /** Taking out one computer of somebody who stays in the group: it's lost, or somebody else has it now. */
+  const takeComputerOut = (seat: number): TakeOut => {
+    const name = people.name(seat);
+    const [its, whom, yes]: [Words, Words, Words] = people.isMe(seat)
+      ? [["Your other computer"], ["you"], ["Yes, take your other computer out"]]
+      : [say`This computer of ${name}'s`, name, say`Yes, take this computer of ${name}'s out`];
+    return {
+      button: ["Take this computer out"],
+      says: [
+        note(say`${its} gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what was read on it stays there.`),
+        ...(group.chat === undefined
+          ? []
+          : [careful(say`Whoever has this computer still has the link to the group's chat, and can write there. If that isn't ${whom} any more, make a new one in Discord afterwards, and put it in here.`)]),
+        ...lineEnds(seat, whom),
+      ],
+      yes,
     };
   };
 
@@ -201,7 +220,7 @@ export function peopleWords({ id, known, me, seat, lines, compared }: Crew, when
     return {
       key,
       text: key === me ? `This computer, ${what} ${time}` : `${what.replace(/^./, (first) => first.toUpperCase())} ${time}`,
-      takeOut: isCreator && key !== creator ? takeOutOf(seat, isLast) : null,
+      takeOut: !isCreator || key === creator ? null : isLast ? takeSomebodyOut(seat) : takeComputerOut(seat),
     };
   };
   const signs = (members[seat]?.signer ?? null) !== null;

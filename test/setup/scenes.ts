@@ -83,6 +83,9 @@ function cardFor(items: readonly Item[], key: number) {
   return words.openCard(first.id, { known, me, seat: known?.seats.get(me) ?? null });
 }
 const renamed = (changes: Partial<Contents["group"]>, before: number): Item => item({ type: "group", content: { ...typed().content, version: 2, ...changes } }, before);
+/** The same group from then on, without its chat. */
+const { chat: _, ...chatless } = typed().content;
+const noChat = item({ type: "group", content: { ...chatless, version: 2 } }, 5 * MINUTE);
 const kaiOut = item({ type: "removed", content: { key: messageKey(KAIS), items: [] } }, 10 * MINUTE);
 
 const found = (name: string, lock: keyof typeof MULTISIGS, first = 0): Extract<Answers<"settings">, { outcome: "settings" }>["groups"][number] => {
@@ -162,7 +165,8 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
     "Lin, just set up": crew([first, lins], LINS),
     "Lin, two lines are out": crew([first, lins], LINS, { lines: [{ seat: KAI, until: NOW + 24 * HOUR }, { seat: RUI, until: NOW + 23 * HOUR }], compared: new Set(["group"]) }),
     "Lin, all are in, and Kai with two computers": crew([...all, joined(KAI, KAIS_OTHER, 5 * MINUTE)], LINS, { compared: new Set(["own", "group", "code"]) }),
-    "Lin has another computer, and a line for Kai's second one is out": crew([...all, joined(LIN, LINS_OTHER, 5 * MINUTE)], LINS, { lines: [{ seat: KAI, until: NOW + 24 * HOUR }] }),
+    "Lin has another computer, and lines for Lin and Kai are out": crew([...all, joined(LIN, LINS_OTHER, 5 * MINUTE)], LINS, { lines: [KAI, LIN].map((seat) => ({ seat, until: NOW + 24 * HOUR })) }),
+    "Lin and Kai have two computers each, in a group without a chat": crew([...all, noChat, joined(LIN, LINS_OTHER, 5 * MINUTE), joined(KAI, KAIS_OTHER, 5 * MINUTE)], LINS),
     "Lin has taken Kai's computer out": crew([...all, kaiOut], LINS),
     "Lin has taken Kai's computer out, and the chat has a new link": crew([...all, kaiOut, renamed({ chat: "https://discord.com/api/webhooks/222222222222222222/wxyz9876" }, 5 * MINUTE)], LINS),
     "Kai, just joined": crew(all.slice(0, 3), KAIS),

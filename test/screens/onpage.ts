@@ -3,6 +3,7 @@
 import type { Alarm, Block, Opened, Say, Seal, Step, View, Words } from "../../src/program/calls.ts";
 import type { Address, PaymentWords } from "../../src/words/index.ts";
 import { LABELS } from "../../src/words/labels.ts";
+import { SETUP_LABELS } from "../../src/words/setup/labels.ts";
 import { plain } from "../../src/words/group/text.ts";
 
 const TAGS = { stop: "Stop ", careful: "Careful ", note: "" } as const;
@@ -24,7 +25,7 @@ const blockText = ({ title, cards, note }: Block): string[] => [
 ];
 
 export const homeOnPage = ({ alarms, says, canAsk, blocks, balance }: View): string =>
-  [LABELS.payments, ...alarms.flatMap(alarmText), ...says.map(sayText), canAsk ? LABELS.ask : "", ...blocks.flatMap(blockText), balance].join("");
+  [SETUP_LABELS.groups, SETUP_LABELS.people, LABELS.payments, ...alarms.flatMap(alarmText), ...says.map(sayText), canAsk ? LABELS.ask : "", ...blocks.flatMap(blockText), balance].join("");
 
 /** The top of every page: whose group it is, who sits here, and how old all of it is. */
 export const topOnPage = ({ fresh, group, rule, me }: View): { readonly header: string; readonly band: string } => ({
@@ -44,7 +45,7 @@ const stepText = ({ kind, letter, text, why, when }: Step): string => `${MARKS[k
 
 /** `isCompared`: the whole address was compared on this page. */
 export function openedOnPage(opened: Opened, isCompared = false): string {
-  const { title, heading, says, instead, neuron, isMaking, payment, paid, asked, seals, can, story, reminder } = opened;
+  const { title, heading, says, instead, neuron, isMaking, payment, paid, asked, seals, can, story, reminder, unproven } = opened;
   const [payee] = payment?.words.payees ?? [];
   const link = asked.link === null ? "" : LABELS.openPost;
   return [
@@ -71,6 +72,7 @@ export function openedOnPage(opened: Opened, isCompared = false): string {
     ...[plain(asked.title), ...asked.rows.map(rowText), asked.address === null ? "" : addressText(asked.address)],
     ...[payment === null ? link : "", plain(asked.by)],
     ...(seals.length === 0 ? [] : [LABELS.signers, ...seals.map(sealText)]),
+    ...(unproven === null ? [] : [plain(unproven), SETUP_LABELS.compareThem]),
     ...[can.sign && neuron === null ? LABELS.sign : "", can.refuse ? LABELS.refuse : "", can.takeBack ? LABELS.takeBack : "", can.change?.button ?? ""],
     can.sign ? LABELS.never : "",
     ...[LABELS.story, ...story.map(stepText)],

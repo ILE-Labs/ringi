@@ -8,7 +8,7 @@ export interface Part<Data> {
   readonly show: (data: Data) => void;
 }
 
-type Tag = "div" | "p" | "span" | "ul" | "li" | "h1" | "h2";
+type Tag = "div" | "p" | "span" | "ul" | "ol" | "li" | "h1" | "h2";
 
 /** Whoever had the keyboard on something in there has it on the same thing afterwards, or at least still there. */
 function keeping(element: HTMLElement, change: () => void) {

@@ -30,4 +30,11 @@ export const TURNED = `[...document.querySelectorAll("bdi")].filter((each) => {
   const last = its[its.length - 1];
   return Math.abs(mark.top - last.top) < 5 && mark.left < last.right - 1;
 }).map((each) => each.parentElement.textContent)`;
+/** Where this text stands that a member has written, and nothing keeps it apart from Ringi's own words. */
+export const LOOSE = (text: string) => `(() => {
+  const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const found = [];
+  while (all.nextNode()) if (all.currentNode.data.includes(${JSON.stringify(text)}) && all.currentNode.parentElement.closest("bdi") === null) found.push(all.currentNode.parentElement.outerHTML.slice(0, 200));
+  return found;
+})()`;
 export const TAGS = '[...document.querySelectorAll("img, script, a, iframe, style, link, object, form")].map(({ localName }) => localName).join(" ")';

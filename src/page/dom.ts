@@ -111,6 +111,9 @@ export function linkTo(page: "group" | "people", group: string, ...children: (No
   return link;
 }
 
+/** The group in this page's own address. With more than one in it that's no group on this computer, as with none. */
+export const ownGroup = (): string => new URLSearchParams(location.search).getAll("group").join();
+
 /** A link to the first page. */
 export function linkHome(text: string): HTMLAnchorElement {
   const link = make("a", "back", text);

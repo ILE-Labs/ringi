@@ -5,13 +5,13 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 
-import type { GroupMistakes, SetupCalls } from "../src/program/setup-calls.ts";
+import type { GroupMistakes, People, SetupCalls } from "../src/program/setup-calls.ts";
 import { plain } from "../src/words/group/text.ts";
 import { LABELS } from "../src/words/labels.ts";
 import { SETUP_LABELS as ITS } from "../src/words/setup/labels.ts";
 import { GROUP, closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
-import { EVIL, TAGS, TURNED, poisoned } from "./screens/evil.ts";
+import { EVIL, LOOSE, TAGS, TURNED, poisoned } from "./screens/evil.ts";
 import { sayText } from "./screens/onpage.ts";
 import { isUsable } from "./screens/player.ts";
 import { inFront, type Front, type FrontOptions } from "./setup/front.ts";
@@ -29,7 +29,7 @@ after(async () => {
 });
 
 /** Every field that these pages can have. None is for a key, secret words or a password. */
-const FIELDS = [ITS.line, ITS.name, ITS.personName, ITS.personAddress, ITS.threshold, ITS.webhook, ITS.numbers, ITS.relays];
+const FIELDS = [ITS.line, ITS.name, ITS.personName, ITS.personAddress, ITS.threshold, ITS.webhook, ITS.numbers, ITS.relays, ITS.addressTyped, ITS.codeTyped, ITS.newWebhook, ITS.number];
 const PEOPLE = `/people?group=${GROUP}`;
 const FILE = new TextEncoder().encode("{}");
 /** All scenes of a call, one after the other: which one it is, and what Ringi answers. */
@@ -262,8 +262,13 @@ test("whatever somebody writes is text, stays in its place and turns nothing aro
   const its = <Name extends keyof SetupCalls>(call: Name, scene: string): SetupCalls[Name] => (async () => poisoned(SCENES[call][scene], evil)) as unknown as SetupCalls[Name];
   const answers: Partial<SetupCalls> = {
     groups: its("groups", "In one group, taken out of another, joining two"),
-    people: its("people", "Lin, just set up"),
+    people: async () => {
+      const its = poisoned(SCENES.people["Lin has another computer, and lines for Lin and Kai are out"], evil) as People;
+      const people = (its.change?.people ?? []).map((each) => ({ ...each, name: evil }));
+      return { ...its, change: { name: evil, people, chat: null } };
+    },
     invite: its("invite", "For Kai"),
+    compare: its("compare", "Another code"),
     settings: its("settings", "Two groups in one file"),
     plan: its("plan", "Lin has one with this address"),
   };
@@ -272,6 +277,7 @@ test("whatever somebody writes is text, stays in its place and turns nothing aro
     await front.tab.until(`JSON.stringify([...new Set([...document.querySelectorAll("bdi")].filter((each) => each.checkVisibility()).map((each) => each.textContent))]) === ${JSON.stringify(JSON.stringify([evil]))}`);
     assert.equal(await front.tab.run(TAGS), shell, kind);
     assert.deepEqual(await front.tab.run(TURNED), [], kind);
+    assert.deepEqual(await front.tab.run(LOOSE(evil)), [], kind);
     for (const width of [320, 1000]) assert.deepEqual(await front.outside(width), [], `${kind}, ${width}`);
   };
   for (const [kind, each] of Object.entries(EVIL)) {
@@ -284,9 +290,20 @@ test("whatever somebody writes is text, stays in its place and turns nothing aro
     await list.renew();
     await list.reads({ main: groupsOnPage(wanted) }).catch((error: Error) => assert.fail(`${kind}: ${error.message}`));
     await isText(list, kind, shell);
-    await one.press(await one.tab.run('[...document.querySelectorAll("main button")][0].textContent'));
-    await one.tab.until('document.querySelector(".line") !== null');
+    await one.renew();
     await isText(one, kind, other);
+    await one.tab.run('document.querySelector(".person > .buttons button").click()');
+    await one.tab.until('document.querySelector(".line") !== null');
+    await one.tab.run('for (const each of document.querySelectorAll(".computers div > .buttons:first-child button")) each.click()');
+    await one.fill(`${ITS.codeTyped} ${ITS.code}`, "qpzr");
+    await one.pressNamed(`${ITS.compare} ${ITS.code}`);
+    await one.tab.until('document.querySelector(".different") !== null');
+    await one.tab.run('document.querySelector("summary").click()');
+    await one.tab.until('document.querySelector("details .row") !== null');
+    assert.equal(await one.tab.run('[...document.querySelectorAll(".sure")].filter((each) => each.checkVisibility()).length'), 4, "each question is open");
+    await isText(one, kind, other);
+    // A field of one line has no line break in it.
+    assert.deepEqual([...new Set(Object.entries(await one.fields()).flatMap(([name, text]) => (name.startsWith("Name") ? [text] : [])))], [each.replace(/[\r\n]/g, "")], kind);
 
     await list.press(ITS.add);
     const file = await list.tab.run(TAGS);

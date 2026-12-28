@@ -63,4 +63,5 @@ export const SETUP_LABELS = {
   newWebhookHint: "Leave it empty, and the one that you have stays.",
   noChat: "No chat any more",
   keep: "Save the changes",
+  saved: "Saved.",
 } as const;

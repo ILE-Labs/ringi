@@ -9,7 +9,7 @@ import type { Calls, View } from "../src/program/calls.ts";
 import { LABELS } from "../src/words/labels.ts";
 import { closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
-import { EVIL, TAGS, TURNED, poisoned } from "./screens/evil.ts";
+import { EVIL, LOOSE, TAGS, TURNED, poisoned } from "./screens/evil.ts";
 import { against, isUsable } from "./screens/player.ts";
 import { SCENES, type SceneOf } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
@@ -61,6 +61,8 @@ test("whatever a member writes is text, stays in its place and turns nothing aro
     let evil = "";
     const view = async () => poisoned(sent(viewFor(scene)), evil) as View;
     const { tab, shows, outside } = await against(chrome, { view });
+    // Each page has its own links, and nobody's words make one more.
+    await shows(await view());
     const shell = await tab.run(TAGS);
     for (const [kind, its] of Object.entries(EVIL)) {
       evil = its;
@@ -72,6 +74,7 @@ test("whatever a member writes is text, stays in its place and turns nothing aro
       assert.equal(await tab.run(TAGS), shell, kind);
       assert.deepEqual(await tab.run('[...new Set([...document.querySelectorAll("bdi")].map((each) => each.textContent))]'), [its], kind);
       assert.deepEqual(await tab.run(TURNED), [], kind);
+      assert.deepEqual(await tab.run(LOOSE(its)), [], kind);
       for (const width of [320, 1000]) assert.deepEqual(await outside(width), [], `${kind}, ${width}`);
     }
     assert.deepEqual([...tab.problems], []);

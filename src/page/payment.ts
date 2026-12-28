@@ -5,9 +5,10 @@
 import type { Address, PaymentWords } from "../words/index.ts";
 import type { AtNeuron, Opened, Payment, Step, View } from "../program/calls.ts";
 import { LABELS } from "../words/labels.ts";
+import { SETUP_LABELS } from "../words/setup/labels.ts";
 import { entry } from "./ask.ts";
 import { compare } from "./compare.ts";
-import { addressOf, fill, folded, goTo, lineOf, make, named, said, sayOf, section, tableOf } from "./dom.ts";
+import { addressOf, fill, folded, goTo, lineOf, linkTo, make, named, ownGroup, said, sayOf, section, tableOf } from "./dom.ts";
 import { sealOf } from "./home.ts";
 import { button, copying, opening, presses, told, type Host, type Page, type Told } from "./press.ts";
 import { part, type Part } from "./renew.ts";
@@ -235,6 +236,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
     story.show(opened.story);
     reminder.show(opened.reminder);
     change.show(opened.can.change);
+    unproven.show(opened.unproven);
     reasons.show(opened.can);
     const isAtNeuron = opened.neuron !== null && isSame;
     steps.show(isAtNeuron && opened.neuron !== null ? { neuron: opened.neuron, ends: address.compared() === "same" ? LABELS.compared : LABELS.notCompared } : null);
@@ -322,7 +324,15 @@ export function paymentPage(request: string, host: Host): Page<View> {
     return [make("div", "card", make("p", "", text), make("p", "buttons", copy), make("p", "soft", LABELS.reminderAbout), copied.element)];
   });
 
-  const actions = make("div", "actions", make("p", "buttons", first, ...reasons.buttons, change.element), sure, reasons.element, another.element, place.element, never);
+  // It's said where they sign, and nothing is in the way of it.
+  const unproven = part<Opened["unproven"]>("div", "", (text) => {
+    if (text === null) return [];
+    const link = linkTo("people", ownGroup(), SETUP_LABELS.compareThem);
+    link.className = "button";
+    link.hash = "compare";
+    return [make("div", "card first careful", make("p", "", ...said(text)), make("p", "buttons", link))];
+  });
+  const actions = make("div", "actions", unproven.element, make("p", "buttons", first, ...reasons.buttons, change.element), sure, reasons.element, another.element, place.element, never);
   const all = make(
     "div",
     "",

@@ -330,15 +330,15 @@ people:
         takeOut:
           button: Take this computer out
           says:
-            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Kai› has read stays with ‹Kai›.
-            - CAREFUL ‹Kai› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what was read on it stays there.
+            - CAREFUL Whoever has this computer still has the link to the group's chat, and can write there. If that isn't ‹Kai› any more, make a new one in Discord afterwards, and put it in here.
           yes: Yes, take this computer of ‹Kai›'s out
       - text: Joined 12 Dec, 14:00
         takeOut:
           button: Take this computer out
           says:
-            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Kai› has read stays with ‹Kai›.
-            - CAREFUL ‹Kai› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what was read on it stays there.
+            - CAREFUL Whoever has this computer still has the link to the group's chat, and can write there. If that isn't ‹Kai› any more, make a new one in Discord afterwards, and put it in here.
           yes: Yes, take this computer of ‹Kai›'s out
     invite: Make a line for another computer of ‹Kai›'s
   - name: ‹Lin›
@@ -373,7 +373,7 @@ people:
           yes: Yes, take ‹Rui› out
     invite: Make a line for another computer of ‹Rui›'s
 
-=== people: Lin has another computer, and a line for Kai's second one is out
+=== people: Lin has another computer, and lines for Lin and Kai are out
 name: ‹Treasury›
 rule: 2 of 3 sign
 me: You are ‹Lin›
@@ -414,15 +414,17 @@ people:
   - name: ‹Lin›
     letter: L
     what: Signs
+    state: Has a line that works until 13 Dec, 14:05
     computers:
       - text: This computer, set the group up 12 Dec, 11:05
       - text: Joined 12 Dec, 14:00
         takeOut:
           button: Take this computer out
           says:
-            - ‹Lin›'s other computer gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Lin› has read stays with ‹Lin›.
-            - CAREFUL ‹Lin› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
-          yes: Yes, take ‹Lin›'s other computer out
+            - Your other computer gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what was read on it stays there.
+            - CAREFUL Whoever has this computer still has the link to the group's chat, and can write there. If that isn't you any more, make a new one in Discord afterwards, and put it in here.
+            - The line for you that nobody has used yet won't work any more.
+          yes: Yes, take your other computer out
     invite: Make a line for another computer of yours
   - name: ‹Sam›
     letter: S
@@ -447,6 +449,82 @@ people:
           says:
             - ‹Rui›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Rui› has read stays with ‹Rui›.
             - CAREFUL ‹Rui› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Rui› out
+    invite: Make a line for another computer of ‹Rui›'s
+
+=== people: Lin and Kai have two computers each, in a group without a chat
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 12:05
+        takeOut:
+          button: Take this computer out
+          says:
+            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what was read on it stays there.
+          yes: Yes, take this computer of ‹Kai›'s out
+      - text: Joined 12 Dec, 14:00
+        takeOut:
+          button: Take this computer out
+          says:
+            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what was read on it stays there.
+          yes: Yes, take this computer of ‹Kai›'s out
+    invite: Make a line for another computer of ‹Kai›'s
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: This computer, set the group up 12 Dec, 11:05
+      - text: Joined 12 Dec, 14:00
+        takeOut:
+          button: Take this computer out
+          says:
+            - Your other computer gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what was read on it stays there.
+          yes: Yes, take your other computer out
+    invite: Make a line for another computer of yours
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+        takeOut:
+          button: Take ‹Sam› out
+          says:
+            - ‹Sam›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Sam› has read stays with ‹Sam›.
+            - CAREFUL ‹Sam› can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.
+          yes: Yes, take ‹Sam› out
+    invite: Make a line for another computer of ‹Sam›'s
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: Joined 12 Dec, 13:15
+        takeOut:
+          button: Take ‹Rui› out
+          says:
+            - ‹Rui›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Rui› has read stays with ‹Rui›.
           yes: Yes, take ‹Rui› out
     invite: Make a line for another computer of ‹Rui›'s
 
@@ -958,3 +1036,4 @@ Address of a new webhook
 Leave it empty, and the one that you have stays.
 No chat any more
 Save the changes
+Saved.

@@ -90,21 +90,28 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
     /innerHTML|outerHTML|insertAdjacent|setHTML|\bwrite\b|DOMParser|parseFrom|Fragment|srcdoc|\beval\b|Function|\bimport\(|\.(src|action)\b|setAttribute\("(?!aria-|role)|(local|session)Storage|indexedDB|cookie|Beacon|Socket|EventSource|XMLHttp|window|(?<!new URLSearchParams\()location|location(?!\.search\))|console|contentEditable/;
   // A page leaves itself in one case alone, for who's in the group that was just set up or joined.
   const goes = "location.replace(`/people?${new URLSearchParams({ group })}`)";
-  assert.equal(code.split(goes).length, 2);
-  assert.doesNotMatch(code.replace(goes, ""), ways);
+  // And one page looks at the end of its own address, for whether somebody has come to compare something.
+  const comes = 'location.hash === "#compare"';
+  for (const each of [goes, comes]) assert.equal(code.split(each).length, 2, each);
+  assert.doesNotMatch(code.replace(goes, "").replace(comes, ""), ways);
   assert.doesNotMatch(code, /\bWorker|postMessage|Notification|readText|\bnavigator\.(?!clipboard\.writeText\()|\bhistory\.(?!state|pushState\()/);
   const all = (pattern: RegExp) => scripts.flatMap((name) => [...codeOf(name).matchAll(pattern)].map(([, what]) => `${name}: ${what}`));
   assert.deepEqual(all(/\bfetch\((.*?),/g), ['page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
-  // The only links made by code lead to Ringi's own pages, whatever the id behind them is.
-  assert.deepEqual(all(/(\w+\.href\b.*)/g), ["dom.ts: link.href = `/${page}?${new URLSearchParams({ group })}`;", 'dom.ts: link.href = "/";']);
+  // The only links made by code lead to Ringi's own pages, whatever the id behind them is. One more isn't on the page: with
+  // it the browser saves the file for Neuron, and that's no page, whatever stands in it.
+  assert.deepEqual(all(/(\w+\.href\b.*)/g), [
+    ...["dom.ts: link.href = `/${page}?${new URLSearchParams({ group })}`;", 'dom.ts: link.href = "/";'],
+    ...['people.ts: file.href = URL.createObjectURL(new Blob([answer.text], { type: "application/json" }));', "people.ts: file.href), 60_000);"],
+  ]);
+  assert.equal(code.split("file.download = answer.name;\n    file.click();").length, 2);
   // Nothing opens but the link that whoever asked has written, and it learns nothing about where it was.
   assert.deepEqual(all(/(?<![.\w])open\((.*?)\)/g), ['payment.ts: link, "_blank", "noopener,noreferrer"']);
   // Every place where something can be typed or chosen. None of them is for a password.
   assert.deepEqual(all(/make\("(input|textarea|select|form|a|img|script|iframe|style|link)"/g), [
-    ...["add.ts: input", "ask.ts: textarea", "ask.ts: input", "dom.ts: a", "dom.ts: a", "page.ts: textarea", "payment.ts: textarea", "press.ts: input"],
+    ...["add.ts: input", "ask.ts: textarea", "ask.ts: input", "dom.ts: a", "dom.ts: a", "page.ts: textarea", "payment.ts: textarea", "people.ts: a", "people.ts: input", "press.ts: input"],
   ]);
   assert.deepEqual(all(/(?<!event)\.type = (.*?);/g), [
-    ...['add.ts: "radio"', 'ask.ts: kind === "day" ? "date" : "text"', 'dom.ts: "button"', 'press.ts: "button"', 'press.ts: "file"'],
+    ...['add.ts: "radio"', 'ask.ts: kind === "day" ? "date" : "text"', 'dom.ts: "button"', 'people.ts: "checkbox"', 'press.ts: "button"', 'press.ts: "file"'],
   ]);
   assert.doesNotMatch(code, /createElement(?!\(name\))|password|passphrase|mnemonic|private/i);
 });
