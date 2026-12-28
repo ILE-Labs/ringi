@@ -2,7 +2,8 @@
 // and whether it's the same group as in Neuron. What comes back is as in `calls.ts`: plain data, all of it finished, and the
 // page works nothing out.
 //
-// Each call is a POST to /api/<its name>, as the others are. Only `settings` sends a file. `setup.ts` answers them.
+// Each call is a POST to /api/<its name>, as the others are. Only `settings` sends a file. `setup.ts` answers them. The
+// calls in `calls.ts` are about one group, and its id stands in the address: /api/view?group=<id>.
 
 import type { Address } from "../words/index.ts";
 import type { Calls, Done, Mistakes, No, Say, Words } from "./calls.ts";
@@ -26,7 +27,7 @@ export interface Groups {
 
 export interface GroupCard extends OfGroup {
   readonly name: Words;
-  /** "You are Kai", or "Waiting for Lin's Ringi" */
+  /** "You are Kai", "Waiting for Lin's Ringi", or what else there is to know of it. */
   readonly me: Words;
   /** This Ringi is in the group, or was. Otherwise it's joining it, and there's nothing to see but `people`. */
   readonly isIn: boolean;
@@ -242,3 +243,10 @@ export interface SetupCalls {
 
 /** All that any page can ask. */
 export type AllCalls = Calls & SetupCalls;
+
+/** Whom the pages ask. */
+export interface Desks {
+  readonly setup: SetupCalls;
+  /** The one for this group. Null if there's no such group on this computer. */
+  readonly of: (group: string) => Calls | null;
+}

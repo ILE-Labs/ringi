@@ -70,6 +70,8 @@ export interface Cannot {
   readonly outcome: "can't";
   readonly reason: string;
   readonly sentence: string;
+  /** The one command that puts it right, for a terminal on this computer, if there's one. */
+  readonly repair?: string | null;
 }
 
 /** It's on this computer's disk, and it's still there after a crash. */

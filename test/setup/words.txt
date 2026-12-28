@@ -1,14 +1,41 @@
 === groups: Nothing yet
 
 
-=== groups: In one group, joining two others
+=== groups: In one group, taken out of another, joining two
 groups:
   - name: ‹Treasury›
     me: You are ‹Lin›
+  - name: ‹Treasury›
+    me: You were ‹Kai›
   - name: A group that ‹Ada› has set up
     me: Waiting for ‹Ada›'s Ringi
   - name: A group that ‹Ben› has set up
     me: Your line doesn't work any more
+
+=== groups: Just started, and one is in use, one is open to others, one is unknown and one went wrong
+groups:
+  - name: A group
+    me: Ringi is still reading it from your disk.
+  - name: A group that Ringi can't open
+    me: Its folder begins with bbbbbbbb.
+    says:
+      - CAREFUL The program's own sentence for the disk.
+  - name: A group that Ringi can't open
+    me: Its folder begins with cccccccc.
+    says:
+      - CAREFUL The program's own sentence for the disk.
+      - This puts it right, in a terminal on this computer: chmod -R u+rwX,go-rwx 'folder'
+  - name: A group
+    me: Ringi doesn't know it yet.
+    says:
+      - CAREFUL Ringi doesn't know yet what this group is. Leave it open, and ask whoever set up the group to open theirs.
+  - name: A group that Ringi can't open
+    me: Its folder begins with eeeeeeee.
+    says:
+      - CAREFUL Something went wrong while Ringi opened it. It tries again.
+
+=== groups: The groups' folder can't be read
+text: Ringi can't look for the groups on this computer. The program's own sentence for the disk.
 
 === settings: Two groups in one file
 groups:
@@ -671,3 +698,13 @@ text: This Ringi is in this group already, as ‹Kai›, and the line is for som
 
 === join: It can't be saved
 text: Ringi couldn't save this on your computer, so nobody was asked to let you in. The program's own sentence for the disk.
+
+=== Instead of a group's page
+Ringi is still reading this group from your disk. That takes a moment.
+Ringi can't open this group. The program's own sentence for the disk. This puts it right, in a terminal on this computer: chmod
+This group isn't on this computer.
+
+=== Always the same on the pages
+Your groups
+There's no group on this computer yet.
+Who's in the group

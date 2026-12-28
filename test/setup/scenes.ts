@@ -78,6 +78,10 @@ function crew(items: readonly Item[], me: number, changes: Partial<words.Crew> =
   assert.ok(known !== null && seat !== undefined);
   return words.peopleWords({ known, me: messageKey(me), seat, lines: [], compared: new Set(), ...changes }, when, NOW);
 }
+function cardFor(items: readonly Item[], key: number) {
+  const [known, me] = [membersOf(items, first.id), messageKey(key)];
+  return words.openCard(first.id, { known, me, seat: known?.seats.get(me) ?? null });
+}
 const renamed = (changes: Partial<Contents["group"]>, before: number): Item => item({ type: "group", content: { ...typed().content, version: 2, ...changes } }, before);
 const kaiOut = item({ type: "removed", content: { key: messageKey(KAIS), items: [] } }, 10 * MINUTE);
 
@@ -87,20 +91,33 @@ const found = (name: string, lock: keyof typeof MULTISIGS, first = 0): Extract<A
   return words.foundWords(name, typed({ ...form, people: people().slice(0, 3), name: "x", me: 0 }).content, form);
 };
 const waiting = (changes: Partial<words.Joining> = {}): Answers<"people"> => words.waitingWords({ from: "Lin", turned: null, isAlone: false, ...changes });
-const disk = { outcome: "can't", reason: "disk.full", sentence: "The program's own sentence for the disk." } as const;
+export const DISK = { outcome: "can't", reason: "disk.full", sentence: "The program's own sentence for the disk." } as const;
 
 export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<string, Answers<Name>>> } = {
   groups: {
     "Nothing yet": { outcome: "groups", groups: [], form: EMPTY },
-    "In one group, joining two others": {
+    "In one group, taken out of another, joining two": {
       outcome: "groups",
       groups: [
-        { group: first.id, name: [{ theirs: "Treasury" }], me: ["You are ", { theirs: "Lin" }], isIn: true, says: [] },
+        cardFor(all, LINS),
+        cardFor([...all, kaiOut], KAIS),
         words.waitingCard(messageKey(8), { from: "Ada", turned: null, isAlone: false }),
         words.waitingCard(messageKey(9), { from: "Ben", turned: "old", isAlone: false }),
       ],
       form: EMPTY,
     },
+    "Just started, and one is in use, one is open to others, one is unknown and one went wrong": {
+      outcome: "groups",
+      groups: [
+        words.openingCard("a".repeat(64)),
+        words.closedCard("b".repeat(64), { ...DISK, reason: "folder.in-use" }),
+        words.closedCard("c".repeat(64), { ...DISK, reason: "folder.open", repair: "chmod -R u+rwX,go-rwx 'folder'" }),
+        words.openCard("d".repeat(64), { known: null, me: messageKey(1), seat: null }),
+        words.closedCard("e".repeat(64), words.FAULT),
+      ],
+      form: EMPTY,
+    },
+    "The groups' folder can't be read": words.cantFind(DISK),
   },
   settings: {
     "Two groups in one file": { outcome: "settings", groups: [found("Treasury", "multisig-v2"), found("", "multisig-genesis", 1)] },
@@ -133,7 +150,7 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
   setUp: {
     "Set up": { outcome: "here", group: first.id },
     "Looked at too long ago": words.PLAN_GONE,
-    "It can't be saved": words.notSetUp(disk),
+    "It can't be saved": words.notSetUp(DISK),
   },
   forNeuron: {
     "The file": { outcome: "file", name: "multisig-config_a7f3.json", text: "{}", steps: words.IMPORT },
@@ -172,7 +189,7 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
     "For Rui": words.invitationWords(LINE, [{ theirs: "Rui" }], false, NOW + 24 * HOUR, when),
     "It's not Kai's to do": words.NOT_YOURS,
     "No such place": words.NO_PLACE,
-    "It can't be saved": words.notChanged(disk),
+    "It can't be saved": words.notChanged(DISK),
   },
   takeOut: { "Out": { outcome: "done" }, "It's not Kai's to do": words.NOT_YOURS },
   change: {
@@ -187,7 +204,7 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
     "From a newer Ringi": words.badLine("line.newer"),
     "Lin pastes Kai's line": words.OWN_LINE,
     "In the group already, in another place": words.otherSeat([{ theirs: "Kai" }]),
-    "It can't be saved": words.notJoined(disk),
+    "It can't be saved": words.notJoined(DISK),
   },
 };
 

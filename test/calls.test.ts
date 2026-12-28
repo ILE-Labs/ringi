@@ -8,10 +8,11 @@ import { afterEach, test } from "node:test";
 import type { Form, Look, Same } from "../src/program/calls.ts";
 import type { AllCalls, SetupCalls } from "../src/program/setup-calls.ts";
 import { ANSWERS, QUESTIONS } from "../src/program/shapes.ts";
-import { FILE, ask, closeAll, launch, type Launched } from "./program/browser.ts";
+import { FILE, GROUP, ask, closeAll, launch, type Launched } from "./program/browser.ts";
+import { Random } from "./random.ts";
 import { SCENES, type SceneOf } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
-import { FORM as GROUP, SCENES as SETUP } from "./setup/scenes.ts";
+import { FORM as GROUP_FORM, SCENES as SETUP } from "./setup/scenes.ts";
 import type { Loose } from "./vectors.ts";
 
 afterEach(closeAll);
@@ -35,7 +36,7 @@ const ASKED: { readonly [Name in keyof AllCalls]: Parameters<AllCalls[Name]>[0] 
   load: { request: "a" },
   groups: {},
   settings: {},
-  plan: { ...GROUP, name: "a" },
+  plan: { ...GROUP_FORM, name: "a" },
   setUp: { draft: "a" },
   forNeuron: { group: "a" },
   people: { group: "a" },
@@ -106,8 +107,8 @@ test("a question has its form too, to the last field", () => {
     for (const [what, value] of broken(ASKED[name] as Loose)) assert.ok(!QUESTIONS[name](value), `${name}: ${what}`);
     for (const other of [null, 1, "a", [], [ASKED[name]], JSON.parse('{"__proto__":{"open":null}}')]) assert.ok(!QUESTIONS[name](other), name);
   }
-  for (const wrong of [-1, 0.5, 2 ** 53, Number.NaN]) assert.ok(!QUESTIONS.invite({ ...ASKED.invite, seat: wrong }) && !QUESTIONS.plan({ ...GROUP, first: wrong }) && !QUESTIONS.plan({ ...GROUP, me: wrong }));
-  assert.ok(QUESTIONS.view({ open: null }) && QUESTIONS.look({ ...ASKED.look, corrects: null }) && QUESTIONS.plan({ ...GROUP, me: null }));
+  for (const wrong of [-1, 0.5, 2 ** 53, Number.NaN]) assert.ok(!QUESTIONS.invite({ ...ASKED.invite, seat: wrong }) && !QUESTIONS.plan({ ...GROUP_FORM, first: wrong }) && !QUESTIONS.plan({ ...GROUP_FORM, me: wrong }));
+  assert.ok(QUESTIONS.view({ open: null }) && QUESTIONS.look({ ...ASKED.look, corrects: null }) && QUESTIONS.plan({ ...GROUP_FORM, me: null }));
 });
 
 /** A program that remembers what it was asked. */
@@ -119,15 +120,22 @@ function remembering() {
   return { asked, calls };
 }
 
+/** One group on this computer, which answers with these. */
+const desksOf = (calls: AllCalls) => ({ desks: { setup: calls, of: (group: string) => (group === GROUP ? calls : null) } });
+
 /** These two get a file, and the question stands in the address. */
 const FILES: ReadonlySet<string> = new Set(["load", "settings"]);
-const pathOf = (name: keyof AllCalls): string => (name === "load" ? "/api/load?request=a" : `/api/${name}`);
+/** Which group it's about stands there too, for all but the calls of the setup. */
+const pathOf = (name: keyof AllCalls, group = `group=${GROUP}`): string => {
+  const search = [...(name in SETUP ? [] : [group]), ...(name === "load" ? ["request=a"] : [])].join("&");
+  return `/api/${name}${search === "" ? "" : `?${search}`}`;
+};
 const post = ({ ringi, headers }: Launched, path: string, body: string | Uint8Array, more: Record<string, string> = {}) =>
   ask(ringi.port, { method: "POST", path, headers: headers({ ...FILE, Origin: ringi.origin, ...more }), body });
 
 test("the program is asked what the page asked, and the page gets its answer", async () => {
   const { asked, calls } = remembering();
-  const its = await launch({ calls });
+  const its = await launch(desksOf(calls));
   for (const name of NAMES) {
     const { status, body } = await post(its, pathOf(name), FILES.has(name) ? new Uint8Array([1, 2]) : JSON.stringify(ASKED[name]));
     assert.deepEqual([status, JSON.parse(body)], [200, JSON.parse(JSON.stringify(ANSWERED[name][0]))], name);
@@ -139,7 +147,7 @@ test("the program is asked what the page asked, and the page gets its answer", a
 
 test("whatever isn't one of the page's own questions is refused, and never reaches the program", async () => {
   const { asked, calls } = remembering();
-  const its = await launch({ calls });
+  const its = await launch(desksOf(calls));
   const { ringi, headers, cookie, token } = its;
   const right = (name: keyof AllCalls) => (FILES.has(name) ? "x" : JSON.stringify(ASKED[name]));
   for (const name of NAMES) {
@@ -163,27 +171,28 @@ test("whatever isn't one of the page's own questions is refused, and never reach
   }
   for (const name of NAMES.filter((each) => !FILES.has(each))) {
     for (const body of ["", "{", "null", "[]", '"a"', `${right(name)}x`, `[${right(name)}]`, "[".repeat(60_000), JSON.stringify({ ...(ASKED[name] as object), more: 1 })]) {
-      assert.equal((await post(its, `/api/${name}`, body)).status, 400, `${name}: ${body.slice(0, 40)}`);
+      assert.equal((await post(its, pathOf(name), body)).status, 400, `${name}: ${body.slice(0, 40)}`);
     }
     // Bytes that aren't text, in the middle of a question that would be right with any letter there.
     const bytes = Buffer.from(right(name));
     const letter = bytes.lastIndexOf('a"');
     bytes[letter] = 0xff;
     // One of the questions holds no text.
-    assert.equal((await post(its, `/api/${name}`, letter < 0 ? bytes.subarray(1) : bytes)).status, 400, name);
-    const large = await post(its, `/api/${name}`, right(name).padEnd(64 * 1024 + 1)).catch((error: NodeJS.ErrnoException) => ({ status: error.code }));
+    assert.equal((await post(its, pathOf(name), letter < 0 ? bytes.subarray(1) : bytes)).status, 400, name);
+    const large = await post(its, pathOf(name), right(name).padEnd(64 * 1024 + 1)).catch((error: NodeJS.ErrnoException) => ({ status: error.code }));
     // The connection may close before all of it is sent.
     assert.ok([413, "ECONNRESET", "EPIPE"].includes(large.status ?? ""), `${name}: ${large.status}`);
   }
-  for (const path of ["/api/load", "/api/load?request=a&more=1", "/api/load?open=a"]) assert.equal((await post(its, path, "x")).status, 400, path);
+  const about = `group=${GROUP}`;
+  for (const path of [`/api/load?${about}`, `/api/load?request=a&more=1&${about}`, `/api/load?open=a&${about}`, `/api/settings?${about}`]) assert.equal((await post(its, path, "x")).status, 400, path);
   for (const path of ["/api/", "/api/close", "/api/toString", "/api/__proto__", "/api/constructor", "/api/view/", "/api/View"]) assert.equal((await post(its, path, "{}")).status, 404, path);
   assert.deepEqual(asked, []);
 });
 
 test("whoever wants to send too much hears so at once, and nothing of it is read", { timeout: 300_000 }, async () => {
   const { asked, calls } = remembering();
-  const { ringi, headers } = await launch({ calls });
-  for (const [path, most] of [["/api/view", 64 * 1024], ["/api/load?request=a", 5 * 1024 * 1024]] as const) {
+  const { ringi, headers } = await launch(desksOf(calls));
+  for (const [path, most] of [[pathOf("view"), 64 * 1024], [pathOf("load"), 5 * 1024 * 1024]] as const) {
     const lines = Object.entries(headers({ ...FILE, Origin: ringi.origin, "Content-Length": `${most + 1}` })).map(([name, value]) => `${name}: ${value}\r\n`);
     const answer = await new Promise<string>((resolve, reject) => {
       // Only the head: what it says is enough.
@@ -202,27 +211,61 @@ test("whoever wants to send too much hears so at once, and nothing of it is read
   assert.deepEqual(asked, []);
 });
 
-test("with a group its page comes first; without one there's only the page for files, and no call", async () => {
+test("a question that names no group, two of them, or one that isn't here is answered with that, and reaches nobody", async () => {
+  const { asked, calls } = remembering();
+  const its = await launch(desksOf(calls));
+  const wrong = ["", "group=", `group=${GROUP}&group=${GROUP}`, `group=${GROUP}&group=`, `group=${GROUP.toUpperCase()}`, `group=${GROUP.slice(1)}`, `group=${"b1".repeat(32)}`, "group=..%2F..", "group=__proto__", `Group=${GROUP}`];
+  for (const name of NAMES.filter((each) => !(each in SETUP))) {
+    for (const group of wrong) {
+      const { status, body } = await post(its, pathOf(name, group), name === "load" ? "x" : JSON.stringify(ASKED[name]));
+      // Whatever else is wrong with the address of a file is refused as it is.
+      if (name === "load" && group.startsWith("Group")) assert.equal(status, 400);
+      else assert.deepEqual([status, JSON.parse(body)], [200, { outcome: "no", text: ["This group isn't on this computer."] }], `${name} ${group}`);
+    }
+  }
+  assert.deepEqual(asked, []);
+});
+
+test("pages for two groups never get each other's answers, whichever was opened last", async () => {
+  const [one, other] = ["1a", "2b"].map((each) => each.repeat(32)) as [string, string];
+  const random = new Random(5);
+  /** Each group answers with its own name, after a while that's different each time. */
+  const callsOf = (group: string) => ({ ...remembering().calls, view: async ({ open }: { readonly open: string | null }) => {
+    await new Promise((resolve) => setTimeout(resolve, random.int(0, 20)));
+    return { outcome: "no", text: [`${group} ${open}`] } as const;
+  } });
+  const [first, second] = [callsOf(one), callsOf(other)];
+  const its = await launch({ desks: { setup: remembering().calls, of: (group) => (group === one ? first : group === other ? second : null) } });
+  await Promise.all(Array.from({ length: 100 }, async (_, i) => {
+    const group = random.pick([one, other]);
+    const { body } = await post(its, pathOf("view", `group=${group}`), JSON.stringify({ open: `${i}` }));
+    assert.deepEqual(JSON.parse(body), { outcome: "no", text: [`${group} ${i}`] });
+  }));
+});
+
+test("the list of the groups comes first, and each has its page; without groups there's only the page for files, and no call", async () => {
   const { calls } = remembering();
-  const its = await launch({ calls });
+  const its = await launch(desksOf(calls));
   const read = async ({ ringi, headers }: Launched, path: string) => {
     const { status, body } = await ask(ringi.port, { path, headers: headers() });
     return [status, /src="([^"]*)"><\/script>/.exec(body)?.[1]];
   };
-  assert.deepEqual(await read(its, "/"), [200, "/page/group.ts"]);
+  assert.deepEqual(await read(its, "/"), [200, "/page/groups.ts"]);
+  assert.deepEqual(await read(its, `/group?group=${GROUP}`), [200, "/page/group.ts"]);
+  assert.deepEqual(await read(its, `/people?group=${GROUP}`), [200, "/page/people.ts"]);
   assert.deepEqual(await read(its, "/check"), [200, "/page/page.ts"]);
   assert.equal((await post(its, "/api/check", new Uint8Array(3))).status, 200);
   await closeAll();
   const alone = await launch();
   assert.deepEqual(await read(alone, "/"), [200, "/page/page.ts"]);
-  assert.deepEqual(await read(alone, "/check"), [404, undefined]);
+  for (const path of ["/check", "/group", "/people"]) assert.deepEqual(await read(alone, path), [404, undefined]);
   for (const name of NAMES) assert.equal((await post(alone, pathOf(name), JSON.stringify(ASKED[name]))).status, 404, name);
 });
 
 test("a failure of the program stays inside, and says nothing of what it was", async () => {
   const { calls } = remembering();
-  const its = await launch({ calls: { ...calls, view: async () => Promise.reject(new Error("the reason")) } });
-  const { status, body } = await post(its, "/api/view", JSON.stringify(ASKED.view));
+  const its = await launch(desksOf({ ...calls, view: async () => Promise.reject(new Error("the reason")) }));
+  const { status, body } = await post(its, pathOf("view"), JSON.stringify(ASKED.view));
   assert.deepEqual([status, JSON.parse(body)], [500, { error: "something went wrong" }]);
-  assert.equal((await post(its, "/api/sign", JSON.stringify(ASKED.sign))).status, 200);
+  assert.equal((await post(its, pathOf("sign"), JSON.stringify(ASKED.sign))).status, 200);
 });

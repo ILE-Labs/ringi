@@ -263,6 +263,10 @@ export const QUESTIONS: { readonly [Name in keyof AllCalls]: Shape<Parameters<Al
 /** These questions stand in the address, and what's sent is a file. */
 export const WITH_FILE: ReadonlySet<keyof AllCalls> = new Set(["load", "settings"]);
 
+const OF_ONE: { readonly [Name in keyof calls.Calls]: true } = { view: true, look: true, ask: true, refuse: true, takeBack: true, byHand: true, sign: true, load: true };
+/** These are about one group, and which one stands in the address: `group=<id>`. */
+export const isOfOne = (name: keyof AllCalls): name is keyof calls.Calls => Object.hasOwn(OF_ONE, name);
+
 /** What the program answers. */
 export const ANSWERS: { readonly [Name in keyof AllCalls]: Shape<Awaited<ReturnType<AllCalls[Name]>>> } = {
   view: either(view, no),

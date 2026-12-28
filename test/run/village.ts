@@ -14,7 +14,7 @@ import { Chain } from "../chain/node.ts";
 import { money, two } from "../chain/story.ts";
 import { groupContent } from "../group/items.ts";
 import type { Opened } from "../neuron/scripted.ts";
-import { start } from "../program/browser.ts";
+import { desksWith, start } from "../program/browser.ts";
 import type { Chrome } from "../program/chrome.ts";
 import { sit, type Player } from "../screens/player.ts";
 import { quickCheck } from "../screens/stage.ts";
@@ -46,7 +46,7 @@ export async function village(t: TestContext, chrome: Chrome, amounts: readonly 
     const person = people[NAMES.indexOf(name)] ?? assert.fail();
     const running = await run(person);
     const calls = deskOf(running.program, { check: quickCheck, zone: "UTC", now, patience: 60_000 });
-    const ringi = await start({ check: quickCheck, calls, open: () => {}, port: 0 });
+    const ringi = await start({ check: quickCheck, ...desksWith(calls), open: () => {}, port: 0 });
     assert.ok(ringi.isNew);
     const seated = { name, person, running, ...(await sit(chrome, ringi)) };
     all.set(name, seated);

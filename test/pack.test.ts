@@ -241,7 +241,7 @@ const line = dialWith(SOCKET, true)(process.argv[2] ?? "", {
 test("the packed page is the one from the source, to the last byte", () => {
   for (const hasGroup of [false, true]) {
     const [its, own] = [parts.pageFiles(hasGroup), pageFiles(hasGroup)];
-    for (const path of ["/", "/check", ...PATHS]) assert.deepEqual(its.open(path, "00"), own.open(path, "00"), path);
+    for (const path of ["/", "/group", "/people", "/check", ...PATHS]) assert.deepEqual(its.open(path, "00"), own.open(path, "00"), path);
     assert.deepEqual([its.launch, its.closed], [own.launch, own.closed]);
   }
   assert.deepEqual(parts.PATHS, PATHS);

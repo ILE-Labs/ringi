@@ -8,11 +8,12 @@ import type { AddressInfo } from "node:net";
 import { userInfo } from "node:os";
 
 import { BUSY, TOO_LARGE } from "../words/refusals.ts";
+import { NOT_HERE } from "../words/setup/joining.ts";
 import type { Check } from "./checker.ts";
 import { VERSION } from "./code.ts";
 import { pageFiles, type PageFile } from "./page.ts";
-import type { AllCalls } from "./setup-calls.ts";
-import { QUESTIONS, WITH_FILE } from "./shapes.ts";
+import type { AllCalls, Desks } from "./setup-calls.ts";
+import { QUESTIONS, WITH_FILE, isOfOne } from "./shapes.ts";
 
 /** Nobody has registered it, and it lies below those that Linux, macOS and Windows hand out at random. */
 export const DEFAULT_PORT = 24472;
@@ -28,8 +29,8 @@ const CHECKS = 2;
 
 export interface ServerOptions {
   readonly check: Check;
-  /** What the pages for a group ask, as far as there's an answer to it. Without `view` there's only the page that checks files. */
-  readonly calls?: Partial<AllCalls>;
+  /** Whom the pages for the groups on this computer ask. Without them there's only the page that checks files. */
+  readonly desks?: Desks;
   /** Shows a page to whoever started Ringi. The link works once, for a minute. */
   readonly open: (link: string) => void;
   /** A browser has come in with such a link. */
@@ -178,8 +179,8 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
 }
 
 export async function startServer(options: ServerOptions): Promise<Started | Running> {
-  const { check, calls, open, entered = () => {}, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 3000, log = () => {} } = options;
-  const files = pageFiles(calls?.view !== undefined);
+  const { check, desks, open, entered = () => {}, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 3000, log = () => {} } = options;
+  const files = pageFiles(desks !== undefined);
   const instance = secret(8);
   const token = secret(32);
   const launches = new Map<string, number>();
@@ -273,7 +274,7 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
       // No form on any page can send this type.
       if (!isRead && headers["content-type"] !== "application/octet-stream") return deny(response, 415, "wrong type");
       if (method === "POST" && pathname === "/api/check") return checkFile(message, response);
-      if (method === "POST" && calls !== undefined) return answerCall(calls, pathname.slice("/api/".length), searchParams, message, response);
+      if (method === "POST" && desks !== undefined) return answerCall(desks, pathname.slice("/api/".length), searchParams, message, response);
     }
     return deny(response, 404, "not here");
   }
@@ -294,15 +295,18 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
   }
 
   /** One of the page's calls. What has another form than its question is refused before anything is done with it. */
-  async function answerCall(calls: Partial<AllCalls>, name: string, search: URLSearchParams, message: IncomingMessage, response: ServerResponse) {
+  async function answerCall({ setup, of }: Desks, name: string, search: URLSearchParams, message: IncomingMessage, response: ServerResponse) {
     const isCall = (name: string): name is keyof AllCalls => Object.hasOwn(QUESTIONS, name);
-    if (!isCall(name) || calls[name] === undefined) return deny(response, 404, "not here");
+    if (!isCall(name)) return deny(response, 404, "not here");
     const isFile = WITH_FILE.has(name);
     const body = await bodyOf(message, isFile ? FILE_BYTES : QUESTION_BYTES);
     if (body === null) {
       response.setHeader("Connection", "close");
       return deny(response, 413, "too large");
     }
+    // The page can't leave out by mistake which group it means: with none, or with two, it's no group on this computer.
+    const [group, ...more] = isOfOne(name) ? search.getAll("group") : [];
+    if (isOfOne(name)) search.delete("group");
     let question: unknown = Object.fromEntries(search);
     if (!isFile) {
       try {
@@ -312,8 +316,9 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
       }
     }
     if (!QUESTIONS[name](question)) return deny(response, 400, "no such question");
-    const call = calls[name] as (question: unknown, file: Uint8Array) => Promise<unknown>;
-    send(response, 200, JSON_TYPE, JSON.stringify(await call(question, body)));
+    const calls: Partial<AllCalls> | null = !isOfOne(name) ? setup : group === undefined || more.length > 0 ? null : of(group);
+    const call = calls?.[name] as ((question: unknown, file: Uint8Array) => Promise<unknown>) | undefined;
+    send(response, 200, JSON_TYPE, JSON.stringify(call === undefined ? NOT_HERE : await call(question, body)));
   }
 
   const server = createServer((message, response) => {

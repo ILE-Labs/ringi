@@ -620,9 +620,9 @@ test("the computer sleeps for a night: the page that's open works on, a link fro
 test("the disk, the network and other programs are used in these places only", () => {
   // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes, only `post/socket.ts` connects to relays, and only
   // `chat/send.ts` writes to a chat.
-  // What runs a group uses these parts, the one for Neuron and the store, and nobody starts it yet: so the program as it's
-  // started asks nobody on the network, reads no other file, and writes only the small one for the browser.
-  const RUNS_A_GROUP = /^program[\\/](?:clock|loop|memory|notes|others|outside|payments|run|sending|signing)\.ts$/;
+  // What runs the groups uses these parts, the one for Neuron and the store, and nobody starts it yet: so the program as
+  // it's started asks nobody on the network, reads no other file, and writes only the small one for the browser.
+  const RUNS_A_GROUP = /^program[\\/](?:clock|groups|loop|memory|notes|others|outside|payments|run|sending|setup|signing)\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {

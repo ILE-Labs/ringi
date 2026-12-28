@@ -6,8 +6,10 @@ import { request, type IncomingHttpHeaders } from "node:http";
 import { createServer as createTcpServer, type Socket } from "node:net";
 import { createServer as createHttpServer, type RequestListener } from "node:http";
 
+import type { Calls } from "../../src/program/calls.ts";
 import type { Check } from "../../src/program/checker.ts";
 import { startServer, type ServerOptions, type Started } from "../../src/program/server.ts";
+import type { SetupCalls } from "../../src/program/setup-calls.ts";
 
 export interface Answer {
   readonly status: number;
@@ -90,6 +92,13 @@ export async function start(options: ServerOptions) {
   if (ringi.isNew) running.add(ringi);
   return ringi;
 }
+
+const nothing = async () => ({ outcome: "no", text: ["This test answers nothing here."] }) as const;
+/** For tests in which nobody asks about the other groups. */
+export const NO_SETUP = new Proxy({}, { get: () => nothing }) as SetupCalls;
+/** The only group on the computer of such a test. */
+export const GROUP = "a0".repeat(32);
+export const desksWith = (calls: Calls): Required<Pick<ServerOptions, "desks">> => ({ desks: { setup: NO_SETUP, of: (group) => (group === GROUP ? calls : null) } });
 
 /** Starts Ringi and goes in as its owner's browser does. The check only remembers the file, unless a test brings one. */
 export async function launch(more: Partial<ServerOptions> = {}): Promise<Launched> {

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import type { Calls, View } from "../../src/program/calls.ts";
 import { deskOf, type DeskOptions } from "../../src/program/desk.ts";
 import type { Started } from "../../src/program/server.ts";
-import { start } from "../program/browser.ts";
+import { GROUP, desksWith, start } from "../program/browser.ts";
 import type { Chrome, Tab } from "../program/chrome.ts";
 import type { Loose } from "../vectors.ts";
 import { homeOnPage, openedOnPage, topOnPage } from "./onpage.ts";
@@ -64,8 +64,11 @@ export const VISIBLE = `(root) => {
 }`;
 const KEYS: Loose = { Backspace: 8, Tab: 9, Enter: 13, Space: 32 };
 
-export async function sit(chrome: Chrome, ringi: Started, width = 1000): Promise<Player> {
+/** Goes in with the link that Ringi opens, and on to the group's page. */
+export async function sit(chrome: Chrome, ringi: Started, width = 1000, group = GROUP): Promise<Player> {
   const tab = await chrome.open(ringi.launchLink());
+  await tab.run(`location.assign("/group?group=${group}")`);
+  await tab.until('location.pathname === "/group" && document.readyState === "complete"');
   await tab.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false });
   const text = (where = "main") => tab.run(`(${VISIBLE})(document.querySelector(${json(where)}))`);
   const sees = (what: string) => tab.until(`(${VISIBLE})(document.body).includes(${json(what)})`);
@@ -145,7 +148,7 @@ export async function play(chrome: Chrome, seat: number, prepare: (stage: Stage)
   const stage = new Stage(seat);
   prepare(stage);
   const calls = deskOf(stage, { check: quickCheck, now: () => stage.now, zone: "UTC", ...options });
-  const ringi = await start({ check: quickCheck, calls, open: () => {}, port: 0 });
+  const ringi = await start({ check: quickCheck, ...desksWith(calls), open: () => {}, port: 0 });
   assert.ok(ringi.isNew);
   return { stage, ...(await sit(chrome, ringi)) };
 }
@@ -154,7 +157,7 @@ export async function play(chrome: Chrome, seat: number, prepare: (stage: Stage)
 export async function against(chrome: Chrome, calls: Partial<Calls>, width?: number): Promise<Player> {
   const none = async () => ({ outcome: "no", text: ["This test answers nothing here."] }) as const;
   const all = { view: none, look: none, ask: none, refuse: none, takeBack: none, byHand: none, sign: none, load: none, ...calls } as Calls;
-  const ringi = await start({ check: quickCheck, calls: all, open: () => {}, port: 0 });
+  const ringi = await start({ check: quickCheck, ...desksWith(all), open: () => {}, port: 0 });
   assert.ok(ringi.isNew);
   return sit(chrome, ringi, width);
 }

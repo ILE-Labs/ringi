@@ -2,7 +2,7 @@
 // have, is an answer of its own: the page never guesses what it would have been.
 
 import type { AllCalls } from "../program/setup-calls.ts";
-import { ANSWERS } from "../program/shapes.ts";
+import { ANSWERS, isOfOne } from "../program/shapes.ts";
 
 /** No answer, and why. */
 export interface Silent {
@@ -19,9 +19,14 @@ const VIEW = 10_000;
 const token = document.querySelector<HTMLMetaElement>('meta[name="ringi-token"]')?.content ?? "";
 const silent = (why: Silent["why"]): Silent => ({ outcome: "silent", why });
 
-/** Asks one of the calls. Only `load` and `settings` have a file. */
+/**
+ * Asks one of the calls. Only `load` and `settings` have a file. Which group a page is about stands in its own address, and
+ * goes with every question about that group just as it stands there: Ringi says whether there's such a group.
+ */
 export async function ask<Name extends keyof AllCalls>(name: Name, question: Parameters<AllCalls[Name]>[0], file?: File): Promise<Answer<Name>> {
-  const search = file === undefined ? "" : `?${new URLSearchParams(question as Record<string, string>)}`;
+  const about = isOfOne(name) ? new URLSearchParams(location.search).getAll("group").map((group) => ["group", group]) : [];
+  const named = [...about, ...(file === undefined ? [] : Object.entries(question))];
+  const search = named.length === 0 ? "" : `?${new URLSearchParams(named)}`;
   const signal = AbortSignal.timeout(name === "view" ? VIEW : PRESS);
   try {
     const answer = await fetch(`/api/${name}${search}`, {

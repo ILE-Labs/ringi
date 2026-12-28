@@ -2,7 +2,9 @@
 // wrote stands in ‹ ›. What a page shows as it is (an address, a line, a form) isn't in it.
 
 import type { Say, Words } from "../../src/program/calls.ts";
-import { SCENES } from "./scenes.ts";
+import { NOT_HERE, OPENING, cantOpen } from "../../src/words/setup/index.ts";
+import { SETUP_LABELS } from "../../src/words/setup/labels.ts";
+import { DISK, SCENES } from "./scenes.ts";
 
 const TONES = { stop: "STOP ", careful: "CAREFUL ", note: "" } as const;
 const flat = (all: Words): string => all.map((part) => (typeof part === "string" ? part : `‹${part.theirs}›`)).join("");
@@ -28,6 +30,10 @@ function linesOf(value: unknown, isAsked: boolean): string[] {
 }
 
 export const setupText = (): string =>
-  Object.entries(SCENES)
-    .flatMap(([call, scenes]) => Object.entries(scenes).map(([name, answer]) => `=== ${call}: ${name}\n${linesOf(answer, answer.outcome === "mistakes").join("\n")}\n`))
+  [
+    ...Object.entries(SCENES).flatMap(([call, scenes]) => Object.entries(scenes).map(([name, answer]) => [`${call}: ${name}`, linesOf(answer, answer.outcome === "mistakes")] as const)),
+    ["Instead of a group's page", [OPENING, cantOpen({ ...DISK, repair: "chmod" }), NOT_HERE].map(({ text }) => flat(text))] as const,
+    ["Always the same on the pages", Object.values(SETUP_LABELS)] as const,
+  ]
+    .map(([name, lines]) => `=== ${name}\n${lines.join("\n")}\n`)
     .join("\n");

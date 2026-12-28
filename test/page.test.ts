@@ -65,15 +65,13 @@ test("an address is the same only when every character is", () => {
 test("the page's own files hold no code in HTML, no way to make HTML, no outside address and no place for a key", () => {
   const names = readdirSync(new URL("../src/page/", import.meta.url));
   assert.deepEqual(names.sort(), [
-    ...["ask.ts", "closed.html", "compare.ts", "dom.ts", "group.html", "group.ts", "home.ts", "icon.svg", "index.html"],
-    ...["launch.html", "page.ts", "payment.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
+    ...["ask.ts", "closed.html", "compare.ts", "dom.ts", "group.html", "group.ts", "groups.html", "groups.ts", "home.ts", "icon.svg", "index.html"],
+    ...["launch.html", "page.ts", "payment.ts", "people.html", "people.ts", "press.ts", "renew.ts", "style.css", "talk.ts", "tsconfig.json"],
   ]);
-  // The only links in Ringi's own files go from the group's page to the one for files, and from the page that lets the
+  // The only links in Ringi's own files go from the groups' pages to the one for files, and from the page that lets the
   // browser in to the first one.
-  const links: Readonly<Record<string, string>> = {
-    "group.html": '<a href="/check">Open a payment file</a>',
-    "launch.html": '<a href="/">Open Ringi</a>',
-  };
+  const files = '<a href="/check">Open a payment file</a>';
+  const links: Readonly<Record<string, string>> = { "groups.html": files, "group.html": files, "people.html": files, "launch.html": '<a href="/">Open Ringi</a>' };
   for (const [name, link] of Object.entries(links)) assert.equal(read(name).split(link).length, 2, name);
   for (const name of names.filter((each) => /\.(html|svg)$/.test(each))) {
     const text = read(name).replace('xmlns="http://www.w3.org/2000/svg"', "").replace(links[name] ?? "none", "");
@@ -89,16 +87,18 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   const codeOf = (name: string) => read(name).replace(/^\s*(\/\/|\/?\*).*$/gm, "");
   const code = scripts.map(codeOf).join("\n");
   const ways =
-    /innerHTML|outerHTML|insertAdjacent|setHTML|\bwrite\b|DOMParser|parseFrom|Fragment|srcdoc|\beval\b|Function|\bimport\(|\.(src|href|action)\b|setAttribute\("(?!aria-|role)|(local|session)Storage|indexedDB|cookie|Beacon|Socket|EventSource|XMLHttp|window|location|console|contentEditable/;
+    /innerHTML|outerHTML|insertAdjacent|setHTML|\bwrite\b|DOMParser|parseFrom|Fragment|srcdoc|\beval\b|Function|\bimport\(|\.(src|action)\b|setAttribute\("(?!aria-|role)|(local|session)Storage|indexedDB|cookie|Beacon|Socket|EventSource|XMLHttp|window|(?<!new URLSearchParams\()location|location(?!\.search\))|console|contentEditable/;
   assert.doesNotMatch(code, ways);
   assert.doesNotMatch(code, /\bWorker|postMessage|Notification|readText|\bnavigator\.(?!clipboard\.writeText\()|\bhistory\.(?!state|pushState\()/);
   const all = (pattern: RegExp) => scripts.flatMap((name) => [...codeOf(name).matchAll(pattern)].map(([, what]) => `${name}: ${what}`));
   assert.deepEqual(all(/\bfetch\((.*?),/g), ['page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
+  // The only link made by code leads to one of Ringi's own pages, whatever the id behind it is.
+  assert.deepEqual(all(/(\w+\.href\b.*)/g), ['groups.ts: link.href = `/${isIn ? "group" : "people"}?${new URLSearchParams({ group })}`;']);
   // Nothing opens but the link that whoever asked has written, and it learns nothing about where it was.
   assert.deepEqual(all(/(?<![.\w])open\((.*?)\)/g), ['payment.ts: link, "_blank", "noopener,noreferrer"']);
   // Every place where something can be typed or chosen. None of them is for a password.
   assert.deepEqual(all(/make\("(input|textarea|select|form|a|img|script|iframe|style|link)"/g), [
-    ...["ask.ts: textarea", "ask.ts: input", "page.ts: textarea", "payment.ts: textarea", "payment.ts: input"],
+    ...["ask.ts: textarea", "ask.ts: input", "groups.ts: a", "page.ts: textarea", "payment.ts: textarea", "payment.ts: input"],
   ]);
   assert.deepEqual(all(/(?<!event)\.type = (.*?);/g), [
     ...['ask.ts: kind === "day" ? "date" : "text"', 'dom.ts: "button"', 'payment.ts: "file"', 'press.ts: "button"'],
@@ -145,6 +145,8 @@ test("each page says which Ringi it belongs to", () => {
   const pages = [
     [false, "/", "only checks payments."],
     [true, "/", "works on testnet only."],
+    [true, "/group", "works on testnet only."],
+    [true, "/people", "works on testnet only."],
     [true, "/check", "only checks payments."],
   ] as const;
   for (const [hasGroup, path, words] of pages) {
