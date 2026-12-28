@@ -101,6 +101,9 @@ function multisigScript(config: MultisigConfig): Hex {
   return `0x${head.join("")}${keys.map((key) => key.slice(2)).join("")}`;
 }
 
+/** What the args of a group's lock begin with: its settings make them. The numbers in it have to be right. */
+export const configKey = (config: MultisigConfig): Hex => blake160((to) => to.bytes(multisigScript(config)));
+
 /** Whether each of these 20-byte keys occurs in some args, at any byte. */
 function areIn(args: readonly Hex[], keys: Iterable<Hex>): boolean {
   // A file has room for thousands of keys and for megabytes of args. So it's one pass for all keys together, and a

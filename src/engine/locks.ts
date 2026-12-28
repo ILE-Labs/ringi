@@ -103,6 +103,12 @@ export function kindOf(lock: Script, chain: Chain): Kind | null {
     : null;
 }
 
+/** The code of the locks that a group can have on every network. */
+export function codeOf(kind: "multisig-v2" | "multisig-genesis"): Pick<Script, "code_hash" | "hash_type"> {
+  const [code_hash, hash_type] = KINDS.find(([, , each]) => each === kind) as Known;
+  return { code_hash, hash_type };
+}
+
 /** Whether this is the quantum-resistant lock's code under a hash type that doesn't run it (section 6.1). */
 export const isMisnamed = (lock: Script, chain: Chain): boolean =>
   kindOf(lock, chain) === null &&

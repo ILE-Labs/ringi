@@ -1,0 +1,673 @@
+=== groups: Nothing yet
+
+
+=== groups: In one group, joining two others
+groups:
+  - name: ‹Treasury›
+    me: You are ‹Lin›
+  - name: A group that ‹Ada› has set up
+    me: Waiting for ‹Ada›'s Ringi
+  - name: A group that ‹Ben› has set up
+    me: Your line doesn't work any more
+
+=== settings: Two groups in one file
+groups:
+  - name: ‹Treasury›
+    rule: 2 of 3 sign
+  - rule: 2 of 3 sign, the first one of them in any case
+
+=== settings: Groups that Ringi can't have
+groups:
+  - why: This group has a lock that Neuron doesn't know, so nobody could sign for it there.
+  - name: ‹Garden club›
+    why: This group is on mainnet, and this Ringi works on testnet only.
+  - name: ‹Garden club›
+    why: One of the addresses in it isn't one person's, so nobody can sign with it.
+  - name: ‹Garden club›
+    why: The same address stands in it twice, and one person can't sign for two.
+  - name: ‹Garden club›
+    why: How many have to sign doesn't fit the number of its members.
+  - name: ‹Garden club›
+    why: This group has more than 20 members, and that's the most here.
+  - name: ‹Garden club›
+    why: These settings make another group than the file says. It was changed or damaged: export it once more.
+
+=== settings: Too large
+text: This file is too large to hold a group's settings.
+
+=== settings: Another file
+text: There are no group's settings in this file. In Neuron, choose “Tools”, then “Multisig Addresses”, tick your group, and press the arrow that points down.
+
+=== settings: No group in it
+text: There's no group in this file. In Neuron, tick your group before you press the arrow that points down.
+
+=== settings: Too many
+text: There are more than 100 groups in this file. Export yours alone: tick it in Neuron, and press the arrow that points down.
+
+=== plan: Lin sets up the group
+name: ‹Treasury›
+rule: 2 of 3 sign
+people:
+  - name: ‹Kai›
+    what: Signs
+  - name: ‹Lin›, that's you
+    what: Signs
+  - name: ‹Sam›
+    what: Signs
+  - name: ‹Rui›
+    what: Can ask, and has no key
+says:
+  - Only this computer will be able to let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+
+=== plan: Lin has one with this address
+name: ‹Treasury›
+rule: 2 of 3 sign
+people:
+  - name: ‹Kai›
+    what: Signs
+  - name: ‹Lin›, that's you
+    what: Signs
+  - name: ‹Sam›
+    what: Signs
+  - name: ‹Rui›
+    what: Can ask, and has no key
+says:
+  - CAREFUL This Ringi has a group with this address already: ‹Garden club›. What's asked for in one of them isn't seen in the other.
+  - Only this computer will be able to let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+
+=== plan: Nothing filled in
+outcome: mistakes
+fields:
+  name: Give the group a name. Everybody in it sees that.
+  people: Nobody here has a key to sign with. Put in the address of at least one of them.
+  threshold: Write how many of them have to sign, in figures.
+  me: Say which of them you are.
+people:
+  - name: Write a name.
+
+=== plan: Names
+outcome: mistakes
+fields:
+  name: That's 41 characters. 40 is the most.
+  chat: This isn't the address of a webhook. Discord gives it to whoever makes one, and it starts with https://
+  relays: One of these isn't the address of a relay: that starts with wss://
+people:
+  - name: There's a line break or a character in it that nobody sees. Write it in one line, with plain letters.
+  - name: This name stands here twice, or two that look alike. Give each of them one of their own, or nobody can tell them apart.
+  - name: This name stands here twice, or two that look alike. Give each of them one of their own, or nobody can tell them apart.
+  - name: Write a name.
+
+=== plan: Addresses
+outcome: mistakes
+people:
+  - chat: This isn't somebody's number in Discord: that one has 17 to 20 figures.
+    address: This isn't a whole CKB address: a character is wrong or missing. Copy it once more.
+  - chat: This number stands here twice. Each person has one of their own.
+    address: This address is for mainnet, and this Ringi works on testnet only. The right one starts with ckt1.
+  - chat: This number stands here twice. Each person has one of their own.
+    address: This address isn't one person's: it belongs to a group or a program. Ask for the one that Neuron shows under “Receive”.
+
+=== plan: The same key twice, and more than have a key
+outcome: mistakes
+fields:
+  threshold: Only 3 people have a key here, so no more than that can sign.
+  relays: Name at least one relay. Everything that you write to each other goes through them.
+people:
+  - address: This address stands here twice. Everybody who signs needs one of their own.
+  - address: This address stands here twice. Everybody who signs needs one of their own.
+
+=== plan: No key at all
+outcome: mistakes
+fields:
+  people: Nobody here has a key to sign with. Put in the address of at least one of them.
+  relays: These are 6. 5 is the most.
+
+=== plan: Too many people
+outcome: mistakes
+fields: people: These are 21 people. 20 is the most.
+
+=== plan: Fewer than have to sign in any case
+outcome: mistakes
+fields: threshold: In these settings the first 2 have to sign in any case, so it can't be fewer.
+
+=== setUp: Set up
+
+
+=== setUp: Looked at too long ago
+text: This was put together too long ago. Go back, look at it once more, and set the group up then. Nothing was made.
+
+=== setUp: It can't be saved
+text: Ringi couldn't save the group on your computer, so nothing was set up. The program's own sentence for the disk.
+
+=== forNeuron: The file
+name: multisig-config_a7f3.json
+text: {}
+steps:
+  - In Neuron, choose “Tools”, then “Multisig Addresses”.
+  - Press the arrow that points up, and choose this file. Neuron says “Imports succeeded 1, failed 0”.
+
+=== forNeuron: No such group
+text: This group isn't on this computer.
+
+=== people: Lin, just set up
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    state: Not here yet
+    invite: Make a line for ‹Kai›
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: This computer, set the group up 12 Dec, 11:05
+    invite: Make a line for another computer of yours
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    state: Not here yet
+    invite: Make a line for ‹Sam›
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    state: Not here yet
+    invite: Make a line for ‹Rui›
+
+=== people: Lin, two lines are out
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Compared: Neuron has the same group.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    state: Has a line that works until 13 Dec, 14:05
+    invite: Make a line for ‹Kai›
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: This computer, set the group up 12 Dec, 11:05
+    invite: Make a line for another computer of yours
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    state: Not here yet
+    invite: Make a line for ‹Sam›
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    state: Has a line that works until 13 Dec, 13:05
+    invite: Make a line for ‹Rui›
+
+=== people: Lin, all are in, and Kai with two computers
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: Compared: the group has your key.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Compared: Neuron has the same group.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 12:05
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Kai› still knows all that has been in the group until now, the link to the chat, and the relays.
+      - text: Joined 12 Dec, 14:00
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Kai› still knows all that has been in the group until now, the link to the chat, and the relays.
+    invite: Make a line for another computer of ‹Kai›'s
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: This computer, set the group up 12 Dec, 11:05
+    invite: Make a line for another computer of yours
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Sam› still knows all that has been in the group until now, the link to the chat, and the relays.
+    invite: Make a line for another computer of ‹Sam›'s
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: Joined 12 Dec, 13:15
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Rui› still knows all that has been in the group until now, the link to the chat, and the relays.
+    invite: Make a line for another computer of ‹Rui›'s
+
+=== people: Lin has taken Kai's computer out
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - CAREFUL Somebody whose Ringi was taken out still knows the link to the group's chat, and can write there. Make a new webhook, and put it in here.
+  - Whoever was taken out also knows the group's relays. There they can see when the group does something, and not what.
+  - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    state: Taken out 12 Dec, 13:55
+    invite: Make a line for ‹Kai›
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: This computer, set the group up 12 Dec, 11:05
+    invite: Make a line for another computer of yours
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Sam› still knows all that has been in the group until now, the link to the chat, and the relays.
+    invite: Make a line for another computer of ‹Sam›'s
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: Joined 12 Dec, 13:15
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Rui› still knows all that has been in the group until now, the link to the chat, and the relays.
+    invite: Make a line for another computer of ‹Rui›'s
+
+=== people: Lin has taken Kai's computer out, and the chat has a new link
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - Whoever was taken out also knows the group's relays. There they can see when the group does something, and not what.
+  - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    state: Taken out 12 Dec, 13:55
+    invite: Make a line for ‹Kai›
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: This computer, set the group up 12 Dec, 11:05
+    invite: Make a line for another computer of yours
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Sam› still knows all that has been in the group until now, the link to the chat, and the relays.
+    invite: Make a line for another computer of ‹Sam›'s
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: Joined 12 Dec, 13:15
+        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Rui› still knows all that has been in the group until now, the link to the chat, and the relays.
+    invite: Make a line for another computer of ‹Rui›'s
+
+=== people: Kai, just joined
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Kai›
+says:
+  - Only ‹Lin›'s Ringi can let people in and take them out.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you gave to ‹Lin›.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    computers:
+      - text: This computer, joined 12 Dec, 12:05
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: Set the group up 12 Dec, 11:05
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    state: Not here yet
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    state: Not here yet
+
+=== people: Kai, whose computer was taken out
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You were ‹Kai›
+says:
+  - CAREFUL This Ringi was taken out of the group. Nothing can be asked for or signed here any more.
+  - Only ‹Lin›'s Ringi can let people in and take them out.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    state: Taken out 12 Dec, 13:55
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: Set the group up 12 Dec, 11:05
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: Joined 12 Dec, 13:15
+
+=== people: Lin, on another computer than the one that set the group up
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - Only the computer on which you've set the group up can let people in and take them out.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 12:05
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: Set the group up 12 Dec, 11:05
+      - text: This computer, joined 12 Dec, 14:00
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: Joined 12 Dec, 13:15
+
+=== people: Rui, who has no key
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Rui›
+says:
+  - Only ‹Lin›'s Ringi can let people in and take them out.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 12:05
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: Set the group up 12 Dec, 11:05
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: This computer, joined 12 Dec, 13:15
+
+=== people: Kai, before Lin's own place is here
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Kai›
+says:
+  - Only the Ringi that set the group up can let people in and take them out.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you gave to whoever set the group up.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    computers:
+      - text: This computer, joined 12 Dec, 13:05
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    state: Not here yet
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    state: Not here yet
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    state: Not here yet
+
+=== people: Kai is waiting
+says:
+  - Waiting for ‹Lin›'s Ringi. It has to be open once.
+  - Then the group appears here by itself. You can close Ringi meanwhile, and open it later. If ‹Lin›'s is open and nothing happens for some minutes, ask for a new line.
+
+=== people: Kai is waiting, and no relay can be reached
+says:
+  - Waiting for ‹Lin›'s Ringi. It has to be open once.
+  - CAREFUL None of the group's relays can be reached, so nothing gets there right now. Ringi keeps trying.
+  - Then the group appears here by itself. You can close Ringi meanwhile, and open it later. If ‹Lin›'s is open and nothing happens for some minutes, ask for a new line.
+
+=== people: Somebody else was faster with Kai's line
+says:
+  - STOP Another Ringi has used this line before yours. Was that you, on another computer? Then ask ‹Lin› for one more line. If it wasn't, tell ‹Lin› at once: somebody else has your place in the group, and ‹Lin› can take them out.
+
+=== people: Kai's line is too old
+says:
+  - CAREFUL This line is too old: each works for one day. Ask ‹Lin› for a new one, and paste it here.
+
+=== people: Lin has made a newer line for Kai
+says:
+  - CAREFUL ‹Lin› has made a newer line for you, so this one doesn't work any more. Paste the newer one here.
+
+=== people: No such group
+text: This group isn't on this computer.
+
+=== compare: Kai's own address
+text: The same: the group has your key, and you can sign.
+
+=== compare: The group's address
+text: The same: Neuron and Ringi have the same group.
+
+=== compare: Not Kai's own address
+text: Not the same: the group has another address for you. If you have several in Neuron, look for the one that you gave to ‹Lin›. If the group's isn't yours at all, tell ‹Lin›: without its key you can't sign.
+
+=== compare: Not the group's address
+text: Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't sign anything here, and send no money there: ask ‹Lin› first.
+
+=== compare: Not Lin's own address
+text: Not the same: you've put in another address for yourself. If you have several in Neuron, look for that one. If it isn't yours, set the group up anew, with the right one.
+
+=== compare: Not the group's address, says Lin's Neuron
+text: Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't use it, and set it up anew with the settings file from Neuron.
+
+=== compare: No address
+outcome: mistakes
+fields: address: This isn't a whole CKB address: a character is wrong or missing. Copy it once more.
+
+=== compare: An address on mainnet
+outcome: mistakes
+fields: address: This address is for mainnet, and the group is on testnet. In Neuron, change to testnet first.
+
+=== invite: For Kai
+says:
+  - CAREFUL Send it to ‹Kai› alone, where nobody else reads it: whoever pastes it first gets ‹Kai›'s place. They could read everything, and ask for payments as ‹Kai›. They couldn't sign: that takes the key in Neuron.
+  - It works once, until 13 Dec, 14:05. Ringi doesn't keep it, so copy it now. If it gets lost, make another one.
+
+=== invite: For Rui
+says:
+  - CAREFUL Send it to ‹Rui› alone, where nobody else reads it: whoever pastes it first gets ‹Rui›'s place. They could read everything, and ask for payments as ‹Rui›.
+  - It works once, until 13 Dec, 14:05. Ringi doesn't keep it, so copy it now. If it gets lost, make another one.
+
+=== invite: It's not Kai's to do
+text: Only the Ringi that set the group up can do this, and that's another one. Nothing was changed.
+
+=== invite: No such place
+text: There's no such place in the group. Nothing was changed.
+
+=== invite: It can't be saved
+text: Ringi couldn't save this on your computer, so nothing has changed. The program's own sentence for the disk.
+
+=== takeOut: Out
+
+
+=== takeOut: It's not Kai's to do
+text: Only the Ringi that set the group up can do this, and that's another one. Nothing was changed.
+
+=== change: Changed
+
+
+=== change: Mistakes
+outcome: mistakes
+fields:
+  name: Give the group a name. Everybody in it sees that.
+  people: A place in the group stays there. To keep somebody out, take their Ringi out.
+  chat: This isn't the address of a webhook. Discord gives it to whoever makes one, and it starts with https://
+people:
+  - name: This name stands here twice, or two that look alike. Give each of them one of their own, or nobody can tell them apart.
+  - chat: This isn't somebody's number in Discord: that one has 17 to 20 figures.
+    name: This name stands here twice, or two that look alike. Give each of them one of their own, or nobody can tell them apart.
+
+=== join: Joining
+
+
+=== join: Nothing pasted
+outcome: mistakes
+fields: line: Paste the line that you've got. It starts with ringi1
+
+=== join: Something else
+outcome: mistakes
+fields: line: This isn't a line from Ringi: that starts with ringi1
+
+=== join: A character is wrong
+outcome: mistakes
+fields: line: Something in this line is wrong or missing. Copy it once more, all of it.
+
+=== join: From a newer Ringi
+outcome: mistakes
+fields: line: This line comes from a newer Ringi, and this one can't read it. Get the newest one too.
+
+=== join: Lin pastes Kai's line
+text: This line comes from this very Ringi. Send it to the person that it's for: they paste it into their own.
+
+=== join: In the group already, in another place
+text: This Ringi is in this group already, as ‹Kai›, and the line is for somebody else. They need a Ringi of their own, on their own computer.
+
+=== join: It can't be saved
+text: Ringi couldn't save this on your computer, so nobody was asked to let you in. The program's own sentence for the disk.

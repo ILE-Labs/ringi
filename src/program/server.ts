@@ -8,11 +8,11 @@ import type { AddressInfo } from "node:net";
 import { userInfo } from "node:os";
 
 import { BUSY, TOO_LARGE } from "../words/refusals.ts";
-import type { Calls } from "./calls.ts";
 import type { Check } from "./checker.ts";
 import { VERSION } from "./code.ts";
 import { pageFiles, type PageFile } from "./page.ts";
-import { QUESTIONS } from "./shapes.ts";
+import type { AllCalls } from "./setup-calls.ts";
+import { QUESTIONS, WITH_FILE } from "./shapes.ts";
 
 /** Nobody has registered it, and it lies below those that Linux, macOS and Windows hand out at random. */
 export const DEFAULT_PORT = 24472;
@@ -28,8 +28,8 @@ const CHECKS = 2;
 
 export interface ServerOptions {
   readonly check: Check;
-  /** What the group's page asks. Without it there's only the page that checks files. */
-  readonly calls?: Calls;
+  /** What the pages for a group ask, as far as there's an answer to it. Without `view` there's only the page that checks files. */
+  readonly calls?: Partial<AllCalls>;
   /** Shows a page to whoever started Ringi. The link works once, for a minute. */
   readonly open: (link: string) => void;
   /** A browser has come in with such a link. */
@@ -179,7 +179,7 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
 
 export async function startServer(options: ServerOptions): Promise<Started | Running> {
   const { check, calls, open, entered = () => {}, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 3000, log = () => {} } = options;
-  const files = pageFiles(calls !== undefined);
+  const files = pageFiles(calls?.view !== undefined);
   const instance = secret(8);
   const token = secret(32);
   const launches = new Map<string, number>();
@@ -294,16 +294,17 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
   }
 
   /** One of the page's calls. What has another form than its question is refused before anything is done with it. */
-  async function answerCall(calls: Calls, name: string, search: URLSearchParams, message: IncomingMessage, response: ServerResponse) {
-    const isCall = (name: string): name is keyof Calls => Object.hasOwn(QUESTIONS, name);
-    if (!isCall(name)) return deny(response, 404, "not here");
-    const body = await bodyOf(message, name === "load" ? FILE_BYTES : QUESTION_BYTES);
+  async function answerCall(calls: Partial<AllCalls>, name: string, search: URLSearchParams, message: IncomingMessage, response: ServerResponse) {
+    const isCall = (name: string): name is keyof AllCalls => Object.hasOwn(QUESTIONS, name);
+    if (!isCall(name) || calls[name] === undefined) return deny(response, 404, "not here");
+    const isFile = WITH_FILE.has(name);
+    const body = await bodyOf(message, isFile ? FILE_BYTES : QUESTION_BYTES);
     if (body === null) {
       response.setHeader("Connection", "close");
       return deny(response, 413, "too large");
     }
     let question: unknown = Object.fromEntries(search);
-    if (name !== "load") {
+    if (!isFile) {
       try {
         question = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
       } catch {

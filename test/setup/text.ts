@@ -1,0 +1,33 @@
+// Everything that Ringi says in its answers about the groups on this computer, as text: `words.txt`. What somebody else
+// wrote stands in ‹ ›. What a page shows as it is (an address, a line, a form) isn't in it.
+
+import type { Say, Words } from "../../src/program/calls.ts";
+import { SCENES } from "./scenes.ts";
+
+const TONES = { stop: "STOP ", careful: "CAREFUL ", note: "" } as const;
+const flat = (all: Words): string => all.map((part) => (typeof part === "string" ? part : `‹${part.theirs}›`)).join("");
+const isWords = (value: unknown): value is Words =>
+  Array.isArray(value) && value.every((each) => typeof each === "string" || (typeof each === "object" && each !== null && "theirs" in each));
+const isSay = (value: unknown): value is Say => typeof value === "object" && value !== null && "tone" in value;
+const SHOWN_ONLY = new Set(["address", "change", "chat", "draft", "form", "group", "key", "line", "outcome", "relays"]);
+
+function linesOf(value: unknown, isAsked: boolean): string[] {
+  if (typeof value === "string") return value === "" ? [] : [value];
+  if (isSay(value)) return [`${TONES[value.tone]}${flat(value.text)}`];
+  if (typeof value !== "object" || value === null) return [];
+  if (Array.isArray(value)) {
+    if (isWords(value) && value.length > 0) return [flat(value)];
+    return value.flatMap((each) => linesOf(each, isAsked).map((line, i) => (i === 0 ? `- ${line}` : `  ${line}`)));
+  }
+  return Object.entries(value).flatMap(([name, each]) => {
+    // In a list of mistakes every field is a sentence.
+    if (SHOWN_ONLY.has(name) && !isAsked) return [];
+    const lines = linesOf(each, isAsked || name === "fields");
+    return lines.length === 1 && !lines[0]?.startsWith("- ") ? [`${name}: ${lines[0]}`] : lines.length === 0 ? [] : [`${name}:`, ...lines.map((line) => `  ${line}`)];
+  });
+}
+
+export const setupText = (): string =>
+  Object.entries(SCENES)
+    .flatMap(([call, scenes]) => Object.entries(scenes).map(([name, answer]) => `=== ${call}: ${name}\n${linesOf(answer, answer.outcome === "mistakes").join("\n")}\n`))
+    .join("\n");

@@ -1,0 +1,5 @@
+// Everything that Ringi says while a group is set up, joined and changed.
+
+export { PLACES, readChangeForm, readGroupForm } from "./form.ts";
+export * from "./joining.ts";
+export { IMPORT, cantHave, creatorIn, foundWords, groupAddress, invitationWords, peopleWords, planWords, type CantHave, type Crew } from "./people.ts";

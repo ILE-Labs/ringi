@@ -13,7 +13,7 @@
     "pack": "node --disable-warning=ExperimentalWarning pack/pack.ts",
     "test": "node --import ./test/limit.ts --test \"test/*.test.ts\"",
     "test:packed": "node --import ./test/limit.ts --import ./test/packed.ts --test \"test/*.test.ts\"",
-    "types": "tsc --project tsconfig.json && tsc --project src/chain/tsconfig.json && tsc --project src/neuron/tsconfig.json && tsc --project src/nostr/tsconfig.json && tsc --project src/post/tsconfig.json && tsc --project src/chat/tsconfig.json && tsc --project src/group/tsconfig.json && tsc --project src/words/group/tsconfig.json && tsc --project src/store/tsconfig.json && tsc --project src/program/tsconfig.json && tsc --project src/page/tsconfig.json && tsc --project pack/tsconfig.json && tsc --project test/tsconfig.json"
+    "types": "tsc --project tsconfig.json && tsc --project src/chain/tsconfig.json && tsc --project src/neuron/tsconfig.json && tsc --project src/nostr/tsconfig.json && tsc --project src/post/tsconfig.json && tsc --project src/chat/tsconfig.json && tsc --project src/group/tsconfig.json && tsc --project src/setup/tsconfig.json && tsc --project src/words/group/tsconfig.json && tsc --project src/words/setup/tsconfig.json && tsc --project src/store/tsconfig.json && tsc --project src/program/tsconfig.json && tsc --project src/page/tsconfig.json && tsc --project pack/tsconfig.json && tsc --project test/tsconfig.json"
   },
   "dependencies": {
     "@noble/curves": "2.5.0",

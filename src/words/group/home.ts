@@ -1,11 +1,12 @@
 // The first page: what's expected of whoever reads it, then what others have to do, what has landed, and what won't be
 // paid. On top of it all stands whatever nothing here explains.
 
-import type { Request } from "../../group/answer.ts";
+import type { Answer, Request } from "../../group/answer.ts";
 import { LIMITS } from "../../group/limits.ts";
 import type { Alarm, Block, Card, Fresh, Say, Words } from "../../program/calls.ts";
 import { ckb, grouped } from "../numbers.ts";
 import { addressOf } from "./address.ts";
+import type { People } from "./people.ts";
 import { backupText, blockText, isCurrent, isOffered, neuronFor, paidText, paidWith, purposeOf, sameText, sealsOf, type Scene } from "./scene.ts";
 import { listed, say, theirs } from "./text.ts";
 import { isUnsure, onlyAsker, waitOf, waitText } from "./waits.ts";
@@ -151,7 +152,7 @@ export function freshOf({ answer: { nodes }, facts, when }: Pick<Scene, "answer"
 }
 
 /** "2 of 3 sign", and who has to in any case. */
-export function ruleOf({ answer: { group }, people }: Scene): Words {
+export function ruleOf({ answer: { group }, people }: { readonly answer: { readonly group: Pick<Answer["group"], "config" | "members"> }; readonly people: Pick<People, "all"> }): Words {
   const { public_key_hashes: all, require_first_n: first, threshold } = group.config;
   const rule = threshold === all.length ? (threshold === 1 ? "1 signs" : `All ${threshold} sign`) : `${threshold} of ${all.length} sign`;
   if (first === 0 || threshold === all.length) return [rule];

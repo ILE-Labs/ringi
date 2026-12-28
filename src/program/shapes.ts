@@ -4,7 +4,8 @@
 
 import type { Address, Line, PaymentWords, PlainWords } from "../words/index.ts";
 import type * as calls from "./calls.ts";
-import type { Calls } from "./calls.ts";
+import type * as setup from "./setup-calls.ts";
+import type { AllCalls } from "./setup-calls.ts";
 
 export type Shape<T> = (value: unknown) => value is T;
 type Shapes<T> = { readonly [Name in keyof Required<T>]: Shape<T[Name]> };
@@ -12,6 +13,7 @@ type Shapes<T> = { readonly [Name in keyof Required<T>]: Shape<T[Name]> };
 const text: Shape<string> = (value): value is string => typeof value === "string";
 const flag: Shape<boolean> = (value): value is boolean => typeof value === "boolean";
 const count: Shape<number> = (value): value is number => Number.isSafeInteger(value);
+const place: Shape<number> = (value): value is number => count(value) && value >= 0;
 
 const maybe = <T>(shape: Shape<T>): Shape<T | null> => (value): value is T | null => value === null || shape(value);
 const optional = <T>(shape: Shape<T>): Shape<T | undefined> => (value): value is T | undefined => value === undefined || shape(value);
@@ -24,7 +26,7 @@ const either = <All extends readonly unknown[]>(...shapes: { readonly [I in keyo
 const fields = <T extends object>(shapes: Shapes<T>): Shape<T> => {
   const all = new Map(Object.entries<Shape<unknown>>(shapes));
   return (value): value is T => {
-    if (typeof value !== "object" || value === null) return false;
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
     const given = new Map(Object.entries(value));
     return [...given.keys()].every((name) => all.has(name)) && [...all].every(([name, shape]) => shape(given.get(name)));
   };
@@ -153,12 +155,91 @@ const mistakes = fields<calls.Mistakes<keyof calls.Form>>({
   }),
 });
 const looked = either(look, same, mistakes, no);
-const why = fields<calls.Mistakes<"why">>({ outcome: one("mistakes"), fields: fields<calls.Mistakes<"why">["fields"]>({ why: optional(text) }) });
+const mistakeIn = <Field extends string>(field: Field): Shape<calls.Mistakes<Field>> =>
+  fields<calls.Mistakes<Field>>({
+    outcome: one("mistakes"),
+    fields: fields({ [field]: optional(text) } as Shapes<calls.Mistakes<Field>["fields"]>),
+  });
+const why = mistakeIn("why");
 
 const reason = fields<calls.Reason>({ request: text, why: text });
 
+// The groups on this computer, and who's in them.
+
+const nothing = fields<setup.Nothing>({});
+const ofGroup = fields<setup.OfGroup>({ group: text });
+const groupForm = fields<setup.GroupForm>({
+  name: text,
+  people: list(fields<setup.PersonForm>({ name: text, address: text, chat: text })),
+  threshold: text,
+  first: place,
+  lock: one("multisig-v2", "multisig-genesis"),
+  me: maybe(place),
+  chat: text,
+  relays: text,
+});
+const changeForm = fields<setup.ChangeForm>({
+  name: text,
+  people: list(fields<setup.ChangeForm["people"][number]>({ name: text, chat: text })),
+  chat: maybe(text),
+});
+const groups = fields<setup.Groups>({
+  outcome: one("groups"),
+  groups: list(fields<setup.GroupCard>({ group: text, name: words, me: words, isIn: flag, says })),
+  form: groupForm,
+});
+const settings = fields<setup.Settings>({
+  outcome: one("settings"),
+  groups: list(fields<setup.FoundGroup>({ name: words, rule: words, address: maybe(address), form: maybe(groupForm), why: words })),
+});
+const planned = fields<setup.Plan["people"][number]>({ name: words, what: text, address: maybe(address) });
+const plan = fields<setup.Plan>({ outcome: one("plan"), draft: text, name: words, rule: words, address, people: list(planned), says });
+const groupMistakes = fields<setup.GroupMistakes>({
+  outcome: one("mistakes"),
+  fields: fields<setup.GroupMistakes["fields"]>({
+    name: optional(text),
+    people: optional(text),
+    threshold: optional(text),
+    me: optional(text),
+    chat: optional(text),
+    relays: optional(text),
+  }),
+  people: list(fields<setup.GroupMistakes["people"][number]>({ name: optional(text), address: optional(text), chat: optional(text) })),
+});
+const changeMistakes = fields<setup.ChangeMistakes>({
+  outcome: one("mistakes"),
+  fields: fields<setup.ChangeMistakes["fields"]>({ name: optional(text), people: optional(text), chat: optional(text) }),
+  people: list(fields<setup.ChangeMistakes["people"][number]>({ name: optional(text), chat: optional(text) })),
+});
+const people = fields<setup.People>({
+  outcome: one("people"),
+  name: words,
+  rule: words,
+  me: words,
+  address,
+  says,
+  proofs: list(fields<setup.Proof>({ what: one("own", "group"), title: text, steps: list(words), text, isDone: flag })),
+  people: list(
+    fields<setup.Person>({
+      seat: place,
+      name: words,
+      letter: text,
+      what: text,
+      address: maybe(address),
+      state: words,
+      computers: list(fields<setup.Computer>({ key: text, text, takeOut: maybe(words) })),
+      invite: maybe(words),
+    }),
+  ),
+  chat: maybe(text),
+  relays: list(text),
+  change: maybe(changeForm),
+});
+const waiting = fields<setup.Waiting>({ outcome: one("waiting"), says, needsLine: flag });
+const here = fields<setup.Here>({ outcome: one("here"), group: text });
+
 /** What the page may ask. */
-export const QUESTIONS: { readonly [Name in keyof Calls]: Shape<Parameters<Calls[Name]>[0]> } = {
+export const QUESTIONS: { readonly [Name in keyof AllCalls]: Shape<Parameters<AllCalls[Name]>[0]> } = {
   view: fields({ open: maybe(text) }),
   look: fields<calls.Wish>({ form, corrects: maybe(text), isOneMore: flag }),
   ask: fields({ draft: text }),
@@ -167,10 +248,23 @@ export const QUESTIONS: { readonly [Name in keyof Calls]: Shape<Parameters<Calls
   byHand: fields({ payment: text }),
   sign: fields({ request: text, shown: text }),
   load: fields({ request: text }),
+  groups: nothing,
+  settings: nothing,
+  plan: groupForm,
+  setUp: fields({ draft: text }),
+  forNeuron: ofGroup,
+  people: ofGroup,
+  compare: fields({ group: text, what: one("own", "group"), address: text }),
+  invite: fields({ group: text, seat: place }),
+  takeOut: fields({ group: text, key: text }),
+  change: fields({ group: text, form: changeForm }),
+  join: fields({ line: text }),
 };
+/** These questions stand in the address, and what's sent is a file. */
+export const WITH_FILE: ReadonlySet<keyof AllCalls> = new Set(["load", "settings"]);
 
 /** What the program answers. */
-export const ANSWERS: { readonly [Name in keyof Calls]: Shape<Awaited<ReturnType<Calls[Name]>>> } = {
+export const ANSWERS: { readonly [Name in keyof AllCalls]: Shape<Awaited<ReturnType<AllCalls[Name]>>> } = {
   view: either(view, no),
   look: looked,
   ask: either(
@@ -183,4 +277,15 @@ export const ANSWERS: { readonly [Name in keyof Calls]: Shape<Awaited<ReturnType
   byHand: either(done, no),
   sign: either(done, fields<calls.Changed<null>>({ outcome: one("changed"), now: (value): value is null => value === null }), no),
   load: either(done, no),
+  groups: either(groups, no),
+  settings: either(settings, no),
+  plan: either(plan, groupMistakes, no),
+  setUp: either(here, no),
+  forNeuron: either(fields<setup.ForNeuron>({ outcome: one("file"), name: text, text, steps: list(words) }), no),
+  people: either(people, waiting, no),
+  compare: either(fields<setup.Compared>({ outcome: one("compared"), isSame: flag, text: words }), mistakeIn("address"), no),
+  invite: either(fields<setup.Invitation>({ outcome: one("line"), line: text, says }), no),
+  takeOut: either(done, no),
+  change: either(done, changeMistakes, no),
+  join: either(here, mistakeIn("line"), no),
 };

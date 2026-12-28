@@ -39,13 +39,22 @@ export function shannonsIn(typed: string): bigint | null {
 }
 
 /** One line of text, or why it isn't one. An empty one is fine unless it says what's missing. */
-function lineIn(typed: string, most: number, missing?: string): { readonly text: string; readonly mistake?: string } {
+export function lineIn(typed: string, most: number, missing?: string): { readonly text: string; readonly mistake?: string } {
   const text = typed.trim();
   if (isBlank(text)) return { text: "", ...(missing === undefined ? {} : { mistake: missing }) };
   const length = lengthOf(text);
   if (length > most) return { text, mistake: `That's ${grouped(length)} characters. ${most} is the most.` };
   if (!isPlainLine(text)) return { text, mistake: "There's a line break or a character in it that nobody sees. Write it in one line, with plain letters." };
   return { text };
+}
+
+/** A link as the browser itself writes it: "https://a.example" becomes "https://a.example/". */
+export const asWritten = (link: string): string => (URL.canParse(link) ? new URL(link).href : link);
+
+/** An address holds no space or line break, and a chat adds some. All in capitals, as in a QR code, it's the same. */
+export function addressIn(typed: string): string {
+  const bare = typed.replace(/\s/g, "");
+  return bare === bare.toUpperCase() ? bare.toLowerCase() : bare;
 }
 
 /** Reads what was typed. What only the group's rules can tell, such as whether an address is right, comes later. */
@@ -61,14 +70,11 @@ export function readForm(form: Form, when: When): { readonly typed: Typed } | Mi
   const note = take("note", LIMITS.note);
 
   const typedLink = take("link", LIMITS.link);
-  // As the browser itself writes it: "https://a.example" becomes "https://a.example/".
-  const link = URL.canParse(typedLink) ? new URL(typedLink).href : typedLink;
+  const link = asWritten(typedLink);
   if (fields.link === undefined && link !== "" && !isAddressOnTheWeb(link, "https:")) {
     fields.link = "This isn't a whole link. Copy it from the browser: it starts with https://";
   }
-  // An address holds no space or line break, and a chat adds some. All in capitals, as in a QR code, it's the same.
-  const bare = form.payee.replace(/\s/g, "");
-  const payee = bare === bare.toUpperCase() ? bare.toLowerCase() : bare;
+  const payee = addressIn(form.payee);
   if (payee === "") fields.payee = "Paste the address that gets the money. Take it from the payee's own page or message.";
 
   const amount = shannonsIn(form.amount);

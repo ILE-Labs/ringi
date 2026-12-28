@@ -5,11 +5,13 @@ import assert from "node:assert/strict";
 import { connect } from "node:net";
 import { afterEach, test } from "node:test";
 
-import type { Calls, Form, Look, Same } from "../src/program/calls.ts";
+import type { Form, Look, Same } from "../src/program/calls.ts";
+import type { AllCalls, SetupCalls } from "../src/program/setup-calls.ts";
 import { ANSWERS, QUESTIONS } from "../src/program/shapes.ts";
 import { FILE, ask, closeAll, launch, type Launched } from "./program/browser.ts";
 import { SCENES, type SceneOf } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
+import { FORM as GROUP, SCENES as SETUP } from "./setup/scenes.ts";
 import type { Loose } from "./vectors.ts";
 
 afterEach(closeAll);
@@ -22,7 +24,7 @@ const no = { outcome: "no", text: ["a"] } as const;
 const done = { outcome: "done" } as const;
 
 /** One question for each call. */
-const ASKED: { readonly [Name in keyof Calls]: Parameters<Calls[Name]>[0] } = {
+const ASKED: { readonly [Name in keyof AllCalls]: Parameters<AllCalls[Name]>[0] } = {
   view: { open: "a" },
   look: { form: FORM, corrects: "a", isOneMore: false },
   ask: { draft: "a" },
@@ -31,12 +33,23 @@ const ASKED: { readonly [Name in keyof Calls]: Parameters<Calls[Name]>[0] } = {
   byHand: { payment: "a" },
   sign: { request: "a", shown: "b" },
   load: { request: "a" },
+  groups: {},
+  settings: {},
+  plan: { ...GROUP, name: "a" },
+  setUp: { draft: "a" },
+  forNeuron: { group: "a" },
+  people: { group: "a" },
+  compare: { group: "a", what: "own", address: "b" },
+  invite: { group: "a", seat: 1 },
+  takeOut: { group: "a", key: "b" },
+  change: { group: "a", form: { name: "b", people: [{ name: "c", chat: "" }], chat: "d" } },
+  join: { line: "a" },
 };
-const NAMES = Object.keys(ASKED) as (keyof Calls)[];
+const NAMES = Object.keys(ASKED) as (keyof AllCalls)[];
 const views = Object.values(SCENES).map((scene) => viewFor(scene as SceneOf));
 
 /** Everything that the program can answer. */
-const ANSWERED: { readonly [Name in keyof Calls]: readonly Awaited<ReturnType<Calls[Name]>>[] } = {
+const ANSWERED: { readonly [Name in keyof AllCalls]: readonly Awaited<ReturnType<AllCalls[Name]>>[] } = {
   view: [...views, no],
   look: [look, same, no, { outcome: "mistakes", fields: { amount: "a", payee: "b" } }],
   ask: [{ outcome: "asked", request: "a" }, { outcome: "changed", now: look }, { outcome: "changed", now: same }, no],
@@ -45,6 +58,7 @@ const ANSWERED: { readonly [Name in keyof Calls]: readonly Awaited<ReturnType<Ca
   byHand: [done, no],
   sign: [done, no, { outcome: "changed", now: null }],
   load: [done, no],
+  ...(Object.fromEntries(Object.entries(SETUP).map(([name, scenes]) => [name, Object.values(scenes)])) as unknown as { readonly [Name in keyof SetupCalls]: readonly Awaited<ReturnType<SetupCalls[Name]>>[] }),
 };
 
 /** Each value with one thing in it changed: a field that's missing, one too many, or one of another type. */
@@ -60,10 +74,13 @@ function* broken(value: Loose, change: (its: Loose) => Loose = (its) => its, whe
       yield [`${where}.${name} is missing`, change(rest)];
       yield* broken(its, (other) => change({ ...value, [name]: other }), `${where}.${name}`);
     }
-  } else yield [`${where} has another type`, change(typeof value === "number" ? "1" : 1)];
+  } else yield [`${where} has another type`, change(value === null ? true : typeof value === "number" ? "1" : 1)];
 }
 /** What may be missing: a warning's list, a remark, and the short way to say what a plain payment does. */
 const OPTIONAL = /\.(more|remark|plain|fields\.\w+) is missing$/;
+/** Of each person in a form, a mistake says only what's wrong. */
+const isOptional = (what: string, answer: { readonly outcome: string }): boolean =>
+  OPTIONAL.test(what) || (answer.outcome === "mistakes" && /^\.people\[\d\]\.\w+ is missing$/.test(what));
 
 test("every answer has the form that the page expects, and none that's broken gets through", () => {
   let count = 0;
@@ -73,7 +90,7 @@ test("every answer has the form that the page expects, and none that's broken ge
     const some = name === "view" ? views.filter(({ alarms, opened }) => alarms.length > 0 || opened?.neuron != null || opened?.instead != null || opened?.paid != null).slice(0, 12) : ANSWERED[name];
     for (const answer of some) {
       for (const [what, value] of broken(answer as Loose)) {
-        if (OPTIONAL.test(what)) continue;
+        if (isOptional(what, answer)) continue;
         assert.ok(!ANSWERS[name](value), `${name}: ${what}`);
         count += 1;
       }
@@ -89,7 +106,8 @@ test("a question has its form too, to the last field", () => {
     for (const [what, value] of broken(ASKED[name] as Loose)) assert.ok(!QUESTIONS[name](value), `${name}: ${what}`);
     for (const other of [null, 1, "a", [], [ASKED[name]], JSON.parse('{"__proto__":{"open":null}}')]) assert.ok(!QUESTIONS[name](other), name);
   }
-  assert.ok(QUESTIONS.view({ open: null }) && QUESTIONS.look({ ...ASKED.look, corrects: null }));
+  for (const wrong of [-1, 0.5, 2 ** 53, Number.NaN]) assert.ok(!QUESTIONS.invite({ ...ASKED.invite, seat: wrong }) && !QUESTIONS.plan({ ...GROUP, first: wrong }) && !QUESTIONS.plan({ ...GROUP, me: wrong }));
+  assert.ok(QUESTIONS.view({ open: null }) && QUESTIONS.look({ ...ASKED.look, corrects: null }) && QUESTIONS.plan({ ...GROUP, me: null }));
 });
 
 /** A program that remembers what it was asked. */
@@ -97,11 +115,13 @@ function remembering() {
   const asked: [string, unknown, Uint8Array | undefined][] = [];
   const calls = Object.fromEntries(
     NAMES.map((name) => [name, async (question: unknown, file?: Uint8Array) => (asked.push([name, question, file]), ANSWERED[name][0])]),
-  ) as unknown as Calls;
+  ) as unknown as AllCalls;
   return { asked, calls };
 }
 
-const pathOf = (name: keyof Calls): string => (name === "load" ? "/api/load?request=a" : `/api/${name}`);
+/** These two get a file, and the question stands in the address. */
+const FILES: ReadonlySet<string> = new Set(["load", "settings"]);
+const pathOf = (name: keyof AllCalls): string => (name === "load" ? "/api/load?request=a" : `/api/${name}`);
 const post = ({ ringi, headers }: Launched, path: string, body: string | Uint8Array, more: Record<string, string> = {}) =>
   ask(ringi.port, { method: "POST", path, headers: headers({ ...FILE, Origin: ringi.origin, ...more }), body });
 
@@ -109,11 +129,11 @@ test("the program is asked what the page asked, and the page gets its answer", a
   const { asked, calls } = remembering();
   const its = await launch({ calls });
   for (const name of NAMES) {
-    const { status, body } = await post(its, pathOf(name), name === "load" ? new Uint8Array([1, 2]) : JSON.stringify(ASKED[name]));
+    const { status, body } = await post(its, pathOf(name), FILES.has(name) ? new Uint8Array([1, 2]) : JSON.stringify(ASKED[name]));
     assert.deepEqual([status, JSON.parse(body)], [200, JSON.parse(JSON.stringify(ANSWERED[name][0]))], name);
   }
   assert.deepEqual(asked.map(([name, question]) => [name, question]), NAMES.map((name) => [name, ASKED[name]]));
-  assert.deepEqual([...(asked.at(-1)?.[2] ?? [])], [1, 2]);
+  assert.deepEqual(asked.filter(([name]) => FILES.has(name)).map(([, , file]) => [...(file ?? [])]), [[1, 2], [1, 2]]);
   assert.deepEqual(its.checked, []);
 });
 
@@ -121,7 +141,7 @@ test("whatever isn't one of the page's own questions is refused, and never reach
   const { asked, calls } = remembering();
   const its = await launch({ calls });
   const { ringi, headers, cookie, token } = its;
-  const right = (name: keyof Calls) => (name === "load" ? "x" : JSON.stringify(ASKED[name]));
+  const right = (name: keyof AllCalls) => (FILES.has(name) ? "x" : JSON.stringify(ASKED[name]));
   for (const name of NAMES) {
     const path = pathOf(name);
     const without = (field: string) => Object.fromEntries(Object.entries(headers({ ...FILE, Origin: ringi.origin })).filter(([each]) => each !== field));
@@ -141,14 +161,16 @@ test("whatever isn't one of the page's own questions is refused, and never reach
     // It isn't there to be read either.
     assert.equal((await ask(ringi.port, { path, headers: headers() })).status, 404, name);
   }
-  for (const name of NAMES.filter((each) => each !== "load")) {
+  for (const name of NAMES.filter((each) => !FILES.has(each))) {
     for (const body of ["", "{", "null", "[]", '"a"', `${right(name)}x`, `[${right(name)}]`, "[".repeat(60_000), JSON.stringify({ ...(ASKED[name] as object), more: 1 })]) {
       assert.equal((await post(its, `/api/${name}`, body)).status, 400, `${name}: ${body.slice(0, 40)}`);
     }
     // Bytes that aren't text, in the middle of a question that would be right with any letter there.
     const bytes = Buffer.from(right(name));
-    bytes[bytes.lastIndexOf('a"')] = 0xff;
-    assert.equal((await post(its, `/api/${name}`, bytes)).status, 400, name);
+    const letter = bytes.lastIndexOf('a"');
+    bytes[letter] = 0xff;
+    // One of the questions holds no text.
+    assert.equal((await post(its, `/api/${name}`, letter < 0 ? bytes.subarray(1) : bytes)).status, 400, name);
     const large = await post(its, `/api/${name}`, right(name).padEnd(64 * 1024 + 1)).catch((error: NodeJS.ErrnoException) => ({ status: error.code }));
     // The connection may close before all of it is sent.
     assert.ok([413, "ECONNRESET", "EPIPE"].includes(large.status ?? ""), `${name}: ${large.status}`);
