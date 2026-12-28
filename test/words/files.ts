@@ -21,6 +21,8 @@ import {
   seal,
   singleKey,
 } from "../build.ts";
+import { groupOfThese, nobodyIn, quantumConfig, quantumLock } from "../quantum.ts";
+import { Random } from "../random.ts";
 import { INDEX, encoded, fileOf, type Loose } from "../vectors.ts";
 
 /** The cells of the known scripts on both networks, and the 2024 multisig's code hashes. */
@@ -130,6 +132,21 @@ const to = (ckb: number, more: Partial<Cell> = {}): Cell => ({ lock: PAYEE, ckb,
 /** The group pays 100 CKB from a cell of 1,000: with this input, this output for the payee, and these besides. */
 const paying = (input: Partial<Cell>, output: Partial<Cell> = {}, ...others: Cell[]) =>
   payment([from(1000, input)], [to(100, output), ...others, from(900 - FEE - others.reduce((all, { ckb }) => all + ckb, 0))]);
+
+/** The same payment out of a group with the quantum-resistant lock, with a fee for its long signatures. */
+function quantum(settings: Loose): Loose {
+  const lock = quantumLock(settings);
+  const file = payment([from()], [to(100), from(899.99)]);
+  const [source] = Object.values<Loose>(file.context);
+  for (const output of [...file.transaction.outputs, ...source.outputs]) if (output.lock.args === GROUP.args) output.lock = lock;
+  file.multisig_configs = { [lock.args]: settings };
+  return seal(file);
+}
+/** Members with the smallest signatures there are, and after them some with the largest. */
+const mixed = (small: number, large: number): Hex[] => {
+  const random = new Random(9);
+  return Array.from({ length: small + large }, (_, i) => nobodyIn(random, i < small ? "0x62" : "0x68"));
+};
 
 function signed(file: Loose, input: number, ...keys: number[]): Loose {
   addSignatures(file, input, ...keys);
@@ -320,6 +337,14 @@ const MADE: Readonly<Record<string, () => Loose>> = {
 export const REAL = new Uint8Array(readFileSync(new URL("../payments/testnet.json", import.meta.url)));
 
 /** Every file with its name. A vector that shows itself as a mainnet payment is here a second time, as on testnet. */
+/** After the others, so that what's said of those stays where it was. */
+const QUANTUM: Record<string, () => Loose> = {
+  "a group with the quantum-resistant lock": () => quantum(groupOfThese()),
+  "one that needs all the signatures it can get": () => quantum(groupOfThese(3, 3)),
+  "signatures that never fit in one payment": () => quantum(quantumConfig(0, 11, mixed(0, 11))),
+  "signatures that fit in one payment if the right members sign": () => quantum(quantumConfig(0, 11, mixed(11, 11))),
+};
+
 export function files(): [name: string, file: Uint8Array][] {
   const vectors = INDEX.flatMap((entry): [string, Uint8Array][] => {
     if (entry.kind === "mainnet") return [];
@@ -329,6 +354,6 @@ export function files(): [name: string, file: Uint8Array][] {
     const isMainnet = TWINS.some(([mainnet]) => text.includes(mainnet));
     return [[entry.id, file], ...(isMainnet ? [[`${entry.id}, on testnet`, onTestnet(text)] as [string, Uint8Array]] : [])];
   });
-  const made = Object.entries(MADE).map(([name, make]): [string, Uint8Array] => [name, encoded(make())]);
+  const made = Object.entries({ ...MADE, ...QUANTUM }).map(([name, make]): [string, Uint8Array] => [name, encoded(make())]);
   return [["a real payment", REAL], ...vectors, ...made];
 }

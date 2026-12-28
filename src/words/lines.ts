@@ -4,6 +4,7 @@
 import { isDao } from "../engine/dao.ts";
 import type { Hex, Payment, Shown, Warning } from "../engine/index.ts";
 import { kindOf } from "../engine/locks.ts";
+import { TRANSACTION_BYTES } from "../engine/rules.ts";
 import { NEVER, NEW, careful, note, stop, type Line } from "./line.ts";
 import { ckb, count, grouped, listed } from "./numbers.ts";
 import {
@@ -135,6 +136,15 @@ function feeLines({ shown }: Parts): Line[] {
   }
   if (only(shown, "high-fee").length === 0) return [];
   return [careful("high-fee", `The fee is ${fee}, far more than a payment needs, and all of it would go to a miner: don't sign before you know why.`)];
+}
+
+/** Only the long signatures of the quantum-resistant lock make a payment so large, or a cell with very much in it. */
+function sizeLines({ size }: Payment): Line[] {
+  if (size === null || size.most <= TRANSACTION_BYTES) return [];
+  const most = `the ${count(TRANSACTION_BYTES, "byte", "bytes")} that the network takes`;
+  return size.least > TRANSACTION_BYTES
+    ? [stop("too-large", `${NEVER} with its signatures it's larger than ${most}: ${NEW}.`)]
+    : [careful("too-large", `With some members' signatures this payment is larger than ${most}, and then it can't be sent: agree on who signs before you do.`)];
 }
 
 function networkLines({ shown }: Parts): Line[] {
@@ -315,6 +325,7 @@ export function linesOf(parts: Parts, payment: Payment, now: bigint): Line[] {
     ...unreadable(parts),
     ...feeLines(parts),
     ...networkLines(parts),
+    ...sizeLines(payment),
     ...signatureLines(payment),
     ...waitsOf(parts, now),
     ...payeeLines(parts),

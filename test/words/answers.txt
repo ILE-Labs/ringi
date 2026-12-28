@@ -546,7 +546,7 @@ Don't sign this payment.
   $ The fee, for a miner: 0.001 CKB
   $ Group 1 has left: 200 CKB and 1,000,000 units of a token
     Each address may have more money in other cells: this payment doesn't touch it.
-  # Group 1: 2 of 12 members have to sign, among them member 1. Nobody has signed yet. 2 signatures are needed, among them member 1's.
+  # Group 1: 2 of 12 members have to sign, among them member 1. Nobody has signed yet. 2 signatures are needed, among them member 1's. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
     Member 1: Not signed yet
     Member 2: Not signed yet
     Member 3: Not signed yet
@@ -920,7 +920,7 @@ What this payment does
   $ The fee, for a miner: 0.00017969 CKB
   $ The group has left: 9,599.87636353 CKB
     The group may have more money in other cells: this payment doesn't touch it.
-  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
     Member 1: Not signed yet
     Member 2: Not signed yet
     Member 3: Not signed yet
@@ -940,7 +940,7 @@ What this payment does
   $ The fee, for a miner: 0.00017969 CKB
   $ The group has left: 9,599.87636353 CKB
     The group may have more money in other cells: this payment doesn't touch it.
-  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
     Member 1: Not signed yet
     Member 2: Not signed yet
     Member 3: Not signed yet
@@ -960,7 +960,7 @@ Read this before you sign.
   $ The fee, for a miner: 0.00017969 CKB
   $ The group has left: 9,599.87636353 CKB
     The group may have more money in other cells: this payment doesn't touch it.
-  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
     Member 1: Not signed yet
     Member 2: Not signed: the signature here isn't for this payment
     Member 3: Not signed yet
@@ -981,7 +981,7 @@ Read this before you sign.
   $ The fee, for a miner: 50.00017969 CKB
   $ The group has left: 9,599.87636353 CKB
     The group may have more money in other cells: this payment doesn't touch it.
-  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
     Member 1: Not signed: the signature here isn't for this payment
     Member 2: Not signed yet
     Member 3: Not signed: the signature here isn't for this payment
@@ -1000,7 +1000,7 @@ What this payment does
   $ The fee, for a miner: 0.00017969 CKB
   $ The group has left: 9,599.87636353 CKB
     The group may have more money in other cells: this payment doesn't touch it.
-  # The group: 2 of 3 members have to sign. 1 has signed. 1 more signature is needed.
+  # The group: 2 of 3 members have to sign. 1 has signed. 1 more signature is needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
     Member 1: Signed
     Member 2: Not signed yet
     Member 3: Not signed yet
@@ -2325,3 +2325,96 @@ This pays 100 CKB to one address, from the group's money.
     Member 1: Signed
     Member 2: Signed
     Member 3: Signed
+
+== a group with the quantum-resistant lock
+This pays 100 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.01 CKB.
+    100 CKB to ckt1qz...50qdg5
+    899.99 CKB to ckt1qq...0jrgd2, back
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.01 CKB
+  $ The group has left: 899.99 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 2 of 3 members have to sign. Nobody has signed yet. 2 signatures are needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== one that needs all the signatures it can get
+This pays 100 CKB to one address, from the group's money.
+  = Nothing else leaves the group, except a fee of 0.01 CKB.
+    100 CKB to ckt1qz...50qdg5
+    899.99 CKB to ckt1qq...ceeatp, back
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.01 CKB
+  $ The group has left: 899.99 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: all 3 members have to sign. Nobody has signed yet. 3 signatures are needed: member 1's, member 2's and member 3's. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+
+== signatures that never fit in one payment
+Don't sign this payment.
+  stop: This payment can never be sent, because with its signatures it's larger than the 512,000 bytes that the network takes: don't sign it, ask for a new one. (too-large)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.01 CKB
+  $ The group has left: 899.99 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: all 11 members have to sign. Nobody has signed yet. 11 signatures are needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Not signed yet
+
+== signatures that fit in one payment if the right members sign
+Read this before you sign.
+  careful: With some members' signatures this payment is larger than the 512,000 bytes that the network takes, and then it can't be sent: agree on who signs before you do. (too-large)
+  note: It pays 100 CKB to one address, from the group's money. (pays)
+  * 100 CKB to this address: ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq|256ppleprz8aaf7uurux3n93fy7r00dps50qdg5
+    Only the bold part differs between two addresses of this kind.
+  $ The group had: 1,000 CKB
+  $ The payee gets: 100 CKB
+  $ The fee, for a miner: 0.01 CKB
+  $ The group has left: 899.99 CKB
+    The group may have more money in other cells: this payment doesn't touch it.
+  # The group: 11 of 22 members have to sign. Nobody has signed yet. 11 signatures are needed. Only a wallet that knows CKB's quantum-resistant lock can sign for this group.
+    Member 1: Not signed yet
+    Member 2: Not signed yet
+    Member 3: Not signed yet
+    Member 4: Not signed yet
+    Member 5: Not signed yet
+    Member 6: Not signed yet
+    Member 7: Not signed yet
+    Member 8: Not signed yet
+    Member 9: Not signed yet
+    Member 10: Not signed yet
+    Member 11: Not signed yet
+    Member 12: Not signed yet
+    Member 13: Not signed yet
+    Member 14: Not signed yet
+    Member 15: Not signed yet
+    Member 16: Not signed yet
+    Member 17: Not signed yet
+    Member 18: Not signed yet
+    Member 19: Not signed yet
+    Member 20: Not signed yet
+    Member 21: Not signed yet
+    Member 22: Not signed yet

@@ -185,7 +185,9 @@ function stateOf(group: KnownGroup): string {
   const { kind, signed, ready } = group;
   if (kind === "single-key") return ready ? "They have signed. That's enough." : "They haven't signed yet.";
   const signatures = signed.length === 0 ? "Nobody has signed yet." : `${grouped(signed.length)} ${signed.length === 1 ? "has" : "have"} signed.`;
-  return `${signatures} ${ready ? "That's enough." : missingWords(group)}`;
+  if (ready) return `${signatures} That's enough.`;
+  const wallet = kind === "multisig-slh-dsa" ? " Only a wallet that knows CKB's quantum-resistant lock can sign for this group." : "";
+  return `${signatures} ${missingWords(group)}${wallet}`;
 }
 
 function signersOf(source: Source, group: KnownGroup, payment: Payment, network: Shown["network"]): SignersWords {

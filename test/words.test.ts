@@ -108,7 +108,7 @@ test("a real payment on testnet: one sentence, the address, the amount, the fee 
 });
 
 /** Whether one sentence can say all of a payment. Worked out here from the engine's view alone. */
-function isPlain({ dropped }: Payment, shown: Shown): boolean {
+function isPlain({ dropped, size }: Payment, shown: Shown): boolean {
   const { inputs, outputs, groups, network, tokens, warnings } = shown;
   const payments = outputs.filter(({ label }) => label === "payment");
   const payees = new Set(payments.map(({ lock }) => JSON.stringify(lock.script)));
@@ -116,6 +116,7 @@ function isPlain({ dropped }: Payment, shown: Shown): boolean {
     network === "testnet" &&
     groups.length === 1 &&
     groups[0]?.kind !== "carried" &&
+    Number(size?.most) <= 512_000 &&
     [warnings, tokens, dropped].every((each) => each.length === 0) &&
     payees.size < 2 &&
     payments.every(({ lock, capacity_gain }) => capacity_gain === null && !isWaiting(lock.script)) &&
@@ -175,6 +176,7 @@ function obeysTheRules(file: Uint8Array, name: string) {
     assert.ok(ids.has(warning.id), `${warning.id} in ${about}`);
     if (STOPS.includes(warning.id)) assert.ok(isStop, about);
   }
+  assert.equal(ids.has("too-large"), Number(payment.size?.most) > 512_000, about);
   if (shown.network === "unknown") assert.ok(ids.has("network-unknown") || ids.has("network-conflict"), about);
 
   // Every output goes to an address on the screen: a payee's, or one that the money comes from.

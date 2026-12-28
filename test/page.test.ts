@@ -372,7 +372,7 @@ test("the keyboard alone reaches everything, and each thing has a name to be rea
 test("it fits a narrow screen, as at 400% zoom, whatever a file holds", CHROME, async () => {
   const tab = await enter();
   const all = new Map(files());
-  for (const [width, name] of [[320, "a real payment"], [320, "payment-that-looks-like-change, on testnet"], [320, "seven payees"], [500, "a real payment"], [500, "swapped-config"], [320, "swapped-config"]] as const) {
+  for (const [width, name] of [[320, "a real payment"], [320, "payment-that-looks-like-change, on testnet"], [320, "seven payees"], [320, "signatures that fit in one payment if the right members sign"], [500, "a real payment"], [500, "swapped-config"], [320, "swapped-config"]] as const) {
     await tab.send("Emulation.setDeviceMetricsOverride", { width, height: 600, deviceScaleFactor: 1, mobile: false });
     await choose(tab, all.get(name) ?? REAL);
     await tab.until(SHOWN);

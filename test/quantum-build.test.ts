@@ -20,7 +20,8 @@ import {
   type Script,
 } from "../src/engine/index.ts";
 import { LIMITS } from "../src/engine/limits.ts";
-import { QUANTUM_CODE_HASHES, repeat } from "./build.ts";
+import { wordsFor } from "../src/words/index.ts";
+import { QUANTUM_CODE_HASHES, UNKNOWN_LOCK, repeat } from "./build.ts";
 import { CKB, KINDS, Ledger, PAYEE, addressOf, groupOf, requestOf } from "./chain.ts";
 import {
   KEVIN,
@@ -39,6 +40,7 @@ import {
 } from "./quantum.ts";
 import { Random } from "./random.ts";
 import { encoded, textFrom } from "./vectors.ts";
+import { NOW } from "./words/text.ts";
 
 const settingsOf = (config: QuantumConfig): GroupSettings<GroupConfig> => ({ lock: quantumLock(config), config });
 const setOf = (member: Hex) => SETS[member.slice(0, 4) as Parameter];
@@ -233,8 +235,22 @@ test("a group whose signatures don't fit in a payment hears it before any money 
   refused(settingsOf(larger), "group.too-large");
   // The largest group that fits can spend one cell, to whatever known lock, and get its change.
   const payee = addressOf(quantumLock(groupOfThese()));
-  const { payment } = paid(settingsOf(largest), "the largest group", { payee });
+  const { payment, file } = paid(settingsOf(largest), "the largest group", { payee });
   assert.deepEqual([show(payment).fee.shannons, payment.groups[0]?.inputs.length, payment.size?.most], [`${MOST}`, 1, MOST]);
+  // Signers hear of a file from elsewhere that's a byte larger. Here the last six could be others, with less to send.
+  const linesOf = (bytes: Uint8Array) => {
+    const words = wordsFor(bytes, NOW);
+    assert.ok(words.outcome === "shown");
+    return words.lines.flatMap(({ id, tone }) => (id === "too-large" ? [tone] : []));
+  };
+  assert.deepEqual(linesOf(file), []);
+  const longer = JSON.parse(new TextDecoder().decode(file));
+  longer.transaction.outputs[0].lock = { ...UNKNOWN_LOCK, args: repeat("01", 33) };
+  assert.deepEqual(linesOf(encoded(longer)), ["careful"]);
+  longer.transaction.outputs[0].lock.args = repeat("01", 32 + MOST - (payment.size?.least ?? 0));
+  assert.deepEqual(linesOf(encoded(longer)), ["careful"]);
+  longer.transaction.outputs[0].lock.args += "01";
+  assert.deepEqual(linesOf(encoded(longer)), ["stop"]);
   const ledger = new Ledger();
   ledger.add(1, 1, { lock: quantumLock(largest), shannons: 200n * CKB }, { lock: quantumLock(largest), shannons: 200n * CKB });
   const node = ledger.at(1000);

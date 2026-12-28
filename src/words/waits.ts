@@ -31,8 +31,6 @@ export function beforeWhat({ unit, relative, value }: Since): string | null {
 
 /** The since that an address asks of every payment from it, or null. */
 function askedBy(kind: Kind | null, lock: Script): Hex | null {
-  // The quantum-resistant lock looks at no since.
-  if (kind === "multisig-slh-dsa") return null;
   const required = requiredSince({ kind, lock });
   return required === null || required === 0n ? null : `0x${required.toString(16)}`;
 }
