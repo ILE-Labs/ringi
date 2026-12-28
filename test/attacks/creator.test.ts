@@ -9,8 +9,8 @@ import { publicKeyOf } from "../../src/nostr/event.ts";
 import type { Neighbor, Town } from "../setup/town.ts";
 import { PAYEE, addressOf, groupOf } from "../chain.ts";
 import { closeAll } from "../chain/servers.ts";
-import { ask } from "../run/people.ts";
-import { addressOfKey, groupAt, isIn, lineFrom, linesIn, pastes, secretIn, setsUp, strangerOf, townOf } from "../setup/town.ts";
+import { ask, requestIn } from "../run/people.ts";
+import { addressOfKey, groupAt, isIn, lineFrom, linesIn, pastes, secretIn, setsUp, signs, strangerOf, townOf } from "../setup/town.ts";
 
 after(closeAll);
 
@@ -40,6 +40,22 @@ async function linWrites({ relays, until }: Town, lin: Neighbor, others: readonl
 }
 const firstPage = async ({ relays }: Town, person: Neighbor, group: string, open: string | null = null): Promise<string> =>
   linesIn(await relays.during(person.groups!.of(group)!.view({ open })));
+
+test("Lin and Kai change names: Rui reads who was called what before, and doesn't take Lin's signature for Kai's", LONG, async (t) => {
+  const { town, group, Lin, Kai, Rui } = await threeOf(t);
+  const { version: _, seats, ...rest } = groupAt(Lin, group).known!.group;
+  const [lin, kai, rui] = seats.map(({ name }) => name) as [string, string, string];
+  const content = { ...rest, version: 2, seats: [kai, lin, rui].map((name, i) => ({ ...seats[i]!, name })) };
+  await linWrites(town, Lin, [Kai, Rui], group, { type: "group", group, content });
+  const request = await town.relays.during(ask(groupAt(Lin, group).running.program));
+  await signs(town, Lin, group, request);
+  await town.until("Rui has it", () => groupAt(Rui, group).running.items.has(request) && requestIn(groupAt(Rui, group).running.program, request).signing !== null);
+
+  const page = await firstPage(town, Rui, group, request);
+  assert.match(page, /^Kai \(called Lin before\) signed/m, page);
+  assert.doesNotMatch(page, /^Kai signed/m);
+  assert.match(linesIn(await town.ask(Rui, "people", { group })), /^Kai \(called Lin before\)$/m);
+});
 
 test("Lin lets a key of their own in at Kai's place, and says no in Kai's name: Kai reads that another computer speaks for them", LONG, async (t) => {
   const { town, group, Lin, Kai, Rui } = await threeOf(t);

@@ -61,6 +61,8 @@ export interface Member {
   /** Its place in the list of seats, which is what an item names it by. */
   readonly seat: number;
   readonly name: string;
+  /** What it was called in earlier versions of the group, if that was something else. No rule asks for it. */
+  readonly before?: readonly string[];
   /** The hash of the key that signs for it. Null for a seat that can only ask. */
   readonly signer: Hex | null;
   /** How the group's chat knows this person. */

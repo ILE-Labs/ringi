@@ -121,7 +121,9 @@ export function membersOf(given: readonly (Item | Newer)[], id: string): Members
   const members = Array.from({ length: count }, (_, seat): Member => {
     const { name, signer = null, chat = null } = seatAt(seat);
     const keys = [...seats].filter(([key, at]) => at === seat && !removed.has(key)).map(([key]) => key);
-    return Object.freeze({ seat, name, signer, chat, keys: inOrder(keys) });
+    const before = new Set(versions.flatMap(({ content }) => content.seats[seat]?.name ?? []));
+    before.delete(name);
+    return Object.freeze({ seat, name, ...(before.size === 0 ? {} : { before: inOrder(before) }), signer, chat, keys: inOrder(keys) });
   });
   const perKey = Map.groupBy(all.filter((item) => item.group === id), ({ key }) => key);
   const full = [...perKey].filter(([, items]) => items.length >= LIMITS.itemsOfKey).map(([key]) => key);

@@ -301,6 +301,7 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
   "Lin, one of two requests that one payment ends": scene(answerFor(LIN, twice), 0x3f2a),
   "Kai, one of three requests that one payment ends": scene(answerFor(KAI, together(...twice, request(0x6d6d, { content: { ...TEAM, purpose: "Lantern" } }))), 0x3f2a),
   // Whoever set the group up has changed something.
+  "Sam, Lin and Kai have changed names": scene(grouped(SAM, (member) => ({ ...member, ...(member.seat === KAI ? { name: "Lin", before: ["Kai"] } : member.seat === LIN ? { name: "Kai", before: ["Lin"] } : {}) })), 0x3f2a),
   "Kai, two computers": scene(grouped(KAI, (member) => (member.seat === KAI ? { ...member, keys: [...member.keys, messageKey(9)] } : member))),
   "Sam, something from a computer that was taken out doesn't count": scene(answerFor(SAM, [lantern], { ignored: [{ id: idOf(6), ...why("counts.removed") }] })),
   // Others want money for the same thing, and each gets a payment of its own.

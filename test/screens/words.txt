@@ -1701,6 +1701,26 @@ link https://talk.example/t/lantern-wallet/42
 > Asked by ‹Rui›, 9 Dec, 10:02
 [Sign in Neuron] [Don't sign, say why]
 
+=== Sam, Lin and Kai have changed names
+== Check before you sign
+It's ‹Kai› (called ‹Lin› before)'s turn. You're the backup, and can sign as well.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) L ‹Lin› (called ‹Kai› before) signed, 10 Dec
+( ) K ‹Kai› (called ‹Lin› before)'s turn: 2 days (since 10 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Lin› (called ‹Kai› before) signed, 10 Dec, 14:05
+To copy: Kai (called Lin before), it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Sign in Neuron] [Don't sign, say why]
+
 === Kai, two computers
 ‹Treasury› | 2 of 3 sign | You are ‹Kai› | Up to date, 14:05 | [Ask for a payment]
 More than one computer speaks for you in this group. If you have only this one there, tell the others: with another, somebody can ask and say no in your name.

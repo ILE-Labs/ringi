@@ -77,7 +77,7 @@ test("the newest version of the group says what it's called, and who sits where"
   const group = groupWith(itemAs(1, 1, "group", larger), itemAs(2, 1, "group", renamed));
   assert.equal(group.group.name, "Orchard 3");
   assert.deepEqual(group.members.map(({ name }) => name), ["Member 1", "Ben B.", "Member 3", "Helper"]);
-  assert.deepEqual(group.members[1], { seat: 1, name: "Ben B.", signer: keyHash(12), chat: "ben", keys: [messageKey(2)] });
+  assert.deepEqual(group.members[1], { seat: 1, name: "Ben B.", before: ["Member 2"], signer: keyHash(12), chat: "ben", keys: [messageKey(2)] });
   assert.deepEqual(group.members[3], { seat: 3, name: "Helper", signer: null, chat: null, keys: [] });
   // Two with the same number: the lower id, whichever came first.
   const other = itemAs(7, 1, "group", { ...renamed, name: "Seven" });

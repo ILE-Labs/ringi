@@ -23,15 +23,25 @@ export interface People {
 /** A member with such a name could make "You signed" out of their own signature. */
 const OURS = /^(you|your|i|me|nobody|somebody|everybody|ringi|neuron)\b/i;
 
-export function peopleOf({ group: { members }, me }: { readonly group: { readonly members: readonly { readonly name: string }[] }; readonly me: { readonly seat: number | null } }): People {
+export function peopleOf({ group: { members }, me }: { readonly group: { readonly members: readonly { readonly name: string; readonly before?: readonly string[] }[] }; readonly me: { readonly seat: number | null } }): People {
   const names = members.map(({ name }) => theirs(name, LIMITS.name));
   const alike = Map.groupBy(names, ({ theirs: text }) => looksOf(text));
+  /**
+   * Whoever set up the group can give somebody a name that was another one's before: then their signature would look like
+   * the other one's. So it's said what they were called.
+   */
+  const calledBefore = (seat: number): string | null => {
+    const { name = "", before = [] } = members[seat] ?? {};
+    return members.some((other, i) => i !== seat && other.before?.some((old) => looksOf(old) === looksOf(name))) ? (before[0] ?? null) : null;
+  };
   const name = (seat: number): Words => {
     const own = names[seat];
     if (own === undefined) return ["somebody"];
     const isShared = (alike.get(looksOf(own.theirs))?.length ?? 0) > 1;
     const quoted: Words = OURS.test(asRead(own.theirs)) ? say`“${own}”` : [own];
-    return isShared ? say`${quoted} (number ${`${seat + 1}`} in the group)` : quoted;
+    const numbered = isShared ? say`${quoted} (number ${`${seat + 1}`} in the group)` : quoted;
+    const before = calledBefore(seat);
+    return before === null ? numbered : say`${numbered} (called ${theirs(before, LIMITS.name)} before)`;
   };
   const isMe = (seat: number) => seat === me.seat;
   return {
