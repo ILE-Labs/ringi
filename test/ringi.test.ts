@@ -133,6 +133,8 @@ test("a fault in what the chat says of itself: the page shows all the rest", asy
     return view.outcome === "view" && view.says.length === 0;
   });
   await until("it's written down", async () => home.logged.length > before);
+  // Before each of the next looks the chat is asked whether it's time for one.
+  await sleep(2_000);
   assert.ok(home.logged.every((line) => line.startsWith("a fault with the chat: Error, ") && !line.includes(TOKEN)), home.logged.join("\n"));
 });
 
