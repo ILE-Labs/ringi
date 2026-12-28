@@ -82,6 +82,8 @@ export interface Group {
   readonly relays: readonly string[];
   /** A link to its chat. */
   readonly chat: string | null;
+  /** When the chat got this link in place of another one, as the program says that did it. Null: it's the first one, or there's none. */
+  readonly chatSince: number | null;
   /** The message key of the program that set it up: the only one that lets others in and takes them out. */
   readonly creator: string;
   readonly members: readonly Member[];
@@ -283,6 +285,8 @@ export interface ToSend {
 /** An item that counts for nothing here, and why. */
 export interface Ignored extends Why {
   readonly id: string;
+  /** Whose no it was, and to which request, if it doesn't count because their computer was taken out. */
+  readonly no?: { readonly seat: number; readonly request: string };
 }
 
 export interface Answer {

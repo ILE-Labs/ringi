@@ -36,7 +36,8 @@ function groupIn(name: string, entry: unknown, relays: string): FoundGroup {
   const keys = locks.flatMap((each): Hex[] => (each === null ? [] : [keyOf(each.script)].filter((key) => key !== null)));
   if (keys.length < addresses.length) return not("settings.member");
   if (new Set(keys).size < keys.length) return not("settings.same-key");
-  if (!isWhole(first) || !isWhole(threshold) || threshold < 1 || threshold > keys.length || first > threshold) return not("settings.numbers");
+  if (isWhole(threshold) && threshold > keys.length) return not("settings.threshold");
+  if (!isWhole(first) || !isWhole(threshold) || threshold < 1 || first > threshold) return not("settings.numbers");
   if (keys.length > PLACES) return not("settings.many");
   const settings = groupWith(lock, keys, first, threshold);
   // Its name in the file is the hash of its settings.

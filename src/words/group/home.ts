@@ -173,7 +173,7 @@ export function meText({ answer: { me, group }, people }: Scene): Words {
 }
 
 /** What everybody here has to know before anything else. */
-export function noticesOf({ answer: { me, group, ignored }, people }: Scene): Say[] {
+export function noticesOf({ answer: { me, group, ignored, requests }, people, when }: Scene): Say[] {
   const all: Say[] = [];
   const careful = (text: Words) => void all.push({ tone: "careful", text });
   if (me.isRemoved) careful(["This Ringi was taken out of the group. Nothing can be asked for or signed here any more."]);
@@ -182,10 +182,13 @@ export function noticesOf({ answer: { me, group, ignored }, people }: Scene): Sa
     careful(["The group's old kind of address doesn't take your signature, so somebody else has to sign."]);
   }
   if (!me.isRemoved && me.seat !== null && (group.members[me.seat]?.keys.length ?? 0) > 1) {
-    all.push({ tone: "note", text: ["More than one computer speaks for you in this group. If you have only this one there, tell the others: with another, somebody can ask and say no in your name."] });
+    all.push({ tone: "note", text: ["This isn't the only computer that speaks for you in this group. If you have no other one, tell the others: somebody could ask for payments and say no in your name."] });
   }
-  if (ignored.some(({ reason }) => reason === "counts.removed")) {
-    careful(["Something that came from a computer doesn't count any more, because that computer was taken out. Whoever set up the group chose what still does. It may have been somebody's no: ask them before you sign."]);
+  // Whoever writes into the chat's old link isn't heard any more. So it's news for everybody else, until a payment has landed since.
+  const { chatSince, creator } = group;
+  const by = group.members.find(({ keys }) => keys.includes(creator))?.seat ?? -1;
+  if (chatSince !== null && me.seat !== null && !me.isRemoved && by !== me.seat && !requests.some(({ paid }) => paid?.isSettled === true && paid.block.time > chatSince)) {
+    all.push({ tone: "note", text: say`${by === -1 ? "Whoever set up the group" : people.Who(by)} has given the group's chat a new link, on ${when.day(chatSince)}.` });
   }
   const full = group.members.filter(({ keys }) => keys.some((key) => group.full.includes(key))).map(({ seat }) => seat);
   if (full.length > 0) {

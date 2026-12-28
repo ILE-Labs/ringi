@@ -108,6 +108,11 @@ const oneForTwo = answerFor(LIN, [
   { ...landed, paid: paid(1, idOf(0x3f2a), at(12, "13:41"), 160n, { together: [idOf(0x6d6d)] }) },
 ]);
 
+/** A no to the lantern from this seat, whose computer was taken out. */
+const leftOut = (seat: number): Answer["ignored"][number] => ({ id: idOf(0x99), reason: "counts.removed", sentence: "", no: { seat, request: idOf(0x3f2a) } });
+/** The chat got another link this morning. */
+const newChat = (answer: Answer): Answer => ({ ...answer, group: { ...answer.group, chat: "https://chat.example/new", chatSince: at(12, "09:00") } });
+
 export const SCENES: Readonly<Record<string, SceneOf>> = {
   // The first page.
   "Lin, a day after it was needed, and on the day": scene(
@@ -187,6 +192,14 @@ export const SCENES: Readonly<Record<string, SceneOf>> = {
     sinceThen,
   ),
   "Kai, the same on the first page": scene(known(KAI, [request(0x11, { content: { payee: addressOf(singleKey(203)), purpose: "Chairs" }, signing: both, missing: 0, turn: turn([], [SAM]) })], 0), null, sinceThen),
+  "Sam, and Lin's no came from a computer that was taken out": scene(answerFor(SAM, [lantern], { ignored: [leftOut(LIN)] }), 0x3f2a),
+  "Lin, and their own no came from a computer that was taken out": scene(answerFor(LIN, [lantern], { ignored: [leftOut(LIN)] }), 0x3f2a),
+  "Sam, and Kai signed after all: their no came from a computer that was taken out": scene(answerFor(SAM, [lantern], { ignored: [leftOut(KAI)] }), 0x3f2a),
+  "Lin, and Rui took it back on a computer that was taken out": scene(answerFor(LIN, [lantern], { ignored: [leftOut(RUI)] }), 0x3f2a),
+  "Rui, who took it back on a computer that was taken out": scene(answerFor(RUI, [lantern], { ignored: [leftOut(RUI)] }), 0x3f2a),
+  "Lin, and nothing is compared yet": scene(answerFor(LIN, [lantern]), 0x3f2a, { compared: new Set() }),
+  "Sam, and the group's code isn't compared yet": scene(answerFor(SAM, [lantern]), 0x3f2a, { compared: new Set(["own", "group"]) }),
+  "Sam, and the chat has a new link": scene(newChat(answerFor(SAM, [lantern])), null),
   "Lin, no relay answers": scene(answerFor(LIN, [lantern]), null, {
     heard: at(12, "13:20"),
     onlyHere: new Set([idOf(0x3f2a)]),

@@ -22,8 +22,9 @@ import { peopleOf } from "../words/group/people.ts";
 import { whenOf } from "../words/group/when.ts";
 import * as words from "../words/setup/index.ts";
 import type { Done, No, Say, Words } from "./calls.ts";
+import { comparedIn, comparedNote, toCompare, type Its } from "./compared.ts";
 import type { Groups, Here as Open } from "./groups.ts";
-import type { GroupForm, Here, Proof, SetupCalls } from "./setup-calls.ts";
+import type { GroupForm, Here, SetupCalls } from "./setup-calls.ts";
 
 export interface SetupOptions {
   /** For tests: this computer's date, in milliseconds, and its time zone. */
@@ -58,9 +59,8 @@ type In = Open & { readonly known: Membership; readonly seat: number };
 
 const DONE: Done = Object.freeze({ outcome: "done" });
 
-const COMPARED = "compared ";
-/** What the group has now, and Neuron has to show too. Null for somebody without a key. */
-const toCompare = ({ known: { group, members }, seat }: In, what: Proof["what"]): string | null => (what === "group" ? group.lock.args : (members[seat]?.signer ?? null));
+/** What this member can compare in this group. */
+const itsOf = (id: string, { known: { group, members }, seat }: In): Its => ({ id, lock: group.lock, signer: members[seat]?.signer ?? null });
 
 export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions = {}): SetupCalls {
   const when = (at: number) => whenOf(at, zone);
@@ -101,9 +101,6 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
     const twins = twinsOf(group);
     return twins.length === 0 ? [] : [words.twinWords(twins)];
   };
-
-  const compared = (here: In): ReadonlySet<Proof["what"]> =>
-    new Set((["own", "group"] as const).filter((what) => here.running.store.notes.get(COMPARED + what) === toCompare(here, what)));
 
   function linesOf({ running }: Open): { readonly seat: number; readonly until: number }[] {
     const all = allMade(running.store.notes);
@@ -169,19 +166,26 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
       if (here !== null && !("outcome" in here) && here.joining !== null) return words.waitingWords(here.joining);
       const it = inside(group);
       if ("outcome" in it) return it;
-      const people = words.peopleWords({ ...it, lines: linesOf(it), compared: compared(it) }, when, now());
+      const people = words.peopleWords({ ...it, id: group, lines: linesOf(it), compared: comparedIn(it.running.store.notes, itsOf(group, it)) }, when, now());
       return { ...people, says: [...saysOfTwins(group), ...people.says] };
     },
 
     compare: async ({ group, what, address }) => {
       const here = inside(group);
       if ("outcome" in here) return here;
-      const wanted = toCompare(here, what);
+      const wanted = toCompare(what, itsOf(group, here));
       if (wanted === null) return words.NO_PLACE;
-      const found = lockIn(addressIn(address));
-      if (found === null || found.network === "mainnet") return words.badAddress(found !== null);
-      const isSame = what === "group" ? isSameScript(found.script, here.known.group.lock) : keyOf(found.script) === wanted;
-      const failed = isSame ? await note(here, [{ name: COMPARED + what, value: wanted }]) : null;
+      let isSame: boolean;
+      if (what === "code") {
+        const typed = words.typedCode(address);
+        if (typed === null) return words.BAD_CODE;
+        isSame = typed === wanted;
+      } else {
+        const found = lockIn(addressIn(address));
+        if (found === null || found.network === "mainnet") return words.badAddress(found !== null);
+        isSame = what === "group" ? isSameScript(found.script, here.known.group.lock) : keyOf(found.script) === wanted;
+      }
+      const failed = isSame ? await note(here, [comparedNote(what, wanted)]) : null;
       const isOwn = here.known.seats.get(here.known.creator) === here.seat;
       return failed ?? words.comparedWords(what, isSame, isOwn ? null : words.creatorIn(here.known, { name: (seat) => nameIn(here, seat) }));
     },

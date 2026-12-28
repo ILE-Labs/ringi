@@ -68,8 +68,8 @@ test("Lin lets a key of their own in at Kai's place, and says no in Kai's name: 
   await linWrites(town, Lin, [Kai, Rui], group, { type: "refused", group, content: { request, why: "Not needed any more" } }, second);
 
   assert.match(await firstPage(town, Rui, group, request), /Kai said no/, "Kai has never seen it");
-  assert.match(await firstPage(town, Kai, group), /More than one computer speaks for you/, "Kai alone can know whose it is");
-  assert.doesNotMatch(await firstPage(town, Rui, group), /More than one computer/);
+  assert.match(await firstPage(town, Kai, group), /isn't the only computer that speaks for you/, "Kai alone can know whose it is");
+  assert.doesNotMatch(await firstPage(town, Rui, group), /the only computer/);
 });
 
 test("Lin takes Kai's computer out, and leaves Kai's no out of what still counts: Rui reads that there was one", LONG, async (t) => {
@@ -87,5 +87,6 @@ test("Lin takes Kai's computer out, and leaves Kai's no out of what still counts
   await linWrites(town, Lin, [Rui], group, { type: "removed", group, content: { key: kai.me, items: others } });
   const page = await firstPage(town, Rui, group, request);
   assert.doesNotMatch(page, /Lin made this up/, "it doesn't count any more");
-  assert.match(page, /doesn't count any more, because that computer was taken out/);
+  assert.match(page, /Kai said no to this, from a computer that was taken out of the group, so that doesn't count\. Ask Kai before you sign\./);
+  assert.doesNotMatch(await firstPage(town, Rui, group), /taken out/, "on the first page it would stand for ever");
 });

@@ -19,6 +19,7 @@ import type { Cannot, Facts, GroupProgram, Kept, Trouble } from "./group.ts";
 import { stillKnown } from "./known.ts";
 import type { Pace } from "./loop.ts";
 import { Memory } from "./memory.ts";
+import { comparedIn } from "./compared.ts";
 import { backNote, byHandNote, damageNote, missingNote, newlyBad, readNotes } from "./notes.ts";
 import type { Heard, Outside } from "./outside.ts";
 import { PaymentFiles } from "./payments.ts";
@@ -331,6 +332,12 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     aside(note([damageNote(store.damage)]));
   };
 
+  const comparedHere = (): Facts["compared"] => {
+    if (shown?.outcome !== "worked out") return new Set();
+    const { group: { id, lock, members }, me } = shown;
+    return comparedIn(store.notes, { id, lock, signer: members[me.seat ?? -1]?.signer ?? null });
+  };
+
   const facts = (): Facts => ({
     answer: shown,
     ...times,
@@ -338,6 +345,7 @@ export async function runGroup({ data, group, create = false }: Where, outside: 
     own,
     onlyHere,
     atNeuron: signing.atNeuron(),
+    compared: comparedHere(),
     troubles: [
       ...(hasFailed ? [FAILED] : []),
       ...troublesOf(memory.nodes, hasLooked, isDeaf, clock.trouble, notSaved ?? sending.trouble),

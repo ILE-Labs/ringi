@@ -6,6 +6,7 @@ import type { Answer, Build, CanAsk, CantAskYet, NoAnswer, PaidBefore, Sign, Wis
 import type { Item, Refusal, Written } from "../group/items.ts";
 import type { Contents } from "../group/types.ts";
 import type { Hex } from "../engine/sheet.ts";
+import type { Proof } from "./setup-calls.ts";
 
 /** Where everything stands, from the last look. Times are in milliseconds. */
 export interface Facts {
@@ -38,6 +39,8 @@ export interface Facts {
   readonly onlyHere: ReadonlySet<string>;
   /** The files that lie in "Sign here" and wait for this member's signature. */
   readonly atNeuron: readonly AtNeuron[];
+  /** What this member has compared with Neuron and with the others, as it is now. */
+  readonly compared: ReadonlySet<Proof["what"]>;
   /** Whatever is in the way now, the worst first. Nothing: all is well. */
   readonly troubles: readonly Trouble[];
 }

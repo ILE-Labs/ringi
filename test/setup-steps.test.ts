@@ -145,7 +145,7 @@ test("whoever has no key says so, and is one of those who can ask", CHROME, asyn
   assert.equal(questions(front, "plan").at(-1)?.me, 4);
   // Whoever is taken away isn't anybody any more.
   await backTo(front, ITS.askers);
-  await front.tab.run('[...document.querySelectorAll("button")].filter((each) => each.textContent === "Take away" && each.checkVisibility()).at(-1).click()');
+  await front.tab.run('[...document.querySelectorAll("button")].filter((each) => each.textContent === "Remove" && each.checkVisibility()).at(-1).click()');
   assert.equal(await front.at(), `${ITS.personName} Person 4`);
   await front.press(LABELS.goOn);
   await front.sees("Say which of them you are.");
@@ -164,7 +164,7 @@ test("whoever has no key says so, and is one of those who can ask", CHROME, asyn
   // And if Lin's place goes, nobody takes them for Rui, whom they had chosen before.
   await backTo(front, ITS.askers);
   await backTo(front, ITS.signers);
-  await front.tab.run('[...document.querySelectorAll("button")].filter((each) => each.textContent === "Take away" && each.checkVisibility())[1].click()');
+  await front.tab.run('[...document.querySelectorAll("button")].filter((each) => each.textContent === "Remove" && each.checkVisibility())[1].click()');
   await front.press(LABELS.goOn);
   await front.sees("Say which of them you are.");
   assert.equal(await front.at(), "Kai");

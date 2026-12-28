@@ -76,7 +76,7 @@ function crew(items: readonly Item[], me: number, changes: Partial<words.Crew> =
   const known = membersOf(items, first.id);
   const seat = known?.seats.get(messageKey(me));
   assert.ok(known !== null && seat !== undefined);
-  return words.peopleWords({ known, me: messageKey(me), seat, lines: [], compared: new Set(), ...changes }, when, NOW);
+  return words.peopleWords({ id: first.id, known, me: messageKey(me), seat, lines: [], compared: new Set(), ...changes }, when, NOW);
 }
 function cardFor(items: readonly Item[], key: number) {
   const [known, me] = [membersOf(items, first.id), messageKey(key)];
@@ -124,7 +124,7 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
     "Two groups in one file": { outcome: "settings", groups: [found("Treasury", "multisig-v2"), found("", "multisig-genesis", 1)] },
     "Groups that Ringi can't have": {
       outcome: "settings",
-      groups: (["lock", "mainnet", "member", "same-key", "numbers", "many", "changed"] as const).map((why) => words.cantHave(why === "lock" ? "" : "Garden club", `settings.${why}`)),
+      groups: (["lock", "mainnet", "member", "same-key", "threshold", "numbers", "many", "changed"] as const).map((why) => words.cantHave(why === "lock" ? "" : "Garden club", `settings.${why}`)),
     },
     "Too large": words.badSettings("settings.large"),
     "Another file": words.badSettings("settings.form"),
@@ -134,6 +134,7 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
   plan: {
     "Lin sets up the group": words.planWords(typed().content, LIN, "a".repeat(64), []),
     "Lin has one with this address": words.planWords(typed().content, LIN, "a".repeat(64), ["Garden club"]),
+    "A group without a chat": words.planWords(typed({ ...FORM, chat: "" }).content, LIN, "a".repeat(64), []),
     "Nothing filled in": mistakes(EMPTY),
     "Names": mistakes({ name: "x".repeat(41), people: people({ name: "a\nb" }, { name: "Каі" }, { name: "Kai\u200b" }, { name: "" }), chat: "chat", relays: "relay.example" }),
     "Addresses": mistakes({
@@ -160,7 +161,8 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
   people: {
     "Lin, just set up": crew([first, lins], LINS),
     "Lin, two lines are out": crew([first, lins], LINS, { lines: [{ seat: KAI, until: NOW + 24 * HOUR }, { seat: RUI, until: NOW + 23 * HOUR }], compared: new Set(["group"]) }),
-    "Lin, all are in, and Kai with two computers": crew([...all, joined(KAI, KAIS_OTHER, 5 * MINUTE)], LINS, { compared: new Set(["own", "group"]) }),
+    "Lin, all are in, and Kai with two computers": crew([...all, joined(KAI, KAIS_OTHER, 5 * MINUTE)], LINS, { compared: new Set(["own", "group", "code"]) }),
+    "Lin has another computer, and a line for Kai's second one is out": crew([...all, joined(LIN, LINS_OTHER, 5 * MINUTE)], LINS, { lines: [{ seat: KAI, until: NOW + 24 * HOUR }] }),
     "Lin has taken Kai's computer out": crew([...all, kaiOut], LINS),
     "Lin has taken Kai's computer out, and the chat has a new link": crew([...all, kaiOut, renamed({ chat: "https://discord.com/api/webhooks/222222222222222222/wxyz9876" }, 5 * MINUTE)], LINS),
     "Kai, just joined": crew(all.slice(0, 3), KAIS),
@@ -182,6 +184,10 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
     "Not the group's address": words.comparedWords("group", false, [{ theirs: "Lin" }]),
     "Not Lin's own address": words.comparedWords("own", false, null),
     "Not the group's address, says Lin's Neuron": words.comparedWords("group", false, null),
+    "The group's code": words.comparedWords("code", true, ["Lin"]),
+    "Another code": words.comparedWords("code", false, [{ theirs: "Lin" }]),
+    "Another code, and Lin has set the group up": words.comparedWords("code", false, null),
+    "Not a whole code": words.BAD_CODE,
     "No address": words.badAddress(false),
     "An address on mainnet": words.badAddress(true),
   },

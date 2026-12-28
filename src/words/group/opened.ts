@@ -405,6 +405,29 @@ function reminderOf(request: Request, { answer, people }: Scene): string | null 
   return `${tame(listed(others))}, it's your turn in ${tame(group)}: “${tame(purposeOf(request))}”, ${ckb(request.content.amount)}. Open Ringi on your computer to check it and sign.`;
 }
 
+/**
+ * A no from a computer that was taken out of the group. Whoever set the group up takes computers out, and names what of
+ * them still counts: so they could leave somebody's no out. Whoever could sign hears whose it was, unless that person has
+ * said something else that counts.
+ */
+function leftOut({ id, seat: asker, refusals, signing }: Request, { answer, people }: Scene): Say[] {
+  const hasSaid = (seat: number): boolean => refusals.some((no) => no.seat === seat) || signing?.signed.some((each) => each.seat === seat) === true;
+  const seats = new Set(answer.ignored.flatMap(({ no }) => (no?.request === id && !hasSaid(no.seat) ? [no.seat] : [])));
+  return [...seats].map((seat) => {
+    const did = say`${people.Who(seat)} ${seat !== asker ? "said no to this" : people.isMe(seat) ? "have taken this back" : "has taken this back"}, from a computer that was taken out of the group, so that doesn't count.`;
+    const now = people.isMe(seat) ? `If you still mean it, ${seat === asker ? "take it back" : "say no"} here once more.` : say`Ask ${people.name(seat)} before you sign.`;
+    return careful(say`${did} ${now}`);
+  });
+}
+
+const UNPROVEN = { own: "your own address", group: "the group's address", code: "the group's code" } as const;
+/** What whoever can sign hasn't compared yet. */
+function unprovenOf({ sign }: Can, { facts }: Scene): Words | null {
+  const missing = (["own", "group", "code"] as const).filter((what) => !facts.compared.has(what));
+  if (!sign || missing.length === 0) return null;
+  return say`You haven't compared ${listed(missing.map((what) => [UNPROVEN[what]]))} yet. Do that once, before you sign: only then do you know that this is your group.`;
+}
+
 export function openedOf(request: Request, offered: Offered, scene: Scene): Opened {
   const { heading, says } = standingOf(request, offered, scene);
   const { file, isRight } = neuronFor(request, scene);
@@ -413,6 +436,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
   const same = request.state === "open" && request.paid === null ? sameText(request, scene) : null;
   // The rules call only a payment of exactly this amount to exactly this address the request's own.
   const isPaid = request.paid?.version === request.id;
+  const can = canOf(request, offered, scene);
   return {
     request: request.id,
     title: purposeOf(request),
@@ -422,7 +446,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
       ...(isHere ? [careful(["The others don't have your part of this yet: no relay has given it back. Leave Ringi open, and it goes on trying."])] : []),
       ...says,
       ...(same === null ? [] : [careful(same)]),
-      ...(request.state === "open" && request.paid === null ? alikeSays(request, scene) : []),
+      ...(request.state === "open" && request.paid === null ? [...leftOut(request, scene), ...alikeSays(request, scene)] : []),
     ],
     instead: insteadOf(request),
     paid: isPaid ? { title: `${ckb(request.content.amount)} to this address`, address: addressOf(request.content.payee) } : null,
@@ -434,6 +458,7 @@ export function openedOf(request: Request, offered: Offered, scene: Scene): Open
     seals: request.paid === null ? [...sealsOf(request, scene), ...freeSeals(request, scene)] : [],
     story: storyOf(request, scene),
     reminder: reminderOf(request, scene),
-    can: canOf(request, offered, scene),
+    unproven: unprovenOf(can, scene),
+    can,
   };
 }

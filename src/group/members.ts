@@ -13,6 +13,8 @@ export interface Membership {
   readonly group: Contents["group"];
   /** The message key of the program that set it up. */
   readonly creator: string;
+  /** When the chat got the link that it has now, if it had another one before. */
+  readonly chatSince: number | null;
   readonly members: readonly Member[];
   /** Which seat a message key speaks for, also one that was taken out: some of its items may still count. */
   readonly seats: ReadonlyMap<string, number>;
@@ -125,11 +127,17 @@ export function membersOf(given: readonly (Item | Newer)[], id: string): Members
     before.delete(name);
     return Object.freeze({ seat, name, ...(before.size === 0 ? {} : { before: inOrder(before) }), signer, chat, keys: inOrder(keys) });
   });
+  // Newest first: the last one with this link brought it.
+  const { chat } = versions[0]?.content ?? start.content;
+  const before = versions.findIndex(({ content }) => content.chat !== chat);
+  const hadAnother = before > 0 && versions.slice(before).some(({ content }) => content.chat !== undefined);
+  const chatSince = chat !== undefined && hadAnother ? (versions[before - 1]?.time ?? null) : null;
   const perKey = Map.groupBy(all.filter((item) => item.group === id), ({ key }) => key);
   const full = [...perKey].filter(([, items]) => items.length >= LIMITS.itemsOfKey).map(([key]) => key);
   return {
     group: versions[0]?.content ?? start.content,
     creator,
+    chatSince,
     members: Object.freeze(members),
     seats,
     removed: inOrder(removed.keys()),

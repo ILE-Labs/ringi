@@ -64,7 +64,9 @@ groups:
   - name: ‹Garden club›
     why: The same address stands in it twice, and one person can't sign for two.
   - name: ‹Garden club›
-    why: How many have to sign doesn't fit the number of its members.
+    why: It needs more signatures than it has members.
+  - name: ‹Garden club›
+    why: How many have to sign can't be right in this file: export it once more.
   - name: ‹Garden club›
     why: This group has more than 20 members, and that's the most here.
   - name: ‹Garden club›
@@ -74,7 +76,7 @@ groups:
 text: This file is too large to hold a group's settings.
 
 === settings: Another file
-text: There are no group's settings in this file. In Neuron, choose “Tools”, then “Multisig Addresses”, tick your group, and press the arrow that points down.
+text: There are no settings of a group in this file. In Neuron, choose “Tools”, then “Multisig Addresses”, tick your group, and press the arrow that points down.
 
 === settings: No group in it
 text: There's no group in this file. In Neuron, tick your group before you press the arrow that points down.
@@ -95,6 +97,7 @@ people:
   - name: ‹Rui›
     what: Can ask, and has no key
 says:
+  - Ringi writes into your group's chat on Discord whose turn it is.
   - Only this computer will be able to let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
 
 === plan: Lin has one with this address
@@ -111,6 +114,23 @@ people:
     what: Can ask, and has no key
 says:
   - CAREFUL This Ringi has a group with this address already: ‹Garden club›. What's asked for in one of them isn't seen in the other.
+  - Ringi writes into your group's chat on Discord whose turn it is.
+  - Only this computer will be able to let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+
+=== plan: A group without a chat
+name: ‹Treasury›
+rule: 2 of 3 sign
+people:
+  - name: ‹Kai›
+    what: Signs
+  - name: ‹Lin›, that's you
+    what: Signs
+  - name: ‹Sam›
+    what: Signs
+  - name: ‹Rui›
+    what: Can ask, and has no key
+says:
+  - Without a chat, everybody has to look into Ringi to see whose turn it is.
   - Only this computer will be able to let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
 
 === plan: Nothing filled in
@@ -207,6 +227,9 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
 people:
   - name: ‹Kai›
     letter: K
@@ -250,6 +273,9 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Compared: Neuron has the same group.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
 people:
   - name: ‹Kai›
     letter: K
@@ -292,15 +318,28 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Compared: Neuron has the same group.
+  - what: code
+    title: The group's code
+    text: Compared: somebody else is in the same group.
 people:
   - name: ‹Kai›
     letter: K
     what: Signs
     computers:
       - text: Joined 12 Dec, 12:05
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Kai› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take this computer out
+          says:
+            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Kai› has read stays with ‹Kai›.
+            - CAREFUL ‹Kai› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take this computer of ‹Kai›'s out
       - text: Joined 12 Dec, 14:00
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Kai› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take this computer out
+          says:
+            - This computer of ‹Kai›'s gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Kai› has read stays with ‹Kai›.
+            - CAREFUL ‹Kai› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take this computer of ‹Kai›'s out
     invite: Make a line for another computer of ‹Kai›'s
   - name: ‹Lin›
     letter: L
@@ -313,14 +352,102 @@ people:
     what: Signs
     computers:
       - text: Joined 12 Dec, 13:05
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Sam› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take ‹Sam› out
+          says:
+            - ‹Sam›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Sam› has read stays with ‹Sam›.
+            - CAREFUL ‹Sam› can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.
+            - CAREFUL ‹Sam› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Sam› out
     invite: Make a line for another computer of ‹Sam›'s
   - name: ‹Rui›
     letter: R
     what: Can ask, and has no key
     computers:
       - text: Joined 12 Dec, 13:15
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Rui› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take ‹Rui› out
+          says:
+            - ‹Rui›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Rui› has read stays with ‹Rui›.
+            - CAREFUL ‹Rui› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Rui› out
+    invite: Make a line for another computer of ‹Rui›'s
+
+=== people: Lin has another computer, and a line for Kai's second one is out
+name: ‹Treasury›
+rule: 2 of 3 sign
+me: You are ‹Lin›
+says:
+  - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
+proofs:
+  - what: own
+    title: Your own address, from Neuron
+    steps:
+      - In Neuron, choose “Receive”, and copy the address that you've put in for yourself.
+      - If Neuron shows a newer one there, yours is in the “Address Book”.
+    text: If the group had another one for you, you couldn't sign.
+  - what: group
+    title: The group's address, from Neuron
+    steps:
+      - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
+      - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
+    text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
+people:
+  - name: ‹Kai›
+    letter: K
+    what: Signs
+    state: Has a line that works until 13 Dec, 14:05
+    computers:
+      - text: Joined 12 Dec, 12:05
+        takeOut:
+          button: Take ‹Kai› out
+          says:
+            - ‹Kai›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Kai› has read stays with ‹Kai›.
+            - CAREFUL ‹Kai› can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.
+            - CAREFUL ‹Kai› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+            - The line for ‹Kai› that nobody has used yet won't work any more.
+          yes: Yes, take ‹Kai› out
+    invite: Make a line for another computer of ‹Kai›'s
+  - name: ‹Lin›
+    letter: L
+    what: Signs
+    computers:
+      - text: This computer, set the group up 12 Dec, 11:05
+      - text: Joined 12 Dec, 14:00
+        takeOut:
+          button: Take this computer out
+          says:
+            - ‹Lin›'s other computer gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Lin› has read stays with ‹Lin›.
+            - CAREFUL ‹Lin› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Lin›'s other computer out
+    invite: Make a line for another computer of yours
+  - name: ‹Sam›
+    letter: S
+    what: Signs
+    computers:
+      - text: Joined 12 Dec, 13:05
+        takeOut:
+          button: Take ‹Sam› out
+          says:
+            - ‹Sam›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Sam› has read stays with ‹Sam›.
+            - CAREFUL ‹Sam› can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.
+            - CAREFUL ‹Sam› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Sam› out
+    invite: Make a line for another computer of ‹Sam›'s
+  - name: ‹Rui›
+    letter: R
+    what: Can ask, and has no key
+    computers:
+      - text: Joined 12 Dec, 13:15
+        takeOut:
+          button: Take ‹Rui› out
+          says:
+            - ‹Rui›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Rui› has read stays with ‹Rui›.
+            - CAREFUL ‹Rui› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Rui› out
     invite: Make a line for another computer of ‹Rui›'s
 
 === people: Lin has taken Kai's computer out
@@ -344,6 +471,9 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
 people:
   - name: ‹Kai›
     letter: K
@@ -361,14 +491,25 @@ people:
     what: Signs
     computers:
       - text: Joined 12 Dec, 13:05
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Sam› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take ‹Sam› out
+          says:
+            - ‹Sam›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Sam› has read stays with ‹Sam›.
+            - CAREFUL ‹Sam› can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.
+            - CAREFUL ‹Sam› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Sam› out
     invite: Make a line for another computer of ‹Sam›'s
   - name: ‹Rui›
     letter: R
     what: Can ask, and has no key
     computers:
       - text: Joined 12 Dec, 13:15
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Rui› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take ‹Rui› out
+          says:
+            - ‹Rui›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Rui› has read stays with ‹Rui›.
+            - CAREFUL ‹Rui› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Rui› out
     invite: Make a line for another computer of ‹Rui›'s
 
 === people: Lin has taken Kai's computer out, and the chat has a new link
@@ -391,6 +532,9 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
 people:
   - name: ‹Kai›
     letter: K
@@ -408,14 +552,25 @@ people:
     what: Signs
     computers:
       - text: Joined 12 Dec, 13:05
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Sam› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take ‹Sam› out
+          says:
+            - ‹Sam›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Sam› has read stays with ‹Sam›.
+            - CAREFUL ‹Sam› can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.
+            - CAREFUL ‹Sam› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Sam› out
     invite: Make a line for another computer of ‹Sam›'s
   - name: ‹Rui›
     letter: R
     what: Can ask, and has no key
     computers:
       - text: Joined 12 Dec, 13:15
-        takeOut: What came from this computer until now still counts, and nothing that comes from it later. ‹Rui› still knows all that has been in the group until now, the link to the chat, and the relays.
+        takeOut:
+          button: Take ‹Rui› out
+          says:
+            - ‹Rui›'s Ringi gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ‹Rui› has read stays with ‹Rui›.
+            - CAREFUL ‹Rui› still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.
+          yes: Yes, take ‹Rui› out
     invite: Make a line for another computer of ‹Rui›'s
 
 === people: Kai, just joined
@@ -437,6 +592,9 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
 people:
   - name: ‹Kai›
     letter: K
@@ -504,6 +662,9 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
 people:
   - name: ‹Kai›
     letter: K
@@ -574,6 +735,9 @@ proofs:
       - In Neuron, choose “Tools”, then “Multisig Addresses”. If your group isn't there, save the file for Neuron first.
       - In the line of your group, press “More”, then “Info”. Point at the long address there, and press the sign for copying.
     text: Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.
+  - what: code
+    title: The group's code
+    text: Not compared yet.
 people:
   - name: ‹Kai›
     letter: K
@@ -596,11 +760,13 @@ people:
 === people: Kai is waiting
 says:
   - Waiting for ‹Lin›'s Ringi. It has to be open once.
+  - CAREFUL The line says that it's from ‹Lin›, and anybody can write that. If it didn't come the way you usually talk to each other, ask ‹Lin› first.
   - Then the group appears here by itself. You can close Ringi meanwhile, and open it later. If ‹Lin›'s is open and nothing happens for some minutes, ask for a new line.
 
 === people: Kai is waiting, and no relay can be reached
 says:
   - Waiting for ‹Lin›'s Ringi. It has to be open once.
+  - CAREFUL The line says that it's from ‹Lin›, and anybody can write that. If it didn't come the way you usually talk to each other, ask ‹Lin› first.
   - CAREFUL None of the group's relays can be reached, so nothing gets there right now. Ringi keeps trying.
   - Then the group appears here by itself. You can close Ringi meanwhile, and open it later. If ‹Lin›'s is open and nothing happens for some minutes, ask for a new line.
 
@@ -636,6 +802,19 @@ text: Not the same: you've put in another address for yourself. If you have seve
 
 === compare: Not the group's address, says Lin's Neuron
 text: Not the same: Neuron shows another group. If you have several there, look for this one. Otherwise don't use it, and set it up anew with the settings file from Neuron.
+
+=== compare: The group's code
+text: The same: you're both in the same group.
+
+=== compare: Another code
+text: Not the same. Read it out to each other once more: one wrong character is enough. If it stays another one, one of you is in another group that only looks like yours. Then sign nothing here, and call ‹Lin› and the others.
+
+=== compare: Another code, and Lin has set the group up
+text: Not the same. Read it out to each other once more: one wrong character is enough. If it stays another one, theirs is another group that only looks like yours. Tell everybody: nobody should sign there.
+
+=== compare: Not a whole code
+outcome: mistakes
+fields: address: This isn't a whole code: it has 16 letters and digits.
 
 === compare: No address
 outcome: mistakes
@@ -735,7 +914,7 @@ Back
 It's in Neuron already
 In Neuron, choose “Tools”, then “Multisig Addresses”, tick your group, and press the arrow that points down. Neuron saves a file. Open it here.
 It's a new one
-Ask everybody who's going to sign for their address. Neuron shows it to them under “Receive”.
+Everybody who's going to sign gives you their address. Neuron shows it to them under “Receive”.
 Type the addresses in
 Who signs?
 Write whose address each one is. They find their own in Neuron under “Receive”, or in the “Address Book”.
@@ -748,11 +927,11 @@ Which one is you?
 None of them: I have no key
 How many of them have to sign
 One more person
-Take away
+Remove
 Who can ask without a key?
 They see everything and can ask for payments, but they can't sign. If there's nobody like that, just go on.
 Where do you talk to each other?
-Ringi can write into your group's chat on Discord whose turn it is.
+Ringi can write into your group's chat on Discord whose turn it is. If you talk somewhere else, leave this empty.
 Address of the webhook
 In Discord, under “Server Settings” and “Integrations”, press “Create Webhook”, then “Copy Webhook URL”. Whoever has this address can write there.
 Rarely needed
@@ -765,3 +944,17 @@ Set the group up
 Who's in the group
 You're joining a group
 Copy the line
+The group's code
+Everybody in it has the same one. Compare it once, by voice: with another code it's another group that only looks like yours.
+The code that somebody else reads out to you
+The address from Neuron
+Compare
+Compare them now
+Save the file for Neuron
+Change names and the chat
+Number in Discord
+One more person who can ask
+Address of a new webhook
+Leave it empty, and the one that you have stays.
+No chat any more
+Save the changes

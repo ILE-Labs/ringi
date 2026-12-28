@@ -129,7 +129,10 @@ export interface Opened {
   /** What the group has paid for it, once that's on the chain. */
   readonly paid: { readonly title: string; readonly address: Address } | null;
   readonly asked: Asked;
-  /** Null as long as there's no payment to look at: nobody has signed, and this member can't. */
+  /**
+   * The payment that this member can sign now. Null for everybody else, also when others have signed it: they see what was
+   * asked for, and who has signed.
+   */
   readonly payment: Payment | null;
   /** Ringi is putting the payment together: ask again soon. */
   readonly isMaking: boolean;
@@ -138,6 +141,8 @@ export interface Opened {
   readonly story: readonly Step[];
   /** To copy into the group's chat for those whose turn it is: names, purpose and amount, and nothing to press. */
   readonly reminder: string | null;
+  /** What this member hasn't compared yet, though they can sign now. The page has a way there, and nothing is in the way of signing. */
+  readonly unproven: Words | null;
   readonly can: Can;
 }
 

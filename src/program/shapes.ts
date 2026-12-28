@@ -114,6 +114,7 @@ const opened = fields<calls.Opened>({
   seals,
   story: list(step),
   reminder: maybe(text),
+  unproven: maybe(words),
   can: fields<calls.Can>({
     sign: flag,
     refuse: flag,
@@ -217,8 +218,9 @@ const people = fields<setup.People>({
   rule: words,
   me: words,
   address,
+  code: text,
   says,
-  proofs: list(fields<setup.Proof>({ what: one("own", "group"), title: text, steps: list(words), text, isDone: flag })),
+  proofs: list(fields<setup.Proof>({ what: one("own", "group", "code"), title: text, steps: list(words), text, isDone: flag })),
   people: list(
     fields<setup.Person>({
       seat: place,
@@ -227,7 +229,7 @@ const people = fields<setup.People>({
       what: text,
       address: maybe(address),
       state: words,
-      computers: list(fields<setup.Computer>({ key: text, text, takeOut: maybe(words) })),
+      computers: list(fields<setup.Computer>({ key: text, text, takeOut: maybe(fields<setup.TakeOut>({ button: words, says, yes: words })) })),
       invite: maybe(words),
     }),
   ),
@@ -254,7 +256,7 @@ export const QUESTIONS: { readonly [Name in keyof AllCalls]: Shape<Parameters<Al
   setUp: fields({ draft: text }),
   forNeuron: ofGroup,
   people: ofGroup,
-  compare: fields({ group: text, what: one("own", "group"), address: text }),
+  compare: fields({ group: text, what: one("own", "group", "code"), address: text }),
   invite: fields({ group: text, seat: place }),
   takeOut: fields({ group: text, key: text }),
   change: fields({ group: text, form: changeForm }),

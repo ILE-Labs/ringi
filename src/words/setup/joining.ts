@@ -53,6 +53,7 @@ export function waitingWords({ from: name, turned, isAlone }: Joining): Waiting 
     outcome: "waiting",
     says: [
       { tone: "note", text: say`Waiting for ${from}'s Ringi. It has to be open once.` },
+      { tone: "careful", text: say`The line says that it's from ${from}, and anybody can write that. If it didn't come the way you usually talk to each other, ask ${from} first.` },
       ...(isAlone ? [{ tone: "careful", text: ["None of the group's relays can be reached, so nothing gets there right now. Ringi keeps trying."] } as const] : []),
       { tone: "note", text: say`Then the group appears here by itself. You can close Ringi meanwhile, and open it later. If ${from}'s is open and nothing happens for some minutes, ask for a new line.` },
     ],
@@ -77,9 +78,21 @@ const NOT_ADDRESS = "This isn't a whole CKB address: a character is wrong or mis
 const MAINNET = "This address is for mainnet, and the group is on testnet. In Neuron, change to testnet first.";
 export const badAddress = (isMainnet: boolean): Mistakes<"address"> => mistake("address", isMainnet ? MAINNET : NOT_ADDRESS);
 
+export const BAD_CODE = mistake("address", "This isn't a whole code: it has 16 letters and digits.");
+
+const SAME = {
+  own: "The same: the group has your key, and you can sign.",
+  group: "The same: Neuron and Ringi have the same group.",
+  code: "The same: you're both in the same group.",
+} as const;
 /** `creator`: whoever set the group up, and null if that's whoever reads this. */
 export function comparedWords(what: Proof["what"], isSame: boolean, creator: Words | null): Compared {
-  if (isSame) return { outcome: "compared", isSame, text: [what === "own" ? "The same: the group has your key, and you can sign." : "The same: Neuron and Ringi have the same group."] };
+  if (isSame) return { outcome: "compared", isSame, text: [SAME[what]] };
+  if (what === "code") {
+    const again = "Not the same. Read it out to each other once more: one wrong character is enough.";
+    const other = creator === null ? "If it stays another one, theirs is another group that only looks like yours. Tell everybody: nobody should sign there." : say`If it stays another one, one of you is in another group that only looks like yours. Then sign nothing here, and call ${creator} and the others.`;
+    return { outcome: "compared", isSame, text: say`${again} ${other}` };
+  }
   const own =
     creator === null
       ? "Not the same: you've put in another address for yourself. If you have several in Neuron, look for that one. If it isn't yours, set the group up anew, with the right one."
@@ -104,7 +117,7 @@ export const PLAN_GONE = no(["This was put together too long ago. Go back, look 
 
 const SETTINGS = {
   "settings.large": "This file is too large to hold a group's settings.",
-  "settings.form": "There are no group's settings in this file. In Neuron, choose “Tools”, then “Multisig Addresses”, tick your group, and press the arrow that points down.",
+  "settings.form": "There are no settings of a group in this file. In Neuron, choose “Tools”, then “Multisig Addresses”, tick your group, and press the arrow that points down.",
   "settings.none": "There's no group in this file. In Neuron, tick your group before you press the arrow that points down.",
   "settings.too-many": "There are more than 100 groups in this file. Export yours alone: tick it in Neuron, and press the arrow that points down.",
 } as const;

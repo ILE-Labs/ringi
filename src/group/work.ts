@@ -52,9 +52,9 @@ function withOthers(stories: readonly Story[]): Request[] {
 
 const addressOf = remembered((lock: Script) => encodeAddress(lock, NETWORK));
 
-function shownGroup({ group: { group, creator, members, removed, full } }: Scene, id: string): Group {
+function shownGroup({ group: { group, creator, chatSince, members, removed, full } }: Scene, id: string): Group {
   const { name, lock, config, relays, chat = null } = group;
-  return { id, name, address: addressOf(lock), lock, config, relays, chat, creator, members, removed, full };
+  return { id, name, address: addressOf(lock), lock, config, relays, chat, chatSince, creator, members, removed, full };
 }
 
 /** What every node that answers lists of the group's money, by the one that says less of the same cells. */
@@ -72,7 +72,11 @@ function ignoredOf({ group, requests, noesTo }: Scene): Ignored[] {
     return group.members[seat]?.signer === null && (asked === undefined || group.seats.get(asked.key) !== seat);
   });
   return [
-    ...[...group.ignored].map(([id, reason]) => ({ ...because(reason), id })),
+    ...[...group.ignored].map(([id, reason]) => {
+      const item = group.all.get(id);
+      const no = reason === "counts.removed" && item?.type === "refused" ? { no: { seat: group.seats.get(item.key) as number, request: item.content.request } } : {};
+      return { ...because(reason), id, ...no };
+    }),
     ...[...requests.ignored].map(([id, why]) => ({ ...why, id })),
     ...noKey.map(({ id }) => ({ ...because("counts.no-key"), id })),
   ].sort((a, b) => (a.id < b.id ? -1 : 1));

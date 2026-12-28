@@ -131,6 +131,7 @@ export function answerFor(seat: number | null, requests: readonly Request[], cha
       ...SETTINGS,
       relays: ["wss://relay.example/"],
       chat: null,
+      chatSince: null,
       creator: messageKey(1),
       members: members(),
       removed: [],
@@ -171,6 +172,7 @@ export const FACTS: Facts = {
   own: new Set(),
   onlyHere: new Set(),
   atNeuron: [],
+  compared: new Set(["own", "group", "code"]),
   troubles: [],
 };
 

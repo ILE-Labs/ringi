@@ -47,7 +47,7 @@ export const homeText = ({ group, rule, me, fresh, says, alarms, blocks, balance
   balance,
 ];
 
-export const openedText = ({ heading, says, instead, paid, asked, payment, neuron, seals, story, reminder, can }: Opened): string[] => [
+export const openedText = ({ heading, says, instead, paid, asked, payment, neuron, seals, story, reminder, unproven, can }: Opened): string[] => [
   `== ${flat(heading)}`,
   ...says.map(saidIn),
   ...(instead === null ? [] : [`[${instead.button}]`]),
@@ -66,6 +66,7 @@ export const openedText = ({ heading, says, instead, paid, asked, payment, neuro
   ...seals.map(sealOf),
   ...story.map(({ text, when, why }) => `> ${flat(text)}${when === "" ? "" : `, ${when}`}${why.length === 0 ? "" : `: “${flat(why)}”`}`),
   ...(reminder === null ? [] : [`To copy: ${reminder}`]),
+  ...(unproven === null ? [] : [`Before the first signature: ${flat(unproven)}`]),
   [can.sign ? "[Sign in Neuron]" : "", can.refuse ? "[Don't sign, say why]" : "", can.takeBack ? "[Take it back]" : "", can.change === null ? "" : `[${can.change.button}]`].filter((each) => each !== "").join(" "),
 ];
 

@@ -6,13 +6,14 @@ import { LIMITS } from "../../group/limits.ts";
 import type { Membership } from "../../group/members.ts";
 import type { Contents, Seat } from "../../group/types.ts";
 import type { Say, Words } from "../../program/calls.ts";
-import type { Computer, FoundGroup, GroupForm, Invitation, People, Person, Plan, Proof } from "../../program/setup-calls.ts";
+import type { Computer, FoundGroup, GroupForm, Invitation, People, Person, Plan, Proof, TakeOut } from "../../program/setup-calls.ts";
 import { addressOf } from "../group/address.ts";
 import { ruleOf } from "../group/home.ts";
 import { peopleOf, type People as Names } from "../group/people.ts";
 import { listed, say, theirs } from "../group/text.ts";
 import type { When } from "../group/when.ts";
 import { memberAddresses, type Address } from "../parts.ts";
+import { codeOf } from "./code.ts";
 
 const note = (text: Words): Say => ({ tone: "note", text });
 const careful = (text: Words): Say => ({ tone: "careful", text });
@@ -47,7 +48,8 @@ const CANT_HAVE = {
   "settings.mainnet": "This group is on mainnet, and this Ringi works on testnet only.",
   "settings.member": "One of the addresses in it isn't one person's, so nobody can sign with it.",
   "settings.same-key": "The same address stands in it twice, and one person can't sign for two.",
-  "settings.numbers": "How many have to sign doesn't fit the number of its members.",
+  "settings.threshold": "It needs more signatures than it has members.",
+  "settings.numbers": "How many have to sign can't be right in this file: export it once more.",
   "settings.many": "This group has more than 20 members, and that's the most here.",
   "settings.changed": "These settings make another group than the file says. It was changed or damaged: export it once more.",
 } as const;
@@ -68,7 +70,7 @@ const onlyHere = (can: string): Words => [
 ];
 
 /** `others`: the groups on this computer that have the same address. */
-export function planWords({ name, lock, config, seats }: Contents["group"], me: number, draft: string, others: readonly string[]): Plan {
+export function planWords({ name, lock, config, seats, chat }: Contents["group"], me: number, draft: string, others: readonly string[]): Plan {
   const members = seats.map((seat, i) => ({ ...seat, seat: i, signer: seat.signer ?? null, chat: null, keys: [] }));
   const people = peopleOf({ group: { members }, me: { seat: me } });
   return {
@@ -80,6 +82,7 @@ export function planWords({ name, lock, config, seats }: Contents["group"], me: 
     people: seats.map((seat, i) => ({ name: i === me ? say`${people.name(i)}, that's you` : people.name(i), ...ofSeat(seat) })),
     says: [
       ...others.map((other) => careful(say`This Ringi has a group with this address already: ${theirs(other, LIMITS.name)}. What's asked for in one of them isn't seen in the other.`)),
+      note([chat === undefined ? "Without a chat, everybody has to look into Ringi to see whose turn it is." : "Ringi writes into your group's chat on Discord whose turn it is."]),
       note(onlyHere("will be able to")),
     ],
   };
@@ -104,6 +107,8 @@ export const IMPORT: readonly Words[] = [
 
 /** What this computer knows of who's in a group. */
 export interface Crew {
+  /** The group's id. */
+  readonly id: string;
   readonly known: Membership;
   /** This Ringi's message key, and its place. Without one it's still waiting to be let in. */
   readonly me: string;
@@ -125,7 +130,7 @@ const momentOf = (time: number, when: (now: number) => When): string => when(tim
 
 /** What to compare, and where it stands in Neuron v0.210. `creator`: whoever set the group up, null if that's whoever reads this. */
 function proofsOf(compared: Crew["compared"], creator: Words | null): Proof[] {
-  const isDone = { own: compared.has("own"), group: compared.has("group") };
+  const isDone = { own: compared.has("own"), group: compared.has("group"), code: compared.has("code") };
   return [
     {
       what: "own",
@@ -147,10 +152,17 @@ function proofsOf(compared: Crew["compared"], creator: Words | null): Proof[] {
       text: isDone.group ? "Compared: Neuron has the same group." : "Do this before any money goes there. If Neuron had another one, you'd sign for a group that you don't know.",
       isDone: isDone.group,
     },
+    {
+      what: "code",
+      title: "The group's code",
+      steps: [],
+      text: isDone.code ? "Compared: somebody else is in the same group." : "Not compared yet.",
+      isDone: isDone.code,
+    },
   ];
 }
 
-export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (now: number) => When, now: number): People {
+export function peopleWords({ id, known, me, seat, lines, compared }: Crew, when: (now: number) => When, now: number): People {
   const { group, members, creator, items, seats } = known;
   const isRemoved = known.removed.includes(me);
   const isCreator = me === creator;
@@ -165,16 +177,31 @@ export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (n
   /** When the last computer of somebody who has none any more was taken out. */
   const goneFrom = (seat: number): number | null => gone.reduce<number | null>((last, { content: { key }, time }) => (seats.get(key) === seat ? Math.max(last ?? 0, time) : last), null);
 
-  const computer = (key: string, whose: Words): Computer => {
+  /** Taking out this computer of theirs. It's the one press here that hurts somebody. */
+  const takeOutOf = (seat: number, isLast: boolean): TakeOut => {
+    const name = people.name(seat);
+    const its = people.isMe(seat) ? say`${name}'s other computer` : isLast ? say`${name}'s Ringi` : say`This computer of ${name}'s`;
+    return {
+      button: isLast ? say`Take ${name} out` : ["Take this computer out"],
+      says: [
+        note(say`${its} gets nothing new from then on, and nothing that it writes counts any more. What it has sent until now still counts, and what ${name} has read stays with ${name}.`),
+        ...(isLast && (members[seat]?.signer ?? null) !== null
+          ? [careful(say`${name} can still sign in Neuron: the key is in the group's address, not in Ringi. Whoever wants it out needs a new group, with a new address.`)]
+          : []),
+        ...(group.chat === undefined ? [] : [careful(say`${name} still has the link to the group's chat, and can write there. In Discord, make a new one afterwards, and put it in here.`)]),
+        ...(lines.some((line) => line.seat === seat) ? [note(say`The line for ${name} that nobody has used yet won't work any more.`)] : []),
+      ],
+      yes: isLast ? say`Yes, take ${name} out` : people.isMe(seat) ? say`Yes, take ${name}'s other computer out` : say`Yes, take this computer of ${name}'s out`,
+    };
+  };
+
+  const computer = (key: string, seat: number, isLast: boolean): Computer => {
     const time = today.moment(joined.get(key) ?? 0);
     const what = key === creator ? "set the group up" : "joined";
     return {
       key,
       text: key === me ? `This computer, ${what} ${time}` : `${what.replace(/^./, (first) => first.toUpperCase())} ${time}`,
-      takeOut:
-        isCreator && key !== creator
-          ? say`What came from this computer until now still counts, and nothing that comes from it later. ${whose} still knows all that has been in the group until now, the link to the chat, and the relays.`
-          : null,
+      takeOut: isCreator && key !== creator ? takeOutOf(seat, isLast) : null,
     };
   };
   const signs = (members[seat]?.signer ?? null) !== null;
@@ -195,6 +222,7 @@ export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (n
     rule: ruleOf({ answer: { group: { config: group.config, members } }, people }),
     me: isRemoved ? say`You were ${people.name(seat)}` : say`You are ${people.name(seat)}`,
     address: groupAddress(group.lock),
+    code: codeOf(id),
     says: [
       ...(isRemoved ? [careful(["This Ringi was taken out of the group. Nothing can be asked for or signed here any more."])] : []),
       ...(isCreator && isMissing ? [note(["Whoever isn't here yet needs a line from you: make it here, and send it to them. They paste it into Ringi on their own computer."])] : []),
@@ -213,7 +241,7 @@ export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (n
         letter: people.letter(seat),
         ...ofSeat({ signer }),
         state: stateOf(seat, keys),
-        computers: keys.toSorted((a, b) => (joined.get(a) ?? 0) - (joined.get(b) ?? 0)).map((key) => computer(key, name)),
+        computers: keys.toSorted((a, b) => (joined.get(a) ?? 0) - (joined.get(b) ?? 0)).map((key) => computer(key, seat, keys.length === 1)),
         invite: !isCreator ? null : keys.length === 0 ? say`Make a line for ${name}` : say`Make a line for another computer of ${people.isMe(seat) ? "yours" : say`${name}'s`}`,
       };
     }),

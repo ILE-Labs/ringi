@@ -626,6 +626,161 @@ to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqv86tu8x8rre8xlswd25
     Enough have signed: Ringi sends it once a node answers
 In the wallet: 12,400,000 CKB
 
+=== Sam, and Lin's no came from a computer that was taken out
+== Check before you sign
+It's ‹Lin›'s turn. You're the backup, and can sign as well.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+CAREFUL ‹Lin› said no to this, from a computer that was taken out of the group, so that doesn't count. Ask ‹Lin› before you sign.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, and their own no came from a computer that was taken out
+== Check before you sign
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+CAREFUL You said no to this, from a computer that was taken out of the group, so that doesn't count. If you still mean it, say no here once more.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Your turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Sign in Neuron] [Don't sign, say why]
+
+=== Sam, and Kai signed after all: their no came from a computer that was taken out
+== Check before you sign
+It's ‹Lin›'s turn. You're the backup, and can sign as well.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Sign in Neuron] [Don't sign, say why]
+
+=== Lin, and Rui took it back on a computer that was taken out
+== Check before you sign
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+CAREFUL ‹Rui› has taken this back, from a computer that was taken out of the group, so that doesn't count. Ask ‹Rui› before you sign.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Your turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+[Sign in Neuron] [Don't sign, say why]
+
+=== Rui, who took it back on a computer that was taken out
+== Waiting for ‹Lin›
+Nothing is left for you to do. ‹Sam› is the backup.
+You asked for this in another Ringi of yours. To correct it, open that one.
+CAREFUL You have taken this back, from a computer that was taken out of the group, so that doesn't count. If you still mean it, take it back here once more.
+-- What you wrote
+Asked by you, 9 Dec, 10:02
+Amount: 500,000 CKB
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+to ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqtl72gx3sz73r647pgmflzgmq0usnl4t4qd07fjl
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by you, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+[Take it back]
+
+=== Lin, and nothing is compared yet
+== Check before you sign
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L Your turn: 2 days (since 10 Dec)
+    S ‹Sam› is the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+Before the first signature: You haven't compared your own address, the group's address and the group's code yet. Do that once, before you sign: only then do you know that this is your group.
+[Sign in Neuron] [Don't sign, say why]
+
+=== Sam, and the group's code isn't compared yet
+== Check before you sign
+It's ‹Lin›'s turn. You're the backup, and can sign as well.
+Yours is the last signature that it needs: when you confirm in Neuron, Neuron sends the payment.
+First payment to this address (new)
+-- Written by ‹Rui›, not checked
+Asked by ‹Rui›, 9 Dec, 10:02
+What for: ‹Lantern wallet, milestone 2›
+Who gets it: ‹the Lantern team›
+Needed by: 14 Dec
+Note: “‹Milestone 2 passed its review on 8 December.›”
+link https://talk.example/t/lantern-wallet/42
+(X) K ‹Kai› signed, 10 Dec
+( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    S You're the backup
+> Asked by ‹Rui›, 9 Dec, 10:02
+> ‹Kai› signed, 10 Dec, 14:05
+To copy: Lin, it's your turn in Treasury: “Lantern wallet, milestone 2”, 500,000 CKB. Open Ringi on your computer to check it and sign.
+Before the first signature: You haven't compared the group's code yet. Do that once, before you sign: only then do you know that this is your group.
+[Sign in Neuron] [Don't sign, say why]
+
+=== Sam, and the chat has a new link
+‹Treasury› | 2 of 3 sign | You are ‹Sam› | Up to date, 14:05 | [Ask for a payment]
+‹Kai› has given the group's chat a new link, on 12 Dec.
+# Your turn
+  Nothing waits for you.
+# Waiting for others
+  ‹Lantern wallet, milestone 2›  500,000 CKB  to ‹the Lantern team›  <New address>  [Open]
+    (X) K ‹Kai› signed, 10 Dec
+    ( ) L ‹Lin›'s turn: 2 days (since 10 Dec)
+    You're the backup
+    Needed by 14 Dec
+    In the chat: 0000
+In the wallet: 12,400,000 CKB
+
 === Lin, no relay answers
 ‹Treasury› | 2 of 3 sign | You are ‹Lin› | Not up to date since 13:20. None of the group's relays answers, so news from the others can be missing. | [Ask for a payment]
 CAREFUL No relay can be reached, so nothing goes to the others. Look whether this computer is online.
@@ -1723,7 +1878,7 @@ To copy: Kai (called Lin before), it's your turn in Treasury: “Lantern wallet,
 
 === Kai, two computers
 ‹Treasury› | 2 of 3 sign | You are ‹Kai› | Up to date, 14:05 | [Ask for a payment]
-More than one computer speaks for you in this group. If you have only this one there, tell the others: with another, somebody can ask and say no in your name.
+This isn't the only computer that speaks for you in this group. If you have no other one, tell the others: somebody could ask for payments and say no in your name.
 # Your turn
   Nothing waits for you.
 # Waiting for others
@@ -1736,7 +1891,6 @@ In the wallet: 12,400,000 CKB
 
 === Sam, something from a computer that was taken out doesn't count
 ‹Treasury› | 2 of 3 sign | You are ‹Sam› | Up to date, 14:05 | [Ask for a payment]
-CAREFUL Something that came from a computer doesn't count any more, because that computer was taken out. Whoever set up the group chose what still does. It may have been somebody's no: ask them before you sign.
 # Your turn
   Nothing waits for you.
 # Waiting for others

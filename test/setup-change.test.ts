@@ -190,10 +190,14 @@ test("a new version of the group: other names, one more who can ask, another lin
   assert.match(linesIn(await changes(form, Kai)), /^Only the Ringi that set the group up/);
   assert.match(linesIn(await changes({ ...form, people: form.people.slice(1) })), /A place in the group stays there/);
   assert.match(linesIn(await changes({ ...form, name: "" })), /Give the group a name/);
+  const news = async (person: Neighbor): Promise<string> => linesIn(await town.relays.during(person.groups!.of(group)!.view({ open: null })));
+  assert.equal((await changes({ ...form, chat: "https://discord.com/api/webhooks/111111111111111111/abcd" })).outcome, "done");
+  await until("both have the first link", () => all.every((person) => groupAt(person, group).known?.group.version === 2));
+  assert.doesNotMatch(await news(Kai), /a new link/, "the first one takes nobody's place");
   const chat = "https://discord.com/api/webhooks/222222222222222222/efgh";
   const next: ChangeForm = { name: "Garden club", people: [...form.people.map((each) => (each.name === "Kai" ? { ...each, name: "Kai Lee" } : each)), { name: "Tom", chat: "" }], chat };
   assert.equal((await changes(next)).outcome, "done");
-  await until("both have it", () => all.every((person) => groupAt(person, group).known?.group.version === 2));
+  await until("both have it", () => all.every((person) => groupAt(person, group).known?.group.version === 3));
   for (const person of all) {
     const { name, people, chat: end } = await peopleAt(town, person, group);
     assert.equal(linesIn(name), "Garden club");
@@ -201,6 +205,9 @@ test("a new version of the group: other names, one more who can ask, another lin
     assert.equal(end, "efgh");
     assert.deepEqual(groupAt(person, group).known?.members.map(({ signer }) => signer !== null), [true, true, false, false]);
   }
+  // Whoever writes into the old link isn't heard any more: everybody but Lin reads that it's another one.
+  assert.match(await news(Kai), /Lin has given the group's chat a new link, on \d+ \w+\./);
+  assert.doesNotMatch(await news(Lin), /a new link/);
   // Whoever is new gets a line like everybody else.
   assert.match(await lineFrom(town, Lin, group, 3), /^ringi1/);
 });

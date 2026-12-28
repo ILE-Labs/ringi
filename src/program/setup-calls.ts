@@ -133,8 +133,10 @@ export interface People {
   /** "You are Kai" */
   readonly me: Words;
   readonly address: Address;
+  /** 16 characters that everybody in this group has, and nobody in one that only looks like it. */
+  readonly code: string;
   readonly says: readonly Say[];
-  /** What to compare with Neuron before anybody signs. Nothing for somebody without a key. */
+  /** What to compare before anybody signs. Nothing for somebody without a key. */
   readonly proofs: readonly Proof[];
   readonly people: readonly Person[];
   /** The last four characters of the chat's webhook: whoever has all of it can write there. Null if there's none. */
@@ -167,13 +169,23 @@ export interface Computer {
   readonly key: string;
   /** "Joined 9 Dec, 10:02", "This computer, joined 9 Dec, 10:02" */
   readonly text: string;
-  /** What it means to take it out, to be read before that's done. Null where that can't be done. */
-  readonly takeOut: Words | null;
+  /** Null where it can't be taken out. */
+  readonly takeOut: TakeOut | null;
 }
 
-/** Something to compare with Neuron, once and for all. */
+/** Taking a computer out, in two presses. */
+export interface TakeOut {
+  /** The first one: it only asks. */
+  readonly button: Words;
+  /** What it does, and what it doesn't, to be read before the second one. */
+  readonly says: readonly Say[];
+  /** The second one, which does it, with the name in it. */
+  readonly yes: Words;
+}
+
+/** Something to compare, once and for all: the addresses with Neuron, and the code with somebody else in the group. */
 export interface Proof {
-  readonly what: "own" | "group";
+  readonly what: "own" | "group" | "code";
   /** "Your own address, from Neuron" */
   readonly title: string;
   /** Where it stands in Neuron, one line each. */
@@ -232,7 +244,7 @@ export interface SetupCalls {
   readonly forNeuron: (question: OfGroup) => Promise<ForNeuron | No>;
   /** The page asks every few seconds, as it does with `view`. */
   readonly people: (question: OfGroup) => Promise<People | Waiting | No>;
-  /** Compares what was pasted with the group, and keeps in mind that it's the same. */
+  /** Compares what was pasted or typed with the group, and keeps in mind that it's the same. For the code, `address` is the code. */
   readonly compare: (question: OfGroup & { readonly what: Proof["what"]; readonly address: string }) => Promise<Compared | Mistakes<"address"> | No>;
   /** Makes a line for somebody. One from before that nobody has used is worth nothing from then on. */
   readonly invite: (question: OfGroup & { readonly seat: number }) => Promise<Invitation | No>;
