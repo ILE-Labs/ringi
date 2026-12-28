@@ -268,8 +268,9 @@ test("whatever somebody writes is text, stays in its place and turns nothing aro
     plan: its("plan", "Lin has one with this address"),
   };
   const isText = async (front: Front, kind: string, shell: string) => {
+    // Right after a press the page can still show for a moment what stood there before.
+    await front.tab.until(`JSON.stringify([...new Set([...document.querySelectorAll("bdi")].filter((each) => each.checkVisibility()).map((each) => each.textContent))]) === ${JSON.stringify(JSON.stringify([evil]))}`);
     assert.equal(await front.tab.run(TAGS), shell, kind);
-    assert.deepEqual(await front.tab.run('[...new Set([...document.querySelectorAll("bdi")].filter((each) => each.checkVisibility()).map((each) => each.textContent))]'), [evil], kind);
     assert.deepEqual(await front.tab.run(TURNED), [], kind);
     for (const width of [320, 1000]) assert.deepEqual(await front.outside(width), [], `${kind}, ${width}`);
   };
