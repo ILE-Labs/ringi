@@ -27,7 +27,7 @@ test("whoever has Neuron's settings file sets a group up and sends one line, and
   assert.ok(found.outcome === "settings" && found.groups.length === 1);
   const { form } = found.groups[0]!;
   assert.ok(form !== null && form.name === "Treasury" && form.threshold === "2" && form.people.length === 2);
-  const people = [...form.people.map((each, i) => ({ ...each, name: ["Lin", "Kai"][i] ?? "" })), { name: "Rui", address: "", chat: "" }];
+  const people = [...form.people.map((each, i) => ({ ...each, name: ["Lin", "Kai"][i] ?? "" })), { name: "Rui", address: null, chat: "" }];
   const plan = await ask(Lin, "plan", { ...form, people, me: LIN, relays: formFor(relays).relays });
   assert.ok(plan.outcome === "plan", linesIn(plan));
   // Pressed twice, at the same moment.
@@ -107,8 +107,14 @@ test("a line that somebody else has used, one that's too old and one with a newe
   const group = await setsUp(town, Lin);
   const says = async (person: Neighbor) => linesIn(await ask(person, "people", { group })).split("\n")[0] ?? "";
 
-  const first = await lineFrom(town, Lin, group, KAI);
-  const second = await lineFrom(town, Lin, group, KAI);
+  /** Whoever has sent one already hears that it's worth nothing now. */
+  const lineAfter = async (isAnother: boolean): Promise<string> => {
+    const made = await ask(Lin, "invite", { group, seat: KAI });
+    assert.ok(made.outcome === "line" && linesIn(made).includes("The line from before doesn't work any more: send Kai this one.") === isAnother);
+    return made.line;
+  };
+  const first = await lineAfter(false);
+  const second = await lineAfter(true);
   await pastes(town, Kai, first);
   await until("the first is told off", async () => (await says(Kai)).includes("has made a newer line for you"));
   await later(LINE_WORKS + 2 * MINUTE);
@@ -116,7 +122,7 @@ test("a line that somebody else has used, one that's too old and one with a newe
   await until("the second is too old", async () => (await says(Kai)).startsWith("This line is too old"));
 
   // Somebody reads the third, and is faster.
-  const third = await lineFrom(town, Lin, group, KAI);
+  const third = await lineAfter(false);
   await pastes(town, Rui, third);
   await until("somebody has Kai's place", () => isIn(Rui, group));
   await pastes(town, Kai, third);

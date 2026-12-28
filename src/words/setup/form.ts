@@ -18,6 +18,7 @@ const NAME = "Write a name.";
 const SAME_NAME = "This name stands here twice, or two that look alike. Give each of them one of their own, or nobody can tell them apart.";
 const NUMBER = "This isn't somebody's number in Discord: that one has 17 to 20 figures.";
 const SAME_NUMBER = "This number stands here twice. Each person has one of their own.";
+const NO_ADDRESS = "Put in their address. Neuron shows it to them under “Receive”.";
 const NOT_ADDRESS = "This isn't a whole CKB address: a character is wrong or missing. Copy it once more.";
 const MAINNET = "This address is for mainnet, and this Ringi works on testnet only. The right one starts with ckt1.";
 const NOT_KEY = "This address isn't one person's: it belongs to a group or a program. Ask for the one that Neuron shows under “Receive”.";
@@ -49,14 +50,14 @@ function readNames(people: readonly Omit<PersonForm, "address">[]): { readonly s
   return { seats, wrong };
 }
 
-/** The key behind each address, and null for whoever has none. */
+/** The key behind each address, and null for whoever has none. An address that somebody forgot doesn't mean that they have none. */
 function readKeys(people: readonly PersonForm[], wrong: readonly Mistakes<keyof PersonForm>[]): (Hex | null)[] {
   const keys = people.map(({ address }, i): Hex | null => {
+    if (address === null) return null;
     const typed = addressIn(address);
-    if (typed === "") return null;
     const found = lockIn(typed);
     const key = found === null ? null : keyOf(found.script);
-    const mistake = found === null ? NOT_ADDRESS : found.network === "mainnet" ? MAINNET : key === null ? NOT_KEY : undefined;
+    const mistake = typed === "" ? NO_ADDRESS : found === null ? NOT_ADDRESS : found.network === "mainnet" ? MAINNET : key === null ? NOT_KEY : undefined;
     if (mistake !== undefined) (wrong[i] as Mistakes<keyof PersonForm>).address = mistake;
     return key;
   });
@@ -94,7 +95,7 @@ export function readGroupForm(form: GroupForm): { readonly content: Contents["gr
   if (mistake !== undefined) fields.name = mistake;
   const { seats, wrong } = readNames(form.people);
   const keys = readKeys(form.people, wrong);
-  const signers = form.people.filter(({ address }) => address.trim() !== "").length;
+  const signers = form.people.filter(({ address }) => address !== null).length;
   if (seats.length > PLACES) fields.people = `These are ${grouped(seats.length)} people. ${MOST_PEOPLE}`;
   else if (signers === 0) fields.people = "Nobody here has a key to sign with. Put in the address of at least one of them.";
 

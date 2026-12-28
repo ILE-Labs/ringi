@@ -72,6 +72,18 @@ test("an address in the short form of before stands for the same lock, and no br
   }
 });
 
+test("an address that somebody forgot is a mistake, and doesn't make a group in which fewer can sign", () => {
+  const withSams = (address: string | null) => readGroupForm({ ...FORM, people: FORM.people.map((each, i) => (i === 2 ? { ...each, address } : each)) });
+  for (const forgotten of ["", " \n"]) {
+    const read = withSams(forgotten);
+    assert.ok("outcome" in read, "no group");
+    assert.deepEqual(read.people.map(({ address }) => address), [undefined, undefined, "Put in their address. Neuron shows it to them under “Receive”.", undefined]);
+  }
+  // Whoever has no key says so.
+  const read = withSams(null);
+  assert.ok("content" in read && read.content.config.public_key_hashes.length === 2 && read.content.seats[2]?.signer === undefined);
+});
+
 test("two names that a person can't tell apart are the same name", () => {
   const same = [
     ["Kai", "kai", "KAI", " K a i ", "Kai\u200b", "K\u00adai", "\uff2b\uff41\uff49", "\u041aai", "K\u0430i", "Ka\u0456", "\u039a\u03b1\u03b9", "Kai\u3164"],
@@ -100,10 +112,10 @@ function randomForm(random: Random): GroupForm {
   const network = random.chance(0.05) ? "mainnet" : "testnet";
   const all = Array.from({ length: count }, (_, i) => ({
     name: odd(names[i] ?? `Member ${i}`),
-    address: random.chance(0.3) ? "" : odd(encodeAddress(singleKey(random.chance(0.05) ? 1 : (keys[i] ?? 1)), network)),
+    address: random.chance(0.3) ? null : odd(encodeAddress(singleKey(random.chance(0.05) ? 1 : (keys[i] ?? 1)), network)),
     chat: random.chance(0.7) ? "" : odd(`${100_000_000_000_000_000n + BigInt(random.chance(0.05) ? 0 : i)}`),
   }));
-  const signers = all.filter(({ address }) => address !== "").length;
+  const signers = all.filter(({ address }) => address !== null).length;
   return {
     name: odd("Treasury"),
     people: all,

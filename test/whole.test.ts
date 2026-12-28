@@ -161,7 +161,7 @@ async function setsUp({ content, lin, settings }: Together): Promise<void> {
   const file = settingsForNeuron([{ group: settings, name: content.name }]);
   assert.ok(file.outcome === "written");
   const { form } = (await lin.setup("settings", {}, file.file)).groups[0];
-  const people = content.seats.map(({ name, chat = "" }, seat) => ({ name, chat, address: form.people[seat]?.address ?? "" }));
+  const people = content.seats.map(({ name, chat = "" }, seat) => ({ name, chat, address: form.people[seat]?.address ?? null }));
   const plan = await lin.setup("plan", { ...form, people, me: lin.person.seat, chat: content.chat ?? "", relays: content.relays.join("\n") });
   assert.equal(plan.outcome, "plan", JSON.stringify(plan));
   const made = await lin.setup("setUp", { draft: plan.draft });

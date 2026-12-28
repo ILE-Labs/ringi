@@ -11,7 +11,7 @@ const flat = (all: Words): string => all.map((part) => (typeof part === "string"
 const isWords = (value: unknown): value is Words =>
   Array.isArray(value) && value.every((each) => typeof each === "string" || (typeof each === "object" && each !== null && "theirs" in each));
 const isSay = (value: unknown): value is Say => typeof value === "object" && value !== null && "tone" in value;
-const SHOWN_ONLY = new Set(["address", "change", "chat", "draft", "form", "group", "key", "line", "outcome", "relays"]);
+const SHOWN_ONLY = new Set(["address", "addresses", "change", "chat", "draft", "form", "group", "key", "line", "outcome", "relays"]);
 
 function linesOf(value: unknown, isAsked: boolean): string[] {
   if (typeof value === "string") return value === "" ? [] : [value];

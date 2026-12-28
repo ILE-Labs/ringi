@@ -37,6 +37,7 @@ export const foundWords = (name: string, { lock, config }: Pick<Contents["group"
   rule: foundRule(config),
   address: groupAddress(lock),
   form,
+  addresses: config.public_key_hashes.flatMap((key) => memberAddresses(key, "testnet")),
   why: [],
 });
 
@@ -57,6 +58,7 @@ export const cantHave = (name: string, why: CantHave): FoundGroup => ({
   rule: [],
   address: null,
   form: null,
+  addresses: [],
   why: [CANT_HAVE[why]],
 });
 
@@ -176,6 +178,8 @@ export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (n
     if (line !== undefined) return [`Has a line that works until ${momentOf(line.until, when)}`];
     return keys.length > 0 ? [] : [time === null ? "Not here yet" : `Taken out ${today.moment(time)}`];
   };
+  /** Somebody has no computer in the group yet, and no line that lets one in. */
+  const isMissing = members.some(({ seat, keys }) => keys.length === 0 && goneFrom(seat) === null && !lines.some((line) => line.seat === seat));
   return {
     outcome: "people",
     name: [theirs(group.name, LIMITS.name)],
@@ -184,6 +188,7 @@ export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (n
     address: groupAddress(group.lock),
     says: [
       ...(isRemoved ? [careful(["This Ringi was taken out of the group. Nothing can be asked for or signed here any more."])] : []),
+      ...(isCreator && isMissing ? [note(["Whoever isn't here yet needs a line from you: make it here, and send it to them. They paste it into Ringi on their own computer."])] : []),
       ...(isCreator && knows.length > 0
         ? [careful(["Somebody whose Ringi was taken out still knows the link to the group's chat, and can write there. In Discord, delete that webhook, make a new one, and put it in here."])]
         : []),
@@ -209,8 +214,8 @@ export function peopleWords({ known, me, seat, lines, compared }: Crew, when: (n
   };
 }
 
-/** The line itself, for the one person that it lets in. */
-export function invitationWords(line: string, name: Words, signs: boolean, until: number, when: (now: number) => When): Invitation {
+/** The line itself, for the one person that it lets in. `isAnother`: there was one for them already, and nobody had used it. */
+export function invitationWords(line: string, name: Words, { signs, isAnother }: { readonly signs: boolean; readonly isAnother: boolean }, until: number, when: (now: number) => When): Invitation {
   return {
     outcome: "line",
     line,
@@ -218,6 +223,7 @@ export function invitationWords(line: string, name: Words, signs: boolean, until
       careful(
         say`Send it to ${name} alone, where nobody else reads it: whoever pastes it first gets ${name}'s place. They could read everything, and ask for payments as ${name}.${signs ? " They couldn't sign: that takes the key in Neuron." : ""}`,
       ),
+      ...(isAnother ? [note(say`The line from before doesn't work any more: send ${name} this one.`)] : []),
       note([`It works once, until ${momentOf(until, when)}. Ringi doesn't keep it, so copy it now. If it gets lost, make another one.`]),
     ],
   };

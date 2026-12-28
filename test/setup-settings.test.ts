@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { encodeAddress } from "../src/engine/address.ts";
 import { codeOf } from "../src/engine/locks.ts";
 import type { FoundGroup, GroupForm } from "../src/program/setup-calls.ts";
-import { groupWith, keyOf } from "../src/setup/keys.ts";
+import { groupWith, keyOf, lockIn } from "../src/setup/keys.ts";
 import { readSettings } from "../src/setup/settings.ts";
 import { plain } from "../src/words/group/text.ts";
 import { readGroupForm } from "../src/words/setup/index.ts";
@@ -46,9 +46,10 @@ test("Neuron's own file: every group in it comes back as a form, and makes the s
   assert.ok(typeof found !== "string" && found.length > 1);
   assert.deepEqual(found.map(lockOf), Object.keys(multisig_configs));
   assert.deepEqual(found.map(({ name }) => plain(name)), Object.values(multisig_configs).map(({ alias }) => alias));
-  for (const { form, address: its, rule } of found) {
+  for (const { form, address: its, addresses, rule } of found) {
     assert.ok(its !== null && plain(rule).includes("sign") && form?.relays === RELAYS && form.me === null);
     assert.ok(form.people.every(({ name, chat }) => name === "" && chat === ""));
+    assert.deepEqual(addresses.map(({ text }) => text), form.people.map(({ address }) => address));
   }
 });
 
@@ -68,6 +69,9 @@ test("ckb-cli's file: the short addresses, and the lock by its own word for it, 
   // The whole file of a transaction, as ckb-cli writes it.
   const whole = readSettings(new TextEncoder().encode(JSON.stringify({ transaction: { version: "0x0" }, multisig_configs: { [args]: { ...entry, lock_code_hash: older } }, signatures: {} })), RELAYS);
   assert.ok(typeof whole !== "string" && whole[0]?.form !== null);
+  // Neuron shows none of the short ones any more.
+  assert.deepEqual(whole[0]?.addresses.map(({ text }) => keyOf(lockIn(text)?.script ?? assert.fail())), addresses.map((each) => keyOf(lockIn(each)?.script ?? assert.fail())));
+  assert.ok(whole[0]?.addresses.every(({ text }) => text.startsWith("ckt1q") && text.length === 97));
 });
 
 test("a group that Ringi can't have says why, and the others in the same file are there", () => {

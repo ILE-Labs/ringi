@@ -62,7 +62,7 @@ export const formFor = (relays: Relays, changes: Partial<GroupForm> = {}): Group
   people: [
     { name: "Lin", address: addressOfKey(11), chat: "" },
     { name: "Kai", address: addressOfKey(12), chat: "" },
-    { name: "Rui", address: "", chat: "" },
+    { name: "Rui", address: null, chat: "" },
   ],
   threshold: "2",
   me: 0,

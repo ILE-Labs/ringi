@@ -170,7 +170,7 @@ const nothing = fields<setup.Nothing>({});
 const ofGroup = fields<setup.OfGroup>({ group: text });
 const groupForm = fields<setup.GroupForm>({
   name: text,
-  people: list(fields<setup.PersonForm>({ name: text, address: text, chat: text })),
+  people: list(fields<setup.PersonForm>({ name: text, address: maybe(text), chat: text })),
   threshold: text,
   first: place,
   lock: one("multisig-v2", "multisig-genesis"),
@@ -190,7 +190,7 @@ const groups = fields<setup.Groups>({
 });
 const settings = fields<setup.Settings>({
   outcome: one("settings"),
-  groups: list(fields<setup.FoundGroup>({ name: words, rule: words, address: maybe(address), form: maybe(groupForm), why: words })),
+  groups: list(fields<setup.FoundGroup>({ name: words, rule: words, address: maybe(address), form: maybe(groupForm), addresses, why: words })),
 });
 const planned = fields<setup.Plan["people"][number]>({ name: words, what: text, address: maybe(address) });
 const plan = fields<setup.Plan>({ outcome: one("plan"), draft: text, name: words, rule: words, address, people: list(planned), says });

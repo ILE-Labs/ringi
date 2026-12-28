@@ -39,8 +39,8 @@ export interface GroupCard extends OfGroup {
 /** Somebody who is to be in the group, as it was typed. */
 export interface PersonForm {
   readonly name: string;
-  /** Their address in Neuron: they sign with its key. Empty for somebody who has no key and can only ask. */
-  readonly address: string;
+  /** Their address in Neuron: they sign with its key. Null for somebody who has no key and can only ask. */
+  readonly address: string | null;
   /** Their number in the group's chat, so that the chat can call them. May be empty. */
   readonly chat: string;
 }
@@ -81,6 +81,8 @@ export interface FoundGroup {
   readonly address: Address | null;
   /** All that the file knows. The names are missing, and which of them you are. Null if Ringi can't have this group. */
   readonly form: GroupForm | null;
+  /** The addresses of those in the form, in their places, as their Neuron shows them. */
+  readonly addresses: readonly Address[];
   /** Why it can't. */
   readonly why: Words;
 }

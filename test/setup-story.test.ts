@@ -26,7 +26,7 @@ test("four programs, one settings file, three lines, two payments: all say the s
   const found = await ask(Lin, "settings", {}, file.file);
   assert.ok(found.outcome === "settings");
   const form = found.groups[0]?.form ?? assert.fail();
-  const people = [...form.people, { name: "", address: "", chat: "" }].map((each, i) => ({ ...each, name: NAMES[i] ?? "" }));
+  const people = [...form.people, { name: "", address: null, chat: "" }].map((each, i) => ({ ...each, name: NAMES[i] ?? "" }));
   const plan = await ask(Lin, "plan", { ...form, people, me: 0, relays: formFor(relays).relays });
   assert.ok(plan.outcome === "plan", linesIn(plan));
   const made = await ask(Lin, "setUp", { draft: plan.draft });

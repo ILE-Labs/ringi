@@ -180,13 +180,14 @@ export function setupOf(groups: Groups, { now = Date.now, zone }: SetupOptions =
         const me = known.members[here.seat];
         if (member === undefined || me === undefined) return words.NO_PLACE;
         const secret = randomBytes(16).toString("hex");
+        const isAnother = linesOf(here).some((line) => line.seat === seat);
         // The day begins now. A note holds whole numbers.
         const at = Math.floor(now());
         const before = [...allMade(running.store.notes).values()].filter((made) => made.seat === seat).map(({ nth }) => nth);
         const failed = await note(here, [madeNote(nameOf(secret), { seat, nth: Math.max(0, ...before) + 1, at, by: null })]);
         if (failed !== null) return failed;
         const line = writeLine({ group, creator, secret, seat, relays: known.group.relays, from: me.name });
-        return words.invitationWords(line, nameIn(here, seat), member.signer !== null, at + LINE_WORKS, when);
+        return words.invitationWords(line, nameIn(here, seat), { signs: member.signer !== null, isAnother }, at + LINE_WORKS, when);
       }),
 
     takeOut: ({ group, key }) =>

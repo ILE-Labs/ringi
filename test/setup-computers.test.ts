@@ -56,7 +56,7 @@ test("three lines, pasted in every order while Lin's Ringi is closed: all three 
     const town = await townOf(t, ["Lin", "Kai", "Rui", "Sam"], { seed: 30 + i });
     const { Lin, all, close, start, until } = town;
     for (const person of all) await start(person);
-    const group = await setsUp(town, Lin, { people: [...formFor(town.relays).people, { name: "Sam", address: "", chat: "" }] });
+    const group = await setsUp(town, Lin, { people: [...formFor(town.relays).people, { name: "Sam", address: null, chat: "" }] });
     const lines = [];
     for (const seat of [1, 2, 3]) lines.push(await lineFrom(town, Lin, group, seat));
     // The first of them comes just in time, now and then.

@@ -106,11 +106,11 @@ says:
 outcome: mistakes
 fields:
   name: Give the group a name. Everybody in it sees that.
-  people: Nobody here has a key to sign with. Put in the address of at least one of them.
   threshold: Write how many of them have to sign, in figures.
   me: Say which of them you are.
 people:
   - name: Write a name.
+    address: Put in their address. Neuron shows it to them under “Receive”.
 
 === plan: Names
 outcome: mistakes
@@ -181,6 +181,7 @@ name: ‹Treasury›
 rule: 2 of 3 sign
 me: You are ‹Lin›
 says:
+  - Whoever isn't here yet needs a line from you: make it here, and send it to them. They paste it into Ringi on their own computer.
   - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
 proofs:
   - what: own
@@ -223,6 +224,7 @@ name: ‹Treasury›
 rule: 2 of 3 sign
 me: You are ‹Lin›
 says:
+  - Whoever isn't here yet needs a line from you: make it here, and send it to them. They paste it into Ringi on their own computer.
   - Only this computer can let people in and take them out. If it's ever gone, payments go on as before, and one of you can set the group up anew, with the same address.
 proofs:
   - what: own
@@ -640,6 +642,12 @@ says:
 === invite: For Rui
 says:
   - CAREFUL Send it to ‹Rui› alone, where nobody else reads it: whoever pastes it first gets ‹Rui›'s place. They could read everything, and ask for payments as ‹Rui›.
+  - It works once, until 13 Dec, 14:05. Ringi doesn't keep it, so copy it now. If it gets lost, make another one.
+
+=== invite: For Kai, once more
+says:
+  - CAREFUL Send it to ‹Kai› alone, where nobody else reads it: whoever pastes it first gets ‹Kai›'s place. They could read everything, and ask for payments as ‹Kai›. They couldn't sign: that takes the key in Neuron.
+  - The line from before doesn't work any more: send ‹Kai› this one.
   - It works once, until 13 Dec, 14:05. Ringi doesn't keep it, so copy it now. If it gets lost, make another one.
 
 === invite: It's not Kai's to do
