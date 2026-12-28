@@ -1,5 +1,6 @@
 // A group as somebody has typed it: what's wrong with it, field by field, and what it comes to.
 
+import { numberIn, webhookOf } from "../../chat/discord.ts";
 import type { Hex } from "../../engine/sheet.ts";
 import { LIMITS } from "../../group/limits.ts";
 import { isAddressOnTheWeb, looksOf } from "../../group/text.ts";
@@ -36,7 +37,7 @@ function readNames(people: readonly Omit<PersonForm, "address">[]): { readonly s
     if (mistake !== undefined) mistakes.name = mistake;
     const chat = person.chat.trim();
     if (chat === "") return { name };
-    if (!/^\d{17,20}$/.test(chat)) mistakes.chat = NUMBER;
+    if (numberIn(chat) === null) mistakes.chat = NUMBER;
     return { name, chat };
   });
   for (const [i, { name, chat }] of seats.entries()) {
@@ -71,7 +72,7 @@ function readChat(typed: string, fields: Mistakes<"chat">): { readonly chat?: st
   const { text, mistake } = lineIn(typed, LIMITS.link);
   const chat = asWritten(text);
   if (mistake !== undefined) fields.chat = mistake;
-  else if (!isAddressOnTheWeb(chat, "https:")) fields.chat = CHAT;
+  else if (webhookOf(chat) === null) fields.chat = CHAT;
   return { chat };
 }
 

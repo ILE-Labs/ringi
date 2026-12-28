@@ -111,7 +111,7 @@ function randomForm(random: Random): GroupForm {
     first: random.chance(0.8) ? 0 : random.int(0, 3),
     lock: random.pick(["multisig-v2", "multisig-genesis"]),
     me: random.chance(0.05) ? random.pick([null, -1, 99, 0.5]) : random.int(0, count - 1),
-    chat: random.chance(0.5) ? "" : odd("https://chat.example/webhooks/1/abcd"),
+    chat: random.chance(0.5) ? "" : odd("https://discord.com/api/webhooks/111111111111111111/abcd"),
     relays: random.chance(0.1) ? random.pick(HOSTILE) : Array.from({ length: random.int(1, 5) }, (_, i) => `wss://${i}.relay.example${random.pick(["", "/", "/x"])}`).join(random.pick([" ", "\n", ", "])),
   };
 }
@@ -146,7 +146,7 @@ test("whatever is typed is refused with the reason, or makes a group that the ru
     const change: ChangeForm = {
       name: random.chance(0.1) ? random.pick(HOSTILE) : "Garden club",
       people: [...content.seats.map(({ name, chat }) => ({ name: random.chance(0.05) ? random.pick(HOSTILE) : name, chat: chat ?? "" })), ...names.slice(0, random.int(0, 2)).map((name) => ({ name: `${name} the new one`, chat: "" }))],
-      chat: random.pick([null, "", "https://chat.example/webhooks/2/efgh"]),
+      chat: random.pick([null, "", "https://discord.com/api/webhooks/222222222222222222/efgh"]),
     };
     const changed = readChangeForm(change, content);
     if ("outcome" in changed) {

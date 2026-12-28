@@ -48,7 +48,7 @@ export const FORM: GroupForm = {
   ],
   threshold: "2",
   me: LIN,
-  chat: "https://chat.example/webhooks/1/abcd1234",
+  chat: "https://discord.com/api/webhooks/111111111111111111/abcd1234",
 };
 const mistakes = (changes: Partial<GroupForm>): GroupMistakes => {
   const read = words.readGroupForm({ ...FORM, ...changes });
@@ -161,7 +161,7 @@ export const SCENES: { readonly [Name in keyof SetupCalls]: Readonly<Record<stri
     "Lin, two lines are out": crew([first, lins], LINS, { lines: [{ seat: KAI, until: NOW + 24 * HOUR }, { seat: RUI, until: NOW + 23 * HOUR }], compared: new Set(["group"]) }),
     "Lin, all are in, and Kai with two computers": crew([...all, joined(KAI, KAIS_OTHER, 5 * MINUTE)], LINS, { compared: new Set(["own", "group"]) }),
     "Lin has taken Kai's computer out": crew([...all, kaiOut], LINS),
-    "Lin has taken Kai's computer out, and the chat has a new link": crew([...all, kaiOut, renamed({ chat: "https://chat.example/webhooks/2/wxyz9876" }, 5 * MINUTE)], LINS),
+    "Lin has taken Kai's computer out, and the chat has a new link": crew([...all, kaiOut, renamed({ chat: "https://discord.com/api/webhooks/222222222222222222/wxyz9876" }, 5 * MINUTE)], LINS),
     "Kai, just joined": crew(all.slice(0, 3), KAIS),
     "Kai, whose computer was taken out": crew([...all, kaiOut], KAIS),
     "Lin, on another computer than the one that set the group up": crew([...all, joined(LIN, LINS_OTHER, 5 * MINUTE)], LINS_OTHER),
