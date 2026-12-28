@@ -276,6 +276,11 @@ test("whatever is wrong with a draft, the answer names the field and the reason"
     ["field.form earlier.0", "request", { earlier: ["0x"] }],
     ["list.order items", "removed", { items: [idOf(2), idOf(1)] }],
     ["field.form key", "removed", { key: `02${messageKey(2)}` }],
+    // Half of all 32 bytes are no point on the curve, so no key either: nobody could write to them.
+    ...["00".repeat(32), idOf(5), "ff".repeat(32)].flatMap((key): typeof wrong => [
+      ["field.form key", "joined", { key }],
+      ["field.form key", "removed", { key }],
+    ]),
     ["field.form request", "refused", { request: "" }],
     ["field.form seat", "joined", { seat: -1 }],
     ["field.form seat", "joined", { seat: 0.5 }],

@@ -5,7 +5,7 @@ import { CKB, addressOf, groupOf } from "../chain.ts";
 import { singleKey } from "../build.ts";
 import type { Item } from "../../src/group/items.ts";
 import { LIMITS } from "../../src/group/limits.ts";
-import { AT, MINUTE, idOf, itemAs } from "../group/items.ts";
+import { AT, MINUTE, idOf, itemAs, messageKey } from "../group/items.ts";
 import { Ringi, Stage, people, type Staging } from "../group/stage.ts";
 import { FACTS, NAMES } from "./answers.ts";
 import type { SceneOf } from "./scenes.ts";
@@ -157,7 +157,7 @@ export function rows(): Readonly<Record<string, SceneOf>> {
     const other = new Stage({ settings: groupOf("multisig-v2", 0, 1, [11, 12]) });
     other.fund(500);
     const [here] = other.ringis as [Ringi];
-    lin.hears(here.asks({ amount: ckb(90) }, []), here.writes("joined", { seat: 1, key: idOf(7) }, []));
+    lin.hears(here.asks({ amount: ckb(90) }, []), here.writes("joined", { seat: 1, key: messageKey(7) }, []));
     all["10. Lin, when something of another group comes"] = seen(lin);
   }
   return all;

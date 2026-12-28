@@ -4,7 +4,7 @@
 import type { JsonValue } from "../engine/json.ts";
 import { Stopped } from "../engine/reasons.ts";
 import type { Hex } from "../engine/sheet.ts";
-import { isKey } from "../nostr/event.ts";
+import { canRead, isKey } from "../nostr/event.ts";
 import { InField, Stop, type OwnReason } from "./reasons.ts";
 import { isAddressOnTheWeb, isBlank, isDay, isPlainLine, lengthOf } from "./text.ts";
 
@@ -124,10 +124,20 @@ export const whole =
     return number;
   };
 
-/** A message key, or the id of an item: written as Nostr writes them. */
+/** The id of an item: written as Nostr writes them. */
 export const id: Reader<string> = (value) => {
   if (!isKey(value)) throw new Stop("field.form");
   return value;
+};
+
+/**
+ * A message key, written in the same way. Not every 32 bytes are one, and nobody could write to those that aren't: whoever
+ * was let in with them would never hear of anything.
+ */
+export const messageKey: Reader<string> = (value) => {
+  const key = id(value);
+  if (!canRead(key)) throw new Stop("field.form");
+  return key;
 };
 
 /** Ids whose order says nothing, so there's one way to write them: from the lowest to the highest, each of them once. */

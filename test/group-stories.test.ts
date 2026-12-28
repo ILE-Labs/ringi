@@ -11,7 +11,7 @@ import type { Item } from "../src/group/items.ts";
 import { LIMITS } from "../src/group/limits.ts";
 import { singleKey } from "./build.ts";
 import { CKB, PAYEE, addressOf, groupOf } from "./chain.ts";
-import { idOf, itemAs, requestContent, written } from "./group/items.ts";
+import { idOf, itemAs, messageKey, requestContent, written } from "./group/items.ts";
 import { withPayment } from "./group/nodes.ts";
 import { Ringi, Stage, people, type Staging } from "./group/stage.ts";
 
@@ -218,11 +218,11 @@ test("10. an item of one group counts for nothing in another one of the same peo
   other.fund(500);
   const [here] = other.ringis as [Ringi];
   const foreign = here.asks({ amount: ckb(90) }, []);
-  const next = here.writes("joined", { seat: 1, key: idOf(7) }, []);
+  const next = here.writes("joined", { seat: 1, key: messageKey(7) }, []);
   for (const ringi of [kai, lin]) ringi.hears(foreign, next);
   assert.deepEqual(lin.look().requests, []);
   assert.deepEqual(lin.look().ignored.map(({ reason }) => reason), ["counts.other-group", "counts.other-group"]);
-  assert(!lin.look().group.members.some(({ keys }) => keys.includes(idOf(7))));
+  assert(!lin.look().group.members.some(({ keys }) => keys.includes(messageKey(7))));
 });
 
 // The two ways in which a payment looked explained and wasn't.

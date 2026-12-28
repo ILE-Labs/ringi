@@ -15,6 +15,7 @@ import {
   index,
   line,
   list,
+  messageKey,
   object,
   optional,
   someHex,
@@ -169,8 +170,8 @@ export const TYPES: { readonly [T in ItemType]: Type<Contents[T]> } = {
     },
     check: checkGroup,
   },
-  joined: { by: "creator", fields: { seat: whole(0), key: id } },
-  removed: { by: "creator", fields: { key: id, items: ids } },
+  joined: { by: "creator", fields: { seat: whole(0), key: messageKey } },
+  removed: { by: "creator", fields: { key: messageKey, items: ids } },
   request: {
     by: "seat",
     fields: {
