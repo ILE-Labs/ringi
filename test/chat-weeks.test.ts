@@ -1,16 +1,18 @@
 // A group for weeks, with Ringis that open and close, and everything around them that can fail. The chat has to hear of
-// whatever somebody could tell it for ten minutes. More of them: RINGI_WEEKS=1000 RINGI_SEED=1. What they came to stands
-// in the test's own lines.
+// whatever somebody could tell it for ten minutes. More of them: RINGI_WEEKS=1000 RINGI_SEED=1, and RINGI_POSTED=100 for
+// those over the real delivery. What they came to stands in the test's own lines.
 
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 
 import { quick } from "./chat/between.ts";
 import { MINUTE, SECOND } from "./chat/play.ts";
+import { posted } from "./chat/posted.ts";
 import { Weeks, type Told } from "./chat/weeks.ts";
 import { Random } from "./random.ts";
 
 const WEEKS = Number(process.env["RINGI_WEEKS"] ?? 12);
+const POSTED = Number(process.env["RINGI_POSTED"] ?? 0.15);
 const FIRST = Number(process.env["RINGI_SEED"] ?? 1);
 
 /** Plays groups until they've had so many weeks together. */
@@ -42,3 +44,5 @@ async function plays(t: TestContext, all: number, between: typeof quick): Promis
 }
 
 test("whatever somebody could tell the chat for ten minutes, it knows, and hardly anything twice", (t) => plays(t, WEEKS, quick));
+
+test("the same over the real delivery, with relays that do what strfry does and lose things", (t) => plays(t, POSTED, posted));
