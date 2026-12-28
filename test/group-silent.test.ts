@@ -373,15 +373,18 @@ test("what has landed stays where it is while one node is silent, or both, and n
   }
 });
 
-test("a Ringi that was started without a network says so, and nothing of any payment", CHROME, async () => {
+test("a Ringi that was started without a network says so, shows what was asked for, and of nothing how it stands", CHROME, async () => {
   const sentence = "Neither of the two public nodes answers. Look whether this computer is online.";
-  const { stage, sees, text, renew } = await play(chrome, LIN, (its) => {
+  const { stage, tab, sees, text, renew } = await play(chrome, LIN, (its) => {
     its.requests.push(...ALL);
     its.nodes = 0;
     its.so = { troubles: [{ about: "nodes", reason: "nodes.silent", sentence }] };
   });
-  await sees(`Ringi can't say yet where the payments stand. ${sentence} Ringi keeps looking.`);
-  assert.doesNotMatch(await text("body"), /Server costs|Lantern|Your turn|Landed/);
+  await sees("Ringi can't say yet where these stand");
+  await sees("Neither of the two public nodes answers.");
+  assert.match(await text("body"), /Lantern wallet, milestone 2/);
+  assert.doesNotMatch(await text("body"), /Check and sign|Next: you|Landed/);
+  assert.deepEqual(await tab.run('[".unknown .card", ".yours .card", ".others", ".landed", ".seals li"].map((each) => document.querySelectorAll(each).length > 0)'), [true, false, false, false, false]);
   stage.nodes = 2;
   stage.so = {};
   await renew();

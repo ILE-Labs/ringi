@@ -44,7 +44,8 @@ test("three members ask, check and sign on their pages, one saves a file in Neur
   const now = () => Number(chain.blocks.at(-1)!.header.timestamp) + 4000;
   const desks = running.map(({ program }) => deskOf(program, { check: quickCheck, zone: "UTC", now, patience: 20_000, limit: 60_000 }));
   const [first, second, asking] = desks as [Calls, Calls, Calls];
-  assert.equal((await first.view({ open: null })).outcome, "no", "nothing is said before the first look");
+  const atStart = await first.view({ open: null });
+  assert.ok(atStart.outcome === "view" && !atStart.fresh.isNow && atStart.blocks.every(({ cards }) => cards.length === 0), "before the first look there's what's on the disk, and that's no request yet");
   await look();
 
   const form = { purpose: "Hall for the meeting", recipient: "", link: "", payee: addressOf(PAYEE), amount: "100", due: "", note: "" };
