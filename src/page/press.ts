@@ -3,7 +3,7 @@
 import type { No, Words } from "../program/calls.ts";
 import { LABELS } from "../words/labels.ts";
 import { make, named, said } from "./dom.ts";
-import type { Silent } from "./talk.ts";
+import { FILE_BYTES, type Silent } from "./talk.ts";
 
 /** Where the page can be. */
 export type Where =
@@ -18,14 +18,18 @@ export interface Correcting {
   readonly corrects: string | null;
 }
 
-/** What each part of the page can ask of the whole one. */
-export interface Host {
-  readonly go: (where: Where) => void;
-  readonly back: () => void;
+/** What a press needs of its page. */
+export interface Asker {
   /** Asks at once how everything stands. */
   readonly refresh: () => Promise<void>;
   /** Why nothing can be pressed: what's on the screen isn't up to date. */
   readonly trouble: () => Words | null;
+}
+
+/** What each part of the group's page can ask of the whole one. */
+export interface Host extends Asker {
+  readonly go: (where: Where) => void;
+  readonly back: () => void;
 }
 
 /** One of the page's pages. It stays as somebody left it, with all that they've typed. */
@@ -43,6 +47,14 @@ export function button(text: string, kind: "" | "main" | "back", press: () => un
   if (id !== "") element.id = id;
   element.addEventListener("click", () => void press());
   return element;
+}
+
+/** What Enter does in a field. Whoever writes Chinese or Japanese also chooses their characters with it: that isn't meant. */
+export function onEnter(element: HTMLElement, press: (event: KeyboardEvent) => unknown) {
+  element.addEventListener("keydown", (event) => {
+    // Safari says only by this number that the key was for the characters.
+    if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) press(event);
+  });
 }
 
 /** A button's own words, and then what it's about: many buttons say "Open", and two payments can be for the same thing. */
@@ -83,13 +95,48 @@ export function told(): Told {
   };
 }
 
-const isTrouble = (answer: { readonly outcome: string }): answer is Silent | No => answer.outcome === "silent" || answer.outcome === "no";
+/** What opens a file that Neuron has saved, and what takes it then. If it's too large, that's said at this place. */
+export function opening(place: Told, take: (file: File) => unknown): HTMLElement[] {
+  const file = make("input", "unseen");
+  file.type = "file";
+  file.id = "neuron-file";
+  file.accept = ".json,application/json";
+  file.addEventListener("change", () => {
+    const [chosen] = file.files ?? [];
+    // So that the same file can be opened again.
+    file.value = "";
+    if (chosen === undefined) return;
+    if (chosen.size > FILE_BYTES) return place.say([LABELS.loadLarge]);
+    void take(chosen);
+  });
+  const label = make("label", "button", LABELS.load);
+  label.htmlFor = file.id;
+  return [file, label];
+}
+
+/** A button that copies this text, and the place where it says whether that worked. */
+export function copying(name: string, kind: "" | "main", text: string, id = ""): { readonly copy: HTMLButtonElement; readonly copied: Told } {
+  const copied = told();
+  const copy = button(name, kind, async () => {
+    copied.say([]);
+    try {
+      await navigator.clipboard.writeText(text);
+      copied.say([LABELS.copied]);
+    } catch {
+      copied.say([LABELS.notCopied]);
+    }
+  }, id);
+  return { copy, copied };
+}
+
+/** Nothing came back that a page could show, but the reason. */
+export const isTrouble = (answer: { readonly outcome: string }): answer is Silent | No => answer.outcome === "silent" || answer.outcome === "no";
 
 /**
  * Does what a press is for, once: as long as Ringi hasn't answered, the same press again does nothing. Gives back what
  * the caller has to show, and null when there's nothing more to say. `about`: see `Told`.
  */
-export function presses(host: Host) {
+export function presses(host: Asker) {
   let isBusy = false;
   return async <Answer extends { readonly outcome: string }>(place: Told, run: () => Promise<Answer>, about: string | null = null): Promise<Exclude<Answer, Silent | No> | null> => {
     if (isBusy) return null;

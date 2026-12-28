@@ -7,13 +7,11 @@ import type { AtNeuron, Opened, Payment, Step, View } from "../program/calls.ts"
 import { LABELS } from "../words/labels.ts";
 import { entry } from "./ask.ts";
 import { compare } from "./compare.ts";
-import { addressOf, fill, folded, goTo, lineOf, make, named, said, section, tableOf, toned } from "./dom.ts";
+import { addressOf, fill, folded, goTo, lineOf, make, named, said, sayOf, section, tableOf } from "./dom.ts";
 import { sealOf } from "./home.ts";
-import { button, presses, told, type Host, type Page, type Told } from "./press.ts";
+import { button, copying, opening, presses, told, type Host, type Page, type Told } from "./press.ts";
 import { part, type Part } from "./renew.ts";
 import { ask } from "./talk.ts";
-
-const FILE_BYTES = 5 * 1024 * 1024;
 
 /** What the payment does. One that's only a group's payment to somebody is told in two sentences. */
 function paymentOf({ title, lines, plain, network, details }: PaymentWords): Node[] {
@@ -117,20 +115,9 @@ const stepsOf = (host: Host, act: ReturnType<typeof presses>, sign: () => Promis
   part("div", "", (data) => {
     if (data === null) return [];
     const { neuron, ends } = data;
-    const file = make("input", "unseen");
-    file.type = "file";
-    file.id = "neuron-file";
-    file.accept = ".json,application/json";
-    file.addEventListener("change", async () => {
-      const [chosen] = file.files ?? [];
-      // So that the same file can be opened again.
-      file.value = "";
-      if (chosen === undefined) return;
-      if (chosen.size > FILE_BYTES) return place.say([LABELS.loadLarge]);
-      if ((await act(place, () => ask("load", { request }, chosen))) !== null) await host.refresh();
-    });
-    const label = make("label", "button", LABELS.load);
-    label.htmlFor = file.id;
+    const load = async (file: File) => {
+      if ((await act(place, () => ask("load", { request }, file))) !== null) await host.refresh();
+    };
     const steps = neuron.steps.map(({ text, shows, otherwise }) =>
       make(
         "li",
@@ -150,9 +137,9 @@ const stepsOf = (host: Host, act: ReturnType<typeof presses>, sign: () => Promis
         "section",
         "card first note",
         make("ol", "steps", ...steps),
-        make("ul", "lines", ...neuron.says.map(({ tone, text }) => toned(tone, ...said(text)))),
+        make("ul", "lines", ...neuron.says.map(sayOf)),
         make("p", "buttons", button(LABELS.again, "", sign, "again"), make("span", "soft", LABELS.againAbout)),
-        ...(neuron.isLast ? [] : [make("p", "buttons", file, label, make("span", "soft", LABELS.loadAbout))]),
+        ...(neuron.isLast ? [] : [make("p", "buttons", ...opening(place, load), make("span", "soft", LABELS.loadAbout))]),
       ),
     ];
   });
@@ -215,7 +202,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
   const back = button(LABELS.back, "back", host.back);
   const title = part<Opened["title"]>("p", "title", said);
   const heading = part<Opened["heading"]>("h1", "", said);
-  const says = part<Opened["says"]>("ul", "lines", (all) => all.map(({ tone, text }) => toned(tone, ...said(text))));
+  const says = part<Opened["says"]>("ul", "lines", (all) => all.map(sayOf));
   const instead = part<Opened["instead"]>("div", "", (other) =>
     other === null ? [] : [make("p", "buttons", button(other.button, "main", () => host.go({ page: "payment", request: other.request }), "instead"))],
   );
@@ -331,16 +318,7 @@ export function paymentPage(request: string, host: Host): Page<View> {
   );
   const reminder = part<string | null>("div", "", (text) => {
     if (text === null) return [];
-    const copied = told();
-    const copy = button(LABELS.reminder, "", async () => {
-      copied.say([]);
-      try {
-        await navigator.clipboard.writeText(text);
-        copied.say([LABELS.copied]);
-      } catch {
-        copied.say([LABELS.notCopied]);
-      }
-    }, "copy");
+    const { copy, copied } = copying(LABELS.reminder, "", text, "copy");
     return [make("div", "card", make("p", "", text), make("p", "buttons", copy), make("p", "soft", LABELS.reminderAbout), copied.element)];
   });
 

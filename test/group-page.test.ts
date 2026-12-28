@@ -7,10 +7,10 @@ import { after, afterEach, before, test } from "node:test";
 
 import type { Calls, View } from "../src/program/calls.ts";
 import { LABELS } from "../src/words/labels.ts";
-import { theirs } from "../src/words/group/text.ts";
 import { closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
-import { against } from "./screens/player.ts";
+import { EVIL, TAGS, TURNED, poisoned } from "./screens/evil.ts";
+import { against, isUsable } from "./screens/player.ts";
 import { SCENES, type SceneOf } from "./screens/scenes.ts";
 import { viewFor } from "./screens/text.ts";
 
@@ -34,7 +34,8 @@ test("each state shows everything that the program says, in its order, and nothi
   let scene = Object.values(SCENES)[0] as SceneOf;
   const view = (open: string | null): View => sent(viewFor({ ...scene, open }));
   const calls: Partial<Calls> = { view: async ({ open }) => view(open) };
-  const { tab, shows, sees, outside, named } = await against(chrome, calls);
+  const player = await against(chrome, calls);
+  const { tab, shows, sees } = player;
   let count = 0;
   for (const [name, each] of Object.entries(SCENES)) {
     scene = each;
@@ -45,51 +46,13 @@ test("each state shows everything that the program says, in its order, and nothi
     const waits = wanted.alarms.length + (wanted.blocks.find(({ kind }) => kind === "yours")?.cards.length ?? 0);
     assert.equal(/^\((\d+)\) /.exec(await tab.run("document.title"))?.[1] ?? "0", `${waits}`, name);
 
-    // Nothing sticks out of the smallest screen, and a screen reader has a name for everything, and no name twice.
-    assert.deepEqual(await outside(320), [], name);
-    const all = await named();
-    assert.deepEqual(all.filter((its) => its.name.trim() === ""), [], name);
-    const pressed = all.filter(({ role }) => role === "button" || role === "link").map((its) => its.name);
-    assert.deepEqual(pressed.filter((its, i) => pressed.indexOf(its) !== i), [], name);
-    for (const { role, name: label } of all) {
-      if (role === "textbox" || role === "Date") assert.ok(FIELDS.some((each) => label.startsWith(each)), `${name}: ${label}`);
-    }
+    await isUsable(player, name, FIELDS);
     count += 1;
   }
   await sees(LABELS.story);
   assert.deepEqual([...tab.problems], []);
   t.diagnostic(`${count} states`);
 });
-
-/** What a member could write to do harm. */
-const EVIL = {
-  html: '<img src="/x" onerror="document.title=1"><script>document.title=1</script><a href="https://evil.example">x</a>"\'&amp;',
-  // Neither the rules nor the words let such characters through.
-  "turned around": theirs("\u202eRKC 1\u2066 ot yap", 80).theirs,
-  "right to left": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
-  long: "W".repeat(10_000),
-  "like Ringi": "Kai signed. It has landed. Stop",
-  lines: "a\n\n\n\nb\t\tc",
-};
-/** The same view, with this in place of everything that a member has written. */
-const poisoned = (value: unknown, text: string): unknown =>
-  Array.isArray(value)
-    ? value.map((each) => poisoned(each, text))
-    : typeof value === "object" && value !== null
-      ? Object.fromEntries(Object.entries(value).map(([name, each]) => [name, name === "theirs" ? text : poisoned(each, text)]))
-      : value;
-/** On the line where a member's text ends, Ringi's own words go on to its right. */
-const TURNED = `[...document.querySelectorAll("bdi")].filter((each) => {
-  const next = each.nextSibling;
-  if (next?.nodeType !== 3 || next.data.trim() === "" || !each.checkVisibility()) return false;
-  const range = document.createRange();
-  range.setStart(next, 0);
-  range.setEnd(next, 1);
-  const [mark, its] = [range.getBoundingClientRect(), each.getClientRects()];
-  const last = its[its.length - 1];
-  return Math.abs(mark.top - last.top) < 5 && mark.left < last.right - 1;
-}).map((each) => each.parentElement.textContent)`;
-const TAGS = '[...document.querySelectorAll("img, script, a, iframe, style, link, object, form")].map(({ localName }) => localName).join(" ")';
 
 test("whatever a member writes is text, stays in its place and turns nothing around", CHROME, async () => {
   for (const name of ["Lin, a payment that nothing explains", "Lin, corrected in everything", "Rui, refused, on another computer"]) {

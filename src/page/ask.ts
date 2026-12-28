@@ -3,8 +3,8 @@
 
 import type { Form, Look, Looked, Same, View } from "../program/calls.ts";
 import { LABELS } from "../words/labels.ts";
-import { addressOf, goTo, make, named, said, toned } from "./dom.ts";
-import { about, button, presses, told, type Correcting, type Host, type Page } from "./press.ts";
+import { addressOf, goTo, make, named, said, sayOf } from "./dom.ts";
+import { about, button, onEnter, presses, told, type Correcting, type Host, type Page } from "./press.ts";
 import { ask } from "./talk.ts";
 
 interface Field<Name = string> {
@@ -49,7 +49,7 @@ export function entry({ name, label, hint, isOptional, kind }: Field, start: str
   };
   // It was about what stood there before.
   input.addEventListener("input", () => say(""));
-  return { element: make("div", `field ${name}`, text, input, mistake, about), input, say };
+  return { element: make("div", `field ${name}`, text, input, mistake, about), label: text, input, say };
 }
 
 export function askPage(host: Host, change: Correcting | null, done: () => void): Page<View> {
@@ -73,7 +73,7 @@ export function askPage(host: Host, change: Correcting | null, done: () => void)
   const form = make("div", "", make("p", "soft", LABELS.askAbout), fields, make("p", "buttons", goOn));
   form.addEventListener("input", () => place.follow(typed()));
   for (const { input } of entries) {
-    if (input instanceof HTMLInputElement) input.addEventListener("keydown", (event) => event.key === "Enter" && goOn.click());
+    if (input instanceof HTMLInputElement) onEnter(input, () => goOn.click());
   }
 
   const second = make("div", "second");
@@ -107,7 +107,7 @@ export function askPage(host: Host, change: Correcting | null, done: () => void)
     all.setAttribute("aria-label", title);
     return [
       all,
-      make("ul", "lines", ...says.map(({ tone, text }) => toned(tone, ...said(text)))),
+      make("ul", "lines", ...says.map(sayOf)),
       make("p", "", ...said(who)),
       make("p", "buttons", button(LABELS.send, "main", send), button(LABELS.edit, "", edit)),
     ];

@@ -1,6 +1,6 @@
 // Putting things on the page. Whatever comes in becomes text on the screen, never HTML.
 
-import type { Words } from "../program/calls.ts";
+import type { Say, Words } from "../program/calls.ts";
 import type { Address, Line, Row, Table } from "../words/index.ts";
 
 export const find = <Kind extends HTMLElement>(id: string) => document.getElementById(id) as Kind;
@@ -58,6 +58,9 @@ export function fill<Item>(parent: HTMLElement, items: readonly Item[], show: (i
 export const said = (words: Words): (Node | string)[] =>
   words.map((part) => (typeof part === "string" ? part : make("bdi", "", part.theirs)));
 
+/** The same as one text, for the title of the page. */
+export const plainOf = (words: Words): string => words.map((part) => (typeof part === "string" ? part : part.theirs)).join("");
+
 /** An address in blocks of four characters, the part that tells it from others in bold. */
 export function addressOf({ label, text, common }: Address): HTMLElement {
   const blocks: HTMLElement[] = [];
@@ -85,6 +88,8 @@ export function toned(tone: Line["tone"], ...children: (Node | string)[]): HTMLE
   const tag = TAGS[tone] === "" ? [] : [make("strong", "tag", TAGS[tone]), " "];
   return make("li", tone, ...tag, ...children);
 }
+
+export const sayOf = ({ tone, text }: Say): HTMLElement => toned(tone, ...said(text));
 
 export function lineOf({ tone, text, id, more }: Line): HTMLElement {
   const item = toned(tone, text, " ", make("small", "", id));

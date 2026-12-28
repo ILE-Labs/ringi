@@ -24,6 +24,7 @@ const TYPES = [
   ["/page/page.ts", "text/javascript; charset=utf-8"],
   ["/page/compare.ts", "text/javascript; charset=utf-8"],
   ["/page/dom.ts", "text/javascript; charset=utf-8"],
+  ["/page/follow.ts", "text/javascript; charset=utf-8"],
   ["/page/groups.ts", "text/javascript; charset=utf-8"],
   ["/page/group.ts", "text/javascript; charset=utf-8"],
   ["/page/people.ts", "text/javascript; charset=utf-8"],

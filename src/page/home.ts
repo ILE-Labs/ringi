@@ -3,7 +3,7 @@
 
 import type { Alarm, Block, Card, Seal, View } from "../program/calls.ts";
 import { LABELS } from "../words/labels.ts";
-import { addressOf, goTo, make, named, said, toned } from "./dom.ts";
+import { addressOf, goTo, make, named, said, sayOf } from "./dom.ts";
 import { about, button, presses, told, type Host, type Page } from "./press.ts";
 import { part, parts, type Part } from "./renew.ts";
 import { ask } from "./talk.ts";
@@ -94,7 +94,7 @@ function alarmOf({ payment }: Alarm, host: Host): Part<Alarm> {
 export function homePage(host: Host): Page<View> {
   const heading = make("h1", "unseen", LABELS.payments);
   const alarms = parts<Alarm>("div", "", ({ payment }) => payment, (alarm) => alarmOf(alarm, host));
-  const says = part<View["says"]>("ul", "lines", (all) => all.map(({ tone, text }) => toned(tone, ...said(text))));
+  const says = part<View["says"]>("ul", "lines", (all) => all.map(sayOf));
   const start = button(LABELS.ask, "", () => host.go({ page: "ask", change: null }), "ask");
   start.hidden = true;
   const blocks = parts<Block>("div", "blocks", ({ kind }) => kind, ({ kind }) => blockOf(kind, host));

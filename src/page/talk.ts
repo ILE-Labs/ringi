@@ -16,6 +16,9 @@ export type Answer<Name extends keyof AllCalls> = Awaited<ReturnType<AllCalls[Na
 const PRESS = 75_000;
 const VIEW = 10_000;
 
+/** Ringi takes no larger file than this. */
+export const FILE_BYTES = 5 * 1024 * 1024;
+
 const token = document.querySelector<HTMLMetaElement>('meta[name="ringi-token"]')?.content ?? "";
 const silent = (why: Silent["why"]): Silent => ({ outcome: "silent", why });
 
