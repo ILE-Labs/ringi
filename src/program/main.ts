@@ -51,6 +51,10 @@ async function start() {
     console.log("Ringi runs until you close this window or press Ctrl+C.");
   } else if (ringi.version === VERSION) {
     console.log("Ringi is already running, and has opened its page again. If you don't see it, look in the window where it runs.");
+  } else if (ringi.version === null) {
+    // It has been tried for some seconds. To start beside it would do harm to the groups.
+    console.error("Another Ringi on this computer has your groups open, but it doesn't answer. Close the window where it runs, or restart the computer if you can't find it. Then start Ringi again.");
+    process.exitCode = 1;
   } else {
     console.log(`Ringi ${ringi.version} is still running in another window, and this is Ringi ${VERSION}. Close that window first, then start this one again.`);
   }

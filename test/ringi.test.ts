@@ -2,11 +2,11 @@
 // what's written down of it gives nothing away.
 
 import assert from "node:assert/strict";
-import { createServer, type AddressInfo } from "node:net";
 import { after, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import type { View } from "../src/program/calls.ts";
+import { VERSION } from "../src/program/code.ts";
 import { startRingi, type World } from "../src/program/ringi.ts";
 import type { Started } from "../src/program/server.ts";
 import { plain } from "../src/words/group/text.ts";
@@ -74,25 +74,20 @@ async function start({ aroundOf, group, ends }: Village, person: Person, change:
   };
 }
 
-test("whoever starts Ringi a second time gets the page of the first one, and no group is touched by the second", async (t) => {
+test("whoever starts Ringi a second time gets the page of the first one, and nothing else is begun; once that one is closed, the next has the groups", async (t) => {
   const village = await together(t);
-  const { lin, kai } = village.people;
-  const free = createServer();
-  await new Promise<void>((resolve) => free.listen(0, "127.0.0.1", resolve));
-  const { port } = free.address() as AddressInfo;
-  await new Promise((resolve) => free.close(resolve));
-  const own = (world: World): World => ({ ...world, own: { ...world.own, port, owner: "Lin" } });
-  const first = await start(village, lin, own);
+  const { lin } = village.people;
+  const first = await start(village, lin);
   let asked = 0;
   const nodes = new Proxy({}, { get: () => () => ((asked += 1), Promise.reject(new Error("nobody may be asked"))) }) as World["nodes"];
-  const second = await startRingi(own({ ...worldOf(village.aroundOf(kai), () => {}, () => {}), nodes }));
-  assert.ok(!second.isNew && second.port === port);
+  const again = () => startRingi({ ...worldOf(village.aroundOf(lin), () => {}, () => {}), nodes });
+  assert.deepEqual(await again(), { isNew: false, version: VERSION });
   await sleep(500);
   assert.deepEqual([asked, first.opened.length], [0, 1]);
-  // Kai's own folder is still free: so the second one hasn't opened it.
-  const other = await start(village, kai);
-  await until("it runs", async () => (await other.call("view", { open: null })).outcome === "view");
-  assert.deepEqual([first.logged, other.logged], [[], []]);
+  await first.ringi.close();
+  const next = await start(village, lin);
+  await until("it runs", async () => (await next.call("view", { open: null })).outcome === "view");
+  assert.deepEqual([first.logged, next.logged], [[], []]);
 });
 
 test("a chat that fails in a way that nobody has thought of: the page and the payments go on, and the log doesn't say where the chat is", async (t) => {

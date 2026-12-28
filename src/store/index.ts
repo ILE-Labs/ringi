@@ -6,6 +6,9 @@
 //   key      this computer's message key for the group. It moves no money, but whoever has it can speak as this member
 //   lock     on macOS only, and empty: see `lock.ts`
 //
+// Beside these folders lies `running`, a file about the Ringi that runs now: see `run.ts`. On macOS the folder that holds
+// all of them has a file `lock` as well.
+//
 // `findGroups` finds them, and `openStore` opens one. Whoever joins a group makes the folder with `openStore` too, and
 // whoever sets up a new group does it with `createStore`. What a store has answered with "saved", or given back at a
 // start, is still there after a crash, a power cut, a full disk or a second start. So nothing may be sent, or shown as
@@ -23,6 +26,7 @@ export { LINE_BYTES, type Damage } from "./lines.ts";
 export type { Unlock } from "./lock.ts";
 export type { Json, Note } from "./notes.ts";
 export { REASONS, type Cannot, type FileName, type Reason } from "./reasons.ts";
+export { forgetRun, readRun, writeRun, type Run } from "./run.ts";
 export {
   createStore,
   findGroups,

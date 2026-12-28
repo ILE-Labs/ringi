@@ -3,13 +3,15 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
-import { networkInterfaces, tmpdir, userInfo } from "node:os";
+import { networkInterfaces, tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, test } from "node:test";
 
+import { takeAlone } from "../src/program/alone.ts";
+import { dataFolder } from "../src/program/folders.ts";
 import { DEFAULT_PORT } from "../src/program/server.ts";
 import { TOO_SLOW } from "../src/words/refusals.ts";
 import { FILE, ask, closeAll, enter, launch, squatOn, start, type Headers } from "./program/browser.ts";
@@ -273,111 +275,20 @@ test("8b. the link that lets a browser in may come from a file, which is another
   assert.ok(logged.every((line) => !line.includes(link)));
 });
 
-const options = { check: async () => new Uint8Array(), open: () => {}, owner: "me" };
-/**
- * On a crowded computer the one that runs can need longer for its answer than a person would wait. Not the whole of what
- * this gives: when a test fails, Node would compare a running server in every detail, in gigabytes.
- */
-const startAgain = async () => {
-  const { isNew, port } = await start({ ...options, patience: 60_000 });
-  return { isNew, port };
-};
-/** What a Ringi of this owner answers when it's asked who it is. */
-const answerOf = (version: string | undefined, owner = "me") =>
-  JSON.stringify({ app: "ringi", version, instance: "1", owner: createHash("sha256").update(`1 ${owner}`).digest("hex") });
-
 test("9. the port: always the same, the next one when another program has it, and any when all are taken", async () => {
-  const first = await start(options);
-  assert.deepEqual([first.isNew, first.port], [true, DEFAULT_PORT], "stop your own Ringi before the tests");
-  assert.deepEqual(await startAgain(), { isNew: false, port: DEFAULT_PORT }, "Ringi runs already");
+  const options = { check: async () => new Uint8Array(), open: () => {} };
+  const { port: usual } = await start(options);
+  assert.equal(usual, DEFAULT_PORT, "stop your own Ringi before the tests");
   await closeAll();
-
-  // This one never answers. A Ringi on a computer that has just woken up would have had the time to.
+  // This one never answers.
   await squatOn(DEFAULT_PORT);
-  const from = performance.now();
-  const second = await start(options);
-  assert.ok(performance.now() - from > 2900, "three seconds");
-  assert.deepEqual([second.isNew, second.port], [true, DEFAULT_PORT + 1]);
+  const { port: next } = await start(options);
+  assert.equal(next, DEFAULT_PORT + 1);
   await closeAll();
-
   for (let i = 0; i <= 9; i++) await squatOn(DEFAULT_PORT + i, (_, response) => response.end("busy"));
-  const third = await start(options);
-  assert.ok(third.isNew && (third.port < DEFAULT_PORT || third.port > DEFAULT_PORT + 9));
-  assert.equal(await reach("127.0.0.1", third.port), "connected");
-});
-
-test("10. another program that answers on the port isn't taken for Ringi", async () => {
-  const answers = ["<html>not ringi</html>", "", "null", '{"app":"ringi"}', '{"app":"ringi","instance":"1","owner":"00"}'];
-  for (const text of answers) {
-    await squatOn(DEFAULT_PORT, (_, response) => response.end(text));
-    const ringi = await start(options);
-    assert.deepEqual([ringi.isNew, ringi.port], [true, DEFAULT_PORT + 1], text);
-    await closeAll();
-  }
-});
-
-test("another version of Ringi that still runs is named, and isn't asked for its page", async () => {
-  const asked: string[] = [];
-  await squatOn(DEFAULT_PORT, ({ method, url }, response) => {
-    asked.push(`${method} ${url}`);
-    response.end(answerOf("12.3.45"));
-  });
-  const found = await start({ ...options, patience: 60_000 });
-  assert.ok(!found.isNew);
-  assert.deepEqual([found.version, found.port], ["12.3.45", DEFAULT_PORT]);
-  assert.deepEqual(asked, ["GET /.well-known/ringi"]);
-});
-
-test("what answers on the port in Ringi's name can't write anything else on the terminal", async () => {
-  for (const version of [undefined, "", "1.2", "1.2.3 and more", "\u001b[2J1.2.3", "1.2.3\n", "99999.1.1"]) {
-    await squatOn(DEFAULT_PORT, (_, response) => response.end(answerOf(version)));
-    const ringi = await start({ ...options, patience: 60_000 });
-    assert.deepEqual([ringi.isNew, ringi.port], [true, DEFAULT_PORT + 1], JSON.stringify(version));
-    await closeAll();
-  }
-});
-
-test("whoever starts Ringi a second time gets in again", async (t) => {
-  // The clock stands still: all of this is in the same moment, however long the computer needs for it.
-  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
-  const { ringi, opened } = await launch({ port: DEFAULT_PORT, owner: "me" });
-  assert.deepEqual(await startAgain(), { isNew: false, port: ringi.port });
-  assert.equal(opened.length, 1);
-  await enter(opened[0] ?? "");
-  // A second click in the same moment doesn't open a second page, and doesn't start a second Ringi either.
-  assert.equal((await startAgain()).isNew, false);
-  assert.equal(opened.length, 1);
-  t.mock.timers.tick(1000);
-  assert.equal((await startAgain()).isNew, false);
-  assert.equal(opened.length, 2, "a second later it does");
-});
-
-test("someone else on this computer gets a Ringi of their own", async () => {
-  const { opened } = await launch({ port: DEFAULT_PORT, owner: "me" });
-  const theirs = await start({ ...options, owner: "you" });
-  assert.deepEqual([theirs.isNew, theirs.port], [true, DEFAULT_PORT + 1]);
-  assert.equal(opened.length, 0);
-});
-
-test("no web page can make Ringi open its page, and nobody gets the link that way", async () => {
-  const { ringi, opened, headers } = await launch();
-  const { port, origin } = ringi;
-  const Host = `127.0.0.1:${port}`;
-  const again = { method: "POST", path: "/.well-known/ringi/again" };
-  const wrong = [
-    { Host },
-    { Host, "X-Ringi-Again": "1", Origin: "https://evil.example" },
-    { Host, "X-Ringi-Again": "1", Origin: "null" },
-    { Host, "X-Ringi-Again": "1", "Sec-Fetch-Site": "cross-site" },
-    { Host: `localhost:${port}`, "X-Ringi-Again": "1" },
-    headers({ Origin: origin }),
-  ];
-  for (const each of wrong) assert.notEqual((await ask(port, { ...again, headers: each })).status, 204);
-  assert.notEqual((await ask(port, { ...again, method: "GET", headers: { Host, "X-Ringi-Again": "1" } })).status, 204);
-  assert.deepEqual(opened, []);
-  const right = await ask(port, { ...again, headers: { Host, "X-Ringi-Again": "1" } });
-  assert.deepEqual([right.status, right.body, right.headers["set-cookie"]], [204, "", undefined]);
-  assert.equal(opened.length, 1);
+  const { port: any } = await start(options);
+  assert.ok(any < DEFAULT_PORT || any > DEFAULT_PORT + 9);
+  assert.equal(await reach("127.0.0.1", any), "connected");
 });
 
 test("a file arrives byte for byte, also when a letter is split between two packets", async () => {
@@ -466,8 +377,8 @@ test("a failure inside stays inside", async () => {
   assert.equal((await ask(ringi.port, { headers: headers() })).status, 200, "it goes on");
 });
 
-// Ringi as someone starts it, from the terminal to a checked file. All of these are in this file, because they need the
-// port that the tests above need too.
+// Ringi as someone starts it, from the terminal to a checked file. Each of these ends what it has started: there's one
+// Ringi at a time for the folder with this home's groups.
 
 const programs: ChildProcess[] = [];
 after(() => {
@@ -486,6 +397,7 @@ interface Run {
 const home = mkdtempSync(join(tmpdir(), "ringi-home-"));
 after(() => rmSync(home, { recursive: true, force: true }));
 const OWN = { HOME: home, USERPROFILE: home, LOCALAPPDATA: join(home, "AppData", "Local"), XDG_DATA_HOME: "" };
+const DATA = dataFolder({ platform: process.platform, home, env: OWN });
 
 /** Starts Ringi in a terminal. Without a word more it only writes the link, or each of these would open a browser. */
 function run(words: readonly string[] = ["--link"], { flags = [], env = {} }: { readonly flags?: readonly string[]; readonly env?: NodeJS.ProcessEnv } = {}): Run {
@@ -526,9 +438,10 @@ async function checks(link: string, headers: Headers): Promise<string> {
 }
 
 test("one command, one link, one file, and a second start gets in again", async () => {
-  // Node itself holds Ringi to what it says it does: it reads its own code, looks for groups, and writes nothing.
-  const reads = [join(ROOT, isPacked ? MAIN : ""), home].map((each) => `--allow-fs-read=${each}`);
-  const ringi = run(["--link"], { flags: ["--permission", "--allow-net", "--allow-child-process", ...reads] });
+  // Node itself holds Ringi to what it says it does: it reads its own code, and all else is in the folder for the groups.
+  const reads = [join(ROOT, isPacked ? MAIN : ""), DATA].map((each) => `--allow-fs-read=${each}`);
+  mkdirSync(DATA, { recursive: true });
+  const ringi = run(["--link"], { flags: ["--permission", "--allow-net", "--allow-child-process", ...reads, `--allow-fs-write=${DATA}`] });
   const link = await ringi.says(LINK);
   const { headers } = await enter(link);
   const { origin, port, host } = new URL(link);
@@ -561,13 +474,45 @@ test("where Ringi can't start, it says so in one line, and ends", async () => {
   assert.match(await ringi.says(/^[^]*$/), /^Ringi can't start on this computer\. For whoever repairs it: Error EMFILE\b(?!.*secret).*\n$/);
 });
 
-test("another version that still runs has to be closed first, and the terminal says so", async () => {
-  const { uid, username } = userInfo();
-  await squatOn(DEFAULT_PORT, (_, response) => response.end(answerOf("12.3.45", `${uid} ${username}`)));
+test("two starts at the same moment: one of them runs, and the other has it open its page again", async () => {
+  const both = [run(), run()] as const;
+  const other = await Promise.race(both.map((each) => each.ended.then(() => each)));
+  await other.says(/^Ringi is already running, and has opened its page again\. .*\n$/);
+  assert.equal(await other.ended, "0");
+  const ringi = both.find((each) => each !== other)!;
+  await ringi.says(LINK);
+  await enter(await ringi.says(LINK));
+  ringi.program.kill("SIGKILL");
+  await ringi.ended;
+  assert.deepEqual(readdirSync(DATA).filter((name) => name !== "lock"), ["running"], "a Ringi that was killed leaves its file");
+  const next = run();
+  await enter(await next.says(LINK));
+  next.program.kill("SIGKILL");
+  await next.ended;
+});
+
+test("another version that still runs has to be closed first, and the terminal says so", async (t) => {
+  const old = await takeAlone(DATA);
+  assert.ok(old.isNew);
+  t.after(old.release);
+  const { port } = await squatOn(0, ({ headers }, response) => {
+    const proof = createHmac("sha256", old.secret).update(`Ringi: the page is open\n${headers["x-ringi-number"]}\n12.3.45`).digest("hex");
+    response.end(JSON.stringify({ version: "12.3.45", proof }));
+  });
+  await old.tell(port);
   const ringi = run();
   assert.equal(await ringi.ended, "0");
   const sentence = `Ringi 12.3.45 is still running in another window, and this is Ringi ${VERSION}. Close that window first, then start this one again.\n`;
   assert.equal(await ringi.says(/^[^]*$/), sentence);
+});
+
+test("a Ringi that has the groups and doesn't answer: none starts beside it, and the terminal says what to do", async (t) => {
+  const old = await takeAlone(DATA);
+  assert.ok(old.isNew);
+  t.after(old.release);
+  const ringi = run();
+  assert.equal(await ringi.ended, "1");
+  assert.match(await ringi.says(/^[^]*$/), /^Another Ringi on this computer has your groups open, but it doesn't answer\. Close the window where it runs, .*\n$/);
 });
 
 const LINUX = { skip: process.platform === "linux" ? false : "elsewhere the browser would really open" };
@@ -593,7 +538,7 @@ test("the browser is started with a file, never with the link, and where none op
     }
     assert.equal(await checks(link, (await enter(link)).headers), PAYS);
     for (let i = 0; i < 3000 && existsSync(join(home, "Ringi")); i++) await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.deepEqual(readdirSync(home).sort(), ["asked.txt", "programs"], "nothing is left of it");
+    assert.deepEqual(readdirSync(home).sort(), [".local", "asked.txt", "programs"], "nothing is left of it");
     ringi.program.kill("SIGKILL");
     await ringi.ended;
   }
@@ -654,8 +599,8 @@ test("the disk, the network and other programs are used in these places only", (
   // In all of Ringi's code. Only `chain/ask.ts` asks the two public nodes, only `post/socket.ts` connects to relays, and only
   // `chat/send.ts` writes to a chat.
   // What runs the groups uses these parts, the one for Neuron and the store. Without a group, the program asks nobody on
-  // the network, reads no other file, and writes only the small one for the browser.
-  const RUNS_A_GROUP = /^(?:program[\\/](?:clock|compared|groups|loop|main|memory|notes|others|outside|payments|ringi|run|sending|setup|signing|telling)|setup[\\/](?:door|folder|notes|out))\.ts$/;
+  // the network, reads no other file, and writes only two small ones: for the browser, and for a second start.
+  const RUNS_A_GROUP = /^(?:program[\\/](?:alone|clock|compared|groups|loop|main|memory|notes|others|outside|payments|ringi|run|sending|setup|signing|telling)|setup[\\/](?:door|folder|notes|out))\.ts$/;
   const found: string[] = [];
   const folder = new URL("../src/", import.meta.url);
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
@@ -696,6 +641,11 @@ test("the disk, the network and other programs are used in these places only", (
     "post/nip44.ts: node:crypto",
     "post/socket.ts: ws",
     "post/sums.ts: node:crypto",
+    "program/alone.ts: node:crypto",
+    "program/alone.ts: node:fs/promises",
+    "program/alone.ts: node:http",
+    "program/alone.ts: node:timers/promises",
+    "program/alone.ts: request(options",
     "program/browser.ts: node:child_process",
     "program/browser.ts: node:fs/promises",
     "program/browser.ts: node:os",
@@ -722,8 +672,6 @@ test("the disk, the network and other programs are used in these places only", (
     "program/server.ts: node:crypto",
     "program/server.ts: node:http",
     "program/server.ts: node:net",
-    "program/server.ts: node:os",
-    "program/server.ts: request({ host: ADDRESS",
     "program/setup.ts: node:crypto",
     "program/setup.ts: node:util",
     "setup/code.ts: node:crypto",
@@ -743,6 +691,8 @@ test("the disk, the network and other programs are used in these places only", (
     "store/lock.ts: node:net",
     "store/lock.ts: node:path",
     "store/notes.ts: node:crypto",
+    "store/run.ts: node:fs",
+    "store/run.ts: node:path",
     "store/store.ts: node:path",
   ]);
 });

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import type { TestContext } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { takeAlone } from "../../src/program/alone.ts";
 import type { View } from "../../src/program/calls.ts";
 import type { Running } from "../../src/program/run.ts";
 import type { SetupCalls } from "../../src/program/setup-calls.ts";
@@ -66,8 +67,7 @@ export class Member {
   /** Whoever starts Ringi a second time gets its page again. */
   async again(): Promise<string> {
     const link = this.nextLink();
-    const { port } = this.#page!;
-    await askFor(port, { method: "POST", path: "/.well-known/ringi/again", headers: { Host: `127.0.0.1:${port}`, "x-ringi-again": "1" } });
+    assert.equal((await takeAlone(this.around.data)).isNew, false, "it runs already");
     return link;
   }
 

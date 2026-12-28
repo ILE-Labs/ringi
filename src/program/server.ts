@@ -2,15 +2,14 @@
 // other page, program or computer is refused. It serves its own pages, checks files, and passes on what the group's page
 // asks (`calls.ts`); there's nothing else to ask.
 
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { createServer, request, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { randomBytes } from "node:crypto";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { userInfo } from "node:os";
 
 import { BUSY, TOO_LARGE } from "../words/refusals.ts";
 import { NOT_HERE } from "../words/setup/joining.ts";
+import { AGAIN_PATH, answerTo, isSame } from "./alone.ts";
 import type { Check } from "./checker.ts";
-import { VERSION } from "./code.ts";
 import { faultOf } from "./fault.ts";
 import { pageFiles, type PageFile } from "./page.ts";
 import type { AllCalls, Desks } from "./setup-calls.ts";
@@ -37,22 +36,10 @@ export interface ServerOptions {
   /** A browser has come in with such a link. */
   readonly entered?: () => void;
   readonly port?: number;
-  /** Whose Ringi this is. Two people on one computer each get their own. */
-  readonly owner?: string;
-  /**
-   * How long a Ringi that runs already has time to answer, in milliseconds. It does so at once, but not on a computer that
-   * has just woken up or is busy: too short, and a second one would start beside it. Another program may never answer.
-   */
-  readonly patience?: number;
+  /** What a second start knows of this run (`alone.ts`). Without it nobody can ask for the page again. */
+  readonly runSecret?: string;
   /** What was refused, and why. Never a secret. */
   readonly log?: (line: string) => void;
-}
-
-/** A Ringi that this same person already runs. If it's the same version, it has opened its page again. */
-export interface Running {
-  readonly isNew: false;
-  readonly port: number;
-  readonly version: string;
 }
 
 export interface Started {
@@ -67,28 +54,7 @@ export interface Started {
 
 const secret = (bytes: number): string => randomBytes(bytes).toString("hex");
 
-function isSame(a: string, b: string): boolean {
-  const [x, y] = [Buffer.from(a), Buffer.from(b)];
-  return x.length === y.length && timingSafeEqual(x, y);
-}
-
-function currentUser(): string {
-  try {
-    const { uid, username } = userInfo();
-    return `${uid} ${username}`;
-  } catch {
-    return "";
-  }
-}
-
-const ownerMark = (instance: string, owner: string): string =>
-  createHash("sha256").update(`${instance} ${owner}`).digest("hex");
-
-const RUNNING_PATH = "/.well-known/ringi";
-const AGAIN_PATH = "/.well-known/ringi/again";
 const LAUNCH_PATH = "/launch";
-/** A web page can't send this to another origin: a browser asks first, and the answer is no. */
-const AGAIN_HEADER = "x-ringi-again";
 
 const POLICY = [
   "default-src 'none'",
@@ -129,43 +95,6 @@ function listen(server: Server, port: number): Promise<number> {
   });
 }
 
-/** Asks whatever has this port; null when it doesn't answer like a small web server. */
-function ask(port: number, patience: number, path: string, method: string, headers = {}): Promise<{ status: number; text: string } | null> {
-  return new Promise((resolve) => {
-    const none = () => resolve(null);
-    const asked = request({ host: ADDRESS, port, path, method, headers, agent: false, timeout: patience }, (answer) => {
-      let text = "";
-      answer.setEncoding("utf8");
-      answer.on("data", (part: string) => {
-        text += part;
-        if (text.length > 2000) answer.destroy();
-      });
-      answer.on("end", () => resolve({ status: answer.statusCode ?? 0, text }));
-      answer.on("error", none);
-      answer.on("close", none);
-    });
-    asked.on("error", none);
-    asked.on("timeout", () => asked.destroy());
-    asked.end();
-  });
-}
-
-/** Which version of this person's Ringi has the port, if one has it. The same version as this one opens its page again. */
-async function runningAt(port: number, owner: string, patience: number): Promise<string | null> {
-  const running = await ask(port, patience, RUNNING_PATH, "GET");
-  let theirs: string;
-  try {
-    const { app, instance, owner: mark, version } = JSON.parse(running?.text ?? "");
-    if (app !== "ringi" || mark !== ownerMark(String(instance), owner)) return null;
-    // It gets onto the terminal, and any program can answer here.
-    theirs = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.exec(version)?.[0] ?? "";
-  } catch {
-    return null;
-  }
-  if (theirs !== VERSION) return theirs === "" ? null : theirs;
-  return (await ask(port, patience, AGAIN_PATH, "POST", { [AGAIN_HEADER]: "1" }))?.status === 204 ? theirs : null;
-}
-
 /** The whole body, or null when it's larger than it may be. The bytes stay as they came, however they were split. */
 async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Array | null> {
   if (Number(message.headers["content-length"] ?? 0) > most) return null;
@@ -179,10 +108,9 @@ async function bodyOf(message: IncomingMessage, most: number): Promise<Uint8Arra
   return Buffer.concat(parts);
 }
 
-export async function startServer(options: ServerOptions): Promise<Started | Running> {
-  const { check, desks, open, entered = () => {}, port: wanted = DEFAULT_PORT, owner = currentUser(), patience = 3000, log = () => {} } = options;
+export async function startServer(options: ServerOptions): Promise<Started> {
+  const { check, desks, open, entered = () => {}, port: wanted = DEFAULT_PORT, runSecret = secret(32), log = () => {} } = options;
   const files = pageFiles(desks !== undefined);
-  const instance = secret(8);
   const token = secret(32);
   const launches = new Map<string, number>();
   const sessions = new Set<string>();
@@ -235,20 +163,19 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     const isRead = method === "GET" || method === "HEAD";
 
     // Whoever starts Ringi a second time asks this. A browser always sends its Origin with a POST, so it can't be a
-    // page. The answer holds nothing: the page opens where this Ringi runs, for the person who runs it.
-    if (method === "POST" && pathname === AGAIN_PATH && headers.origin === undefined && headers[AGAIN_HEADER] === "1") {
-      // Not twice in a second: a program that asks all the time gets no more than that.
-      if (Date.now() - openedAt >= 1000) {
+    // page. The answer holds no link: the page opens where this Ringi runs, for the person who runs it.
+    if (method === "POST" && pathname === AGAIN_PATH && headers.origin === undefined) {
+      const answer = answerTo(runSecret, headers);
+      if (answer === null) return deny(response, 403, "no proof");
+      // Another version is told to wait until this one is closed. And not twice in a second: a double click opens one page.
+      if (answer.isSameVersion && Date.now() - openedAt >= 1000) {
         openedAt = Date.now();
         open(launchLink());
       }
-      return send(response, 204, JSON_TYPE, "");
+      return send(response, 200, JSON_TYPE, answer.text);
     }
     if (!isRead && headers.origin !== origin()) return deny(response, 403, "wrong origin");
 
-    if (method === "GET" && pathname === RUNNING_PATH) {
-      return send(response, 200, JSON_TYPE, JSON.stringify({ app: "ringi", version: VERSION, instance, owner: ownerMark(instance, owner) }));
-    }
     if (method === "GET" && pathname === LAUNCH_PATH) {
       const code = searchParams.get("code") ?? "";
       const until = launches.get(code) ?? 0;
@@ -338,8 +265,6 @@ export async function startServer(options: ServerOptions): Promise<Started | Run
     } catch (error) {
       const { code } = error as NodeJS.ErrnoException;
       if (code !== "EADDRINUSE" && code !== "EACCES") throw error;
-      const version = await runningAt(each, owner, patience);
-      if (version !== null) return { isNew: false, port: each, version };
     }
   }
   return {

@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { request, type IncomingHttpHeaders } from "node:http";
-import { createServer as createTcpServer, type Socket } from "node:net";
+import { createServer as createTcpServer, type AddressInfo, type Socket } from "node:net";
 import { createServer as createHttpServer, type RequestListener } from "node:http";
 
 import type { Calls } from "../../src/program/calls.ts";
@@ -86,10 +86,10 @@ export async function closeAll() {
   running.clear();
 }
 
-/** Starts Ringi, or finds one that runs. */
-export async function start(options: ServerOptions) {
+/** Starts Ringi's server. */
+export async function start(options: ServerOptions): Promise<Started> {
   const ringi = await startServer(options);
-  if (ringi.isNew) running.add(ringi);
+  running.add(ringi);
   return ringi;
 }
 
@@ -114,12 +114,11 @@ export async function launch(more: Partial<ServerOptions> = {}): Promise<Launche
     port: 0,
     ...more,
   });
-  assert.ok(ringi.isNew);
   return { ringi, checked, opened, logged, ...(await enter(ringi.launchLink())) };
 }
 
-/** Another program that already has a port. */
-export async function squatOn(port: number, answer?: RequestListener): Promise<{ close: () => Promise<void> }> {
+/** Another program that already has a port, or takes any free one with 0. */
+export async function squatOn(port: number, answer?: RequestListener): Promise<{ readonly port: number; readonly close: () => Promise<void> }> {
   const sockets = new Set<Socket>();
   const server = answer === undefined ? createTcpServer() : createHttpServer(answer);
   server.on("connection", (socket: Socket) => {
@@ -132,6 +131,7 @@ export async function squatOn(port: number, answer?: RequestListener): Promise<{
     server.listen({ port, host: "127.0.0.1" }, resolve);
   });
   const squatter = {
+    port: (server.address() as AddressInfo).port,
     close: () =>
       new Promise<void>((resolve) => {
         for (const socket of sockets) socket.destroy();
