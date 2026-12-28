@@ -7,7 +7,7 @@ import type { Item } from "../../src/group/items.ts";
 import type { Contents, Seat } from "../../src/group/types.ts";
 import type { Words } from "../../src/program/calls.ts";
 import { contentOf } from "../../src/chat/discord.ts";
-import { postsFor, type Post } from "../../src/chat/posts.ts";
+import { postsFor, type Known, type Post } from "../../src/chat/posts.ts";
 import type { Called } from "../../src/words/group/chat.ts";
 import { whenOf } from "../../src/words/group/when.ts";
 import { groupOf } from "../chain.ts";
@@ -36,8 +36,8 @@ export class Heard {
   /** Its computers' time zone. */
   zone = "UTC";
 
-  constructor({ group = {}, ...staging }: Staging = {}) {
-    this.stage = new Stage({ ...staging, group: { chat: webhook(), seats: seatsOf(), ...group } });
+  constructor({ group = {}, hasChat = true, ...staging }: Staging & { readonly hasChat?: boolean } = {}) {
+    this.stage = new Stage({ ...staging, group: { ...(hasChat ? { chat: webhook() } : {}), seats: seatsOf(), ...group } });
     this.stage.fund(500, 300, 200);
   }
 
@@ -45,21 +45,27 @@ export class Heard {
     return this.stage.ringis as unknown as readonly [Ringi, Ringi, Ringi, Ringi];
   }
 
-  /** What one of them would tell the chat now. */
-  postsOf(ringi: Ringi): readonly Post[] {
-    return postsFor(ringi.look(), [...ringi.items.values()], whenOf(this.stage.now, this.zone));
+  /** What one of them would tell the chat now. It has just heard from the others, unless it says otherwise. */
+  postsOf(ringi: Ringi, known: Partial<Known> = {}): readonly Post[] {
+    const { now } = this.stage;
+    return postsFor({ answer: ringi.look(), heard: now, onlyHere: new Set(), troubles: [], ...known }, ringi.items.values(), whenOf(now, this.zone));
   }
 
   /** Everybody comes to the same, and one of them tells the chat. */
   tells(by: Ringi = this.people[0]): readonly Post[] {
-    const posts = this.postsOf(by);
-    for (const ringi of this.stage.ringis) assert.deepEqual(this.postsOf(ringi), posts, `${ringi.seat} comes to something else`);
+    for (const ringi of this.stage.ringis) assert.deepEqual(this.postsOf(ringi), this.postsOf(by), `${ringi.seat} comes to something else`);
+    return this.tellsAlone(by);
+  }
+
+  /** The others may know more, or less. */
+  tellsAlone(by: Ringi, known: Partial<Known> = {}): readonly Post[] {
+    const posts = this.postsOf(by, known);
     for (const { request, state, reminder, words } of posts) {
       this.lines.push(shown(words));
       by.writes("told", { ...(request === null ? {} : { request }), state, reminder });
     }
     // Nothing is told a second time.
-    assert.deepEqual(this.postsOf(by), []);
+    assert.deepEqual(this.postsOf(by, known), []);
     return posts;
   }
 

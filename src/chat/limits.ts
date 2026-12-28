@@ -1,6 +1,6 @@
 // When the chat hears something, and how much. No study gives the numbers of the reminders: they're ours.
 
-const DAY = 86_400_000;
+const [MINUTE, DAY] = [60_000, 86_400_000];
 
 export const LIMITS = {
   /** So long after the last word about a request, those who are asked are reminded. */
@@ -15,6 +15,8 @@ export const LIMITS = {
   reminders: 999,
   /** What had ended so long before the group got its chat is no news. Two clocks can be a day off. */
   before: 2 * DAY,
+  /** If no relay has answered for so long, others may know what isn't here. The page goes by the same time. */
+  fresh: 10 * MINUTE,
   /** The most characters of one message, and the most people whom it can call (`allowed_mentions`). */
   characters: 2_000,
   called: 100,

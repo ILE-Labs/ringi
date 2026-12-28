@@ -14,7 +14,7 @@ import { Heard, numberOf, webhook } from "./chat/heard.ts";
 import { allText } from "./chat/scenes.ts";
 import { CKB } from "./chain.ts";
 import { groupContent, itemAs } from "./group/items.ts";
-import { KAI, LIN, NOW, RUI, SAM, SETTINGS, answerFor, at, members, no, request, waiting } from "./screens/answers.ts";
+import { FACTS, KAI, LIN, NOW, RUI, SAM, SETTINGS, answerFor, at, members, no, request, waiting } from "./screens/answers.ts";
 import { sentencesIn } from "./screens/sentences.ts";
 
 const LIST = readFileSync(new URL("./chat/words.txt", import.meta.url), "utf8");
@@ -61,7 +61,7 @@ const ITEMS = [itemAs(0xa0, 1, "group", groupContent(SETTINGS, { chat: webhook()
 const contentsOf = (requests: readonly Request[], names?: readonly string[], numbers = true): string[] => {
   const answer = answerFor(LIN, requests);
   const all = members(names).map((member) => ({ ...member, chat: numbers ? numberOf(member.seat) : null }));
-  const posts = postsFor({ ...answer, group: { ...answer.group, members: all } }, ITEMS, whenOf(NOW, "UTC"));
+  const posts = postsFor({ ...FACTS, answer: { ...answer, group: { ...answer.group, members: all } } }, ITEMS, whenOf(NOW, "UTC"));
   assert.equal(posts.length, requests.length);
   return posts.map(({ words }) => contentOf(words));
 };
@@ -119,7 +119,7 @@ test("whatever the names are, a message fits, and it calls as many people as it 
       for (const numbers of [true, false]) {
         const answer = answerFor(RUI, [request(1, { ...changes, turn: { asked, backup: [], me: null } })]);
         const all = names.map((name, seat) => ({ seat, name, signer: null, keys: [], chat: numbers ? numberOf(seat) : null }));
-        const [post] = postsFor({ ...answer, group: { ...answer.group, members: all } }, ITEMS, whenOf(NOW, "UTC"));
+        const [post] = postsFor({ ...FACTS, answer: { ...answer, group: { ...answer.group, members: all } } }, ITEMS, whenOf(NOW, "UTC"));
         assert.ok(post !== undefined);
         const [content, called] = [contentOf(post.words), calledIn(post.words)];
         assert.ok(content.length <= 2_000, `${content.length}`);
@@ -135,7 +135,7 @@ test("only those whose turn it is are called, by the numbers that the group has 
   const refused = request(2, { state: "refused", turn: null, refusals: [no(KAI, at(10), "x"), no(LIN, at(10), "x")] });
   const all = answerFor(SAM, [request(1), refused, request(3, { offer: waiting("money.not-enough") })]);
   const group = { ...all.group, members: members().map((member) => ({ ...member, chat: numberOf(member.seat) })) };
-  const called = postsFor({ ...all, group }, ITEMS, whenOf(NOW, "UTC")).map(({ words }) => calledIn(words));
+  const called = postsFor({ ...FACTS, answer: { ...all, group } }, ITEMS, whenOf(NOW, "UTC")).map(({ words }) => calledIn(words));
   assert.deepEqual(called, [[numberOf(KAI), numberOf(LIN)], [numberOf(RUI)], []]);
   assert.deepEqual(["kai", "@kai", "123", "", numberOf(1).slice(4), `${numberOf(1)}0`, null].map(numberIn), Array(7).fill(null));
   assert.deepEqual([numberOf(1), numberOf(1).slice(3)].map(numberIn), [numberOf(1), numberOf(1).slice(3)]);

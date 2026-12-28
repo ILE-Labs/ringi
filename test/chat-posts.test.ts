@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { LIMITS } from "../src/chat/limits.ts";
+import type { Known } from "../src/chat/posts.ts";
 import { canBeSigned } from "../src/chat/standing.ts";
 import { REASONS as ENGINE } from "../src/engine/reasons.ts";
 import { REASONS as RULES } from "../src/group/reasons.ts";
@@ -13,7 +14,7 @@ import { groupContent, messageKey } from "./group/items.ts";
 import { Ringi } from "./group/stage.ts";
 import { request, waiting } from "./screens/answers.ts";
 
-const [HOUR, DAY] = [3_600_000, 86_400_000];
+const [MINUTE, HOUR, DAY] = [60_000, 3_600_000, 86_400_000];
 const OTHER = { purpose: "Chairs", amount: 70n * CKB };
 
 test("each reason why nobody can sign either passes by itself, or the chat hears that nobody can", () => {
@@ -73,6 +74,30 @@ test("as long as nobody can say what's so, or it's settled in a few minutes, the
   assert.deepEqual(heard.tells(), [], "by one of them, 23 blocks lie on top");
   stage.chain.mine(1);
   assert.equal(heard.tells().length, 1);
+});
+
+test("nobody says anything before their Ringi knows what the others and the nodes do, or while it can't tell them", () => {
+  const heard = new Heard();
+  const { stage, people: [kai] } = heard;
+  const wallet = heard.asks();
+  const [first] = stage.cells;
+  assert.ok(first !== undefined);
+  // One message about a request, and one that nothing explains a payment.
+  stage.paysByHand([first], { lock: PAYEE, shannons: 200n * CKB }, { lock: stage.settings.lock, shannons: 300n * CKB });
+  stage.land();
+  const count = (known: Partial<Known>) => heard.postsOf(kai, known).length;
+  assert.deepEqual([count({}), count({ heard: stage.now - 10 * MINUTE }), count({ heard: stage.now + DAY })], [2, 2, 2], "a clock can be set back");
+  assert.deepEqual([count({ heard: null }), count({ heard: stage.now - 10 * MINUTE - 1 })], [0, 0]);
+  assert.equal(count({ troubles: [{ about: "relays", reason: "relays.silent", sentence: "" }] }), 0);
+  assert.equal(count({ answer: null }), 0);
+  assert.equal(count({ answer: { outcome: "can't", reason: "group.absent", sentence: "" } }), 0);
+  assert.equal(count({ onlyHere: new Set([wallet.id]) }), 1, "nobody would find it in their own Ringi");
+  assert.equal(count({ onlyHere: new Set(["another one"]) }), 2);
+  kai.nodes = () => [null, null];
+  assert.equal(count({}), 0);
+  kai.nodes = () => [stage.says(), stage.says()];
+  // A clock that's known to be wrong is good enough to say what's so.
+  assert.equal(count({ troubles: [{ about: "clock", reason: "clock.off", sentence: "" }] }), 2);
 });
 
 test("whatever any seat of the group has told counts, and nothing that comes from outside", () => {
@@ -152,6 +177,16 @@ test("nobody is reminded at night, and every computer goes by its own clock on t
   };
   assert.equal(hours("UTC"), "000000001111111111111100");
   assert.equal(hours("Asia/Tokyo"), "111111111111100000000001");
+});
+
+test("a computer whose clock is wrong, and that knows it, reminds nobody", () => {
+  const heard = new Heard();
+  heard.asks();
+  heard.tells();
+  heard.stage.now += 3 * DAY;
+  const [kai] = heard.people;
+  assert.equal(heard.postsOf(kai, { troubles: [{ about: "clock", reason: "clock.off", sentence: "" }] }).length, 0);
+  assert.equal(heard.postsOf(kai, { troubles: [{ about: "nodes", reason: "nodes.behind", sentence: "" }, { about: "files", reason: "files.items", sentence: "" }] }).length, 1);
 });
 
 test("a clock that's wrong brings one reminder at the wrong time, and never a row of them", () => {

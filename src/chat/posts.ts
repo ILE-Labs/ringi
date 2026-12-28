@@ -6,6 +6,7 @@ import type { Hex } from "../engine/sheet.ts";
 import type { Answer, Request } from "../group/answer.ts";
 import type { Item, Newer } from "../group/items.ts";
 import type { Words } from "../program/calls.ts";
+import type { Facts } from "../program/group.ts";
 import { UNEXPLAINED, codesOf, reminderWords, type ChatScene } from "../words/group/chat.ts";
 import { peopleOf } from "../words/group/people.ts";
 import { isCurrent } from "../words/group/scene.ts";
@@ -13,6 +14,9 @@ import type { When } from "../words/group/when.ts";
 import { contentOf, numberIn, webhookOf } from "./discord.ts";
 import { LIMITS } from "./limits.ts";
 import { fingerprint, standingOf, type Standing } from "./standing.ts";
+
+/** Where everything stands, as this program knows it. */
+export type Known = Pick<Facts, "answer" | "heard" | "onlyHere" | "troubles">;
 
 /** One message that the chat should hear. */
 export interface Post extends Pick<Standing, "state" | "from"> {
@@ -29,16 +33,16 @@ const chatSince = (versions: readonly Item<"group">[]): number =>
 
 /** The next reminder, if the chat has heard nothing new about a request for so long that it's time for one. */
 function reminderFor({ turn, offer }: Request, told: readonly Item<"told">[], state: Hex, when: When): { readonly number: number; readonly isForBackup: boolean } | null {
-  const hour = Number(when.clock(when.now).slice(0, 2));
-  const { night } = LIMITS;
   // Nobody is reminded of what they can't do.
-  if (turn === null || hour >= night.from || hour < night.until || offer?.do === "wait" || offer?.do === "explain") return null;
+  if (turn === null || offer?.do === "wait" || offer?.do === "explain") return null;
   const last = Math.max(...told.filter(({ content }) => content.state === state).map(({ content }) => content.reminder));
   const isForBackup = last === 1 && turn.backup.length > 0;
   const pause = last === 0 ? LIMITS.quiet : isForBackup ? LIMITS.backup : LIMITS.again;
   // A time that's later than now is from a wrong clock.
   const times = [...told.map(({ time }) => time), ...turn.asked.map(({ since }) => since.time)].filter((time) => time <= when.now);
   if (times.length === 0 || when.now - Math.max(...times) < pause) return null;
+  const [hour, { night }] = [Number(when.clock(when.now).slice(0, 2)), LIMITS];
+  if (hour >= night.from || hour < night.until) return null;
   return { number: Math.min(last + 1, LIMITS.reminders), isForBackup };
 }
 
@@ -47,13 +51,23 @@ const inOrder = (a: Request, b: Request): number =>
   Number(b.state === "landed") - Number(a.state === "landed") || a.time - b.time || (a.id < b.id ? -1 : 1);
 
 /**
+ * Whether this program knows what the others and the nodes do, and gets through to the others. At a start it sees at
+ * once what has landed meanwhile, and only then the relays bring what explains it, and what the chat was told of it.
+ */
+function isUpToDate({ nodes }: Answer, { heard, troubles }: Known, now: number): boolean {
+  return nodes.answered > 0 && heard !== null && now - heard <= LIMITS.fresh && troubles.every(({ about }) => about !== "relays");
+}
+
+/**
  * Every message that's called for. `items` are all that this program has: what the chat was told is among them, by
  * whichever Ringi told it.
  */
-export function postsFor(answer: Answer, items: readonly (Item | Newer)[], when: When): readonly Post[] {
+export function postsFor(known: Known, items: Iterable<Item | Newer>, when: When): readonly Post[] {
+  const { answer, onlyHere, troubles } = known;
+  if (answer?.outcome !== "worked out" || !isUpToDate(answer, known, when.now)) return [];
   const { group: { members }, requests, unexplained } = answer;
   const ignored = new Set(answer.ignored.map(({ id }) => id));
-  const counted = items.filter((item): item is Item => item.type !== "newer" && !ignored.has(item.id));
+  const counted = [...items].filter((item): item is Item => item.type !== "newer" && !ignored.has(item.id));
   const told = counted.filter((item) => item.type === "told");
   const states = new Set(told.map(({ content }) => content.state));
   const storyOf = new Map(requests.map(({ id, story }) => [id, story]));
@@ -67,7 +81,10 @@ export function postsFor(answer: Answer, items: readonly (Item | Newer)[], when:
     .filter(({ byBoth, depth }) => byBoth && depth >= DEPTH)
     .map(({ payment }): Post => ({ request: null, state: fingerprint("unexplained", payment), reminder: 0, words: UNEXPLAINED, from: null }))
     .filter(({ state }) => !states.has(state));
-  const posts = requests.filter(isCurrent).toSorted(inOrder).flatMap((request): Post[] => {
+  // Whatever the others can't have yet, they couldn't find in their Ringi either.
+  const here = new Set([...onlyHere].map((id) => storyOf.get(id)));
+  const isClockRight = troubles.every(({ about }) => about !== "clock");
+  const posts = requests.filter((request) => isCurrent(request) && !here.has(request.story)).toSorted(inOrder).flatMap((request): Post[] => {
     const { id, story, state, time } = request;
     const about = byStory.get(story) ?? [];
     const isNew = about.length === 0;
@@ -84,7 +101,7 @@ export function postsFor(answer: Answer, items: readonly (Item | Newer)[], when:
       return [{ request: id, state: standing.state, reminder, words: made, from: reminder === 0 ? standing.from : null }];
     };
     if (!states.has(standing.state)) return post(0, standing.words);
-    const reminder = reminderFor(request, about, standing.state, when);
+    const reminder = isClockRight ? reminderFor(request, about, standing.state, when) : null;
     return reminder === null ? [] : post(reminder.number, (scene) => reminderWords(request, reminder.isForBackup, scene));
   });
   return [...alarms, ...posts];

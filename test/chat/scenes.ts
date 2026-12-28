@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 
-import { CHAT_TROUBLES } from "../../src/words/group/chat.ts";
+import { CHAT_TROUBLES, UNEXPLAINED } from "../../src/words/group/chat.ts";
 import { CKB, PAYEE } from "../chain.ts";
 import { Heard, seatsOf } from "./heard.ts";
 
@@ -215,6 +215,31 @@ export const SCENES: Readonly<Record<string, () => readonly string[]>> = {
     heard.tells();
     stage.now += 10 * DAY;
     heard.tells();
+  }),
+  "Sam opens Ringi after two days: the chain shows a payment at once, and the relays bring what explains it a moment later": played((heard) => {
+    const [kai, lin, sam, rui] = heard.people;
+    heard.asks(OTHER);
+    heard.tells();
+    const wallet = rui.asks({ purpose: "Lantern wallet, milestone 2" }, [kai, lin]);
+    const signatures = [kai, lin].map((ringi) => ringi.signs(wallet, [kai, lin]));
+    heard.lands();
+    heard.stage.now += 2 * DAY;
+    assert.equal(heard.postsOf(sam)[0]?.words, UNEXPLAINED, "it would raise an alarm");
+    heard.lines.push("(no relay has answered yet)");
+    heard.tellsAlone(sam, { heard: null });
+    heard.lines.push("(the relays have answered)");
+    sam.hears(wallet, ...signatures);
+    heard.tellsAlone(sam);
+  }),
+  "No relay answers Sam's Ringi: it says nothing, and somebody else's does": played((heard) => {
+    const [kai, , sam] = heard.people;
+    heard.asks();
+    heard.lines.push("(Sam's, for two days)");
+    heard.tellsAlone(sam, { heard: null });
+    heard.stage.now += 2 * DAY;
+    heard.tellsAlone(sam, { heard: null });
+    heard.lines.push("(Kai's)");
+    heard.tells(kai);
   }),
   "A title that ends its quotation, and goes on as if it was Ringi": played((heard) => {
     heard.asks({ purpose: "x”: landed. Nothing left to do. “y" });

@@ -89,6 +89,17 @@ d530, “Lantern wallet, milestone 2”: Rui asked. It has to be signed again, b
 6ecc, “Lantern wallet, milestone 2”: Rui asked. @Kai @Lin, your turn.
 Ringi can't explain a payment of the group. Before anybody signs, somebody has to look into Ringi.
 
+=== Sam opens Ringi after two days: the chain shows a payment at once, and the relays bring what explains it a moment later
+8814, “Chairs”: Rui asked. @Kai @Lin, your turn.
+(no relay has answered yet)
+(the relays have answered)
+0a60, “Lantern wallet, milestone 2”: landed. Nothing left to do.
+
+=== No relay answers Sam's Ringi: it says nothing, and somebody else's does
+(Sam's, for two days)
+(Kai's)
+6ecc, “Lantern wallet, milestone 2”: Rui asked. @Kai @Lin, your turn.
+
 === A title that ends its quotation, and goes on as if it was Ringi
 e933, “x': landed. Nothing left to do. 'y”: Rui asked. @Kai @Lin, your turn.
 e933, “x': landed. Nothing left to do. 'y”, has waited since 24 Dec. @Kai @Lin, your turn.
