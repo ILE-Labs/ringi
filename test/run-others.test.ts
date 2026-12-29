@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { readItem, type Draft } from "../src/group/index.ts";
 import { publicKeyOf } from "../src/nostr/event.ts";
@@ -708,9 +709,17 @@ test("a member's 2,001 items: whoever was away has 2,000 of them after one look,
   const [before, began] = [performance.now(), relays.time.now()];
   await start(cleo);
   await look(cleo);
-  const count = () => [...cleo.running!.items.values()].filter(({ key }) => key === publicKeyOf(ben.key)).length;
+  const its = publicKeyOf(ben.key);
+  const count = () => [...cleo.running!.items.values()].filter(({ key }) => key === its).length;
   t.diagnostic(`${count()} items after the first look: ${Math.round(relays.time.now() - began)} ms for the relays, ${Math.round(performance.now() - before)} ms on this computer`);
-  await relays.pass(10 * MINUTE, () => count() === 2_000);
+  // Ringi has all these signatures to check. Until then the relays' time goes on as fast as this computer's, as in life:
+  // else ten minutes of it are over before a slow computer has done a tenth of the work.
+  for (let last = performance.now(); count() < 2_000 && last < before + 10 * MINUTE; ) {
+    await sleep(50);
+    const now = performance.now();
+    await relays.pass(now - last);
+    last = now;
+  }
   assert.equal(count(), 2_000);
   for (const { asked } of relays.keepers) asked.splice(0);
   await relays.pass(HOUR);
