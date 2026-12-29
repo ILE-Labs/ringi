@@ -40,10 +40,17 @@ function comparing(words: PaymentWords): HTMLElement {
 }
 
 function paymentOf(words: PaymentWords): Node[] {
-  const { title, lines, network, payees, money, signers, details } = words;
+  const { title, lines, network, payees, own, money, signers, details } = words;
   const first = section(title, ...(lines.length === 0 ? [] : [make("ul", "lines", ...lines.map(lineOf))]), make("p", "small", network));
   first.classList.add("first", lines[0]?.tone ?? "note");
   const all: Node[] = [first];
+  // Whose money it is stands before who gets it. Ringi names those it comes from in the same order in both lists.
+  const sources = signers.map((its, i) => ({ ...its, name: own[i]?.name ?? its.title, addresses: own[i]?.addresses ?? [] }));
+  all.push(
+    fill(make("div", ""), sources, ({ title: rule, addresses }) =>
+      section(rule, ...addresses.map(addressOf), make("p", "small", "The money comes from this address.")),
+    ),
+  );
   if (payees.length > 0) {
     all.push(
       fill(make("div", ""), payees, ({ title: what, addresses, hint }) =>
@@ -54,8 +61,10 @@ function paymentOf(words: PaymentWords): Node[] {
   }
   all.push(section(money.title, tableOf(money), make("p", "small", money.remark ?? "")));
   all.push(
-    fill(make("div", ""), signers, ({ title: who, state, members }) => {
-      const list = fill(make("ul", "members"), members, ({ name, signed, state: its, addresses }) => {
+    fill(make("div", ""), sources, ({ name: who, addresses: theirs, state, members }) => {
+      const list = fill(make("ul", "members"), members, ({ name, signed, state: its, addresses: all }) => {
+        // A single signer's own address is where the money comes from: it's there already.
+        const addresses = all.filter(({ text }) => theirs.every((each) => each.text !== text));
         const seal = make("span", "seal", signed ? "✓" : "–");
         seal.ariaHidden = "true";
         return make("li", signed ? "signed" : "", make("p", "", seal, ` ${name}: ${its}`), ...addresses.map(addressOf));

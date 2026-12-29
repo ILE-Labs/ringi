@@ -23,6 +23,7 @@ const shownFor = (file: Uint8Array): PaymentWords => {
 };
 const real = shownFor(REAL);
 const PAYEE = real.payees[0]?.addresses[0]?.text ?? "";
+const OWN = real.own[0]?.addresses[0]?.text ?? "";
 const read = (name: string) => readFileSync(new URL(`../src/page/${name}`, import.meta.url), "utf8");
 
 test("an address is the same only when every character is", () => {
@@ -181,9 +182,10 @@ test("a real payment: one sentence, the whole address, the amount, the fee and w
   const seen: string = await tab.run('document.getElementById("result").innerText');
   const parts = [
     "This pays 100 CKB to one address, from the group's money.",
-    ...["This payment is on testnet", "100 CKB to this address", PAYEE, "Compare an address"],
+    ...["This payment is on testnet", "The group: 2 of 3 members have to sign", OWN, "The money comes from this address."],
+    ...["100 CKB to this address", PAYEE, "Compare an address"],
     ...["The group had\t500 CKB", "The payee gets\t100 CKB", "The fee, for a miner\t0.00000593 CKB", "The group has left\t399.99999407 CKB"],
-    ...["The group: 2 of 3 members have to sign", "2 have signed. That's enough."],
+    ...["The group", "2 have signed. That's enough."],
     ...["Member 1: Signed", "Member 2: Signed", "Member 3: Not signed yet", "Every detail"],
   ];
   let at = -1;
@@ -192,8 +194,11 @@ test("a real payment: one sentence, the whole address, the amount, the fee and w
     assert.ok(next > at, `${part}\n${seen}`);
     at = next;
   }
+  assert.deepEqual([seen.split(OWN).length, seen.split("2 of 3").length], [2, 2], "whose money it is stands there once");
   // The bold part is what differs, and nothing in small print hides a warning.
-  assert.equal(await tab.run('[...document.querySelectorAll(".address")[0].querySelectorAll("b")].map((b) => b.textContent).join("")'), PAYEE.slice(real.payees[0]?.addresses[0]?.common));
+  for (const [i, its] of [[0, real.own[0]?.addresses[0]], [1, real.payees[0]?.addresses[0]]] as const) {
+    assert.equal(await tab.run(`[...document.querySelectorAll(".address")[${i}].querySelectorAll("b")].map((b) => b.textContent).join("")`), its?.text.slice(its.common));
+  }
 
   const paste = (address: string) =>
     tab.run(`{ const field = document.getElementById("pasted"); field.value = ${JSON.stringify(address)}; field.dispatchEvent(new Event("input")); }`);
@@ -216,19 +221,26 @@ function expected(words: PaymentWords | RefusalWords): string {
   const steps = (all: readonly unknown[]) => (all.length > 50 ? [`Show more: ${(all.length - 50).toLocaleString("en-US")} are left`] : []);
   const TAGS = { stop: "Stop ", careful: "Careful ", note: "" };
   const addresses = (all: PaymentWords["own"][number]["addresses"]) => all.flatMap(({ label, text }) => [label, text]);
+  const ownOf = (i: number) => words.own[i]?.addresses ?? [];
   return [
     words.title,
     ...words.lines.flatMap(({ tone, text, id, more }) => [TAGS[tone], text, " ", id, more === undefined ? "" : "Show them"]),
     words.network,
+    ...words.signers.slice(0, 50).flatMap(({ title }, i) => [title, ...addresses(ownOf(i)), "The money comes from this address."]),
+    ...steps(words.signers),
     ...words.payees.slice(0, 50).flatMap((payee) => [payee.title, ...addresses(payee.addresses), payee.hint]),
     ...steps(words.payees),
     ...(words.payees.length === 0
       ? []
       : ["Compare an address", "Copy the address from the payee's own page or message, and paste it here. Ringi compares every character.", "The address that you have"]),
     ...[words.money.title, words.money.title, ...words.money.rows.slice(0, 50).flat(), ...steps(words.money.rows), words.money.remark ?? ""],
-    ...words.signers.slice(0, 50).flatMap(({ title, state, members }) => [
-      ...[title, state],
-      ...members.slice(0, 50).flatMap((member) => [member.signed ? "✓" : "–", ` ${member.name}: ${member.state}`, ...addresses(member.addresses)]),
+    ...words.signers.slice(0, 50).flatMap(({ state, members }, i) => [
+      ...[words.own[i]?.name ?? "", state],
+      ...members.slice(0, 50).flatMap((member) => [
+        ...[member.signed ? "✓" : "–", ` ${member.name}: ${member.state}`],
+        // One key's own address is there already, as where the money comes from.
+        ...addresses(member.addresses.filter(({ text }) => !ownOf(i).some((its) => its.text === text))),
+      ]),
       ...steps(members),
     ]),
     ...steps(words.signers),
