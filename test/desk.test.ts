@@ -139,6 +139,22 @@ test("while a payment is put together the page says so, and nothing can be signe
   assert.match(sayText(await open(desk, id))[0] ?? "", /takes too long/);
 });
 
+test("a payment that takes longer to put together than Ringi waits is shown all the same, once it's there", async () => {
+  const stage = new Stage(LIN);
+  const { id } = stage.ask(1);
+  let goOn = (): void => {};
+  const slow = new Promise<void>((resolve) => (goOn = resolve));
+  const desk = deskFor(stage, { patience: 5, limit: 150, check: async (...asked) => (await slow, quickCheck(...asked)) });
+  await open(desk, id);
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.match(sayText(await open(desk, id))[0] ?? "", /takes too long/);
+  goOn();
+  // The clock of this desk stands still, so nothing begins anew: it's the first work that gets there.
+  for (let i = 0; i < 500 && !(await open(desk, id)).can.sign; i += 1) await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal((await open(desk, id)).can.sign, true);
+  assert.equal(stage.done.filter((each) => each === "make").length, 1);
+});
+
 test("somebody else's signature makes other files, and the screen follows", async () => {
   const stage = new Stage(LIN);
   const desk = deskFor(stage);

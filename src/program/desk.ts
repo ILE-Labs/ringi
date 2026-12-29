@@ -170,7 +170,15 @@ export function deskOf(program: GroupProgram, options: DeskOptions): Calls {
     });
     // A press waits longer than this. So it can still say that nothing was written.
     next.work = within(work, limit / 2, null).then((result) => {
-      if (result === null) log("failed: make: no answer");
+      if (result === null) {
+        log("failed: make: no answer");
+        // A slow computer gets there later, and to begin anew takes it as long once more. So what comes after all is
+        // shown, unless something better stands there by then.
+        void work.then((late) => {
+          const its = payments.get(key);
+          if ("made" in late && its?.result != null && "outcome" in its.result) its.result = late;
+        });
+      }
       next.result = result ?? words.SLOW;
       next.isRunning = false;
     });
