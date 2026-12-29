@@ -1,4 +1,5 @@
-// What a page can get instead of Ringi's answer.
+// What a page can get instead of Ringi's answer. Each of these has Ringi's own proof all the same, for this question: without
+// it the page is closed, whatever has come (`../strangers.test.ts`).
 
 import { LABELS } from "../../src/words/labels.ts";
 
@@ -21,6 +22,7 @@ export const BROKEN = {
   "a field too many": ["return changed((body) => (body.more = 1))", strange],
   "an error's number": ["return new Response((await mended(where, { ...options, signal: undefined })).body, { status: 500 })", strange],
 } as const;
+/** Ringi was started anew, and doesn't know this page: that answer has no proof, and the page is closed for good. */
 export const CLOSED = ['return new Response("", { status: 401 })', closed] as const;
 
 /** From now on this call gets something else than Ringi's answer. Its patience passes five hundred times as fast. */
@@ -35,7 +37,16 @@ export const BREAK = (name: string, way: string) => `{
       change(body);
       return new Response(JSON.stringify(body));
     };
-    ${way};
+    const instead = await (async () => {
+      ${way};
+    })();
+    if (${way === CLOSED[0]}) return instead;
+    const [bytes, { status }] = [await instead.arrayBuffer(), instead];
+    const seal = new TextEncoder().encode(localStorage.getItem("token").split(" ")[1]);
+    const key = await crypto.subtle.importKey("raw", seal, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const about = \`Ringi: this is the answer\\n\${options.headers["X-Ringi-Number"]}\\n\${where}\\n\${status}\\n\`;
+    const proof = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, await new Blob([about, bytes]).arrayBuffer()))];
+    return new Response(bytes, { status, headers: { "X-Ringi-Proof": proof.map((each) => each.toString(16).padStart(2, "0")).join("") } });
   };
 }`;
 export const MEND = "fetch = mended; AbortSignal.timeout = patient;";

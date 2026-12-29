@@ -419,7 +419,7 @@ for (const [name, { path, people, come, press, done, isGone = false }] of Object
         assert.equal((await text()).replace(`${what} ${unsure}`, ""), before, kind);
       }
     };
-    await breaks({ ...WAYS, "started anew": CLOSED });
+    await breaks(WAYS);
     assert.equal(front.count(name), start, "nothing has reached Ringi");
     // Ringi does it, but the page can't tell.
     await breaks(BROKEN);
@@ -430,6 +430,19 @@ for (const [name, { path, people, come, press, done, isGone = false }] of Object
     assert.deepEqual([...front.tab.problems], []);
   });
 }
+
+test("a press that somebody else answers in Ringi's place: nothing says that it was done, and the page is closed for good", CHROME, async () => {
+  const { path, people = "", come, press } = PRESSES.compare as Press;
+  const front = await inFront(chrome, path, { chosen: { people } });
+  await come(front);
+  const before = await front.text();
+  await front.tab.run(BREAK("compare", CLOSED[0]));
+  await press(front);
+  await front.sees(`${CLOSED[1]} ${unsure}`);
+  assert.equal((await front.text()).replace(`${CLOSED[1]} ${unsure}`, ""), before);
+  await front.reads({ "#band": `Not up to date. ${CLOSED[1]}` });
+  assert.equal(front.count("compare"), 0, "nothing has reached Ringi");
+});
 
 test("what's old says so, whatever comes instead of an answer, and nothing on it can be pressed", CHROME, async () => {
   for (const [path, call, button] of [["/", "groups", ITS.add], [PEOPLE, "people", "Make a line for Kai"]] as const) {

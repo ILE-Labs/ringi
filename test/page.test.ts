@@ -9,6 +9,7 @@ import { compare } from "../src/page/compare.ts";
 import { createChecker, type Check } from "../src/program/checker.ts";
 import { pageFiles } from "../src/program/page.ts";
 import { wordsFor, type PaymentWords, type RefusalWords } from "../src/words/index.ts";
+import { LABELS } from "../src/words/labels.ts";
 import { FAILED, GONE, TOO_LARGE } from "../src/words/refusals.ts";
 import { closeAll, start } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome, type Tab } from "./program/chrome.ts";
@@ -91,17 +92,19 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   const goes = "location.replace(`/people?${new URLSearchParams({ group })}`)";
   // One page looks at the end of its own address, for whether somebody has come to compare something.
   const comes = 'location.hash === "#compare"';
-  // All else there is the door's, and only there anything is kept: the token, and whether it can be.
+  // All else there is the door's, and only there anything is kept: the token with its seal, and whether it can be.
   const atDoor = [
     ...['/^#([0-9a-f]{48})$/.exec(location.hash)?.[1] ?? ""', "location.reload()", 'history.replaceState(history.state, "", `${location.pathname}${location.search}`);'],
-    ...['localStorage.setItem("kept", "yes");', 'localStorage.getItem("kept") !== "yes"', 'localStorage.getItem("token") ?? ""', 'localStorage.setItem("token", its);'],
+    ...['localStorage.setItem("kept", "yes");', 'localStorage.getItem("kept") !== "yes"', 'localStorage.getItem("token") ?? ""', 'localStorage.setItem("token", `${its} ${fresh}`);'],
   ];
   const known = [goes, comes, ...atDoor];
   for (const each of known) assert.equal(code.split(each).length, 2, each);
   assert.doesNotMatch(known.reduce<string>((text, each) => text.replace(each, ""), code), ways);
   assert.doesNotMatch(code, /\bWorker|postMessage|Notification|readText|\bnavigator\.(?!clipboard\.writeText\()|\bhistory\.(?!state|pushState\(|replaceState\(history\.state, "", `\$\{location\.pathname)/);
   const all = (pattern: RegExp) => scripts.flatMap((name) => [...codeOf(name).matchAll(pattern)].map(([, what]) => `${name}: ${what}`));
-  assert.deepEqual(all(/\bfetch\((.*?),/g), ['door.ts: "/api/enter"', 'page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
+  // One place asks, and believes an answer only with its proof. These are all the questions that go there.
+  assert.deepEqual(all(/\bfetch\b(.*?),/g), ["door.ts: (path"]);
+  assert.deepEqual(all(/(?<!function )\bhear\((.*?),/g), ['door.ts: "/api/enter"', 'page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
   // The only links made by code lead to Ringi's own pages, whatever the id behind them is. One more isn't on the page: with
   // it the browser saves the file for Neuron, and that's no page, whatever stands in it.
   assert.deepEqual(all(/(\w+\.href\b.*)/g), [
@@ -335,8 +338,8 @@ test("only the file opened last is on the screen", CHROME, async () => {
   assert.equal(await text(tab), expected(GONE), "Ringi was stopped");
   await start({ check: quick, open: () => {}, port: [port] });
   await open("fifth");
-  await tab.until(SHOWN);
-  assert.equal(await text(tab), expected(GONE), "and started again: that one has a page of its own");
+  await tab.until(`document.querySelector("#status").textContent === ${JSON.stringify(LABELS.closed)}`);
+  assert.equal(await text(tab), "", "and started again: that one has a page of its own");
 });
 
 test("the keyboard alone reaches everything, and each thing has a name to be read aloud", CHROME, async () => {

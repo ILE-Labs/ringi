@@ -10,6 +10,14 @@ import type { AllCalls } from "./setup-calls.ts";
 export type Shape<T> = (value: unknown) => value is T;
 type Shapes<T> = { readonly [Name in keyof Required<T>]: Shape<T[Name]> };
 
+/**
+ * What a page of Ringi's and Ringi prove to each other with, so that neither has to say a secret (`../page/door.ts`): the
+ * HMAC with SHA-256 of this, and of the answer's own bytes after it. The number is new for each question. Different words
+ * go into the two proofs. So whoever hears the one can't send it back as the other.
+ */
+export const entering = (number: string): string => `Ringi: let this page in\n${number}`;
+export const answering = (number: string, path: string, status: number): string => `Ringi: this is the answer\n${number}\n${path}\n${status}\n`;
+
 const text: Shape<string> = (value): value is string => typeof value === "string";
 const flag: Shape<boolean> = (value): value is boolean => typeof value === "boolean";
 const count: Shape<number> = (value): value is number => Number.isSafeInteger(value);

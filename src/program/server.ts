@@ -2,7 +2,7 @@
 // checks files, and passes on what the group's page asks (`calls.ts`), but only for a page that Ringi has opened itself: any
 // other page, program or computer is refused. How such a page shows that it's one stands in `../page/door.ts`.
 
-import { randomBytes, randomInt } from "node:crypto";
+import { createHmac, randomBytes, randomInt } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -13,7 +13,7 @@ import type { Check } from "./checker.ts";
 import { faultOf } from "./fault.ts";
 import { pageFiles } from "./page.ts";
 import type { AllCalls, Desks } from "./setup-calls.ts";
-import { QUESTIONS, WITH_FILE, isOfOne } from "./shapes.ts";
+import { QUESTIONS, WITH_FILE, answering, entering, isOfOne } from "./shapes.ts";
 
 /**
  * Ringi draws a port at each start, from those that nobody can register. A browser keeps things for an address, port and
@@ -61,7 +61,7 @@ export interface Started {
 }
 
 const secret = (bytes: number): string => randomBytes(bytes).toString("hex");
-
+const proofOf = (key: string, text: string, body: string | Uint8Array = ""): string => createHmac("sha256", key).update(text).update(body).digest("hex");
 
 const POLICY = [
   "default-src 'none'",
@@ -120,8 +120,8 @@ export async function startServer(options: ServerOptions): Promise<Started> {
   const files = pageFiles(desks !== undefined);
   /** The code of each link, and until when it lets a browser in. */
   const launches = new Map<string, number>();
-  /** Each browser that has come in has one of its own, until this Ringi ends. */
-  const tokens = new Set<string>();
+  /** The token of each browser that has come in, until this Ringi ends, and the seal that goes with it. */
+  const seals = new Map<string, string>();
   let port = 0;
   let checks = 0;
   let openedAt = 0;
@@ -134,39 +134,46 @@ export async function startServer(options: ServerOptions): Promise<Started> {
     return `${origin()}/#${code}`;
   };
 
-  const send = (response: ServerResponse, status: number, type: string, body: string | Uint8Array, more = {}) => {
-    response.writeHead(status, { ...HEADERS, "Content-Type": type, ...more });
+  /** The token that a page has shown, if it's one of this Ringi's. */
+  const tokenOf = ({ headers }: IncomingMessage): string | null => {
+    const given = String(headers["x-ringi-token"]);
+    return [...seals.keys()].some((each) => isSame(each, given)) ? given : null;
+  };
+
+  /** Whoever shows a token can tell by the proof that this is Ringi's answer, whatever it says. `key`: instead of the seal. */
+  const send = (response: ServerResponse, status: number, type: string, body: string | Uint8Array, more = {}, key = seals.get(tokenOf(response.req) ?? "")) => {
+    const { url = "", headers } = response.req;
+    const proof = key === undefined ? {} : { "X-Ringi-Proof": proofOf(key, answering(String(headers["x-ringi-number"]), url, status), body) };
+    response.writeHead(status, { ...HEADERS, "Content-Type": type, ...proof, ...more });
     response.end(body);
   };
-  const deny = (response: ServerResponse, status: number, why: string) => {
+  const deny = (response: ServerResponse, status: number, why: string, key?: string) => {
     log(`refused: ${status} ${why}`);
-    send(response, status, JSON_TYPE, JSON.stringify({ error: why }));
+    send(response, status, JSON_TYPE, JSON.stringify({ error: why }), {}, key);
   };
   const denyLarge = (response: ServerResponse) => {
     response.setHeader("Connection", "close");
     deny(response, 413, "too large");
   };
 
-  /** The token that a page has shown, if it's one of this Ringi's. */
-  const tokenOf = ({ headers }: IncomingMessage): string | null => {
-    const given = String(headers["x-ringi-token"]);
-    return [...tokens].some((each) => isSame(each, given)) ? given : null;
-  };
-
   /** Lets a page in, with the code of a link, or with the token that its browser has from before. */
   async function enter(message: IncomingMessage, response: ServerResponse) {
     const body = await bodyOf(message, CODE_BYTES);
     if (body === null) return denyLarge(response);
-    const code = Buffer.from(body).toString();
-    const until = launches.get(code);
-    let token = tokenOf(message);
-    if (until !== undefined && until >= Date.now()) {
+    const { "x-ringi-number": number, "x-ringi-proof": proof } = message.headers;
+    // A browser that can't work out a proof says the code itself.
+    const said = Buffer.from(body).toString();
+    const [code, until = USED] = [...launches].find(([each]) => each === said || isSame(proofOf(each, entering(String(number))), String(proof))) ?? [];
+    if (code !== undefined && until >= Date.now()) {
       launches.set(code, USED);
-      token = secret(32);
-      tokens.add(token);
+      const [token, seal] = [secret(32), secret(32)];
+      seals.set(token, seal);
       entered();
+      return send(response, 200, JSON_TYPE, JSON.stringify({ token, seal }), {}, code);
     }
-    if (token === null) return deny(response, 401, until === USED ? "used" : "closed");
+    const token = tokenOf(message);
+    if (token === null) return deny(response, 401, code !== undefined && until === USED ? "used" : "closed", code);
+    // Not the seal: whoever has the token may have heard it from a page that was still open.
     send(response, 200, JSON_TYPE, JSON.stringify({ token }));
   }
 

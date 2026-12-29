@@ -3,7 +3,7 @@
 
 import type { AllCalls } from "../program/setup-calls.ts";
 import { ANSWERS, isOfOne } from "../program/shapes.ts";
-import { enter, type Why } from "./door.ts";
+import { enter, hear, type Why } from "./door.ts";
 
 /** No answer, and why. */
 export interface Silent {
@@ -30,19 +30,14 @@ export async function ask<Name extends keyof AllCalls>(name: Name, question: Par
   const about = isOfOne(name) ? new URLSearchParams(location.search).getAll("group").map((group) => ["group", group]) : [];
   const named = [...about, ...(file === undefined ? [] : Object.entries(question))];
   const search = named.length === 0 ? "" : `?${new URLSearchParams(named)}`;
-  const { token, why } = await enter();
-  if (why !== null) return silent(why);
+  const entry = await enter();
+  if (entry.why !== null) return silent(entry.why);
   const signal = AbortSignal.timeout(name === "view" ? VIEW : PRESS);
   try {
-    const answer = await fetch(`/api/${name}${search}`, {
-      method: "POST",
-      body: file ?? JSON.stringify(question),
-      headers: { "Content-Type": "application/octet-stream", "X-Ringi-Token": token },
-      signal,
-    });
-    if (answer.status === 401) return silent("closed");
-    const body: unknown = await answer.json();
-    return answer.ok && ANSWERS[name](body) ? (body as Answer<Name>) : silent("strange");
+    const answer = await hear(`/api/${name}${search}`, file ?? JSON.stringify(question), entry, signal);
+    if (answer === null || answer.status === 401) return silent("closed");
+    const body: unknown = JSON.parse(answer.text);
+    return answer.status === 200 && ANSWERS[name](body) ? (body as Answer<Name>) : silent("strange");
   } catch (error) {
     return silent(signal.aborted ? "late" : error instanceof SyntaxError ? "strange" : "silent");
   }

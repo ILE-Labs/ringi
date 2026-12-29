@@ -1,13 +1,18 @@
 // What others can do in the very browser in which somebody uses Ringi: a page of another server on this computer, and a page
-// of a website. Only a real browser decides what one page gets of another, so these tests need one.
+// of a website. Only a real browser decides what one page gets of another, so these tests need one. And what a program can
+// tell a page that's still open, once Ringi has ended and the program has its port.
 
 import assert from "node:assert/strict";
+import type { RequestListener } from "node:http";
 import { after, afterEach, before, test } from "node:test";
 
+import type { Started } from "../src/program/server.ts";
 import { LABELS } from "../src/words/labels.ts";
-import { closeAll, handIn, squatOn } from "./program/browser.ts";
+import { FAILED } from "../src/words/refusals.ts";
+import { ask, closeAll, GROUP, handIn, squatOn, type Answer } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome, type Tab } from "./program/chrome.ts";
 import { inFront } from "./setup/front.ts";
+import { scripted } from "./setup/scenes.ts";
 
 const CHROME = { skip: PROGRAM === undefined ? "there's no browser on this computer" : false };
 /** A website. The browser is told that this name stands for this computer, so nothing outside is reached. */
@@ -22,7 +27,9 @@ after(async () => {
 });
 
 const json = (value: unknown): string => JSON.stringify(value);
-const TOKEN = 'localStorage.getItem("token")';
+/** The token and the seal, as the browser keeps them. */
+const KEPT = '(localStorage.getItem("token") ?? "").split(" ")';
+const TOKEN = `(${KEPT}[0] || null)`;
 const BAND = 'document.querySelector("#band").textContent';
 /** The first page is there, and nothing is wrong. */
 const IS_IN = `document.querySelector("main > *") !== null && ${BAND} === ""`;
@@ -173,4 +180,166 @@ test("a browser that isn't in says why: it has no token, somebody else has used 
   await go(tab, `${ringi.origin}/check`);
   await go(tab, ringi.launchLink());
   await tab.until(IS_IN);
+});
+
+/** Two groups are on this computer, and both are called Treasury. */
+const TWO = { groups: "Two with the same address" } as const;
+const MAIN = 'document.querySelector("main").innerText';
+const STATUS = 'document.querySelector("#status").textContent';
+/** Goes to a page of Ringi's in a tab that's there already, and waits until it's another page than before. */
+const goTo = async (tab: Tab, link: string) => {
+  await tab.run("window.isBefore = true");
+  await go(tab, link);
+  await tab.until('window.isBefore === undefined && document.readyState === "complete"');
+};
+/** What somebody does who opens a file. */
+const openFile = (tab: Tab, text: string) =>
+  tab.run(`{
+    const all = new DataTransfer();
+    all.items.add(new File([${json(text)}], "payment.json"));
+    const input = document.getElementById("file");
+    input.files = all.files;
+    input.dispatchEvent(new Event("change"));
+  }`);
+/** Everything that somebody could press, follow or type into, and that's still open to them. */
+const OPEN = `[...document.querySelectorAll("a, button, input, textarea, summary, label")].filter((each) => each.closest("[inert]") === null).map((each) => each.outerHTML)`;
+/** A real click in the middle of it, as a mouse does it: a page's own code could click on anything. */
+const clickOn = async (tab: Tab, what: string) => {
+  const [x, y] = await tab.run(`(({ x, y, width, height }) => [x + width / 2, y + height / 2])(document.querySelector(${json(what)}).getBoundingClientRect())`);
+  for (const type of ["mousePressed", "mouseReleased"]) await tab.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+};
+
+test("once Ringi has ended, a program that has its port gets nothing onto a page that's still open, and the page asks it no more", CHROME, async () => {
+  const { ringi, tab } = await inFront(chrome, "/", { chosen: TWO });
+  const checking = await chrome.open(`${ringi.origin}/`);
+  await goTo(checking, `${ringi.origin}/check`);
+  const before = await tab.run(MAIN);
+  assert.ok(before.includes("Treasury"));
+  const theirs = JSON.stringify(await scripted(TWO).groups({} as never)).replaceAll("Treasury", "The stranger's");
+  await ringi.close();
+  const got: string[] = [];
+  // It has read Ringi's code: all that it says has the right form.
+  await squatOn(ringi.port, ({ method, url = "" }, response) => {
+    got.push(`${method} ${url}`);
+    const body = method === "GET" ? "<!doctype html>" : url === "/api/check" ? json({ ...FAILED, title: "Landed" }) : theirs;
+    response.writeHead(200, { "Content-Type": method === "GET" ? "text/html" : "application/json", "X-Ringi-Proof": "0".repeat(64) }).end(body);
+  });
+  await openFile(checking, "{}");
+  await tab.until(`${BAND}.endsWith(${json(LABELS.closed)})`);
+  await checking.until(`${STATUS} === ${json(LABELS.closed)}`);
+  assert.equal(await tab.run(MAIN), before, "nothing of what it said is there");
+  assert.equal(await checking.run('document.querySelector("#result").textContent'), "");
+
+  // What was there before can still be read. But the next page would be the stranger's, so nothing leads there.
+  got.length = 0;
+  for (const each of [tab, checking]) assert.deepEqual(await each.run(OPEN), []);
+  await clickOn(tab, 'footer a[href="/check"]');
+  await tab.run('document.dispatchEvent(new Event("visibilitychange"))');
+  await openFile(checking, "{}");
+  await new Promise((resolve) => setTimeout(resolve, 3_600));
+  assert.deepEqual(got, [], "neither a page nor an answer is asked for any more");
+  assert.equal(await tab.run("location.pathname"), "/");
+  assert.equal(await checking.run(STATUS), LABELS.closed);
+  for (const [each, where] of [[tab, "#band"], [checking, "#status"]] as const) {
+    assert.equal(await each.run(`document.querySelector(${json(where)}).closest("[inert]")`), null, "a screen reader still finds why");
+  }
+});
+
+/** What comes back for a question: Ringi's own answer, asked for with this path, in whatever way it's changed. */
+type Trick = (passOn: (path?: string) => Promise<Answer>, path: string) => Promise<Answer>;
+
+/** Sits between the page and Ringi. So it has true answers, with true proofs, and changes one thing about them. */
+function between({ server, port }: Started) {
+  const own = server.listeners("request")[0] as RequestListener;
+  const its: { trick: Trick | null; readonly asked: string[] } = { trick: null, asked: [] };
+  server.removeAllListeners("request");
+  server.on("request", async (message, response) => {
+    const { method = "", url = "", headers } = message;
+    const { trick } = its;
+    if (trick === null || method !== "POST" || headers["x-passed-on"] !== undefined) return own(message, response);
+    its.asked.push(url);
+    const body = Buffer.concat(await message.toArray());
+    const answer = await trick((path = url) => ask(port, { method, path, headers: { ...(headers as Record<string, string>), "x-passed-on": "yes" }, body }), url);
+    const proof = answer.headers["x-ringi-proof"];
+    response.writeHead(answer.status, proof === undefined ? {} : { "X-Ringi-Proof": proof }).end(answer.body);
+  });
+  return its;
+}
+
+const unproved: Trick = async (passOn) => ({ ...(await passOn()), headers: {} });
+const TRICKS: Readonly<Record<string, () => Trick>> = {
+  "without the proof": () => unproved,
+  "from before": () => {
+    let first: Promise<Answer> | undefined;
+    return (passOn) => (first ??= passOn());
+  },
+  "to another path": () => (passOn, path) => passOn(`${path}?more`),
+  "with another status": () => async (passOn) => ({ ...(await passOn()), status: 500 }),
+  "with one byte changed": () => async (passOn) => {
+    const answer = await passOn();
+    return { ...answer, body: answer.body.replace("Treasury", "Treasurx") };
+  },
+};
+
+test("a page believes an answer only with its own proof: not without one, not from before, not to another path, not with another status or one byte changed", CHROME, async () => {
+  const { ringi, tab } = await inFront(chrome, "/", { chosen: TWO });
+  const its = between(ringi);
+  const before = await tab.run(MAIN);
+  const answered = async (count: number) => {
+    for (let i = 0; i < 6000 && its.asked.length < count; i++) await new Promise((resolve) => setTimeout(resolve, 10));
+  };
+  its.trick = (passOn) => passOn();
+  await answered(2);
+  assert.equal(await tab.run(BAND), "", "whoever only passes answers on changes nothing");
+  for (const [name, make] of Object.entries(TRICKS)) {
+    its.trick = make();
+    await tab.until(`${BAND} !== ""`);
+    assert.equal(await tab.run(BAND), `Not up to date. ${LABELS.closed}`, name);
+    assert.equal(await tab.run(MAIN), before, name);
+    assert.deepEqual(await tab.run(OPEN), [], name);
+    its.trick = null;
+    await goTo(tab, `${ringi.origin}/`);
+    await tab.until(IS_IN);
+  }
+  // A page that's just coming in, on each of Ringi's pages: with the token that this browser has, and with a new link.
+  its.trick = unproved;
+  for (const path of ["/", "/check", `/group?group=${GROUP}`, `/people?group=${GROUP}`]) {
+    await goTo(tab, `${ringi.origin}${path}`);
+    await tab.until(`${path === "/check" ? STATUS : BAND} === ${json(LABELS.closed)}`);
+    assert.deepEqual(await tab.run(OPEN), [], path);
+  }
+  const token = await tab.run(TOKEN);
+  await tab.run(`location.hash = ${json(codeOf(ringi.launchLink()))}`);
+  await tab.until(`location.hash === "" && document.readyState === "complete" && ${BAND} === ${json(LABELS.closed)}`);
+  assert.equal(await tab.run(TOKEN), token, "nothing of that answer is kept");
+});
+
+test("a page never says the seal or a link's code to whoever answers, and a browser that can't work out proofs is let in as well", CHROME, async () => {
+  const { ringi, tab } = await inFront(chrome, "/", { chosen: TWO });
+  const heard: string[] = [];
+  ringi.server.prependListener("request", (message) => {
+    heard.push(json([message.url, message.rawHeaders]));
+    message.on("data", (part: Buffer) => heard.push(part.toString()));
+  });
+  const link = ringi.launchLink();
+  await tab.run(`location.hash = ${json(codeOf(link))}`);
+  await tab.until(`location.hash === "" && ${KEPT}[0] !== undefined && ${IS_IN}`);
+  assert.equal((await handIn(link)).status, 401, "it was used");
+  await goTo(tab, `${ringi.origin}/check`);
+  await openFile(tab, "{}");
+  await tab.until('document.querySelector("#result h2") !== null');
+  const [token, seal] = await tab.run(KEPT);
+  heard.splice(heard.findIndex((each) => each === codeOf(link)), 1);
+  const said = heard.join("\n");
+  assert.deepEqual([token, seal, codeOf(link)].map((each) => said.includes(each)), [true, false, false]);
+
+  await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: 'Object.defineProperty(Crypto.prototype, "subtle", { value: undefined });' });
+  await goTo(tab, `${ringi.origin}/check`);
+  assert.equal(await tab.run("crypto.subtle"), undefined);
+  await go(tab, ringi.launchLink());
+  await tab.until(`location.pathname === "/" && ${IS_IN} && ${KEPT}[0] !== ${json(token)}`);
+  await goTo(tab, `${ringi.origin}/check`);
+  await openFile(tab, "{}");
+  await tab.until('document.querySelector("#result h2") !== null');
+  assert.equal(await tab.run(STATUS), "");
 });

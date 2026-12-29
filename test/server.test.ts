@@ -12,10 +12,11 @@ import { after, afterEach, test } from "node:test";
 
 import { takeAlone } from "../src/program/alone.ts";
 import type { Calls } from "../src/program/calls.ts";
+import type { Check } from "../src/program/checker.ts";
 import { dataFolder } from "../src/program/folders.ts";
 import { PATHS } from "../src/program/page.ts";
 import { TOO_SLOW } from "../src/words/refusals.ts";
-import { FILE, ask, closeAll, desksWith, enter, handIn, launch, squatOn, start, type Headers, type Launched } from "./program/browser.ts";
+import { FILE, GROUP, ask, closeAll, desksWith, enter, handIn, launch, squatOn, start, type Headers, type Launched } from "./program/browser.ts";
 import { MAIN, ROOT, START, isPacked } from "./program/started.ts";
 import type { Loose } from "./vectors.ts";
 import { REAL } from "./words/files.ts";
@@ -205,7 +206,7 @@ test("7. the link works once, for a minute; each browser gets a token of its own
   t.mock.restoreAll();
 
   for (const line of [...a.logged, ...b.logged]) {
-    for (const secret of [a.token, b.token, token, new URL(link).hash.slice(1)]) assert.ok(!line.includes(secret));
+    for (const secret of [a.token, b.token, token, a.seal, b.seal, new URL(link).hash.slice(1)]) assert.ok(!line.includes(secret));
   }
   assert.ok(a.logged.length > 5);
 });
@@ -229,6 +230,41 @@ test("7b. the code is handed in by Ringi's own page only", async () => {
 const THERE = desksWith(new Proxy({}, { get: () => async () => null }) as Calls);
 /** What Ringi's pages are made of. */
 const FILES = ["/", "/group", "/people", "/check", ...PATHS.filter((path) => !path.endsWith(".html"))];
+
+/** The proofs as a page works them out, written down once more by hand. */
+const proofWith = (key: string, text: string, body = ""): string => createHmac("sha256", key).update(text).update(body).digest("hex");
+
+test("7d. every answer to a page that's in, a refusal too, is proved with the seal that only this page has; and the code of a link is never said", async () => {
+  const check: Check = async (file) => (file.length === 1 ? file : assert.fail("broken"));
+  const { ringi, token, seal, headers } = await launch({ check, ...desksWith({} as Calls) });
+  const { port, origin } = ringi;
+  const number = "5e".repeat(16);
+  const form = { ...FILE, Origin: origin, "X-Ringi-Number": number };
+  const about = (path: string, status: number) => `Ringi: this is the answer\n${number}\n${path}\n${status}\n`;
+  for (const [status, method, path, more, body] of [
+    ...[[200, "POST", "/api/enter", {}, ""], [200, "POST", CHECK, {}, "x"], [200, "POST", `/api/view?group=${GROUP}`, {}, '{"open":null}'], [400, "POST", "/api/groups", {}, "?"]],
+    ...[[403, "POST", CHECK, { Origin: "http://website.example" }, "x"], [404, "POST", "/api/none?a=1", {}, "x"], [404, "GET", CHECK, {}, ""], [413, "POST", "/api/enter", {}, "x".repeat(200)]],
+    ...[[415, "POST", CHECK, { "Content-Type": "text/plain" }, "x"], [500, "POST", CHECK, {}, "xx"]],
+  ] as [number, string, string, Record<string, string>, string][]) {
+    const { "X-Ringi-Token": its, ...without } = headers({ ...form, ...more });
+    const answer = await ask(port, { method, path, headers: { ...without, "X-Ringi-Token": its ?? "" }, body });
+    assert.deepEqual([answer.status, answer.headers["x-ringi-proof"]], [status, proofWith(seal, about(path, status), answer.body)], `${method} ${path}`);
+    assert.equal((await ask(port, { method, path, headers: without, body })).headers["x-ringi-proof"], undefined, "whoever isn't in gets none");
+  }
+
+  const code = new URL(ringi.launchLink()).hash.slice(1);
+  const comeIn = async (proof: string, more = {}) => {
+    const { status, body, headers: its } = await ask(port, { method: "POST", path: "/api/enter", headers: { Host: `127.0.0.1:${port}`, ...form, "X-Ringi-Proof": proof, ...more } });
+    return { status, isProved: its["x-ringi-proof"] === proofWith(code, about("/api/enter", status), body), body: JSON.parse(body) };
+  };
+  const good = proofWith(code, `Ringi: let this page in\n${number}`);
+  assert.deepEqual(await comeIn(proofWith(code, number)), { status: 401, isProved: false, body: { error: "closed" } });
+  const { status, isProved, body } = await comeIn(good);
+  assert.deepEqual([status, isProved, new Set([body.token, body.seal, token, seal]).size], [200, true, 4]);
+  assert.deepEqual(await comeIn(good), { status: 401, isProved: true, body: { error: "used" } });
+  // A page may have said its token to whoever has the port of a Ringi that has ended. They don't get the seal for it.
+  assert.deepEqual((await comeIn("", { "X-Ringi-Token": body.token })).body, { token: body.token });
+});
 
 test("7c. the pages, their scripts and styles are the same for everybody, and hold nothing secret; nothing else opens without a token", async () => {
   const [a, b] = [await launch(THERE), await launch(THERE)];
@@ -657,9 +693,7 @@ test("the disk, the network and other programs are used in these places only", (
     "neuron/usual.ts: node:fs/promises",
     "neuron/usual.ts: node:os",
     "neuron/usual.ts: node:path",
-    'page/door.ts: fetch("/api/enter"',
-    'page/page.ts: fetch("/api/check"',
-    "page/talk.ts: fetch(`/api/${name}${search}`",
+    "page/door.ts: fetch(path",
     "post/clock.ts: node:crypto",
     "post/nip44.ts: node:crypto",
     "post/socket.ts: ws",

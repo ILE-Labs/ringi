@@ -6,7 +6,7 @@ import { LABELS } from "../words/labels.ts";
 import { FAILED, GONE, TOO_LARGE } from "../words/refusals.ts";
 import { compare } from "./compare.ts";
 import { addressOf, fill, find, folded, lineOf, make, section, tableOf } from "./dom.ts";
-import { enter } from "./door.ts";
+import { enter, hear } from "./door.ts";
 
 const FILE_BYTES = 5 * 1024 * 1024;
 
@@ -95,21 +95,19 @@ async function look(file: File) {
   document.title = "Ringi";
   status.textContent = "Ringi is checking the file…";
   const words = file.size > FILE_BYTES ? TOO_LARGE : await ask(file, signal);
-  if (!signal.aborted) show(words);
+  if (signal.aborted) return;
+  if (words === null) status.textContent = LABELS.closed;
+  else show(words);
 }
 
-async function ask(file: File, signal: AbortSignal): Promise<PaymentWords | RefusalWords> {
-  const { token, why } = await enter();
-  if (why !== null) return GONE;
+/** Null if this page is closed. */
+async function ask(file: File, signal: AbortSignal): Promise<PaymentWords | RefusalWords | null> {
+  const entry = await enter();
+  if (entry.why !== null) return entry.why === "closed" ? null : GONE;
   try {
-    const answer = await fetch("/api/check", {
-      method: "POST",
-      body: file,
-      headers: { "Content-Type": "application/octet-stream", "X-Ringi-Token": token },
-      signal,
-    });
-    if (answer.status === 401) return GONE;
-    const words = await answer.json();
+    const answer = await hear("/api/check", file, entry, signal);
+    if (answer === null || answer.status === 401) return null;
+    const words = JSON.parse(answer.text);
     return words.outcome === "shown" || words.outcome === "refused" ? words : FAILED;
   } catch {
     return GONE;

@@ -55,6 +55,7 @@ export type Headers = (more?: Record<string, string>) => Record<string, string>;
 export interface Launched {
   readonly ringi: Started;
   readonly token: string;
+  readonly seal: string;
   readonly headers: Headers;
   /** The files that reached the check. */
   readonly checked: Uint8Array[];
@@ -72,12 +73,12 @@ export function handIn(link: string, more: Record<string, string> = {}): Promise
 }
 
 /** Goes in with a link, as Ringi's page does. */
-export async function enter(link: string): Promise<{ token: string; headers: Headers }> {
+export async function enter(link: string): Promise<{ token: string; seal: string; headers: Headers }> {
   const { status, body } = await handIn(link);
   assert.equal(status, 200, "the link lets a browser in");
-  const { token } = JSON.parse(body);
-  assert.match(token, /^[0-9a-f]{64}$/);
-  return { token, headers: (more = {}) => ({ Host: new URL(link).host, "X-Ringi-Token": token, ...more }) };
+  const { token, seal } = JSON.parse(body);
+  for (const each of [token, seal]) assert.match(each, /^[0-9a-f]{64}$/);
+  return { token, seal, headers: (more = {}) => ({ Host: new URL(link).host, "X-Ringi-Token": token, ...more }) };
 }
 
 const running = new Set<{ close: () => Promise<void> }>();

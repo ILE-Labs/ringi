@@ -255,7 +255,7 @@ for (const [name, { seat, set, come, press, done }] of Object.entries(PRESSES)) 
     const count = () => stage.added.length + stage.loaded.length + stage.done.filter((each) => each === "place" || each === "byHand").length;
     const start = count();
     assert.ok(!before.includes(done));
-    for (const [kind, [way, what]] of Object.entries({ ...WAYS, "started anew": CLOSED })) {
+    for (const [kind, [way, what]] of Object.entries(WAYS)) {
       await tab.run(BREAK(name, way));
       await press(player);
       await sees(`${what} ${unsure}`);
@@ -280,6 +280,21 @@ for (const [name, { seat, set, come, press, done }] of Object.entries(PRESSES)) 
     assert.deepEqual(tab.problems, []);
   });
 }
+
+test("a press that somebody else answers in Ringi's place: nothing says that it was done, and the page is closed for good", CHROME, async () => {
+  const { seat, set, come, press } = PRESSES.refuse;
+  const player = await play(chrome, seat, set);
+  const { stage, tab, sees, text } = player;
+  await come(player);
+  const [before, start] = [await text(), stage.done.length];
+  await tab.run(BREAK("refuse", CLOSED[0]));
+  await press(player);
+  await sees(`${closed} ${unsure}`);
+  assert.equal((await text()).replace(`${closed} ${unsure}`, ""), before);
+  assert.ok((await text("#band")).endsWith(closed));
+  assert.equal(stage.done.length, start, "nothing has reached Ringi");
+  assert.equal(await tab.run('[...document.querySelectorAll("a, button, textarea")].every((each) => each.closest("[inert]") !== null)'), true);
+});
 
 // The page asks how everything stands before the press, Ringi answers that at once, and the answer comes after the
 // press's own. Then it's about a payment as it was before, and nothing on the page may follow from it.
