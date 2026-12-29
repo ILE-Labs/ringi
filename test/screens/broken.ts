@@ -25,11 +25,14 @@ export const BROKEN = {
 /** Ringi was started anew, and doesn't know this page: that answer has no proof, and the page is closed for good. */
 export const CLOSED = ['return new Response("", { status: 401 })', closed] as const;
 
-/** From now on this call gets something else than Ringi's answer. Its patience passes five hundred times as fast. */
+/**
+ * From now on this call gets something else than Ringi's answer. Where none comes at all, its patience passes five hundred
+ * times as fast.
+ */
 export const BREAK = (name: string, way: string) => `{
   globalThis.mended ??= fetch;
   globalThis.patient ??= AbortSignal.timeout.bind(AbortSignal);
-  AbortSignal.timeout = (time) => patient(time / 500);
+  AbortSignal.timeout = ${way.includes("abort") ? "(time) => patient(time / 500)" : "patient"};
   fetch = async (where, options) => {
     if (!where.startsWith("/api/${name}")) return mended(where, { ...options, signal: undefined });
     const changed = async (change) => {

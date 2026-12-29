@@ -87,6 +87,9 @@ export async function hear(path: string, body: string | File, { token, seal }: P
   return isClosed ? null : { status, text: new TextDecoder().decode(its) };
 }
 
+/** Whether it's still Ringi that has this address. A page asks that before it hands over what somebody has typed or chosen. */
+export const isStillRingi = async (entry: Entry, signal: AbortSignal): Promise<boolean> => (await hear("/api/enter", "", entry, signal)) !== null;
+
 /** A browser can be told to keep nothing. Most of them stop a page that tries, and others only forget it. */
 function isForgetful(): boolean {
   try {

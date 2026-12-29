@@ -6,7 +6,7 @@ import { LABELS } from "../words/labels.ts";
 import { FAILED, GONE, TOO_LARGE } from "../words/refusals.ts";
 import { compare } from "./compare.ts";
 import { addressOf, fill, find, folded, lineOf, make, section, tableOf } from "./dom.ts";
-import { enter, hear } from "./door.ts";
+import { enter, hear, isStillRingi } from "./door.ts";
 
 const FILE_BYTES = 5 * 1024 * 1024;
 
@@ -114,6 +114,7 @@ async function ask(file: File, signal: AbortSignal): Promise<PaymentWords | Refu
   const entry = await enter();
   if (entry.why !== null) return entry.why === "closed" ? null : GONE;
   try {
+    if (!(await isStillRingi(entry, signal))) return null;
     const answer = await hear("/api/check", file, entry, signal);
     if (answer === null || answer.status === 401) return null;
     const words = JSON.parse(answer.text);

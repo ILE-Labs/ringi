@@ -3,7 +3,7 @@
 
 import type { AllCalls } from "../program/setup-calls.ts";
 import { ANSWERS, isOfOne } from "../program/shapes.ts";
-import { enter, hear, type Why } from "./door.ts";
+import { enter, hear, isStillRingi, type Why } from "./door.ts";
 
 /** No answer, and why. */
 export interface Silent {
@@ -16,6 +16,8 @@ export type Answer<Name extends keyof AllCalls> = Awaited<ReturnType<AllCalls[Na
 /** After a press, Ringi says after a minute that it takes too long. So a page that waits longer always hears of it. */
 const PRESS = 75_000;
 const VIEW = 10_000;
+/** These only look, again and again. With all others something goes along that somebody has typed or chosen: a secret line, a file. */
+const LOOKS: readonly (keyof AllCalls)[] = ["groups", "people", "view"];
 
 /** Ringi takes no larger file than this. */
 export const FILE_BYTES = 5 * 1024 * 1024;
@@ -34,6 +36,7 @@ export async function ask<Name extends keyof AllCalls>(name: Name, question: Par
   if (entry.why !== null) return silent(entry.why);
   const signal = AbortSignal.timeout(name === "view" ? VIEW : PRESS);
   try {
+    if (!LOOKS.includes(name) && !(await isStillRingi(entry, signal))) return silent("closed");
     const answer = await hear(`/api/${name}${search}`, file ?? JSON.stringify(question), entry, signal);
     if (answer === null || answer.status === 401) return silent("closed");
     const body: unknown = JSON.parse(answer.text);

@@ -15,7 +15,7 @@ import { GROUP, closeAll } from "./program/browser.ts";
 import { PROGRAM, startChrome, type Chrome } from "./program/chrome.ts";
 import { BREAK, BROKEN, CLOSED, MEND, WAYS } from "./screens/broken.ts";
 import { chooseCharacter, tabTo, write } from "./screens/keys.ts";
-import { catches, held, inFront, type Front, type FrontOptions } from "./setup/front.ts";
+import { catches, held, inFront, leavesBy, type Front, type FrontOptions } from "./setup/front.ts";
 import { peopleOnPage, planOnPage, startOnPage } from "./setup/onpage.ts";
 import { EMPTY, FORM, KAI, SCENES } from "./setup/scenes.ts";
 import { formFor, isIn, townOf, type Neighbor } from "./setup/town.ts";
@@ -233,9 +233,9 @@ test("nothing typed gets lost on the way back and forth, whichever way that is",
   };
 
   // With the browser's own buttons.
-  await tab.run("history.back()");
+  await leavesBy(tab, "history.back()");
   await isAsBefore(ITS.askers, "the browser's way back");
-  await tab.run("history.back()");
+  await leavesBy(tab, "history.back()");
   await isAsBefore(ITS.chat, "the browser's way back");
   await tab.run("history.go(2)");
   await isAsBefore(ITS.signers, "the browser's way on");
@@ -424,9 +424,13 @@ for (const [name, { path, people, come, press, done, isGone = false }] of Object
     // Ringi does it, but the page can't tell.
     await breaks(BROKEN);
     await front.tab.run(MEND);
+    const entries = () => front.tab.requests.filter((each) => each.endsWith("/api/enter")).length;
+    const entered = entries();
     await press(front);
     if (isGone) while ((await text()).includes(done)) await new Promise((resolve) => setTimeout(resolve, 50));
     else await sees(done);
+    // Some presses lead to the next page, and that one comes in as well.
+    assert.ok(entries() > entered, "it asked first whether that's still Ringi");
     assert.deepEqual([...front.tab.problems], []);
   });
 }
@@ -588,9 +592,9 @@ const LEFT = (isLeft: boolean) => `(async () => JSON.stringify([
 ]))()`;
 /** The page is left as by a link, and seen again by the browser's way back. */
 const leave = async (front: Front) => {
-  await front.tab.run('[...document.querySelectorAll("a")].find((each) => each.textContent === "Open a payment file").click()');
+  await leavesBy(front.tab, '[...document.querySelectorAll("a")].find((each) => each.textContent === "Open a payment file").click()');
   await front.tab.until('location.pathname === "/check" && document.readyState === "complete"');
-  await front.tab.run("history.back()");
+  await leavesBy(front.tab, "history.back()");
   await front.tab.until('location.pathname !== "/check" && document.querySelector("main > *") !== null');
 };
 
@@ -615,7 +619,7 @@ test("a line and a webhook stand nowhere but on their own page: not in an addres
   await adding.tab.until('location.pathname === "/people"');
   await adding.sees(ITS.people);
   await has(adding, true, "once the group is there");
-  await adding.tab.run("history.back()");
+  await leavesBy(adding.tab, "history.back()");
   await adding.tab.until('location.pathname === "/" && document.querySelector("main > *") !== null');
   await has(adding, true, "back from the group");
 

@@ -105,7 +105,7 @@ test("the page's own files hold no code in HTML, no way to make HTML, no outside
   const all = (pattern: RegExp) => scripts.flatMap((name) => [...codeOf(name).matchAll(pattern)].map(([, what]) => `${name}: ${what}`));
   // One place asks, and believes an answer only with its proof. These are all the questions that go there.
   assert.deepEqual(all(/\bfetch\b(.*?),/g), ["door.ts: (path"]);
-  assert.deepEqual(all(/(?<!function )\bhear\((.*?),/g), ['door.ts: "/api/enter"', 'page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
+  assert.deepEqual(all(/(?<!function )\bhear\((.*?),/g), ['door.ts: "/api/enter"', 'door.ts: "/api/enter"', 'page.ts: "/api/check"', "talk.ts: `/api/${name}${search}`"]);
   // The only links made by code lead to Ringi's own pages, whatever the id behind them is. One more isn't on the page: with
   // it the browser saves the file for Neuron, and that's no page, whatever stands in it.
   assert.deepEqual(all(/(\w+\.href\b.*)/g), [

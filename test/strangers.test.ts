@@ -219,16 +219,21 @@ test("once Ringi has ended, a program that has its port gets nothing onto a page
   await ringi.close();
   const got: string[] = [];
   // It has read Ringi's code: all that it says has the right form.
-  await squatOn(ringi.port, ({ method, url = "" }, response) => {
+  let said = "";
+  await squatOn(ringi.port, (message, response) => {
+    const { method, url = "" } = message;
     got.push(`${method} ${url}`);
+    message.on("data", (part: Buffer) => (said += part));
     const body = method === "GET" ? "<!doctype html>" : url === "/api/check" ? json({ ...FAILED, title: "Landed" }) : theirs;
     response.writeHead(200, { "Content-Type": method === "GET" ? "text/html" : "application/json", "X-Ringi-Proof": "0".repeat(64) }).end(body);
   });
-  await openFile(checking, "{}");
+  await openFile(checking, '"what the group pays"');
   await tab.until(`${BAND}.endsWith(${json(LABELS.closed)})`);
   await checking.until(`${STATUS} === ${json(LABELS.closed)}`);
   assert.equal(await tab.run(MAIN), before, "nothing of what it said is there");
   assert.equal(await checking.run('document.querySelector("#result").textContent'), "");
+  assert.ok(got.includes("POST /api/enter") && !got.includes("POST /api/check"), got.join(", "));
+  assert.doesNotMatch(said, /what the group pays/, "the file goes to nobody who hasn't proved that it's Ringi");
 
   // What was there before can still be read. But the next page would be the stranger's, so nothing leads there.
   got.length = 0;
